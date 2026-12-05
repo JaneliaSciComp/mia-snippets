@@ -568,6 +568,19 @@ def test_a_host_that_refuses_head_is_asked_for_its_first_byte(server, make_io, t
     assert io.fetch(server.url("/store/d.bin")).read_bytes() == DATA
 
 
+def test_a_host_that_answers_head_400_and_names_no_range_unit_is_read_by_range(server, make_io):
+    """The GDC's data API: a HEAD is `400 BAD REQUEST`, a ranged GET is served with `Content-Range: 0-0/<size>`."""
+    server.files["/data/slide"] = DATA
+    server.refuse_head, server.range_unit = 400, ""
+    io = make_io()
+    url = server.url("/data/slide")
+    with io.open(url) as fh:
+        fh.seek(BLOCK + 5)
+        assert fh.read(100) == DATA[BLOCK + 5:BLOCK + 105]
+    assert io.validators[url]["size"] == len(DATA)
+    assert io.fetch(url).read_bytes() == DATA
+
+
 def test_a_host_that_refuses_head_and_ignores_range_still_says_its_size(server, make_io):
     server.files["/d.bin"] = DATA
     server.refuse_head, server.ignore_range = 405, True
