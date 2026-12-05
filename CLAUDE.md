@@ -26,5 +26,11 @@ fails, and a draft binding. Then:
    the policy grants; a `HostNotAllowed` means report the host in the issue, not work around it.
    Paste the smoke summary into the PR description.
 
+Your snippet owns everything about its format (SPEC §0): its headers and metadata, its variants and the quirks
+of the files in front of you. Handle them in `snippet.py`, and have `read` return the region it is asked for,
+decoding no more than the format makes it. The harness does not change for one dataset. If the harness itself
+seems wrong (it asks for more than it needs, or reports something it did not check), say so in the issue with the
+evidence and stop; never work around its limits.
+
 The PR is tested on real data by the mia-data worker (`mia-data/crops` status on your head) and merged only
 after a human review. A failing status comes back as a comment; fix and push a new head.

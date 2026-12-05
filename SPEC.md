@@ -1,5 +1,47 @@
 # mia-snippets spec (version 1)
 
+## 0 What goes where
+
+The harness is the one part of the system the workflows cannot write or repair: agents use it and never change
+it, and a defect in it stops every dataset until a person fixes it. Snippets are written, tested and replaced by
+agents. The line between them is drawn to keep the harness small.
+
+**The harness keeps the promises made to every dataset. A snippet knows one source.**
+
+The harness owns:
+
+- which pixels are needed: sampling, crop placement, splits and the stage plan, reproducible from a seed;
+- what is written: crops, their PNG encodings, sparse OME-Zarr pyramids, provenance and reports;
+- the independent checks: `verify`, `check-stage`, the geometry check, the content filter. A report states only
+  what was checked;
+- the limits: the byte cap, the host allowlist on every redirect hop, the memory cap, validators, and the
+  integrity of what it caches (lengths, Content-Range, zip CRCs);
+- generic transport: range reads, whole-file fetches, zip members, directory listings and the retry of transient
+  failures, the same for every host.
+
+A snippet owns:
+
+- what its format means: headers, axes, dtype, voxel size, channel and object names, labels drawn from
+  annotations;
+- how its pixels are read: which files, by range or whole (`NeedsFetch`), how a page is decoded, and reading only
+  the region it is asked for;
+- every variant and quirk of its format and of one dataset's files.
+
+The binding chooses between snippets and params. The debugging round diagnoses a failed round and advises the
+next match: other params, another snippet, or `needs_snippet`, which has a new snippet written.
+
+A change goes into the harness only when all three hold:
+
+1. every dataset needs it, or it keeps one of the promises above;
+2. no snippet, binding or rerun can do it;
+3. it is small and can be tested without a real host.
+
+A failure that one host or one file causes is not a harness defect unless the harness broke one of its own
+promises: it asked a reader for more than it needed, it wrote or reported something it did not check, or it let a
+limit through. The harness asks a reader for the boxes it needs, and reads a whole plane of a `plane`-access array
+only when the plane is small enough to hold. A host that the generic transport cannot serve is a finding of the
+debugging round, decided by a person; `io` gets no branch for one server.
+
 ## 1 Layout
 
 ```

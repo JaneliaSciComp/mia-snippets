@@ -1,4 +1,7 @@
-"""All snippet network I/O (SPEC §5.2): range files, whole-file fetches, byte cap, validators, host checks."""
+"""All snippet network I/O (SPEC §2): range files, whole-file fetches, byte cap, validators, host checks.
+
+Generic transport, the same for every host (SPEC §0): a server it cannot serve is a finding of the debugging round,
+decided by a person, not a branch here."""
 from __future__ import annotations
 
 import hashlib
