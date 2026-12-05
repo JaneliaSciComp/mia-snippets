@@ -408,6 +408,11 @@ class IO:
         is checked first."""
         # identity on every request, HEAD included, so validators and sizes describe the bytes we get
         headers = {**(headers or {}), "Accept-Encoding": "identity"}
+        # ponytail: every request starts at the url it was given, so a file behind a redirect costs two requests a
+        # read, and a gateway that refuses some of them (one refused a request in three, while the storage it
+        # redirects to read fine) fails reads its target would serve. Keeping a url's target while its link lasts,
+        # and going back to the url when the target refuses, would halve the requests to every redirecting host;
+        # each hop's host is checked either way.
         chain = [url]
         for _ in range(MAX_REDIRECTS + 1):
             parts = urlsplit(url)
