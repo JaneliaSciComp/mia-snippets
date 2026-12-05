@@ -40,7 +40,27 @@ A failure that one host or one file causes is not a harness defect unless the ha
 promises: it asked a reader for more than it needed, it wrote or reported something it did not check, or it let a
 limit through. The harness asks a reader for the boxes it needs, and reads a whole plane of a `plane`-access array
 only when the plane is small enough to hold. A host that the generic transport cannot serve is a finding of the
-debugging round, decided by a person; `io` gets no branch for one server.
+debugging round, decided by a person; `io` gets no new branch for one server.
+
+What transport promises is a closed list: the behaviours that the mock-server tests in `harness/tests/test_io.py`
+pin, the same for every host. A host they cannot serve rests, or a person drops its files (`manual://`). The list
+grows only by the three conditions above.
+
+`io` has three branches that exist for single hosts. They stay, there are no further ones, and one that a defect
+forces a change to is removed, not extended:
+
+- a refused HEAD (400, 403, 404, 405) is followed by a one-byte ranged GET (figshare, Dataverse, Kaggle, the GDC);
+- a `Content-Range` without the `bytes` unit is read (the GDC);
+- a request waits when its host's last answer left few requests in the rate limit window
+  (`x-ratelimit-remaining`; Zenodo).
+
+Its policies hold for every host: a 4xx that names no wait is asked once more; a wait that a server names
+(`Retry-After`, and `X-RateLimit-Reset` on a 429) is waited, within a limit on one wait and on all the waits of a
+request; a small zip member is one request, header and data together.
+
+`harness describe`'s format parsers (§7) are the one place where the harness reads what a format means. They are
+there for the match, which looks at a file before a binding exists, and they get no new format. A hand-written one
+(IMOD, PNG, JPEG) that needs a change is deleted, not fixed: a snippet says what its file offers (§2).
 
 ## 1 Layout
 
@@ -133,6 +153,9 @@ class Array(Protocol):                     # defined in harness/src/mia_harness/
   in a match job the agent with it. The remedy is a reader that reads the region it is asked for.
 - Snippets never open sockets, call `requests`/`urllib`/`fsspec`
   directly, run subprocesses or write outside `io`'s staging.
+- **A param that does not fit names the choices.** A snippet whose param is missing or does not fit the file (a
+  channel, an HDF5 key, an object number) raises an error that lists what the file offers. The match agent reads
+  the choices from `harness smoke`'s error, so no other tool has to know the format.
 - **Pure readers.** A snippet reads; it never crops, samples, resamples, normalises or writes output. Those belong
   to the harness, so every crop goes through the same code.
 - **Independent.** A snippet imports only the harness API, its own module and the dependencies on the allowlist
