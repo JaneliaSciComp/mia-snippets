@@ -58,9 +58,12 @@ class IO:
         self._request = threading.local()        # `failures`: this thread's request's failed attempts
 
     def close(self) -> None:
-        if self._own_client:
-            self._client.close()
-        self.meter.close()
+        try:
+            self.cache.flush()
+        finally:
+            if self._own_client:
+                self._client.close()
+            self.meter.close()
 
     def open(self, url: str) -> BinaryIO:
         """Seekable file whose reads are range GETs, cached on disk in 1 MiB blocks; a long read is several
