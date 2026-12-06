@@ -117,12 +117,11 @@ all 1,025 raw headers, and equal the shapes found by reading the first bytes of 
 harness (every mask has its raw's shape; depths 12 to 43, heights 50 to 198, widths 55 to 201). 45 cells
 (the first two by name, which are the record's two samples of 27x120x108 and 27x126x78, the last, the largest and
 smallest in each dimension, and 37 drawn at random) were downloaded apart and decoded with tifffile: raw and
-mask slots hold exactly those voxels at their origin and only 0 beyond (with `depths`; 9 of them without, too),
+mask slots hold exactly those voxels at their origin and only 0 beyond (with `depths`; 8 of them without, too),
 and the same cells bound one per array (no canvas) have the files' own shapes and voxels. In all 45 the masks
-hold 0 and 1 only and the raw is 0
-wherever the mask is 0. `harness crop` drew crops whose mask outlines lie on the nuclei, and twelve runs of
-`--n 4` with different seeds made 4 crops each. The other layouts,
-the errors, the region reads and the fallback for a host without ranges were exercised on synthetic files over
+hold 0 and 1 only and the raw is 0 wherever the mask is 0. `harness crop` drew crops whose mask outlines lie on
+the nuclei, and twelve runs of `--n 4` with different seeds made 4 crops each. The other layouts, the errors,
+the region reads and the fallback for a host without ranges were exercised on synthetic files over
 the harness's range server. The example binding's `snippets_commit` is the commit before this snippet's own (a
 binding can't name the commit that adds it); a binding written by the worker names a commit that contains the
 snippet.
