@@ -332,6 +332,27 @@ def test_allowed_host_still_heads_so_upstream_changes_are_noticed(server, make_i
     assert _manifest(tmp_path)[server.url("/d.bin")]["validators"]["size"] == 7
 
 
+def test_files_json_is_written_in_batches_and_keeps_rows_others_added(tmp_path, monkeypatch):
+    """A job that meets many files rewrites files.json a few dozen times, not once per file; a row it already holds
+    writes nothing; each write keeps what another writer (a manual drop) added meanwhile, and a flush writes the
+    rest."""
+    cache = DatasetCache(tmp_path / "shared", tmp_path / "private", True)
+    writes, replace = [], os.replace
+    monkeypatch.setattr(os, "replace", lambda source, target: (writes.append(target), replace(source, target)))
+    for i in range(1000):
+        cache.manifest_put(f"https://h/{i}", {"size": i}, "download")
+        if i == 500:
+            rows = json.loads((tmp_path / "shared" / "files.json").read_text())
+            (tmp_path / "shared" / "files.json").write_text(json.dumps({**rows, "manual://r/a": {"validators": {}}}))
+    assert len(writes) < 100 and cache.manifest_get("https://h/999") == {"size": 999}   # unwritten rows are read
+    cache.flush()
+    assert len(_manifest(tmp_path)) == 1001 and "manual://r/a" in _manifest(tmp_path)
+    before = len(writes)
+    cache.manifest_put("https://h/5", {"size": 5}, "download")
+    cache.flush()
+    assert len(writes) == before
+
+
 def test_read_only_cache_does_not_write_the_manifest(server, make_io, tmp_path):
     server.files["/d.bin"] = DATA
     make_io(writable=False).fetch(server.url("/d.bin"))
@@ -379,7 +400,7 @@ def test_a_dropped_truncated_or_5xx_response_is_retried_and_charged_once(server,
     assert io.bytes_fetched == 2 * BLOCK + len(DATA)       # the failed attempts charged nothing
     with pytest.raises(httpx.HTTPStatusError):           # a 404 is not retried
         io.open(server.url("/missing")).read(10)
-    assert server.heads().count("/missing") == 1
+    assert server.heads().count("/missing") == 1 and server.gets().count("/missing") == 1   # asked as a GET too
 
 
 def test_a_long_read_is_fetched_in_pieces_and_only_a_lost_piece_is_asked_for_again(server, make_io, monkeypatch):
@@ -525,13 +546,15 @@ def test_a_small_zip_member_is_one_request_header_and_data_together(server, make
         assert len(server.gets()) - gets == requests, name
 
 
-def test_a_host_that_refuses_head_is_asked_for_its_first_byte(server, make_io, tmp_path):
+@pytest.mark.parametrize("status", [403, 404])
+def test_a_host_that_refuses_head_is_asked_for_its_first_byte(server, make_io, tmp_path, status):
     """figshare and Dataverse redirect a download to storage whose URL is signed for GET alone: a HEAD there is
-    answered 403, a GET is served. Seventeen datasets stopped on that 403 before a byte was read. The size and
-    the validators come from a one-byte ranged GET, and reads and whole-file fetches go on as for any host."""
+    answered 403, a GET is served. Seventeen datasets stopped on that 403 before a byte was read. Kaggle's
+    download API answers every HEAD 404 and serves the GET. The size and the validators come from a one-byte
+    ranged GET, and reads and whole-file fetches go on as for any host."""
     server.files["/store/d.bin"] = DATA
     server.redirects["/files/1"] = "/store/d.bin"
-    server.refuse_head = 403
+    server.refuse_head = status
     io = make_io()
     url = server.url("/files/1")
     with io.open(url) as fh:
@@ -541,8 +564,21 @@ def test_a_host_that_refuses_head_is_asked_for_its_first_byte(server, make_io, t
     assert server.requests[:4] == [("HEAD", "/files/1"), ("HEAD", "/store/d.bin"), ("GET", "/files/1"),
                                    ("GET", "/store/d.bin")]
     assert io.bytes_fetched == BLOCK   # the first byte asked for the size is not read, so it is not charged
-    assert totals(io, tmp_path)["127.0.0.1"]["recovered"] == {"403": 1}   # the refused HEAD, its request then served
+    assert totals(io, tmp_path)["127.0.0.1"]["recovered"] == {str(status): 1}   # the refused HEAD, then served
     assert io.fetch(server.url("/store/d.bin")).read_bytes() == DATA
+
+
+def test_a_host_that_answers_head_400_and_names_no_range_unit_is_read_by_range(server, make_io):
+    """The GDC's data API: a HEAD is `400 BAD REQUEST`, a ranged GET is served with `Content-Range: 0-0/<size>`."""
+    server.files["/data/slide"] = DATA
+    server.refuse_head, server.range_unit = 400, ""
+    io = make_io()
+    url = server.url("/data/slide")
+    with io.open(url) as fh:
+        fh.seek(BLOCK + 5)
+        assert fh.read(100) == DATA[BLOCK + 5:BLOCK + 105]
+    assert io.validators[url]["size"] == len(DATA)
+    assert io.fetch(url).read_bytes() == DATA
 
 
 def test_a_host_that_refuses_head_and_ignores_range_still_says_its_size(server, make_io):
@@ -713,3 +749,41 @@ def test_a_3xx_that_reaches_retry_is_final_at_once(make_io, sleeps, headers):
     with pytest.raises(httpx.HTTPStatusError):
         make_io()._retry(attempt)
     assert tried == [1] and sleeps == []
+
+
+@pytest.mark.parametrize("refuse_head", [0, 405])
+def test_an_empty_file_is_fetched_and_read_as_nothing(server, make_io, sleeps, refuse_head):
+    """An empty file has no first byte: a server answers 416 to a range of it, naming its length of 0. That is
+    its size where the size is asked for by range, the HEAD being refused."""
+    server.files["/empty.bin"] = b""
+    server.refuse_head = refuse_head
+    io = make_io()
+    url = server.url("/empty.bin")
+    assert io.validators.get(url) is None and io.fetch(url).read_bytes() == b"" and io.validators[url]["size"] == 0
+    with io.open(url) as fh:
+        assert fh.read() == b""
+    assert not sleeps
+
+
+def test_a_416_that_names_no_empty_file_is_an_error(server, make_io, sleeps):
+    """Only a 416 whose Content-Range says the file has no bytes is a size: any other is the host's refusal."""
+    server.files["/d.bin"] = DATA
+    server.refuse_head, server.refuse_range = 405, 416
+    with pytest.raises(httpx.HTTPStatusError) as refused:
+        make_io().fetch(server.url("/d.bin"))
+    assert refused.value.response.status_code == 416
+
+
+def test_a_host_that_rejects_range_is_the_snippets_to_read_whole(server, make_io, sleeps):
+    """A host that answers a request carrying Range with a 4xx and serves a plain GET is not among the hosts the
+    transport reads by range (SPEC §0). A ranged read raises the host's answer, which a snippet written for such a
+    host catches, and `io.fetch` gets it a file of one piece whose size a HEAD gave."""
+    server.files["/d.bin"] = DATA[:1000]
+    server.refuse_range = 400
+    io = make_io()
+    url = server.url("/d.bin")
+    with pytest.raises(httpx.HTTPStatusError) as refused:
+        with io.open(url) as fh:
+            fh.read(10)
+    assert refused.value.response.status_code == 400
+    assert io.fetch(url).read_bytes() == DATA[:1000]

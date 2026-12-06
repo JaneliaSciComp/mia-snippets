@@ -10,6 +10,8 @@ from mia_harness.plan import LevelPlan, StagePlan, patch_start, stage_plan, star
 from mia_harness.pyramid import (LevelInfo, NotStaged, block_mean, open_pyramid, stride, write_pyramid,
                                  write_volume_groups)
 from mia_harness.schemas import ngff
+from mia_harness.tensor_api import LevelPatch, bbox_of
+from mia_harness import pyramid as pyramid_module
 
 VOX = {"z": 300.0, "y": 10.0, "x": 10.0}
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -45,7 +47,6 @@ def dense_plan(axes: str, shape: tuple[int, ...], levels: tuple[int, ...], patch
     """The whole volume as a plan (origin 0, every plane and chunk, y/x trimmed to whole level blocks): the writer's
     dense edge cases without deriving samples."""
     size = dict(zip(axes, shape))
-    planes = tuple(range(size["z"])) if "z" in size else ()
     out = []
     for factor in levels:
         level_size = {"c": 1, "z": size.get("z", 0), "y": size["y"] // factor, "x": size["x"] // factor}
@@ -54,7 +55,7 @@ def dense_plan(axes: str, shape: tuple[int, ...], levels: tuple[int, ...], patch
         out.append(LevelPlan(factor=factor, origin={axis: 0 for axis in axes if axis != "c"},
                              extent={axis: size[axis] if axis == "z" else level_size[axis] * factor
                                      for axis in axes if axis != "c"},
-                             shape=tuple(level_size[axis] for axis in axes), planned_planes=planes,
+                             shape=tuple(level_size[axis] for axis in axes),
                              chunks=frozenset(itertools.product(*(grid[axis] for axis in axes)))))
     return StagePlan(levels=tuple(out), patch=patch)
 
@@ -110,6 +111,26 @@ def test_plane_access_reads_each_planned_plane_once(tmp_path):
     assert [r["z"] for r in arr.reads] == [0, 4]
     y2, x2 = info.levels[2].origin["y"], info.levels[2].origin["x"]
     np.testing.assert_array_equal(zarr.open_group(tmp_path / "raw", mode="r")["s2"][4], block_mean(arr.data[4, y2:y2 + 256, x2:x2 + 256], 4))
+
+
+def test_a_plane_past_the_size_limit_is_read_by_region(tmp_path, monkeypatch):
+    """A plane-access source whose plane is too large to hold is read chunk by chunk: the same pixels land."""
+    class PlaneArray(NpArray):
+        access = "plane"
+
+        def read(self, region):
+            self.reads.append(region)
+            return super().read(region)
+
+    monkeypatch.setattr(pyramid_module, "WHOLE_PLANE_MAX", 600 * 700 - 1)
+    arr = PlaneArray("zyx", volume(z=5).data)
+    arr.reads = []
+    info = write_pyramid(arr, tmp_path / "raw", plan=plan_for((5, 600, 700), z=(0, 4)), voxel_size_nm=VOX,
+                         kind="raw", coordinate_system="r.v0", mia={}, downsampling_metadata={})
+    assert {r["z"] for r in arr.reads} == {0, 4} and all(r["y"] != slice(None) for r in arr.reads)
+    y2, x2 = info.levels[2].origin["y"], info.levels[2].origin["x"]
+    np.testing.assert_array_equal(zarr.open_group(tmp_path / "raw", mode="r")["s2"][4],
+                                  block_mean(arr.data[4, y2:y2 + 256, x2:x2 + 256], 4))
 
 
 def test_xy_stored_source_is_transposed(tmp_path):
@@ -205,7 +226,7 @@ def _lead_layout(tmp_path):
 def test_open_pyramid_reads_canonical_order_from_xyz_storage(tmp_path):
     data = _lead_layout(tmp_path)
     p = open_pyramid(tmp_path / "crop.zarr" / "raw")
-    assert p.axes == "zyx" and p.factor_of(1) == 2 and p.levels[0].shape == (5, 30, 40)
+    assert p.axes == "zyx" and p.levels[1].factor == 2 and p.levels[0].shape == (5, 30, 40)
     assert p.levels[1].translation_nm == {"z": 0.0, "y": 2.15, "x": 2.15} and p.levels[1].scale_nm == {"z": 45.0, "y": 8.6, "x": 8.6}
     np.testing.assert_array_equal(p.read(0, {"z": 2, "y": slice(0, 30), "x": slice(0, 40)}), data[:, :, 2].T)
     np.testing.assert_array_equal(p.read(1, {"z": 4, "y": slice(3, 10), "x": slice(2, 9)}), data[::2, ::2, :][2:9, 3:10, 4].T)
@@ -358,6 +379,11 @@ def test_inverse_mapping_round_trips_over_edges(staged_sparse):
             box = p.raw_index_box(level, region)
             L = p.levels[level].factor
             assert (box["y"][1] - box["y"][0]) == 64 * L and box["y"][0] % L == 0 and box["z"] == (1, 2)
-            np.testing.assert_allclose(p.bbox_nm(level, region, 64)[0], [(box["y"][0] + (L - 1) / 2) * 10.0, (box["x"][0] + (L - 1) / 2) * 10.0])
+            info = p.levels[level]   # the nm box a tensorizer gets (bbox_of) starts at the raw box's first pixel
+            located_patch = LevelPatch(L, np.empty(0), {}, (info.scale_nm["y"], info.scale_nm["x"]),
+                                       (info.translation_nm["y"], info.translation_nm["x"]),
+                                       (region["y"].start, region["x"].start))
+            np.testing.assert_allclose(bbox_of(located_patch, 64)[0], [(box["y"][0] + (L - 1) / 2) * 10.0,
+                                                                         (box["x"][0] + (L - 1) / 2) * 10.0])
             clamped += box["y"][0] == 0 or box["x"][1] == 700 // L * L
     assert located == len(PLANNED_CENTRES) * 3 and clamped >= 2     # (500, 6500) clamps at levels 2 and 4

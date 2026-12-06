@@ -1,4 +1,7 @@
-"""All snippet network I/O (SPEC §5.2): range files, whole-file fetches, byte cap, validators, host checks."""
+"""All snippet network I/O (SPEC §2): range files, whole-file fetches, byte cap, validators, host checks.
+
+Generic transport, the same for every host (SPEC §0): a server it cannot serve is a finding of the debugging round,
+decided by a person, not a new branch here. The three branches it has for single hosts are listed there."""
 from __future__ import annotations
 
 import hashlib
@@ -28,7 +31,7 @@ BLOCK = 1 << 20          # range reads are aligned to, and cached in, 1 MiB bloc
 PIECE = 8 * BLOCK        # anything longer (a run of missing blocks, a file, a zip member) is asked for in pieces
 PARALLEL = 4             # requests a job has in flight at once: a slow host limits each connection, not the client
 MAX_REDIRECTS = 10
-HEAD_REFUSED = (403, 405)   # what a host answers a HEAD it does not take, though it serves the file to a GET
+HEAD_REFUSED = (400, 403, 404, 405)   # what a host answers a HEAD it does not take, though it serves the file to a GET
 GLOB_CHARS = "*?["
 RETRY_WAIT = (1.0, 4.0, 16.0)   # seconds before each further attempt of a request a server dropped
 RATE_RESERVE = 8         # requests left in a host's rate limit window at which a job waits for the window's reset
@@ -58,9 +61,12 @@ class IO:
         self._request = threading.local()        # `failures`: this thread's request's failed attempts
 
     def close(self) -> None:
-        if self._own_client:
-            self._client.close()
-        self.meter.close()
+        try:
+            self.cache.flush()
+        finally:
+            if self._own_client:
+                self._client.close()
+            self.meter.close()
 
     def open(self, url: str) -> BinaryIO:
         """Seekable file whose reads are range GETs, cached on disk in 1 MiB blocks; a long read is several
@@ -294,16 +300,21 @@ class IO:
 
     def _head_once(self, url: str) -> dict:
         """The validators from a HEAD request. A host that refuses HEAD (403 from storage whose redirect is signed
-        for GET alone, as figshare's and Dataverse's are; 405) is asked for its first byte instead: the
-        Content-Range of that answer gives the size, and its body is not read."""
+        for GET alone, as figshare's and Dataverse's are; 404 from Kaggle's download API and 400 from the GDC's,
+        whatever the file; 405) is asked for its first byte instead: the Content-Range of that answer gives the
+        size (with or without the `bytes` unit: the GDC leaves it out), and its body is not read. An empty file has
+        no first byte: its 416 names a length of 0, and that is its size. A file that is not there answers that GET
+        with its 404."""
         with self._slots, self._answer("HEAD", url) as (r, _):
             if r.status_code not in HEAD_REFUSED:
                 r.raise_for_status()
                 return _validators(r, r.headers.get("content-length"))
         with self._slots, self._answer("GET", url, {"Range": "bytes=0-0"}) as (r, _):
+            if r.status_code == 416 and re.fullmatch(r"(?:bytes )?\*/0", r.headers.get("content-range", "")):
+                return _validators(r, "0")
             r.raise_for_status()
             if r.status_code == 206:
-                total = re.fullmatch(r"bytes \d+-\d+/(\d+)", r.headers.get("content-range", ""))
+                total = re.fullmatch(r"(?:bytes )?\d+-\d+/(\d+)", r.headers.get("content-range", ""))
                 return _validators(r, total[1] if total else None)
             return _validators(r, r.headers.get("content-length"))   # Range ignored: the whole file's length
 
@@ -328,7 +339,7 @@ class IO:
                                  "io.fetch can get a whole file, but not a zip member")
             if start is not None:
                 cr = r.headers.get("content-range", "")
-                m = re.match(r"bytes (\d+)-", cr)
+                m = re.match(r"(?:bytes )?(\d+)-", cr)
                 if not m or int(m[1]) != start:
                     raise OSError(f"{url}: Content-Range {cr!r} does not start at {start}")
             got = 0
@@ -397,6 +408,11 @@ class IO:
         is checked first."""
         # identity on every request, HEAD included, so validators and sizes describe the bytes we get
         headers = {**(headers or {}), "Accept-Encoding": "identity"}
+        # ponytail: every request starts at the url it was given, so a file behind a redirect costs two requests a
+        # read, and a gateway that refuses some of them (one refused a request in three, while the storage it
+        # redirects to read fine) fails reads its target would serve. Keeping a url's target while its link lasts,
+        # and going back to the url when the target refuses, would halve the requests to every redirecting host;
+        # each hop's host is checked either way.
         chain = [url]
         for _ in range(MAX_REDIRECTS + 1):
             parts = urlsplit(url)

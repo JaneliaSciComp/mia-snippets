@@ -1,5 +1,74 @@
 # mia-snippets spec (version 1)
 
+## 0 What goes where
+
+The harness is the one part of the system the workflows cannot write or repair: agents use it and never change
+it, and a defect in it stops every dataset until a person fixes it. Snippets are written, tested and replaced by
+agents. The line between them is drawn to keep the harness small.
+
+**The harness keeps the promises made to every dataset. A snippet knows one source.**
+
+The harness owns:
+
+- which pixels are needed: sampling, crop placement, splits and the stage plan, reproducible from a seed;
+- what is written: crops, their PNG encodings, sparse OME-Zarr pyramids, provenance and reports;
+- the independent checks: `verify`, `check-stage`, the geometry check, the content filter. A report states only
+  what was checked;
+- the limits: the byte cap, the host allowlist on every redirect hop, the memory cap, validators, and the
+  integrity of what it caches (lengths, Content-Range, zip CRCs);
+- generic transport: range reads, whole-file fetches, zip members, directory listings and the retry of transient
+  failures, the same for every host.
+
+A snippet owns:
+
+- what its format means: headers, axes, dtype, voxel size, channel and object names, labels drawn from
+  annotations;
+- how its pixels are read: which files, by range or whole (`NeedsFetch`), how a page is decoded, and reading only
+  the region it is asked for;
+- every variant and quirk of its format and of one dataset's files.
+
+The binding chooses between snippets and params. The debugging round diagnoses a failed round and advises the
+next match: other params, another snippet, or `needs_snippet`, which has a new snippet written.
+
+A change goes into the harness only when all three hold:
+
+1. every dataset needs it, or it keeps one of the promises above;
+2. no snippet, binding or rerun can do it;
+3. it is small and can be tested without a real host.
+
+A failure that one host or one file causes is not a harness defect unless the harness broke one of its own
+promises: it asked a reader for more than it needed, it wrote or reported something it did not check, or it let a
+limit through. The harness asks a reader for the boxes it needs, and reads a whole plane of a `plane`-access array
+only when the plane is small enough to hold. A host that the generic transport cannot serve is a finding of the
+debugging round, decided by a person; `io` gets no new branch for one server.
+
+What transport promises is a closed list: the behaviours that the mock-server tests in `harness/tests/test_io.py`
+pin, the same for every host. A host they cannot serve rests, or a person drops its files (`manual://`). The list
+grows only by the three conditions above.
+
+`io` has three branches that exist for single hosts. They stay, there are no further ones, and one that a defect
+forces a change to is removed, not extended:
+
+- a refused HEAD (400, 403, 404, 405) is followed by a one-byte ranged GET (figshare, Dataverse, Kaggle, the GDC);
+- a `Content-Range` without the `bytes` unit is read (the GDC);
+- a request waits when its host's last answer left few requests in the rate limit window
+  (`x-ratelimit-remaining`; Zenodo).
+
+Its policies hold for every host: a 4xx that names no wait is asked once more; a wait that a server names
+(`Retry-After`, and `X-RateLimit-Reset` on a 429) is waited, within a limit on one wait and on all the waits of a
+request; a small zip member is one request, header and data together.
+
+A host that answers a request carrying Range with a 4xx, and serves the same file to a plain GET, is not read by
+range: the read raises the host's answer. Reading such a host is a snippet's work, written for it case by case.
+The snippet catches the error and takes the file whole with `io.fetch`, which gets it a file of one piece (8 MiB)
+whose size a HEAD gave. A longer file there, or one whose HEAD is refused as well, is the debugging round's
+finding.
+
+`harness describe`'s format parsers (§7) are the one place where the harness reads what a format means. They are
+deprecated: a fallback for the match, which looks at a file before a binding exists, where a snippet does not say
+what its file offers. They get no new format and no new key, and a new snippet does not rely on them: it says
+what its file offers itself (§2).
+
 ## 1 Layout
 
 ```
@@ -22,7 +91,10 @@ mia-snippets/
 
 `<name>` is a lowercase slug that is never reused. A snippet written for an issue is named
 `<what-it-reads>-i<N>`, N being the issue's number, e.g. `tiff-zip-member-i90`: an issue has one pull request,
-which adds one snippet, so no two pull requests add the same name. A name is an identity and nothing more.
+which adds one snippet, so no two pull requests add the same name. An installation that works on a fork
+of this repository names its snippets `<what-it-reads>-<org>-<N>` (`tiff-zip-member-lab-90`), so that one taken
+from the fork into this repository meets no name written here; the issue says which form it asks for. A name is
+an identity and nothing more.
 Nothing is read from its words or its number, and a snippet merged under another name (`tiff-zip-member`,
 `mrc-http-3`) keeps it. A changed snippet is a new directory with a new name, and its `snippet.yaml` sets
 `supersedes: <the one it replaces>`. Bindings keep pointing at the version they were tested with.
@@ -81,8 +153,18 @@ class Array(Protocol):                     # defined in harness/src/mia_harness/
   connection error. `ftp://` URLs raise the same error. The harness reports it as `host_not_allowed` in the
   command's JSON output, and the match agent's prompt says to report `blocked` with that host rather than
   work around it.
+- **A read too large for the job is a `MemoryError`.** Every `harness` command limits the memory its process
+  may still allocate when it starts (`MIA_HARNESS_MEMORY_MB`, 10000 by default), below what LSF allows the job.
+  A snippet that takes more, a whole slide page decoded at once for example, fails there, and the command
+  reports the error like any other a snippet raises; without the limit LSF kills the job with no report, and
+  in a match job the agent with it. The remedy is a reader that reads the region it is asked for.
 - Snippets never open sockets, call `requests`/`urllib`/`fsspec`
   directly, run subprocesses or write outside `io`'s staging.
+- **A param that does not fit names the choices.** A snippet whose param is missing or does not fit the file (a
+  channel, an HDF5 key, an object number) raises an error that lists what the file offers. The match agent reads
+  the choices from `harness smoke`'s error, so no other tool has to know the format. No param of a new snippet
+  needs `harness describe`'s format parsers to be chosen, and its README does not send a reader to them: they are
+  deprecated (§0).
 - **Pure readers.** A snippet reads; it never crops, samples, resamples, normalises or writes output. Those belong
   to the harness, so every crop goes through the same code.
 - **Independent.** A snippet imports only the harness API, its own module and the dependencies on the allowlist
@@ -210,8 +292,9 @@ harness check-stage DIR   # 0.6 schemas, sample coverage and zarr.json digests o
 harness list    <url>                                                  # the members of a zip or the names of an HTTP
                                                                        # directory index (a url ending in /); with
                                                                        # ::<glob>, the file urls the glob stands for
-harness describe <address> [--out FILE]                                # what one file says about itself, as JSON on
-                                                                       # stdout; no snippet code
+harness describe <address> [--out FILE] [--text FILE]                  # what one file says about itself, as JSON on
+                                                                       # stdout; no snippet code. --text: a
+                                                                       # document's text, into that file
 harness describe --binding <binding.yaml> --snippets <dir> [--record <record.yaml>] [--planes 5] [--out FILE]
                                                                        # what the bound arrays measure on a few planes
 ```
@@ -230,8 +313,12 @@ the same JSON. It exits like smoke: 0 when `ok`, 1 with `errors` otherwise, and 
   `objects[]` with `number` from 1 as a binding names it, `name`, contours, points, `open`, `scattered_points` and the
   `sections` it covers), `png` and `jpeg` (size, bit depth, mode, palette), `zip` (member names). A url ending in `/`
   is `zarr` or `n5` when it holds their metadata documents (`metadata`, and `arrays` for the datasets of a multiscale
-  group), otherwise `directory` with its index's names. Any other file is `unknown`, with its first bytes as `magic`
-  and, when they are text, as `text`; that is not an error.
+  group), otherwise `directory` with its index's names. A file whose first bytes are text is `text` and a Word
+  document is `docx` (its paragraphs, one per line): `text` is how it starts, `characters` and `lines` its length,
+  and `--text FILE` writes the whole text there, up to 4 MiB characters (`truncated` says it was cut), to be read
+  and searched as a file. Any other file is `unknown`, with its first bytes as `magic`; that is not an error.
+  The keys of `tiff`, `ome-tiff`, `mrc`, `hdf5`, `imod`, `png`, `jpeg`, `zarr` and `n5` are deprecated (§0): a
+  fallback that gets nothing new. Listing (`zip`, `directory`), `text` with `--text`, and `--binding` are not.
 - **A binding's arrays**, opened through their snippets as smoke opens them. Each label array, on `--planes` planes
   evenly spaced through z (the central 1024×1024 pixels of each): `fraction_nonzero`, the number of distinct nonzero
   `ids`, and how many 4-connected components each id has, as `one_component_ids`, `median_components` and
