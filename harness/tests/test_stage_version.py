@@ -1,6 +1,7 @@
 """The guard of STAGE_VERSION: what `stage` writes for fixed inputs, as one digest. A staged volume is identified
 by the staging version, not by this code's commit, so output that changes under one version would mix volumes
 written differently under one id."""
+import dataclasses
 import hashlib
 import json
 from pathlib import Path
@@ -15,7 +16,7 @@ from test_stage import VOXEL, io, plan_input, served  # noqa: F401  (io: fixture
 from mia_harness.stage import STAGE_VERSION, stage
 
 # (the staging version, the digest of what it writes): change both together, and only when the output changed
-STAGED = ("1", "dba677123fb3975362122003cc46a7dea02894bf0049795821cab1407e9d0106")
+STAGED = ("2", "212ad4a804c269b8255f5801e746afe9fb0eaa7524342a961ccff271efe157b1")
 SHAPE = (5, 600, 700)
 # raw and label data types: the common unsigned ones, a float (its means are exact: quarters), a label type numpy
 # names apart from its width, and a raw with no labels
@@ -74,6 +75,13 @@ def test_what_stage_writes_is_what_the_staging_version_names(tmp_path, io, serve
                        voxel=VOXEL, out=out)
         assert report["ok"], report["errors"]
         found.append(staged_digest(out))
+    # a rule with a size along z, over the first case's arrays: levels along z, a chunk per plane
+    deep = plan_input((1, 2), 64, {"train": 4, "val": 1, "test": 1})
+    deep = dataclasses.replace(deep, rule=dataclasses.replace(deep.rule, size={"z": 2}))
+    binding = tmp_path / f"{CASES[0][0]}-{CASES[0][1]}" / "binding.yaml"
+    report = stage(binding, SNAP, binding.with_name("record.yaml"), io, plan=deep, voxel=VOXEL, out=tmp_path / "out-deep")
+    assert report["ok"], report["errors"]
+    found.append(staged_digest(tmp_path / "out-deep"))
     digest = hashlib.sha256(json.dumps(found, sort_keys=True).encode()).hexdigest()
     assert (STAGE_VERSION, digest) == STAGED, (
         "what `harness stage` writes changed, or STAGE_VERSION did. If the output changed, every staged volume "

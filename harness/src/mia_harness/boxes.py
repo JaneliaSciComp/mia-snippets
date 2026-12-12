@@ -3,7 +3,8 @@ level, so a viewer shows where a sparse pyramid's chunks come from and why the r
 
 Written beside the volume as `v<i>-crops/` (`info`, one spatial cell holding every box, `by_id/<id>`), in the
 volume's OME coordinate space in nm. Neuroglancer puts the centre of voxel i at i·v, so raw pixels [s, s+P) are the
-box [(s−½)v, (s+P−½)v], and a plane is one voxel thick in z. Properties: `level` (the pyramid factor), `split` and
+box [(s−½)v, (s+P−½)v]; a plane crop is one voxel thick in z, a deep one spans the raw planes its level covers.
+Properties: `level` (the pyramid factor), `split` and
 a `color` by level. Format: https://github.com/google/neuroglancer/blob/master/src/datasource/precomputed/annotations.md
 """
 import json
@@ -19,14 +20,15 @@ GREY = (180, 180, 180)
 def write_crop_boxes(out: Path, samples: dict[str, list[dict]], voxel_size_nm: dict[str, float]) -> int:
     """Write the layer at `out` from the stage plan's `samples` per split; returns the number of boxes."""
     drawn = [(split, sample) for split in SPLITS for sample in samples.get(split, [])]
-    axes = "zyx" if any("z" in sample["plane"] for _, sample in drawn) else "yx"
+    axes = "zyx" if any("z" in sample["plane"] or "z" in sample.get("size", {}) for _, sample in drawn) else "yx"
     boxes = []   # (id, point_a, point_b, level, split)
     for split, sample in drawn:
         patch = sample["patch"]
         for factor in sample["levels"]:
-            start = dict(zip("yx", sample["starts"][str(factor)]))
-            lo = {"z": sample["plane"].get("z", 0) - 0.5} | {a: start[a] * factor - 0.5 for a in "yx"}
-            hi = {"z": lo["z"] + 1} | {a: (start[a] + patch) * factor - 0.5 for a in "yx"}
+            deep = sample.get("size", {})
+            start = dict(zip(["z"] * ("z" in deep) + ["y", "x"], sample["starts"][str(factor)]))
+            lo = {"z": sample["plane"].get("z", 0) - 0.5} | {a: start[a] * factor - 0.5 for a in start}
+            hi = {"z": lo["z"] + 1} | {a: (start[a] + (deep["z"] if a == "z" else patch)) * factor - 0.5 for a in start}
             boxes.append((len(boxes) + 1, [lo[a] * voxel_size_nm[a] for a in axes],
                           [hi[a] * voxel_size_nm[a] for a in axes], factor, SPLITS.index(split)))
     if not boxes:

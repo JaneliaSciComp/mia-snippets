@@ -300,7 +300,7 @@ def test_legacy_dense_pyramid_is_exempt_from_presence_check(tmp_path):
         "axes": [{"name": ax, "type": "space", "unit": "nanometer"} for ax in "zyx"],
         "datasets": [{"path": "s0", "coordinateTransformations": [{"type": "scale", "scale": [1.0, 10.0, 10.0]}]}]}]}
     p = open_pyramid(tmp_path / "d")
-    region = p.locate(0, (2000.0, 2000.0), 64, {"z": 0})   # an all-zero, never-written chunk
+    region = p.locate(0, {"centre_nm": (2000.0, 2000.0), "patch": 64, "plane": {"z": 0}})   # an all-zero, never-written chunk
     assert p.read(0, region).sum() == 0
 
 
@@ -317,7 +317,7 @@ def test_scale_only_0_5_pyramid_keeps_the_pre_0_6_read_path(tmp_path):
     p = open_pyramid(tmp_path / "d")
     assert not p.sparse and [lv.factor for lv in p.levels] == [1, 2, 4]
     assert all(lv.origin == {"z": 0, "y": 0, "x": 0} for lv in p.levels)
-    region = p.locate(2, (1000.0, 1500.0), 32, {"z": 3})
+    region = p.locate(2, {"centre_nm": (1000.0, 1500.0), "patch": 32, "plane": {"z": 3}})
     old = [patch_start(c, 40.0, 0.0, 32, 64) for c in (1000.0, 1500.0)]   # tensorize._start before the 0.6 work
     assert old == [9, 22] and (region["y"].start, region["x"].start) == tuple(old)
     assert region["z"] == 1                                              # level-0 z 3 // z factor 2, as _plane_index
@@ -339,7 +339,7 @@ def test_sparse_locate_checks_only_the_touched_chunks(staged_sparse, monkeypatch
     monkeypatch.setattr(zarr.storage.LocalStore, "list_dir", refuse)
     p = open_pyramid(staged_sparse / "raw")
     monkeypatch.setattr(zarr.storage.LocalStore, "exists", counting_exists)
-    p.locate(0, PLANNED_CENTRES[0], 64, {"z": 1})
+    p.locate(0, {"centre_nm": PLANNED_CENTRES[0], "patch": 64, "plane": {"z": 1}})
     assert 1 <= len(calls) <= 4 and all(key.startswith("s0/c/0/") for key in calls)
     assert all((staged_sparse / "raw" / key).is_file() for key in calls)   # the store key is the chunk on disk
 
@@ -355,14 +355,14 @@ def test_sparse_pyramid_reads_its_plan_and_origins(staged_sparse):
 def test_sparse_locate_raises_not_staged_with_keys(staged_sparse):
     p = open_pyramid(staged_sparse / "raw")
     with pytest.raises(NotStaged) as e:
-        p.locate(0, (5950.0, 6950.0), 64, {"z": 1})        # the far corner, never planned
+        p.locate(0, {"centre_nm": (5950.0, 6950.0), "patch": 64, "plane": {"z": 1}})        # the far corner, never planned
     assert e.value.keys and all(k.startswith("c/") for k in e.value.keys)
 
 
 def test_sparse_locate_refuses_an_absent_chunk_inside_the_box(staged_sparse):
     p = open_pyramid(staged_sparse / "raw")
     with pytest.raises(NotStaged) as e:
-        p.locate(0, (3000.0, 6500.0), 64, {"z": 1})        # inside the level-0 box, between the two planned samples
+        p.locate(0, {"centre_nm": (3000.0, 6500.0), "patch": 64, "plane": {"z": 1}})        # inside the level-0 box, between the two planned samples
     assert e.value.keys == ["c/0/3/4", "c/0/3/5", "c/0/4/4", "c/0/4/5"]
 
 
@@ -372,7 +372,7 @@ def test_inverse_mapping_round_trips_over_edges(staged_sparse):
     for level in range(3):
         for centre in PLANNED_CENTRES + [(0.0, 0.0), (1e9, 1e9)]:
             try:
-                region = p.locate(level, centre, 64, {"z": 1})
+                region = p.locate(level, {"centre_nm": centre, "patch": 64, "plane": {"z": 1}})
             except NotStaged:
                 continue
             located += 1

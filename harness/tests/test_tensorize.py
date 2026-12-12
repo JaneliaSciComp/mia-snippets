@@ -65,7 +65,7 @@ def test_stack_from_a_sparse_pyramid_matches_the_source(staged_sparse, source):
     s = read_stack(staged_sparse, D)
     p = open_pyramid(staged_sparse / "raw")
     for i, lv in enumerate(s.levels):
-        region = p.locate(i, tuple(D["centre_nm"]), D["patch"], D["plane"])
+        region = p.locate(i, D)
         box = p.raw_index_box(i, region)
         fresh = source[1, box["y"][0]:box["y"][1], box["x"][0]:box["x"][1]]
         np.testing.assert_array_equal(lv.img[0], block_mean(fresh, lv.factor))
@@ -74,7 +74,7 @@ def test_stack_from_a_sparse_pyramid_matches_the_source(staged_sparse, source):
 
 def test_an_absent_label_chunk_under_a_planned_sample_is_not_staged(staged_sparse):
     p = open_pyramid(staged_sparse / "labels" / "gt")
-    region = p.locate(0, tuple(D["centre_nm"]), D["patch"], D["plane"])
+    region = p.locate(0, D)
     key = f"c/{region['z']}/{region['y'].start // 64}/{region['x'].start // 64}"
     (staged_sparse / "labels" / "gt" / "s0" / key).unlink()
     with pytest.raises(NotStaged) as e:
