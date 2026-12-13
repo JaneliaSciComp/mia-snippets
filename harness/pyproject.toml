@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mia-harness"
-version = "0.1.0"  # a release on PyPI is named after its tag (.github/workflows/publish.yml)
+version = "2026.12.13"  # the release on PyPI: the day it is uploaded
 description = "The MIA harness: reads staged OME-Zarr pyramids and turns planned crops into tensors"
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -27,5 +27,5 @@ where = ["src"]
 filterwarnings = ["error"]
 
 [tool.setuptools.package-data]
-# tensorizers and WITHDRAWN.yaml are the repository's, copied in beside the modules where a release is built
+# tensorizers and WITHDRAWN.yaml are the repository's: `pixi run pypi-build` copies them in beside the modules
 mia_harness = ["schemas/ngff-0.6/*", "STAGE_VERSION", "tensorizers/*/tensorizer.*", "tensorizers/*/README.md", "WITHDRAWN.yaml"]
