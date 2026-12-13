@@ -294,6 +294,9 @@ harness stage   <binding.yaml> --snippets <dir> --record <record.yaml> --plan pl
                                                                        # reason) and lists a raw that kept no
                                                                        # sample under `unstaged`, unwritten, with
                                                                        # its selection and its planes
+                                                                       # a rule with `size` ({"z": 32}) places
+                                                                       # crops that deep: levels then scale z as
+                                                                       # they scale y and x, never time
 harness check-stage DIR   # 0.6 schemas, sample coverage and zarr.json digests of a stage output, recorded in it;
                           # loads no snippet code
 harness list    <url>                                                  # the members of a zip or the names of an HTTP
@@ -367,6 +370,19 @@ def tensorize(stack: Stack, params: dict) -> Sample:
 `Stack.levels` are `LevelPatch(factor, img (C, P, P), labels {key: (P, P)}, scale_nm, translation_nm, start_px)`.
 The harness checks every output against `describe()` (shape, dtype, no undescribed keys) and fails the command on
 a mismatch. The first tensorizer is `muvit-2d`.
+
+A crop with a size along z has that axis in every array: `Stack.axes` is `zyx`, `img` is `(C, D, P, P)`, a label
+`(D, P, P)`, and `scale_nm`, `translation_nm` and `start_px` have one entry per axis. A tensorizer takes such a
+crop only when its `describe()` names the symbol `D`; the harness refuses the others before it reads anything.
+`muvit-nd` takes the axes of its buffer as the param `axes` and is `muvit-2d` on planes.
+
+**Splits and levels (the stage plan).** A volume is cut once, along the axis that holds the most whole footprints
+of a crop (the box its coarsest level reads; ties go to z, then y, then x), into one range per split: runs of whole
+footprints shared by the fractions, in an order shuffled by the volume's seed. A volume with fewer footprints than
+splits along every axis goes whole to one split. A crop's coarsest level is placed about its centre and every finer
+level inside the source voxels the coarsest reads, as near the centre as that allows, so no level of a crop reads
+outside its split's range; a draw with no such place is drawn again (`rejected.levels`). `plan.split_ranges` and
+`plan.level_start` are the two places that decide this, and a registry that checks a staged volume repeats them.
 
 A `Stack` comes from a sparse 0.6 artifact: the harness resolves each level's patch from the dataset transform
 (`Pyramid.locate`), and `LevelPatch.start_px` is the array index inside the staged box. A descriptor whose patch is

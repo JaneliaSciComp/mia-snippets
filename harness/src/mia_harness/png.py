@@ -57,14 +57,23 @@ LABEL_HUES = ((67, 199), (131, 197), (89, 193))
 def sample_pngs(sample: dict, out: Path) -> list[str]:
     """A tensorized sample as 8-bit pictures in `out`, one per level: `img-<i>.png` (one channel grey, three RGB,
     any other count its first channel; values clipped to [0, 1]) and `label-<key>-<i>.png` (each id a colour of
-    its own, 0 black). Returns the names written."""
+    its own, 0 black). Of a sample with more axes than y and x, the middle plane (and frame) of each level.
+    Returns the names written."""
+    def middle(level: np.ndarray, kept: int) -> np.ndarray:
+        """`level` with every axis between its first `kept` and its last two cut at the middle."""
+        while level.ndim > kept + 2:
+            level = level.take(level.shape[kept] // 2, axis=kept)
+        return level
+
     names = []
     for i, level in enumerate(np.nan_to_num(np.asarray(sample["img"], np.float64))):
+        level = middle(level, 1)
         shown = np.moveaxis(level, 0, -1) if level.shape[0] == 3 else level[0]
         names.append(f"img-{i}.png")
         write_png(Path(out) / names[-1], np.round(np.clip(shown, 0, 1) * 255).astype(np.uint8), 8)
     for key in sorted(k for k in sample if k.startswith("label/")):
         for i, level in enumerate(np.asarray(sample[key], np.int64)):
+            level = middle(level, 0)
             rgb = np.stack([(level * step) % span + 56 for step, span in LABEL_HUES], axis=-1).astype(np.uint8)
             rgb[level == 0] = 0
             names.append(f"label-{key.removeprefix('label/')}-{i}.png")

@@ -11,7 +11,7 @@ import zarr
 from zarr.core.sync import sync
 
 from .api import Array
-from .plan import StagePlan, patch_start, start_index
+from .plan import StagePlan, level_start, patch_start, start_index
 
 CANON = "czyx"
 UNIT_NM = {None: 1.0, "nanometer": 1.0, "nm": 1.0, "micrometer": 1e3, "um": 1e3, "µm": 1e3, "micron": 1e3,
@@ -65,6 +65,29 @@ def stride(plane: np.ndarray, f: int) -> np.ndarray:
     return plane[o:h:f, o:w:f]
 
 
+def block_sum(plane: np.ndarray, f: int) -> np.ndarray:
+    """f×f block sums of a 2-D plane as float64, remainder trimmed: one plane's part of a mean over several."""
+    h, w = plane.shape[0] // f * f, plane.shape[1] // f * f
+    return plane[:h, :w].reshape(h // f, f, w // f, f).sum(axis=(1, 3), dtype=np.float64)
+
+
+def mean_of(sums: np.ndarray, voxels: int, dtype: np.dtype) -> np.ndarray:
+    """The mean of `voxels` values per block from their summed `block_sum`s, rounded back to an integer dtype."""
+    mean = sums / voxels
+    return (np.rint(mean) if np.issubdtype(dtype, np.integer) else mean).astype(dtype)
+
+
+def down_planes(planes: list[np.ndarray], f: int, kind: Literal["raw", "label"]) -> np.ndarray:
+    """One plane of a level that scales z, from the `f` raw planes it covers: their f×f×f block mean for a raw (the
+    planes summed in order, as the writer sums them), the nearest sample for a label (plane and offset (f-1)//2)."""
+    if kind == "label":
+        return stride(planes[(f - 1) // 2], f)
+    total = block_sum(planes[0], f)
+    for plane in planes[1:]:
+        total = total + block_sum(plane, f)
+    return mean_of(total, f * f * len(planes), planes[0].dtype)
+
+
 def _canonical(axes: str) -> str:
     return "".join(a for a in CANON if a in axes)
 
@@ -98,7 +121,8 @@ def write_pyramid(array: Array, out: Path, *, plan: StagePlan, voxel_size_nm: di
                   downsampling_metadata: dict) -> PyramidInfo:
     """Write the chunks `plan` names, and no others, of `array` as a sparse OME-Zarr 0.6 multiscale group at `out`.
 
-    Each level holds its plan's box (origin in raw index space), levels scale y and x only. Raw levels are block
+    Each level holds its plan's box (origin in raw index space). Levels scale y and x, and z when the plan says so
+    (`plan.scaled`, a deep rule's): a plane of such a level is built from `factor` raw planes. Raw levels are block
     means, label levels nearest samples. Chunks are one plane of patch×patch, written even when all zero, so a
     missing chunk always means "not planned". The half-pixel translation per level follows the lead's crops.
     """
@@ -119,36 +143,52 @@ def write_pyramid(array: Array, out: Path, *, plan: StagePlan, voxel_size_nm: di
     down = block_mean if kind == "raw" else stride
     group = zarr.open_group(Path(out), mode="w", zarr_format=3)
     infos, arrays = [], []
-    # the chunks of every level, grouped by the raw (c, z) plane they are cut from
-    todo: dict[tuple[int, ...], list[tuple[int, tuple[int, ...], int, int]]] = defaultdict(list)
+    # ponytail: a deep crop touches a chunk per plane, up to 4 × depth files per level and channel; chunks several
+    # planes deep, set by a key of the rule, if a deep buffer cannot feed a trainer
+    # the chunks of every level, grouped by the raw (c, z) plane they are cut from; `part` counts the raw planes of
+    # one stored plane, more than one where the level scales z
+    todo: dict[tuple[int, ...], list[tuple[int, tuple[int, ...], int, int, int]]] = defaultdict(list)
     for i, level in enumerate(plan.levels):
         factor = level.factor
         shape = tuple(channels if a == "c" else n for a, n in zip(axes, level.shape))
         chunks = tuple(1 if a in "cz" else patch for a in axes)
         arrays.append(group.create_array(name=f"s{i}", shape=shape, chunks=chunks, dtype=dtype,
                                          config={"write_empty_chunks": True}))
-        scale = {a: voxel_size_nm[a] * (factor if a in "yx" else 1) for a in axes if a != "c"}
-        translation = {a: (level.origin[a] + ((factor - 1) / 2 if a in "yx" else 0)) * voxel_size_nm[a]
+        scale = {a: voxel_size_nm[a] * (factor if a in plan.scaled else 1) for a in axes if a != "c"}
+        translation = {a: (level.origin[a] + ((factor - 1) / 2 if a in plan.scaled else 0)) * voxel_size_nm[a]
                        for a in axes if a != "c"}
+        thick = factor if "z" in plan.scaled else 1   # raw planes per stored plane
         infos.append(LevelInfo(f"s{i}", factor, shape, scale, translation, dict(level.origin)))
         for chunk in level.chunks:
             at = dict(zip(axes, chunk))
-            for channel in range(channels):
+            for channel, part in itertools.product(range(channels), range(thick)):
                 stored = tuple(channel if a == "c" else at["z"] for a in outer)
-                raw = tuple(channel if a == "c" else at["z"] + level.origin["z"] for a in outer)
-                todo[raw].append((i, stored, at["y"], at["x"]))
+                raw = tuple(channel if a == "c" else level.origin["z"] + at["z"] * thick + part for a in outer)
+                todo[raw].append((i, stored, at["y"], at["x"], part))
+    sums: dict[tuple, np.ndarray] = {}   # block sums of the stored planes whose raw planes are not all read yet
     for raw in sorted(todo):
         region = dict(zip(outer, raw))
         plane = _read_yx(array, region, slice(None), slice(None)) if reads_whole_planes(array) else None
-        for i, stored, cy, cx in sorted(todo[raw]):
+        for i, stored, cy, cx, part in sorted(todo[raw]):
             level, factor = plan.levels[i], plan.levels[i].factor
+            thick = factor if "z" in plan.scaled else 1
             ny, nx = level.shape[-2:]
             y0, x0 = cy * patch, cx * patch
             y1, x1 = min(y0 + patch, ny), min(x0 + patch, nx)
             rows = slice(level.origin["y"] + y0 * factor, level.origin["y"] + y1 * factor)
             cols = slice(level.origin["x"] + x0 * factor, level.origin["x"] + x1 * factor)
             block = plane[rows, cols] if plane is not None else _read_yx(array, region, rows, cols)
-            arrays[i][stored + (slice(y0, y1), slice(x0, x1))] = down(block, factor).astype(dtype, copy=False)
+            where = stored + (slice(y0, y1), slice(x0, x1))
+            if thick == 1:
+                arrays[i][where] = down(block, factor).astype(dtype, copy=False)
+            elif kind == "label":
+                if part == (thick - 1) // 2:
+                    arrays[i][where] = stride(block, factor).astype(dtype, copy=False)
+            else:   # the raw planes of a stored plane come in order: sum them, write the mean with the last
+                key = (i, stored, cy, cx)
+                sums[key] = block_sum(block, factor) if part == 0 else sums[key] + block_sum(block, factor)
+                if part == thick - 1:
+                    arrays[i][where] = mean_of(sums.pop(key), factor * factor * thick, block.dtype).astype(dtype, copy=False)
     datasets = [{"path": info.path, "coordinateTransformations": [{
         "type": "sequence", "input": {"path": info.path}, "output": {"name": coordinate_system},
         "transformations": [{"type": "scale", "scale": [1.0 if a == "c" else info.scale_nm[a] for a in axes]},
@@ -236,8 +276,10 @@ class Pyramid:
             factor = int(round(scale_nm["x"] / self.voxel_nm["x"]))
             # only a sparse artifact's translation carries a box origin; a dense or foreign one (ome-zarr-py writes
             # scale only) addresses its whole array from 0
-            origin = ({a: int(round(shift_nm[a] / self.voxel_nm[a] - ((factor - 1) / 2 if a in "yx" else 0)))
-                       for a in scale_nm} if self.sparse else {a: 0 for a in scale_nm})
+            # a level's step along an axis: raw voxels per voxel, the factor where the level scales the axis
+            steps = {a: int(round(scale_nm[a] / self.voxel_nm[a])) for a in scale_nm}
+            origin = ({a: int(round(shift_nm[a] / self.voxel_nm[a] - (steps[a] - 1) / 2)) for a in scale_nm}
+                      if self.sparse else {a: 0 for a in scale_nm})
             self.levels.append(LevelInfo(ds["path"], factor, tuple(arr.shape[i] for i in self._perm), scale_nm,
                                          shift_nm, origin))
         self.dtype = self._arrays[0].dtype
@@ -249,31 +291,49 @@ class Pyramid:
         order = [kept.index(a) for a in self.axes if a in kept]
         return data.transpose(order) if order != list(range(len(order))) else data
 
-    def locate(self, level: int, centre_nm: tuple[float, float], patch: int, plane: dict) -> dict:
-        """The array region {"z": int, "y": slice, "x": slice} of the patch centred on centre_nm at `level`.
+    def step(self, level: int, axis: str) -> int:
+        """Raw voxels per voxel of `level` along `axis`: its factor where the level scales the axis, else 1."""
+        return int(round(self.levels[level].scale_nm[axis] / self.voxel_nm[axis]))
 
-        Sparse: the start in the raw level grid (round then clamp, as the plan does) less the box origin, and
-        NotStaged when the region leaves the box or touches a chunk not on disk (only those chunks are checked).
-        Dense or foreign: the pre-0.6 rule, the level's own transform inverted and clamped to the array, z the
-        level-0 plane divided by the level's z factor; never NotStaged for a missing chunk (all-zero ones may be
-        legitimately absent)."""
+    def locate(self, level: int, sample: dict) -> dict:
+        """The array region of a sample descriptor at `level`: a slice along y and x and along each axis the sample
+        has a `size` along, an index along an axis its `plane` names ({"z": int, "y": slice, "x": slice} for a
+        plane crop).
+
+        Sparse: along an axis the sample is placed on, the start the plan gave it less the box origin: the
+        coarsest level's by `start_index` about the centre, a finer one's by `level_start` inside the raw voxels
+        the coarsest covers. NotStaged when the region leaves the box or touches a chunk not on disk (only those
+        chunks are checked). Dense or foreign: the pre-0.6 rule, the level's
+        own transform inverted and clamped to the array, z the level-0 plane divided by the level's z factor; never
+        NotStaged for a missing chunk (all-zero ones may be legitimately absent)."""
         info = self.levels[level]
         size = dict(zip(self.axes, info.shape))
+        patch, plane, deep = int(sample["patch"]), sample.get("plane") or {}, sample.get("size") or {}
+        placed = [a for a in self.axes if a in "yx" or a in deep]
+        centres = dict(zip(placed, sample["centre_nm"]))
         region: dict = {}
-        if "z" in self.axes and self.sparse:
+        for axis in placed if self.sparse else "yx":
+            voxels = patch if axis in "yx" else int(deep[axis])
+            if self.sparse:
+                coarsest = max(self.step(i, axis) for i in range(len(self.levels)))
+                first = coarsest * start_index(centres[axis], self.voxel_nm[axis], coarsest, voxels,
+                                               self.raw_shape[axis])
+                start = level_start(first, voxels * coarsest, self.step(level, axis), voxels, self.raw_shape[axis],
+                                    centres[axis] / self.voxel_nm[axis])
+                if start is None:
+                    raise NotStaged([], f"{info.path}: the sample has no start along {axis} at this level")
+                start -= info.origin[axis] // self.step(level, axis)
+            else:
+                start = patch_start(centres[axis], info.scale_nm[axis], info.translation_nm[axis], voxels, size[axis])
+            region[axis] = slice(start, start + voxels)
+        if "z" in self.axes and "z" not in region and self.sparse:
             region["z"] = int(plane.get("z", 0)) - info.origin["z"]
-        elif "z" in self.axes:
+        elif "z" in self.axes and "z" not in region:
             z_factor = info.scale_nm["z"] / self.levels[0].scale_nm["z"]
             region["z"] = min(int(plane.get("z", 0) // z_factor), size["z"] - 1)
-        for axis, centre in zip("yx", centre_nm):
-            start = (start_index(centre, self.voxel_nm[axis], info.factor, patch, self.raw_shape[axis])
-                     - info.origin[axis] // info.factor if self.sparse else
-                     patch_start(centre, info.scale_nm[axis], info.translation_nm[axis], patch, size[axis]))
-            region[axis] = slice(start, start + patch)
-        spans = {"c": (0, size.get("c", 1)), "y": (region["y"].start, region["y"].stop),
-                 "x": (region["x"].start, region["x"].stop)}
-        if "z" in region:
-            spans["z"] = (region["z"], region["z"] + 1)
+        spans = {"c": (0, size.get("c", 1))}
+        for axis, index in region.items():
+            spans[axis] = (index.start, index.stop) if isinstance(index, slice) else (index, index + 1)
         arr = self._arrays[level]
         chunk = dict(zip(self.storage_axes, arr.chunks))
         keys = [arr.metadata.chunk_key_encoding.encode_chunk_key(coords) for coords in itertools.product(
@@ -281,20 +341,22 @@ class Pyramid:
         outside = [f"{a}={lo}" for a, (lo, hi) in spans.items() if a != "c" and not 0 <= lo <= size[a] - (hi - lo)]
         if outside:
             raise NotStaged(keys, f"{info.path}: region {', '.join(outside)} is outside the staged box {info.shape}")
-        # ponytail: one exists() per touched chunk, at most 4 x C; batch them with asyncio.gather if NFS latency shows
+        # ponytail: one exists() per touched chunk, 4 x C for a plane crop and that per plane for a deep one; batch
+        # them with asyncio.gather if NFS latency shows
         absent = [key for key in keys if not sync(arr.store.exists(f"{arr.path}/{key}"))] if self.sparse else []
         if absent:
             raise NotStaged(absent, f"{info.path}: chunks {absent} were not staged")
         return region
 
-
     def raw_index_box(self, level: int, region: dict) -> dict[str, tuple[int, int]]:
-        """The region as half-open boxes in raw index space: y/x scaled by the level factor, z one plane."""
+        """The region as half-open boxes in raw index space: each axis scaled by the level's step along it, an
+        index one voxel."""
         info = self.levels[level]
-        box = {a: (info.origin[a] + region[a].start * info.factor, info.origin[a] + region[a].stop * info.factor)
-               for a in "yx"}
-        if "z" in region:
-            box["z"] = (info.origin["z"] + region["z"], info.origin["z"] + region["z"] + 1)
+        box = {}
+        for axis, index in region.items():
+            step = self.step(level, axis)
+            low, high = (index.start, index.stop) if isinstance(index, slice) else (index, index + 1)
+            box[axis] = (info.origin[axis] + low * step, info.origin[axis] + high * step)
         return box
 
 
