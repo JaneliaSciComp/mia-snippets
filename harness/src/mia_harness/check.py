@@ -41,11 +41,12 @@ def _coverage(rel: str, group: Path, mia: dict) -> tuple[int, int, list[dict]]:
         for level, info in enumerate(pyramid.levels):
             miss = {"group": rel, "sample": sample_index, "level": level}
             try:
-                region = pyramid.locate(level, tuple(sample["centre_nm"]), sample["patch"], sample["plane"])
+                region = pyramid.locate(level, sample)
             except NotStaged as e:
                 missing.append(miss | {"reason": "not staged", "keys": e.keys})
                 continue
-            located = [region[a].start + info.origin[a] // info.factor for a in "yx"]
+            located = [region[a].start + info.origin[a] // pyramid.step(level, a)
+                       for a in pyramid.axes if isinstance(region.get(a), slice)]
             planned = sample["starts"].get(str(info.factor))
             if located != planned:
                 missing.append(miss | {"reason": "starts", "keys": [], "located": located, "planned": planned})

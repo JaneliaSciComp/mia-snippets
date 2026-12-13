@@ -79,7 +79,8 @@ Comments and labels never authorise a merge; only the two required statuses and 
 multi-resolution patches to the arrays a model consumes (SPEC §8). The harness stages a dataset into a sparse OME-Zarr 0.6
 pyramid through its reader snippet (`harness stage`), reads a crop descriptor's patches back (`harness tensorize`)
 and runs the tensorizer, checking its output against its own `describe()`. The same PR rules apply: one new
-directory, immutable once merged, no I/O, static import check. `muvit-2d` is the first.
+directory, immutable once merged, no I/O, static import check. `muvit-2d` takes plane crops; `muvit-nd` takes the
+axes of its buffer (y, x, or z, y, x) and is `muvit-2d` on planes.
 
 ## Harness
 
