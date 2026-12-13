@@ -1,4 +1,4 @@
-# tiff-tiled-page-http
+# tiff-tiled-page-http-i139
 
 Reads page 0, the full-resolution image, of one **tiled** TIFF with `tifffile`, tile by tile, from a plain URL
 or a zip member (`<zip url>::<member>`). It is meant for whole-slide images: one JPEG-compressed page of

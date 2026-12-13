@@ -110,7 +110,7 @@ def _pixel_size(page: tifffile.TiffPage, url: str) -> dict[str, float]:
 def open_array(src: Source, io: IO) -> Array:
     urls = [u for url in src.urls for u in io.expand(url)]
     if len(urls) != 1:
-        raise ValueError(f"tiff-tiled-page-http reads one file per array, got {len(urls)} (after glob expansion); "
+        raise ValueError(f"tiff-tiled-page-http-i139 reads one file per array, got {len(urls)} (after glob expansion); "
                          "bind each file as its own array")
     from_resolution = src.params.get("pixel_size_from_resolution", False)
     if not isinstance(from_resolution, bool):

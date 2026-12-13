@@ -1,4 +1,4 @@
-name: tiff-tiled-page-http
+name: tiff-tiled-page-http-i139
 spec_version: 1
 summary: Page 0 (full resolution) of one tiled TIFF, such as a JPEG-compressed whole-slide pyramid, from a plain URL or a zip member; a region costs only the tiles it touches, fetched by range and decoded one by one. The reduced-resolution pages are ignored. One file per array.
 formats: [tiff]
