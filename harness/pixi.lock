@@ -2145,4 +2145,16 @@ packages:
   timestamp: 1791523946731
 - pypi: ./
   name: mia-harness
+  requires_dist:
+  - numpy
+  - zarr>=3
+  - pyyaml
+  - pydantic>=2
+  - tifffile ; extra == 'stage'
+  - imagecodecs ; extra == 'stage'
+  - mrcfile ; extra == 'stage'
+  - h5py ; extra == 'stage'
+  - pypng ; extra == 'stage'
+  - httpx ; extra == 'stage'
+  - jsonschema ; extra == 'stage'
   requires_python: '>=3.12'
