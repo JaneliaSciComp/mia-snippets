@@ -144,7 +144,7 @@ def _voxel_size(page: tifffile.TiffPage) -> dict[str, float] | None:
 def _slide_url(src: Source, io: IO) -> str:
     """The one file the binding names: its url, or match number `index` of its glob."""
     if len(src.urls) != 1:
-        raise ValueError(f"wsi-tiff-tiles reads one slide per array, got {len(src.urls)} urls; bind each slide "
+        raise ValueError(f"wsi-tiff-tiles-i200 reads one slide per array, got {len(src.urls)} urls; bind each slide "
                          "as its own raw")
     index = src.params.get("index")
     if index is not None and (isinstance(index, bool) or not isinstance(index, int)):

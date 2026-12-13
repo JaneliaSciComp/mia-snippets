@@ -1,4 +1,4 @@
-# wsi-tiff-tiles
+# wsi-tiff-tiles-i200
 
 Reads the full-resolution level of one whole-slide image that is a **tiled TIFF** at a plain HTTP(S) URL:
 Aperio SVS (classic or BigTIFF, as Grundium and Leica scanners write it) and Hamamatsu NDPI. A colour slide is
