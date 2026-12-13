@@ -8,7 +8,9 @@ cannot open: `io.list` and `io.expand` read `<archive>::<glob>` as a zip, and a 
 - **URL and `members`.** `urls` is one plain url, the 7z archive. `params.members` (required) is a glob over
   the archive's member names (`fnmatch` syntax, case-sensitive: `*`, `?`, `[...]`; `*` also crosses `/`); a name
   without glob characters selects that one member. The matching files are sorted by name and become the z
-  planes. `<url>::<member>` is refused: the harness would treat it as a zip member (`harness stage` prefetches
+  planes. To choose it, run `harness smoke` with a glob that matches nothing (`members: "?"`): the error lists
+  what the archive holds, one glob per directory and suffix with its file count, e.g.
+  `'dataset/JPEGImages/*.jpg' (686)`. `<url>::<member>` is refused: the harness would treat it as a zip member (`harness stage` prefetches
   every binding url through `io.expand`). Two arrays bound with globs over sibling directories
   (`JPEGImages/*.jpg` and `SegmentationClass/*.png`) pair plane for plane when the two directories hold the
   same base names. The snippet cannot check that across arrays, so the binding's `reasons` must say why the

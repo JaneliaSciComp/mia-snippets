@@ -472,17 +472,31 @@ class _Tiles:
         return data
 
 
+def _offers(names: list[str], most: int = 30) -> str:
+    """What the archive holds, as one glob per directory and suffix with its file count, for a param error."""
+    groups: dict[str, int] = {}
+    for n in names:
+        head, _, tail = n.rpartition("/")
+        dot = tail.rfind(".")
+        key = (head + "/" if head else "") + ("*" + tail[dot:] if dot > 0 else "*")
+        groups[key] = groups.get(key, 0) + 1
+    shown = [f"{k!r} ({c})" for k, c in sorted(groups.items())[:most]]
+    more = f", and {len(groups) - most} more groups" if len(groups) > most else ""
+    return f"{len(names)} members with data: " + ", ".join(shown) + more
+
+
 def open_array(src: Source, io: IO) -> Array:
-    pattern = src.params.get("members")
-    if not isinstance(pattern, str) or not pattern:
-        raise ValueError("params.members is required: a glob over the archive's member names, "
-                         "e.g. 'dataset/JPEGImages/*.jpg'")
     if len(src.urls) != 1 or "::" in src.urls[0].split("://", 1)[-1]:
         raise ValueError("urls must be one plain 7z archive url; its members are named by params.members, "
                          "not by '<url>::<member>' (which the harness reads as a zip member)")
     url = src.urls[0]
     archive = _SevenZip(io.fetch(url), url)     # a solid archive has no smaller unit than the whole file
+    pattern = src.params.get("members")
+    if not isinstance(pattern, str) or not pattern:
+        raise ValueError("params.members is required: a glob over the archive's member names. "
+                         f"{url} holds {_offers(list(archive.members))}")
     names = sorted(n for n in archive.members if fnmatchcase(n, pattern))
     if not names:
-        raise ValueError(f"no member of {url} matches {pattern!r} ({len(archive.members)} members with data)")
+        raise ValueError(f"no member of {url} matches params.members {pattern!r}; "
+                         f"it holds {_offers(list(archive.members))}")
     return _Tiles(archive, url, names)
