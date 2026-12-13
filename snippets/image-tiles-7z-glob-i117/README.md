@@ -1,4 +1,4 @@
-# image-tiles-7z-glob
+# image-tiles-7z-glob-i117
 
 Reads a set of one-image files, JPEG or PNG, out of a **7z archive** and presents it as one array: one file per z
 plane, or no z axis for a single file. It is `image-tiles-glob` for the container that snippet and the harness

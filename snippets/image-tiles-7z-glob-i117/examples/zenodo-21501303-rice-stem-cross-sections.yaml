@@ -2,13 +2,13 @@ record: zenodo-21501303-rice-stem-cross-sections
 record_commit: 209795d252de12cb42b7ed23372e1026fda18337
 snippets_commit: 153d94301841aa0b23e0257ae0c626723d565a5f
 raw:
-  - snippet: image-tiles-7z-glob
+  - snippet: image-tiles-7z-glob-i117
     urls:
       - https://zenodo.org/records/21501303/files/dataset.7z
     params:
       members: "dataset/JPEGImages/*.jpg"
 labels:
-  - snippet: image-tiles-7z-glob
+  - snippet: image-tiles-7z-glob-i117
     urls:
       - https://zenodo.org/records/21501303/files/dataset.7z
     params:
@@ -17,7 +17,7 @@ labels:
     label_key: manual_gt-stem_cavity_vascular_bundle-semantic
     segmentation_type: semantic
 reasons:
-  - "image-tiles-7z-glob instead of the draft's image-tiles-glob: the record's only data file is dataset.7z, one solid LZMA2 folder of 1,372 files (264,779,427 decoded bytes), and image-tiles-glob and io.expand read '<archive>::<glob>' as a zip (BadZipFile). This snippet parses the 7z header and decodes the folder with the standard library's lzma; every member's CRC-32 was checked on a full pass"
+  - "image-tiles-7z-glob-i117 instead of the draft's image-tiles-glob: the record's only data file is dataset.7z, one solid LZMA2 folder of 1,372 files (264,779,427 decoded bytes), and image-tiles-glob and io.expand read '<archive>::<glob>' as a zip (BadZipFile). This snippet parses the 7z header and decodes the folder with the standard library's lzma; every member's CRC-32 was checked on a full pass"
   - "the url is the plain archive and the member glob is params.members, not the draft's '<7z>::<glob>' url: harness stage prefetches every binding url through io.expand, which would read a '::' url as a zip member; a plain url is fetched whole, which is also what the snippet needs (a solid archive has no smaller unit)"
   - "raw members 'dataset/JPEGImages/*.jpg': 686 baseline JPEGs, every one 2748 x 3584 with 3 samples, 8 bit (SOF header of all 686 read), so raw is zcyx (686, 3, 2748, 3584) uint8 with c = R, G, B as the record says (brightfield, 3 channels). z is the file index sorted by name, a stack of independent 2D sections (record dimensionality 2D), not a volume"
   - "label members 'dataset/SegmentationClass/*.png': 686 8-bit palette PNGs, 3584 x 2748, all with the same VOC palette (IHDR and PLTE of all 686 read); the snippet returns the stored palette indices, so the label is zyx (686, 2748, 3584) uint8 on the raw's yx grid. The two globs match the same 686 stems in the same sorted order (checked on the archive's file list), so z index k of the label is the mask of z index k of the raw"
