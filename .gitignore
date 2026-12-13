@@ -2,3 +2,8 @@
 __pycache__/
 *.egg-info/
 .pytest_cache/
+# copied in where a release is built (.github/workflows/publish.yml)
+harness/src/mia_harness/tensorizers/
+harness/src/mia_harness/WITHDRAWN.yaml
+harness/LICENSE
+dist/

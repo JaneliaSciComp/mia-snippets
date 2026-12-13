@@ -1,0 +1,23 @@
+name: publish
+# A GitHub release of this repository puts the harness on PyPI as mia-harness, under the release's tag.
+on:
+  release:
+    types: [published]
+jobs:
+  pypi:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write  # PyPI trusted publishing: the repository stores no token
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bundle the tensorizers and the license, and name the version after the tag
+        working-directory: harness
+        run: |
+          cp -r ../tensorizers ../WITHDRAWN.yaml src/mia_harness/
+          cp ../LICENSE .
+          sed -i "s/^version = .*/version = \"${GITHUB_REF_NAME#v}\"/" pyproject.toml
+      - run: pipx run build harness
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: harness/dist
