@@ -1,3 +1,4 @@
+import gzip
 import hashlib
 import io as stdio
 import json
@@ -147,6 +148,20 @@ def test_validators_describe_the_identity_body(server, make_io):
     assert v["size"] == len(body) and not v["etag"].endswith('-gzip"')
 
 
+def test_a_body_stored_gzip_coded_is_kept_as_stored(server, make_io):
+    """S3 and GCS send an object stored with Content-Encoding: gzip that way whatever the request accepts
+    (cloud-volume's precomputed chunks). Sizes and ranges count the stored bytes, so those are what a reader gets."""
+    stored = gzip.compress(b"compressible " * 200000, mtime=0)
+    server.files["/whole"] = server.files["/ranged"] = stored
+    server.stored_coding = "gzip"
+    io = make_io()
+    assert io.fetch(server.url("/whole")).read_bytes() == stored
+    with io.open(server.url("/ranged")) as ranged:   # a range that starts inside the gzip stream
+        ranged.seek(100)
+        assert ranged.read(1000) == stored[100:1100]
+    assert server.gets() == ["/whole", "/ranged"]
+
+
 def test_zip64(server, make_io, monkeypatch):
     a, b = os.urandom(3000), b"zip64 " * 5000
     with monkeypatch.context() as m:            # force ZIP64 extras, EOCD64 record and locator on a small zip
@@ -188,6 +203,21 @@ def test_redirect_to_a_disallowed_host_is_refused_before_the_request(server, mak
         io.fetch(server.url("/evil"))
     assert e.value.host == "evil.invalid"
     assert io.open(server.url("/ok")).read(10) == DATA[:10]   # allowed hops are followed
+
+
+def test_a_host_under_an_allowed_pattern_is_allowed_and_one_beside_it_is_not(make_io):
+    io = make_io(hosts=("www.example.org", "*.dl.example.org"))
+    assert io.allows("www.example.org") and io.allows("uc1.dl.example.org") and io.allows("a.b.dl.example.org")
+    assert not io.allows("dl.example.org") and not io.allows("evildl.example.org")
+    assert not io.allows("dl.example.org.evil.invalid") and not io.allows("")
+
+
+def test_a_redirect_beside_an_allowed_pattern_is_refused_before_the_request(server, make_io):
+    server.redirects["/r"] = "http://evildl.example.invalid/x"
+    io = make_io(hosts=("127.0.0.1", "*.dl.example.invalid"))
+    with pytest.raises(HostNotAllowed) as e:
+        io.fetch(server.url("/r"))
+    assert e.value.host == "evildl.example.invalid"
 
 
 def test_ftp_and_other_hosts_are_refused(make_io):

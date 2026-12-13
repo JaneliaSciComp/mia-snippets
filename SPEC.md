@@ -137,6 +137,11 @@ class Array(Protocol):                     # defined in harness/src/mia_harness/
     subdirectories keep their trailing `/`)
   - `io.expand(url)`: a glob url as the plain or member urls it matches, sorted; any other url as itself
 
+  `io` hands on a file's bytes as its server stores them. It asks for no content coding, and a body the server
+  sends coded all the same (`Content-Encoding: gzip` on an object stored that way, as cloud-volume writes
+  precomputed chunks to S3 and GCS) is not decoded: sizes and ranges count the stored bytes, and the snippet
+  that knows the format inflates them.
+
   `io` records each file's validators (ETag, Last-Modified, size) for provenance, and refuses a server that
   answers a range request with the whole body. In a writable dataset cache it also records them in
   `files.json` beside the entries; a job whose hosts do not include the URL's (a re-stage from the cache with no
@@ -148,7 +153,9 @@ class Array(Protocol):                     # defined in harness/src/mia_harness/
   can't be read by range, e.g. a deflated zip member: catch it and use `io.fetch`), `HostNotAllowed` and
   `BudgetExceeded`. Snippets import them from `mia_harness.api`, the only harness module a snippet may import.
 - **`io` follows redirects itself** and checks every hop's host against the hosts the job was granted
-  (`MIA_HARNESS_ALLOWED_HOSTS`, set by the worker) before requesting it. A hop outside that set raises
+  (`MIA_HARNESS_ALLOWED_HOSTS`, set by the worker) before requesting it. An entry `*.<domain>` grants every
+  host under the domain: a person approved it for a dataset whose host names a server per download. A hop
+  outside that set raises
   `HostNotAllowed`, with the host and the redirect chain so far, instead of failing later as a generic proxy or
   connection error. `ftp://` URLs raise the same error. The harness reports it as `host_not_allowed` in the
   command's JSON output, and the match agent's prompt says to report `blocked` with that host rather than
@@ -287,6 +294,9 @@ harness stage   <binding.yaml> --snippets <dir> --record <record.yaml> --plan pl
                                                                        # reason) and lists a raw that kept no
                                                                        # sample under `unstaged`, unwritten, with
                                                                        # its selection and its planes
+                                                                       # a rule with `size` ({"z": 32}) places
+                                                                       # crops that deep: levels then scale z as
+                                                                       # they scale y and x, never time
 harness check-stage DIR   # 0.6 schemas, sample coverage and zarr.json digests of a stage output, recorded in it;
                           # loads no snippet code
 harness list    <url>                                                  # the members of a zip or the names of an HTTP
@@ -360,6 +370,19 @@ def tensorize(stack: Stack, params: dict) -> Sample:
 `Stack.levels` are `LevelPatch(factor, img (C, P, P), labels {key: (P, P)}, scale_nm, translation_nm, start_px)`.
 The harness checks every output against `describe()` (shape, dtype, no undescribed keys) and fails the command on
 a mismatch. The first tensorizer is `muvit-2d`.
+
+A crop with a size along z has that axis in every array: `Stack.axes` is `zyx`, `img` is `(C, D, P, P)`, a label
+`(D, P, P)`, and `scale_nm`, `translation_nm` and `start_px` have one entry per axis. A tensorizer takes such a
+crop only when its `describe()` names the symbol `D`; the harness refuses the others before it reads anything.
+`muvit-nd` takes the axes of its buffer as the param `axes` and is `muvit-2d` on planes.
+
+**Splits and levels (the stage plan).** A volume is cut once, along the axis that holds the most whole footprints
+of a crop (the box its coarsest level reads; ties go to z, then y, then x), into one range per split: runs of whole
+footprints shared by the fractions, in an order shuffled by the volume's seed. A volume with fewer footprints than
+splits along every axis goes whole to one split. A crop's coarsest level is placed about its centre and every finer
+level inside the source voxels the coarsest reads, as near the centre as that allows, so no level of a crop reads
+outside its split's range; a draw with no such place is drawn again (`rejected.levels`). `plan.split_ranges` and
+`plan.level_start` are the two places that decide this, and a registry that checks a staged volume repeats them.
 
 A `Stack` comes from a sparse 0.6 artifact: the harness resolves each level's patch from the dataset transform
 (`Pyramid.locate`), and `LevelPatch.start_px` is the array index inside the staged box. A descriptor whose patch is
