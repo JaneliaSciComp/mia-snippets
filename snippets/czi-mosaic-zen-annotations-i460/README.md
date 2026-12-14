@@ -81,8 +81,8 @@ ranges), never its pixels, so compressed tiles do not matter here.
   `3n + 1` and the turning angle shows no period of 3, so they are points on the curve, not control points), which
   puts the difference below a pixel along the outline. A file whose Beziers have few, far-apart points would be
   filled as polygons with visibly straight sides.
-- The closing segment from the last point to the first is straight too, and in the tested files it is 13 to 33
-  pixels long for freehand outlines.
+- The closing segment from the last point to the first is straight too: 13 to 33 pixels long in the example's
+  outlines, and up to 237 pixels in a `MultiPolygon` of `CA4_10_Annotated.czi`.
 - Whether ZEN means a coordinate as a pixel corner or a pixel centre was not settled; the two readings differ by
   half a pixel along the outline.
 - The dataset's own conversion notebook (`Retrieve_masks.ipynb`, on GitHub) could not be read from the sandbox
