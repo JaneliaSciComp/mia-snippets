@@ -128,7 +128,11 @@ acquisition size.
 | 1992x1992 | cytation_v0 | 245 | 796x796 | 3 |
 
 Tested from zenodo.org by range requests: `harness smoke` opened the six arrays and read a patch of raw 0 and
-label 0 (6,562,755 bytes; the smoke summary is in the pull request). Then, from a copy of the three files, all
+label 0 (6,562,755 bytes; the smoke summary is in the pull request), and `harness crop` made 4 crops of 4 and
+6 of 6 with two seeds (11,805,635 and 9,708,483 bytes; 1 box rejected for overlap, none for content), which
+`harness verify` passed once the test record carried a licence (the issue's record block has none). zenodo.org
+answered most requests of these runs with 429 and a wait, which the harness waited out: a smoke took 2.5 to 4
+minutes for 11 answered requests. Then, from a copy of the three files, all
 2,359 planes of the raws and of the labels were read through the snippet and compared with a separate cut of
 each mask at the offset found from the 256 px images: every plane agrees, every label holds 0 and 1 only and
 none is empty (the spheroid is 10% to 41% of a plane). 30 label planes (9 of them passing the edge) and 9 raw
