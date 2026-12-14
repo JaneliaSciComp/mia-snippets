@@ -170,7 +170,8 @@ background with it.
 `harness smoke` on the binding is `ok` (it reads the first image and the first contour file, 2.35 MB when
 they are not cached; it warns
 that the label dtype `uint16` is not the record's `uint8`, which describes the stored RGB samples). `harness
-describe --binding --planes 300` reads all planes of the label array without an error.
+describe --binding --planes 300` reads all planes of the label array without an error; on the 100 planes its
+report lists (the central 1024x1024 of each) 2222 of the 2223 ids are one component and the other is two.
 
 The binding's `snippets_commit` is the commit before this snippet's own (a binding cannot name the commit that
 adds it); a binding written by the worker names a commit that contains the snippet.
