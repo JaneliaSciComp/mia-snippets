@@ -1114,20 +1114,25 @@ reasons:
   NEEDS A HUMAN DECISION, boxes as labels: the record''s encoding is boxes-table, which has no segmentation_type.
   The planes are filled rectangles, not outlines of the eggs, and a consumer must not take them for pixel-accurate
   masks'
-- 'tested on the host: harness smoke of all 66 arrays passes (it reads plane 0 of raw 0, test/data/0022.jpg, and
-  its two labels). Read through the snippet and equal to a separate decode of the same member: test/data/0033.jpg
-  (plane 2 of raw 0, 3x1080x1920; its one box, bbox [862, 457, 164, 198] of category 0, is rows 457..654 and columns
-  862..1025, value 1 in both labels), after it test/data/0002.jpg of another size (plane 0 of raw 1, 3x4032x3024;
-  box [1417, 1916, 80, 137] of category 7 is value 1 instance and 8 semantic), and the training image Ascaris lumbricoides_0001.jpg
-  (plane 0 of raw 9, 3x960x1280; box [468, 273, 228, 291] of category 0 is value 1 semantic, not background). Drawn
-  on the first two images, the boxes lie tightly around the egg. All 26,400 planes of the 44 label arrays equal
-  a separate rasterisation of the two COCO files (pixel centres inside each bbox, largest box first); 6 of them
-  are empty, the three images of the dropped boxes in both labels. A read of one plane fetched the JPEG''s own bytes
-  in the zip (443,509 B for 0033.jpg, 1,863,894 B for 0002.jpg)'
+- 'tested on the host: harness smoke of all 66 arrays passes with an empty cache, 4,170,342 bytes fetched: the two
+  zips'' directories, the two COCO files and the one JPEG it reads (plane 0 of raw 0, test/data/0022.jpg, with its
+  two labels). harness crop --n 4 made 4 crops of 4 (929,084 bytes with those in the cache: one JPEG of raw 10),
+  two of them placed on an annotation, and the overlay of the box lies along the egg''s edge; harness verify''s
+  only finding on them is ''crop.json has no licence'', which the issue''s record block does not carry. Read through
+  the snippet and equal to a separate decode of the same member: test/data/0033.jpg (plane 2 of raw 0, 3x1080x1920;
+  its one box, bbox [862, 457, 164, 198] of category 0, is rows 457..654 and columns 862..1025, value 1 in both
+  labels), after it test/data/0002.jpg of another size (plane 0 of raw 1, 3x4032x3024; box [1417, 1916, 80, 137]
+  of category 7 is value 1 instance and 8 semantic), and the training image Ascaris lumbricoides_0001.jpg (plane
+  0 of raw 9, 3x960x1280; box [468, 273, 228, 291] of category 0 is value 1 semantic, not background). Drawn on
+  the first two images, the boxes lie tightly around the egg. All 26,400 planes of the 44 label arrays equal a separate
+  rasterisation of the two COCO files (pixel centres inside each bbox, largest box first); 6 of them are empty,
+  the three images of the dropped boxes in both labels. A read of one plane fetched the JPEG''s own bytes in the
+  zip (443,509 B for 0033.jpg, 1,863,894 B for 0002.jpg)'
 - 'label dtype uint16: harness smoke warns that it is not the record''s ''unknown'' (the record describes the labels
   as box tables). The raws are uint8 as the record says'
 - 'voxel size: none; the snippet reports None (COCO and the JPEGs state no pixel size) and the record''s voxel_size_nm
   is null: several cameras and smartphones'
-- 'not bound: nothing; the two zips hold the 13,200 JPEGs, labels.json and IrfanView''s .ini files only'
+- 'not bound: nothing; the zips'' directories hold the 13,200 JPEGs, labels.json and one IrfanView .ini file (test/data/irfanview/)
+  only'
 - snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding
   written by the worker names a commit that contains the snippet
