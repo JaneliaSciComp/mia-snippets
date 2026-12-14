@@ -59,6 +59,16 @@ their own array (plain urls, or a glob if one fits), with their own labels.
   `io` for the rows the region covers and nothing else of the page. `plane` when a page must be decoded whole
   (compressed or tiled pages). `file` when the first file had to be staged with `io.fetch` (a deflated zip
   member). The last file opened stays open, so the channels of one field are read from one parsed header.
+- **ImageJ stacks are read from their first IFD**, as ImageJ reads its own files. ImageJ writes the planes of a
+  stack one after another behind the first IFD, whose description states their number (`images=3 channels=3`),
+  and puts the IFDs of planes 1.. after the last plane, at the end of the file; reading, it ignores them and
+  takes plane i at the first data offset + i x plane size. tifffile reads such a file the same way, but first
+  looks at the second IFD, which over HTTP is one more request and the file's last block (0.6 MB of these
+  files) for every file opened. The snippet makes tifffile's check from the first IFD alone, which holds the
+  second one's position: the description names more than one plane along exactly one of channels, slices or
+  frames, the first page is one uncompressed strip, and all planes lie before the next IFD and inside the file.
+  A file that fails any of these (one plane, a hyperstack, compressed pages, an IFD among the planes, no ImageJ
+  description) is read by its tifffile series, every page by its own IFD.
 
 ## Known limits
 
@@ -70,9 +80,13 @@ their own array (plain urls, or a glob if one fits), with their own labels.
 - The partner is found by name only, and for plain (non-glob) urls its existence is not checked before `read`.
 - Only the first file's header is read at open, so a file of another kind is found when it is read, not before.
   Reading every header would cost 1 MiB per file through `io`.
-- Over HTTP each file opened costs its first 1 MiB block (the header), and a crop the blocks its rows lie in:
-  for 256 rows of a 2560-wide uint16 page 2 or 3 blocks per channel. A 256x256 crop of the example with all
-  three channels and both masks fetched 12 to 16 MB; the image and mask file of one field are 44 MB.
+- Over HTTP each file opened costs one HEAD and its first 1 MiB block (the header), and a crop the blocks its
+  rows lie in: for 256 rows of a 2560-wide uint16 page 2 or 3 blocks per channel, 1 or 2 per mask. A 256x256
+  crop of the example with all three channels and both masks is 9 to 15 MiB in 8 or 9 requests; the image and
+  mask file of one field are 44 MB.
+- In an ImageJ stack the IFDs of pages 1.. are not read (see above), so a file whose later IFDs said something
+  else than the first (another size or dtype for one page) would be read as the first IFD describes it, as
+  ImageJ does.
 - A tiled page is decoded whole, not tile by tile.
 
 ## Example
@@ -85,14 +99,18 @@ The binding covers all 1,836 fields in 5 raw arrays (one per folder, and one for
 `R1566_20180201`, listed as plain urls and excluded by name from that folder's glob) and 10 label arrays (two
 per raw, `page: 0` and `page: 1` of the partners).
 
-Tested on it: `harness smoke` (ok, 20 MB); `harness crop --n 4` (4 crops, from three of the arrays) with
-`preview`, on whose overlays the cell mask follows cell bodies in phase contrast and the DNA mask the bright
-spots of the Hoechst channel; and, read through
-the snippet and compared with the same files fetched whole and decoded by tifffile, a 256x256 region of all
-three channels and both masks of an ordinary field (`R1566_20180201/Tb427.01.2670_4_C_1`), of two float32 fields
-with their partners (`Tb427.02.3340_4_C_1`, `Tb427.03.2580_4_C_23`), of `R7852_20180328/Tb427.01.2670_4_C_1`
-and `_C_10` (planes 0 and 1 of that array, each mask plane equal to the `_thr` file of its own stem) and of
-`R7856_20180612/Tb427.01.2670_4_C_5`.
+Tested on it: `harness smoke` (ok, 14.3 MB, 30 requests); `harness crop --n 8` with `preview`, on whose
+overlays the cell mask follows the cell bodies in phase contrast and the DNA mask the bright spots of the
+Hoechst channel; and, read through the snippet over HTTP and compared with the same files fetched whole and
+decoded by tifffile, two 256x256 regions of all three channels and both masks of an ordinary field
+(`R1566_20180201/Tb427.01.2670_4_C_1`), of a float32 field with its partner (`Tb427.02.3340_4_C_1`) and of
+`R7852_20180328/Tb427.01.2670_4_C_1` and `_C_10` (planes 0 and 1 of that array, each mask plane equal to the
+`_thr` file of its own stem, and the two differ). Read from local copies with every read logged, the image and
+mask file of one field equal their tifffile decode on whole planes, windows, steps and single rows, and no read
+goes past the last plane. The paths other files take were run on files written for the test: ImageJ stacks of
+both byte orders and three dtypes, an ImageJ description on pages that are not one run (read by its series),
+a hyperstack (refused), plain, multi-strip, deflated and tiled pages, and a file of another dtype or cut short
+among the files of an array (refused by name).
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the
 commit that adds it); a binding written by the worker names a commit that contains the snippet.

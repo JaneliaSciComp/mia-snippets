@@ -10,9 +10,14 @@ their own array.
 `open_array` lists the files and reads the first one's header. `read` opens the files it needs, checks each
 against the first (pages, yx shape, dtype, pixel size) and, where the pages are uncompressed strips, fetches
 only the rows the region covers.
+
+An ImageJ stack is read as ImageJ reads its own files: from the first IFD, which states the number of images,
+with the planes one after another from its data offset. The IFDs of the other pages lie at the end of the file
+and are not asked for, so a file costs its header and the rows read, not its last block as well.
 """
+import struct
 from fnmatch import fnmatchcase
-from typing import BinaryIO
+from typing import BinaryIO, NamedTuple
 
 import numpy as np
 import tifffile
@@ -30,17 +35,26 @@ PIXEL_TOLERANCE = 1e-3              # relative difference in pixel size that cou
 SHOWN = 8                           # how many names an error quotes
 
 
+class _Strips(NamedTuple):
+    """A plane stored as uncompressed strips of whole rows, which `_rows` reads by range."""
+    offsets: tuple[int, ...]        # where each strip begins in the file
+    per: int                        # rows per strip (the last may have fewer)
+
+
+_Plane = _Strips | tifffile.TiffPage | tifffile.TiffFrame      # by range, or a page to decode whole
+
+
 class _Stack:
+    dtype: np.dtype
+    voxel_size_nm: dict[str, float] | None
+
     def __init__(self, io: IO, urls: list[str], page: int | None):
         self._io, self._urls, self._page = io, urls, page
-        self._open: tuple[int, tifffile.TiffFile, list[tifffile.TiffPage]] | None = None   # the last file opened
+        self._open: tuple[int, tifffile.TiffFile, list[_Plane]] | None = None   # the last file opened
         self._staged = False
         self._first: tuple[str, int, tuple[int, int]] | None = None     # file 0: page axis, pages, (Y, X)
-        pages = self._pages(0)
-        tif = self._open[1]
+        planes = self._planes(0)        # sets dtype and voxel_size_nm, file 0's
         axis, n, yx = self._first
-        self.dtype = np.dtype(pages[0].dtype)
-        self.voxel_size_nm = _pixel_size(tif, pages[0])
         channels = page is None and n > 1
         self._plane_shape: tuple[int, ...] = ((n,) if channels else ()) + yx
         many = len(urls) > 1
@@ -48,7 +62,8 @@ class _Stack:
         self.shape: tuple[int, ...] = ((len(urls),) if many else ()) + self._plane_shape
         # uncompressed strips are read by range, only the rows of a region; anything else is decoded page by
         # page. A file staged with io.fetch (a deflated zip member) has been paid for whole
-        self.access = "file" if self._staged else "chunk" if all(_plain(tif, p) for p in pages) else "plane"
+        self.access = ("file" if self._staged else
+                       "chunk" if all(isinstance(p, _Strips) for p in planes) else "plane")
 
     def __del__(self) -> None:      # the harness never closes arrays; the open file's handle goes with the array
         if getattr(self, "_open", None) is not None:
@@ -69,23 +84,23 @@ class _Stack:
 
     def _file(self, k: int, region: dict[str, int | slice]) -> np.ndarray:
         """The region of file k, as (c, y, x) without the axes the region indexes by an integer."""
-        pages = self._pages(k)
+        planes = self._planes(k)
         tif = self._open[1]
         y, x = region.get("y", slice(None)), region.get("x", slice(None))
         if self._page is not None:
-            return self._window(tif, pages[self._page], y, x)
+            return self._window(tif, planes[self._page], y, x)
         if "c" not in self.axes:
-            return self._window(tif, pages[0], y, x)
+            return self._window(tif, planes[0], y, x)
         c = region.get("c", slice(None))
         if not isinstance(c, slice):
-            return self._window(tif, pages[range(len(pages))[c]], y, x)
-        parts = [self._window(tif, pages[i], y, x) for i in range(len(pages))[c]]
+            return self._window(tif, planes[range(len(planes))[c]], y, x)
+        parts = [self._window(tif, planes[i], y, x) for i in range(len(planes))[c]]
         if not parts:
             return np.empty((0,) + np.empty(self._plane_shape[1:], self.dtype)[y, x].shape, self.dtype)
         return np.stack(parts)
 
-    def _pages(self, k: int) -> list[tifffile.TiffPage]:
-        """The pages of file k, checked against file 0. The file stays open until another is asked for."""
+    def _planes(self, k: int) -> list[_Plane]:
+        """The planes of file k, checked against file 0. The file stays open until another is asked for."""
         if self._open is not None and self._open[0] == k:
             return self._open[2]
         if self._open is not None:
@@ -98,32 +113,45 @@ class _Stack:
         except NeedsFetch:      # a deflated zip member: stage the whole file
             tif, staged = tifffile.TiffFile(self._io.fetch(url)), True
         try:
-            pages = self._checked(tif, url)
+            planes = self._checked(tif, url)
         except BaseException:
             tif.close()
             raise
         self._staged = self._staged or staged
-        self._open = (k, tif, pages)
-        return pages
+        self._open = (k, tif, planes)
+        return planes
 
-    def _checked(self, tif: tifffile.TiffFile, url: str) -> list[tifffile.TiffPage]:
-        if len(tif.series) != 1:
-            raise ValueError(f"{url}: {len(tif.series)} series ("
-                             + ", ".join(f"{t.axes} {tuple(t.shape)}" for t in tif.series[:SHOWN])
-                             + f"); {NAME} reads files of one series, so that no image of a file is passed over")
-        s = tif.series[0]
-        axes, shape = s.axes, tuple(s.shape)
-        if len(axes) == 2 and axes == "YX":
-            axis, n, yx = "", 1, shape
-        elif len(axes) == 3 and axes[1:] == "YX":
-            axis, n, yx = axes[0], shape[0], shape[1:]
+    def _checked(self, tif: tifffile.TiffFile, url: str) -> list[_Plane]:
+        first = tif.pages.first
+        stack = _imagej_stack(tif)
+        if stack is not None:           # the first IFD says it all: no other is read
+            axis, n, start = stack
+            yx, dtype = (first.imagelength, first.imagewidth), np.dtype(first.dtype)
+            size = yx[0] * yx[1] * dtype.itemsize
+            planes: list[_Plane] = [_Strips((start + i * size,), yx[0]) for i in range(n)]
+            shape = (n,) + yx
         else:
-            raise ValueError(f"{url}: tifffile axes {axes!r} {shape}; {NAME} reads files whose first series is "
-                             "single-sample YX pages with at most one axis before them (YX, CYX, ZYX, ...)")
-        pages = list(s.pages)
-        if len(pages) != n or any(p is None or tuple(p.shape) != yx for p in pages):
-            raise ValueError(f"{url}: series[0] {axes} {shape} is not stored as one YX page per plane "
-                             f"({len(pages)} pages)")
+            if len(tif.series) != 1:
+                raise ValueError(f"{url}: {len(tif.series)} series ("
+                                 + ", ".join(f"{t.axes} {tuple(t.shape)}" for t in tif.series[:SHOWN])
+                                 + f"); {NAME} reads files of one series, so that no image of a file is passed over")
+            s = tif.series[0]
+            axes, shape = s.axes, tuple(s.shape)
+            if len(axes) == 2 and axes == "YX":
+                axis, n, yx = "", 1, shape
+            elif len(axes) == 3 and axes[1:] == "YX":
+                axis, n, yx = axes[0], shape[0], shape[1:]
+            else:
+                raise ValueError(f"{url}: tifffile axes {axes!r} {shape}; {NAME} reads files whose first series is "
+                                 "single-sample YX pages with at most one axis before them (YX, CYX, ZYX, ...)")
+            pages = list(s.pages)
+            if len(pages) != n or any(p is None or tuple(p.shape) != yx for p in pages):
+                raise ValueError(f"{url}: series[0] {axes} {shape} is not stored as one YX page per plane "
+                                 f"({len(pages)} pages)")
+            dtype = np.dtype(pages[0].dtype)
+            if any(np.dtype(p.dtype) != dtype for p in pages):
+                raise ValueError(f"{url}: the pages differ in dtype ({sorted({str(p.dtype) for p in pages})})")
+            planes = [_Strips(tuple(p.dataoffsets), _strip_rows(p)) if _plain(tif, p) else p for p in pages]
         offers = f"pages 0..{n - 1}" + (f" (the file's {axis!r} axis)" if axis else "")
         page = self._page
         if page is not None and not 0 <= page < n:
@@ -131,12 +159,9 @@ class _Stack:
         if page is None and n > 1 and axis not in CHANNEL_AXES:
             raise ValueError(f"{url}: the file names its {n} pages {axis!r} {shape}, not channels; set `page` to "
                              f"read one page of every file as a plane: {offers}")
-        dtype = np.dtype(pages[0].dtype)
-        if any(np.dtype(p.dtype) != dtype for p in pages):
-            raise ValueError(f"{url}: the pages differ in dtype ({sorted({str(p.dtype) for p in pages})})")
         if self._first is None:         # file 0: the others are compared with it
-            self._first = (axis, n, yx)
-            return pages
+            self._first, self.dtype, self.voxel_size_nm = (axis, n, yx), dtype, _pixel_size(tif, first)
+            return planes
         if (axis, n, yx) != self._first or dtype != self.dtype:
             first = self._first
             raise ValueError(
@@ -145,27 +170,27 @@ class _Stack:
                 "array agree in pages, yx shape and dtype: name this file in `exclude` (by the name the urls "
                 "give it, in this array and in every array paired with it) and bind the files of the other "
                 "kind as their own array")
-        size = _pixel_size(tif, pages[0])
+        size = _pixel_size(tif, first)
         if (size is None) != (self.voxel_size_nm is None) or (size is not None and any(
                 abs(size[a] - self.voxel_size_nm[a]) > PIXEL_TOLERANCE * self.voxel_size_nm[a] for a in "yx")):
             raise ValueError(f"{url}: pixel size {size} nm differs from the first file's {self.voxel_size_nm} "
                              f"({self._urls[0]}); the files of one array agree: `exclude` this file and bind "
                              "it in another array")
-        return pages
+        return planes
 
-    def _window(self, tif: tifffile.TiffFile, page: tifffile.TiffPage | tifffile.TiffFrame,
-                y: int | slice, x: int | slice) -> np.ndarray:
-        """page[y, x], fetching only the rows the window covers when the page is uncompressed strips."""
-        ny, nx = page.shape
+    def _window(self, tif: tifffile.TiffFile, plane: _Plane, y: int | slice, x: int | slice) -> np.ndarray:
+        """plane[y, x], fetching only the rows the window covers when the plane is uncompressed strips."""
+        ny, nx = self._first[2]
         rows = range(ny)[y] if isinstance(y, slice) else range(range(ny)[y], range(ny)[y] + 1)
         cols = range(nx)[x] if isinstance(x, slice) else range(range(nx)[x], range(nx)[x] + 1)
         if len(rows) == 0 or len(cols) == 0:
             return np.empty((ny, nx), self.dtype)[y, x]
         y0, y1 = min(rows[0], rows[-1]), max(rows[0], rows[-1]) + 1
-        if _plain(tif, page):
-            band = _rows(tif, page, y0, y1).astype(self.dtype, copy=False)
+        if isinstance(plane, _Strips):
+            stored = self.dtype.newbyteorder(tif.byteorder)
+            band = _rows(tif.filehandle, plane, stored, nx, y0, y1).astype(self.dtype, copy=False)
         else:
-            band = np.asarray(page.asarray())[y0:y1]
+            band = np.asarray(plane.asarray())[y0:y1]
         return band[np.ix_(np.asarray(rows) - y0, np.asarray(cols))][
             slice(None) if isinstance(y, slice) else 0, slice(None) if isinstance(x, slice) else 0]
 
@@ -177,7 +202,7 @@ def _strip_rows(page: tifffile.TiffPage | tifffile.TiffFrame) -> int:
 
 def _plain(tif: tifffile.TiffFile, page: tifffile.TiffPage | tifffile.TiffFrame) -> bool:
     """True for a page of uncompressed strips, one sample of whole bytes per pixel, each strip as long as its
-    rows: the layout `_rows` reads by range."""
+    rows: the layout `_rows` reads by range (as `_Strips`)."""
     key = page.keyframe
     if (key.is_tiled or key.compression != 1 or key.predictor != 1 or key.fillorder != 1
             or key.samplesperpixel != 1 or key.imagedepth != 1 or key.dtype is None
@@ -191,23 +216,60 @@ def _plain(tif: tifffile.TiffFile, page: tifffile.TiffPage | tifffile.TiffFrame)
             and all(counts[i] == (min(ny, (i + 1) * per) - i * per) * row for i in range(strips)))
 
 
-def _rows(tif: tifffile.TiffFile, page: tifffile.TiffPage | tifffile.TiffFrame, y0: int, y1: int) -> np.ndarray:
-    """Rows y0..y1-1 of a `_plain` page at full width, in the file's byte order: one range read per strip
-    touched."""
-    key = page.keyframe
-    nx = key.imagewidth
-    stored = np.dtype(key.dtype).newbyteorder(tif.byteorder)
-    per, row = _strip_rows(page), nx * stored.itemsize
-    fh = tif.filehandle
+def _rows(fh: tifffile.FileHandle, plane: _Strips, stored: np.dtype, nx: int, y0: int, y1: int) -> np.ndarray:
+    """Rows y0..y1-1 of a plane at full width, as the file stores them (`stored`: its dtype and byte order): one
+    range read per strip touched."""
+    per, row = plane.per, nx * stored.itemsize
     parts = []
     for i in range(y0 // per, -(-y1 // per)):
         a, b = max(y0, i * per), min(y1, (i + 1) * per)
-        fh.seek(page.dataoffsets[i] + (a - i * per) * row)
+        fh.seek(plane.offsets[i] + (a - i * per) * row)
         data = fh.read((b - a) * row)
         if len(data) != (b - a) * row:
-            raise ValueError(f"{fh.name}: file ends inside strip {i} of page {page.index}")
+            raise ValueError(f"{fh.name}: file ends inside strip {i} of a plane (rows {a}..{b - 1})")
         parts.append(np.frombuffer(data, stored).reshape(b - a, nx))
     return parts[0] if len(parts) == 1 else np.concatenate(parts)
+
+
+def _imagej_stack(tif: tifffile.TiffFile) -> tuple[str, int, int] | None:
+    """(page axis, number of planes, offset of the first plane) for an ImageJ stack that the first IFD describes
+    whole, else None (the file is then read by its tifffile series).
+
+    ImageJ writes the planes of a stack one after another behind the first IFD and the IFDs of planes 1.. after
+    the last plane; reading a file whose description states `images=` above 1, it ignores those IFDs and takes
+    plane i at the first data offset + i * plane size. tifffile reads such a file the same way, after a look at
+    the second IFD's position. That position stands in the first IFD, so this asks for the same without the end
+    of the file: more than one plane along one of channels, slices or frames, the first page one uncompressed
+    strip, and every plane lying before the next IFD and inside the file."""
+    page = tif.pages.first
+    meta = tif.imagej_metadata if tif.is_imagej else None
+    if not meta or tif.is_bigtiff or tif.byteorder not in "<>" or not _plain(tif, page):
+        return None
+    if len(page.dataoffsets) != 1:
+        return None
+    counts = {axis: meta.get(key, 1) for axis, key in (("T", "frames"), ("Z", "slices"), ("C", "channels"))}
+    if any(isinstance(v, bool) or not isinstance(v, int) or v < 1 for v in counts.values()):
+        return None
+    axes = [axis for axis, v in counts.items() if v > 1]
+    if len(axes) != 1 or meta.get("images", counts[axes[0]]) != counts[axes[0]]:
+        return None                 # one plane, a hyperstack, or a count the description contradicts
+    n, start = counts[axes[0]], int(page.dataoffsets[0])
+    end = start + n * page.imagelength * page.imagewidth * page.dtype.itemsize
+    fh = tif.filehandle
+    if end > fh.size:
+        return None
+    fh.seek(page.offset)            # a classic TIFF's IFD: tag count, 12 bytes a tag, the next IFD's offset
+    head = fh.read(2)
+    if len(head) != 2:
+        return None
+    fh.seek(page.offset + 2 + 12 * struct.unpack(tif.byteorder + "H", head)[0])
+    tail = fh.read(4)
+    if len(tail) != 4:
+        return None
+    following = struct.unpack(tif.byteorder + "I", tail)[0]
+    if following and following < end:
+        return None                 # an IFD among the planes: they are not one run
+    return axes[0], n, start
 
 
 def _pixel_size(tif: tifffile.TiffFile, page: tifffile.TiffPage) -> dict[str, float] | None:
