@@ -1,0 +1,60 @@
+record: zenodo-15303477-ruthenium-red-hypocotyls-darkfield
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 4142b8bc789f0cbf875286ef11155442ddde653b
+raw:
+  # raw 0: the 9 non-stained images no larger than 2160x2336 (1079x1917 to 2160x1836)
+  - snippet: tiff-rgb-png-masks-zip-canvas-i449
+    urls: ["https://zenodo.org/records/15303477/files/Figure%202%20and%20Figure%20S3.zip"]
+    params: {glob: "Figure 2 and Figure S3/Figure 2/* repetition/*--NonStained--*--img.tif", canvas: [2160, 2336], skip_larger: true, count: 9}
+  # raw 1: the 12 non-stained images larger than that (2352x1740 to 2896x2344)
+  - snippet: tiff-rgb-png-masks-zip-canvas-i449
+    urls: ["https://zenodo.org/records/15303477/files/Figure%202%20and%20Figure%20S3.zip"]
+    params: {glob: "Figure 2 and Figure S3/Figure 2/* repetition/*--NonStained--*--img.tif", canvas: [3504, 2344], skip_fitting: [2160, 2336], count: 12}
+  # raw 2: the 12 stained images no larger than 2652x10788 (1784x9752 to 2592x10596)
+  - snippet: tiff-rgb-png-masks-zip-canvas-i449
+    urls: ["https://zenodo.org/records/15303477/files/Figure%202%20and%20Figure%20S3.zip"]
+    params: {glob: "Figure 2 and Figure S3/Figure 2/* repetition/*--Stained--*--img.tif", canvas: [2652, 10788], skip_larger: true, count: 12}
+  # raw 3: the 9 stained images larger than that (3064x10152 to 3216x11112)
+  - snippet: tiff-rgb-png-masks-zip-canvas-i449
+    urls: ["https://zenodo.org/records/15303477/files/Figure%202%20and%20Figure%20S3.zip"]
+    params: {glob: "Figure 2 and Figure S3/Figure 2/* repetition/*--Stained--*--img.tif", canvas: [3527, 11112], skip_fitting: [2652, 10788], count: 9}
+labels:
+  - snippet: tiff-rgb-png-masks-zip-canvas-i449
+    urls: ["https://zenodo.org/records/15303477/files/Figure%202%20and%20Figure%20S3.zip"]
+    params: {glob: "Figure 2 and Figure S3/Figure 2/* repetition/*--NonStained--*--img.tif", canvas: [2160, 2336], skip_larger: true, count: 9,
+             masks: ["--img.tif", "--msk.png"]}
+    pairs_with: 0
+    label_key: unknown-hypocotyl-semantic
+    segmentation_type: binary
+  - snippet: tiff-rgb-png-masks-zip-canvas-i449
+    urls: ["https://zenodo.org/records/15303477/files/Figure%202%20and%20Figure%20S3.zip"]
+    params: {glob: "Figure 2 and Figure S3/Figure 2/* repetition/*--NonStained--*--img.tif", canvas: [3504, 2344], skip_fitting: [2160, 2336], count: 12,
+             masks: ["--img.tif", "--msk.png"]}
+    pairs_with: 1
+    label_key: unknown-hypocotyl-semantic
+    segmentation_type: binary
+  - snippet: tiff-rgb-png-masks-zip-canvas-i449
+    urls: ["https://zenodo.org/records/15303477/files/Figure%202%20and%20Figure%20S3.zip"]
+    params: {glob: "Figure 2 and Figure S3/Figure 2/* repetition/*--Stained--*--img.tif", canvas: [2652, 10788], skip_larger: true, count: 12,
+             masks: ["--img.tif", "--msk.png"]}
+    pairs_with: 2
+    label_key: unknown-hypocotyl-semantic
+    segmentation_type: binary
+  - snippet: tiff-rgb-png-masks-zip-canvas-i449
+    urls: ["https://zenodo.org/records/15303477/files/Figure%202%20and%20Figure%20S3.zip"]
+    params: {glob: "Figure 2 and Figure S3/Figure 2/* repetition/*--Stained--*--img.tif", canvas: [3527, 11112], skip_fitting: [2652, 10788], count: 9,
+             masks: ["--img.tif", "--msk.png"]}
+    pairs_with: 3
+    label_key: unknown-hypocotyl-semantic
+    segmentation_type: binary
+reasons:
+  - "tiff-rgb-png-masks-zip-canvas-i449 for raw and labels instead of the draft's tiff-jpeg-voc-zip-glob and png-image, which bind one file per array: the images all differ in height and width, and this snippet puts true-RGB TIFFs (R, G, B as c; record: samples not identical) and their grey PNG masks on a canvas, one pair per z plane"
+  - "urls: the zip itself, 'Figure 2 and Figure S3.zip' (the record's sample is in it), with the member pattern in params.glob. This binding holds the 42 pairs of that zip's three repetition folders, 42 of the record's 326; the other five zips bind the same way, each at the cost of one request per pair at every open (see the snippet's README), which Zenodo's rate limit made 2 to 5 a minute when this was tested"
+  - "glob 'Figure 2 and Figure S3/Figure 2/* repetition/*--<NonStained|Stained>--*--img.tif': the record's raw path_pattern *--img.tif, anchored at the three repetition folders, which leaves out the 7 mask-less TIFFs of 'Figure S3 Representative/' and the RGBA --img.png RootPainter files ('Figure 2/Combined reps/' holds only CSV tables, so no image is there twice). Split by staining because the two groups differ in shape: the 21 non-stained images are 1432 to 2344 pixels wide, the 21 stained ones 9636 to 11112 (all 42 TIFF directories read at open)"
+  - "the planes are padded: each image's pixels are unchanged in the centre of a plane of params.canvas and the rest of the plane is 0 in every channel, which is not data (the darkfield background is dark). Nothing is cropped or resampled"
+  - "four size classes, two per staining group, so that less of a plane is fill, from the sizes the snippet's open error lists. Raw 0: non-stained, canvas [2160, 2336], skip_larger true (9 images). Raw 1: non-stained, canvas [3504, 2344], skip_fitting [2160, 2336] (12). Raw 2: stained, canvas [2652, 10788], skip_larger true (12). Raw 3: stained, canvas [3527, 11112], skip_fitting [2652, 10788] (9). Every one of the 42 images is in exactly one array"
+  - "count 9, 12, 12 and 9: the planes of each array at record_commit, so that a changed zip fails at open instead of shifting z"
+  - "masks ['--img.tif', '--msk.png']: the record's alignment_notes pair <name>--img.tif with <name>--msk.png in the same folder; all 42 masks are 8 bit grey PNGs of their image's height and width (the snippet checks every mask's header at open). Each label takes its raw's urls, glob, canvas, skip_larger, skip_fitting and count, so both choose the same images and plane k of both is the k-th of them in member name order"
+  - "label values as stored, 0 and 255 in the two masks decoded (record: values {0,255}, 255 = hypocotyl); segmentation_type binary takes every nonzero pixel as foreground"
+  - "label_key unknown-hypocotyl-semantic and segmentation_type binary: as in the draft (annotations.source mixed -> unknown; class hypocotyl; record encoding binary)"
+  - "each array is a stack of independent 2D images in member name order, not a volume (record dimensionality 2D). voxel size 6290.02 nm in y and x from the ImageJ calibration of the TIFFs, the same in all 42 (record: 6290)"
