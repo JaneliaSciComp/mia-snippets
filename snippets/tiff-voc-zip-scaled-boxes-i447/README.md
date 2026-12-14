@@ -103,6 +103,7 @@ deflated) of cholangiocarcinoma organoid cells. 1,207 fields, each a brightfield
 a fluorescence TIFF (1080x1080x3 `uint8`) of the same name; 1,087 have a labelImg XML in
 `Annotations/trainval/` (81,167 boxes named R, G or U) and the other 120 one in `Annotations/test/Unioned/`
 (3,338 boxes, all R). Four raws (brightfield and fluorescence, for each annotation folder) and the boxes of each
-as `instance` and `semantic`. The example binding's `snippets_commit` is the commit before this snippet's own (a
-binding can't name the commit that adds it); a binding written by the worker names a commit that contains the
-snippet.
+as `instance` and `semantic`. All 2,414 images were read through the snippet while testing (each is 1080x1080 in
+its folder's dtype), and all 1,207 XMLs are parsed at open. The example binding's `snippets_commit` is the
+commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker
+names a commit that contains the snippet.
