@@ -73,7 +73,9 @@ of the file.
   of a set would fetch all of it. A file with a shape type this snippet does not fill is found when its plane
   is read.
 - Self-intersecting polygon outlines follow the even-odd rule: a loop the outline makes over itself is a hole.
-- Shape `flags`, `description`, file-level `flags` and the labelme `version` are not read.
+- Shape `flags`, `description`, file-level `flags` and the labelme `version` are not read. Only version 5.1.1
+  files were read on real data (the example's 240, every plane, in both `ids` modes); a single file, a stored
+  member, an HTTP directory, clipping at the image border and the refusals were tested on synthetic files only.
 - More than 65,535 shapes in one file raise.
 
 ## Example
@@ -82,6 +84,9 @@ of the file.
 nanowires (Zenodo 10204018, one zip, `Labelled Data/<stem>.tif` beside `Labelled Data/<stem>.json`, LabelMe
 5.1.1, every member deflated). Raw is `tiff-jpeg-voc-zip-glob` on `Labelled Data/*.tif` (`zyx`,
 240 x 1103 x 1536 `uint16`); the label is this snippet on `Labelled Data/*.json`, instance ids on the same
-grid. The files draw tilted wires and parasitic crystals as polygons and straight wires as rectangles:
+grid. The files draw tilted wires and parasitic crystals as polygons and most straight wires as rectangles:
 `AA32_140nm_001.json` (plane 0) holds 67 polygons, `AA41_280nm_005.json` (plane 40) holds 53 rectangles and 4
-polygons.
+polygons, one of them a parasitic crystal that reaches over three of the rectangles, which stay whole. Over the
+240 files there are 15,210 shapes, 6,419 polygons and 8,791 rectangles and no other type; 144 files hold
+rectangles. The labels are `Wire_Straight_Perfect`, `Wire_Straight_Defect`, `Wire_Tilted_Perfect`,
+`Wire_Tilted_Defect` and `Parasitic`; the binding paints instances and names no classes.
