@@ -141,9 +141,10 @@ photographs as `zcyx` (74, 3, 1536, 2048) and the labels as a binary `zyx` (74, 
   files out of name order, AppleDouble files beside them) every region read equals the same region of the
   arrays the files were written from, and each error above was raised.
 - `harness smoke` of the example binding needs 148 tar headers, a request each, before it reads a patch. On
-  the day of the test Zenodo answered 15 to 25 requests a minute, whatever was in flight, and the runs made
-  here were stopped at a 10 minute limit while the label folder was being walked: no smoke result is
-  claimed. The walk of both folders did complete in the listing above.
+  the day of the test Zenodo answered 10 to 25 requests a minute, whatever was in flight, and no run made
+  here finished: one was stopped after 5 minutes at 33 headers, and a second had passed 24 headers after 3.5
+  minutes when this was written, against a limit of 10 minutes a run. No smoke result is claimed. The walk of
+  both folders did complete in the listing above, which reads the same headers.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the
 commit that adds it); a binding written by the worker names a commit that contains the snippet.
