@@ -5,7 +5,7 @@ a grey one is a plane (`zyx`). An array has one shape, so where the chosen JPEGs
 
 A tar.bz2 has no index of members, and its bytes cannot be asked for by member, so each url is staged whole
 with `io.fetch`. bzip2 is a row of blocks that inflate independently (about 900 kB of the tar each), so
-`open_array` inflates every block once, to list the tar and to read each chosen member's JPEG header, and keeps
+`open_array` inflates every block once, to list the tar and to read each member's JPEG header, and keeps
 where each block starts; `read` then inflates only the blocks that hold the member it is asked for.
 """
 import bz2
@@ -197,6 +197,10 @@ class _Layout(NamedTuple):
         return f"{self.height}x{self.width} " + ("grey" if self.samples == 1 else "colour")
 
 
+class _NotRead(ValueError):
+    """A member is not a JPEG this snippet reads."""
+
+
 class _Member:
     """One regular member of an archive: where its bytes lie in the inflated tar and what its JPEG header says,
     or why it is not a JPEG this snippet reads. No pixel is decoded for that."""
@@ -205,11 +209,11 @@ class _Member:
         self.name, self.where = name, f"{src.address} member {name!r}"
         self._src, self._offset, self._size = src, offset, size
         self._frame = 0             # the byte of the member its start-of-frame segment begins at
-        self._layout: _Layout | ValueError
+        self._layout: _Layout | str
         try:
             self._layout = self._header()
-        except ValueError as e:     # raised when a binding chooses this member
-            self._layout = e
+        except _NotRead as e:       # raised when a binding chooses this member
+            self._layout = str(e)
 
     def data(self) -> bytes:
         data = self._src.read_at(self._offset, self._size)
@@ -220,8 +224,8 @@ class _Member:
     def layout(self) -> _Layout:
         """Height, width and number of components of the JPEG. Raises for a member that is not a JPEG this
         snippet reads, saying what it is."""
-        if isinstance(self._layout, ValueError):
-            raise self._layout
+        if isinstance(self._layout, str):
+            raise ValueError(self._layout)
         return self._layout
 
     def _header(self) -> _Layout:
@@ -235,17 +239,17 @@ class _Member:
                 buf += self._src.read_at(self._offset + len(buf), more)
             piece = buf[pos:pos + n]
             if len(piece) != n:
-                raise ValueError(f"{self.where}: the JPEG ends at byte {len(buf)}, before its start of frame "
-                                 "(a file cut short?)")
+                raise _NotRead(f"{self.where}: the JPEG ends at byte {len(buf)}, before its start of frame "
+                               "(a file cut short?)")
             return piece
 
         if buf[:2] != b"\xff\xd8":
-            raise ValueError(f"{self.where} is not a JPEG file (header={buf[:8]!r}); narrow params.members")
+            raise _NotRead(f"{self.where} is not a JPEG file (header={buf[:8]!r}); narrow params.members")
         pos = 2
         while True:
             if at(pos, 1) != b"\xff":
-                raise ValueError(f"{self.where}: byte {pos} is {at(pos, 1)!r} where a JPEG marker (0xff) is "
-                                 "expected, before any start of frame")
+                raise _NotRead(f"{self.where}: byte {pos} is {at(pos, 1)!r} where a JPEG marker (0xff) is "
+                               "expected, before any start of frame")
             marker = at(pos + 1, 1)[0]
             if marker == 0xFF:              # a fill byte before the marker
                 pos += 1
@@ -254,23 +258,23 @@ class _Member:
                 pos += 2
                 continue
             if marker in (0xD9, 0xDA):
-                raise ValueError(f"{self.where}: the JPEG's image data starts at byte {pos} with no start of "
-                                 "frame before it")
+                raise _NotRead(f"{self.where}: the JPEG's image data starts at byte {pos} with no start of "
+                               "frame before it")
             length = int.from_bytes(at(pos + 2, 2), "big")
             if marker in PROCESSES or marker in OTHER_PROCESSES:
                 frame = at(pos + 4, 6)
                 bits, height, width = frame[0], int.from_bytes(frame[1:3], "big"), int.from_bytes(frame[3:5], "big")
                 samples = frame[5]
                 if marker not in PROCESSES or bits != 8 or samples not in (1, 3) or height < 1 or width < 1:
-                    raise ValueError(f"{self.where} is a JPEG of the {PROCESSES.get(marker) or OTHER_PROCESSES[marker]} "
-                                     f"process with {bits} bits per sample, {samples} components, {height} rows and "
-                                     f"{width} columns; this snippet reads the processes {', '.join(PROCESSES.values())} "
-                                     "at 8 bits per sample with 1 (grey) or 3 (colour) components. Narrow "
-                                     "params.members to leave it out")
+                    raise _NotRead(f"{self.where} is a JPEG of the {PROCESSES.get(marker) or OTHER_PROCESSES[marker]} "
+                                   f"process with {bits} bits per sample, {samples} components, {height} rows and "
+                                   f"{width} columns; this snippet reads the processes {', '.join(PROCESSES.values())} "
+                                   "at 8 bits per sample with 1 (grey) or 3 (colour) components. Narrow "
+                                   "params.members to leave it out")
                 self._frame = pos
                 return _Layout(height, width, samples)
             if length < 2:
-                raise ValueError(f"{self.where}: the JPEG segment at byte {pos} states a length of {length}")
+                raise _NotRead(f"{self.where}: the JPEG segment at byte {pos} states a length of {length}")
             pos += 2 + length
 
     def pixels(self) -> np.ndarray:
