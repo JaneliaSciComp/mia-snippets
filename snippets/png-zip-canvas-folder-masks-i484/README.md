@@ -11,7 +11,7 @@ members, read by range:
 training/raw_patches_wsi/{train,valid,test}/
   Images/<stem>.png                 221 / 24 / 48 pictures, 494 to 6281 high in valid
   Annotation/<stem>_<n>.png         crypt masks, one file per crypt
-  Annotation_gland/<stem>_<n>.png   gland masks, one file per gland; 172 of them are named <stem>_<n>_.png
+  Annotation_gland/<stem>_<n>.png   gland masks, one file per gland; 171 of them are named <stem>_<n>_.png
 ```
 
 ## What it returns
