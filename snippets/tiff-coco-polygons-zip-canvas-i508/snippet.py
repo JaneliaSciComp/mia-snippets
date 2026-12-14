@@ -526,8 +526,8 @@ def open_array(src: Source, io: IO) -> Array:
                          "polygons were drawn on, so this snippet places no polygons on a stack; leave these "
                          "files out with params.exclude")
     have = Counter(f.channels for f in files)
-    offered = ", ".join(f"{c} channels: {n} file{'s' * (n != 1)} (e.g. {next(f.tif.filename for f in files if f.channels == c)})"
-                        for c, n in sorted(have.items()))
+    first = {c: next(f.tif.filename for f in files if f.channels == c) for c in have}
+    offered = ", ".join(f"{c} channels: {n} file{'s' * (n != 1)} (e.g. {first[c]})" for c, n in sorted(have.items()))
     if channels is not None and channels not in have:
         raise ValueError(f"params.channels is {channels}, but the TIFFs with a JSON have {offered}")
     if channels is None and len(have) > 1:
