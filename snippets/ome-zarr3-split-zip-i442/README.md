@@ -134,6 +134,18 @@ What was checked on the data, from ftp.ebi.ac.uk through the harness's `io`:
   0.973 with the 64×64 patch of level 3 at z 1300, y 1100, x 1200, and −0.16 with that patch transposed.
 - **Errors**: no `array`, an `array` that is not there (both list the nine arrays), the `.zip` alone and the
   parts without `.z01` (both name the nine parts).
+- **`harness smoke`** of the example: ok, raw `zyx` [21517, 18709, 18709], 3.3 MB fetched (the directory and
+  the two `zarr.json`; the patch at the volume's origin lies in shard `0/c/0/0/0`, which is not in the zip, and
+  reads as 0 without a request).
+- **`harness crop --n 4`** was run twice and neither run finished: the first made 1 crop (2 draws rejected by
+  the content filter, 27 MB, 6 minutes), the second 2 crops (7 rejected, 52 MB, 10 minutes), and each then
+  ended with `ProxyError: 502 Bad Gateway` once the harness's retries of one request were used up. On that day
+  the proxy in front of `ftp.ebi.ac.uk` refused 4 of 6 single `curl` range requests the same way. The three
+  crops made (z 18566, 6317 and 7406) show brain tissue, vessels and a sulcus, continuous across the 128-pixel
+  borders of the inner chunks they are assembled from; `harness verify` found their PNGs, boxes and checksums
+  in order, its one error, `crop.json has no licence`, being the record block of the issue, which carries no
+  licence. A crop here is many requests (see Known limits), so a job meets a host that fails often sooner
+  than with other stores; a rerun is the remedy.
 
 Other layouts and the errors were checked against stores written by zarr-python 3.4, zipped by Info-ZIP `zip`
 (`-s 64k` for 17 and more parts, stored and deflated, and one part) and served by the harness's test range
