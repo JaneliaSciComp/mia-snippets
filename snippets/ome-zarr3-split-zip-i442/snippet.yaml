@@ -1,0 +1,10 @@
+name: ome-zarr3-split-zip-i442
+spec_version: 1
+summary: One level array of an OME-Zarr 0.5 image (Zarr v3, zarr.json) whose store is a split (multi-part) zip - parts `.z01`, `.z02`, ... and the `.zip` that ends them, given as the urls in that order (a zip of one part works too). The zip's directory is parsed from its last part (zip64, with part numbers; `zipfile` refuses such an archive) and each member - zarr.json, chunk or shard - is read by range from the part or parts that hold it, a member that crosses a part's end included. `array` names the array's directory in the zip; chunks or shards (sharding_indexed) are read through the shard index, only the inner chunks a region touches; axes and voxel size come from the group's multiscales, and the array is presented in c, z, y, x order whatever order it is stored in (x, y, z here). Without `array` open raises with the zip's arrays and their shapes.
+formats: [ome-zarr, zarr]
+containers: [zip, http]
+params:
+  array: {type: "str | int", required: false, doc: "the directory, inside the zip, of the one Zarr v3 array to read, e.g. '0' (the full resolution of a multiscale image) or '3' (a coarser level); '<dir>/zarr.json' is taken too. Needed whenever the zip holds more than one array (not marked required so that the snippet's own error names the choices): left out, or naming no array, open raises an error that lists the zip's arrays as '<dir>' (axes as stored, shape as stored, data type). One array per binding entry; reason required in binding"}
+requires: [numpy, imagecodecs]
+tested_on: [s-biad1939-ebb-human-brain-hipct]
+supersedes: null

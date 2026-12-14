@@ -1,0 +1,27 @@
+record: s-biad1939-ebb-human-brain-hipct
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 9ee9d8991b6d069ade9635d6ef35e5f22c88f800
+raw:
+  # raw 0: level 0 of the pyramid, zyx (21517, 18709, 18709) uint16, 7720 nm isotropic
+  - snippet: ome-zarr3-split-zip-i442
+    urls:      # the 9 parts of the split zip in order: .z01 ... .z08, then the .zip that holds the directory
+      - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/939/S-BIAD1939/Files/EBB/sub-01/ses-01/micr/sub-01_ses-01_sample-brain_XPCT.ome.zarr.z01
+      - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/939/S-BIAD1939/Files/EBB/sub-01/ses-01/micr/sub-01_ses-01_sample-brain_XPCT.ome.zarr.z02
+      - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/939/S-BIAD1939/Files/EBB/sub-01/ses-01/micr/sub-01_ses-01_sample-brain_XPCT.ome.zarr.z03
+      - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/939/S-BIAD1939/Files/EBB/sub-01/ses-01/micr/sub-01_ses-01_sample-brain_XPCT.ome.zarr.z04
+      - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/939/S-BIAD1939/Files/EBB/sub-01/ses-01/micr/sub-01_ses-01_sample-brain_XPCT.ome.zarr.z05
+      - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/939/S-BIAD1939/Files/EBB/sub-01/ses-01/micr/sub-01_ses-01_sample-brain_XPCT.ome.zarr.z06
+      - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/939/S-BIAD1939/Files/EBB/sub-01/ses-01/micr/sub-01_ses-01_sample-brain_XPCT.ome.zarr.z07
+      - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/939/S-BIAD1939/Files/EBB/sub-01/ses-01/micr/sub-01_ses-01_sample-brain_XPCT.ome.zarr.z08
+      - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/939/S-BIAD1939/Files/EBB/sub-01/ses-01/micr/sub-01_ses-01_sample-brain_XPCT.ome.zarr.zip
+    params: {array: "0"}
+labels: []
+reasons:
+  - "snippet ome-zarr3-split-zip-i442 instead of the draft's ome-zarr3-zip-i330: the store is a split zip of 9 parts (.z01 to .z08 of 256 GiB each and the .zip of 261.8 GB), and the .zip alone holds the directory and the end of the data, so zipfile, and with it io.list and every <zip>::<member> reader, refuses it (BadZipFile: zipfiles that span multiple disks are not supported). This snippet parses the zip64 directory at the end of the .zip, which gives each member's part and offset, and reads each member by range from that part, and from the next where it crosses the part's end"
+  - "urls: the 9 parts in order, .z01 to .z08 and last the .zip, instead of the draft's .zip alone: the members' bytes are in all of them (level 0 runs from .z02 to the .zip; the root group and levels 1 to 7 are in .z01, level 1 ending in .z02). The parts are read by range only; none is fetched whole"
+  - "array '0': the full resolution level of the nine the group's multiscales lists (0 to 8; the record says 0 to 7), xyz [18709, 18709, 21517] uint16 in the store. The snippet's error without array lists all nine with their shapes; a coarser level is bound by the same urls with array '1' (15440 nm) to '8' (1976320 nm)"
+  - "axes: the store keeps the array in x, y, z order (multiscales axes and dimension_names x, y, z) and the snippet presents it as zyx (21517, 18709, 18709), the record's axes and shape; only the order of the axes changes. Voxel size 7720 nm in z, y and x from the dataset's scale [7.72, 7.72, 7.72] micrometer, as the record says"
+  - "dtype uint16, where the record says unknown (the raw could not be read remotely by the search): zarr.json data_type uint16, shards of 1024^3 of 128^3 inner chunks, blosc zstd with shuffle, fill value 0 (the image is masked: the group names it 'Extremely Brilliant Brain (masked)', and 3,783 of the 7,942 shards of level 0's grid are in the zip, the rest reading as 0)"
+  - "no labels bound (the draft's reason, unchanged): the 7 um masks are crops whose offsets are not stored and the 123 um and 494 um masks are on other grids (record alignment_notes), so none has the raw's shape"
+  - "tested from ftp.ebi.ac.uk: harness smoke ok with raw zyx [21517, 18709, 18709], 3.3 MB; inner chunks of level 0 and level 3 read identical to an independent range read and blosc decode, among them the inner chunk of shard 0/c/6/3/15 that lies across the end of .z02 and one behind it in .z03; an 8x8 block mean of a level 0 patch correlates 0.973 with the same place of level 3"
+  - "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet"
