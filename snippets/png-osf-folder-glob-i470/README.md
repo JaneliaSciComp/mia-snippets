@@ -3,7 +3,8 @@
 Grey PNG files of one height and width that lie in the folders of an OSF project (osf.io), one file per z plane
 (`zyx`), values unchanged. The files are found through the OSF API's listing of the project's storage or of a
 folder in it, which is a JSON:API document and not an HTML index: `harness list` finds no entry in it, so no glob
-url can stand for the files, and the record of such a dataset holds the urls of a sample only.
+url can stand for the files, and the record of such a dataset holds the urls of a sample only. The url bound is
+the page of the project's storage on osf.io, the record's `download_url`; the snippet asks the API for the listing.
 
 Written for `osf-rjndg-ti64-fractography-sem-defects` (issue #470): SEM images of Ti-6Al-4V fracture surfaces,
 `Images/<name>.png` (16-bit grey) and `Masks/<name>.png` (8-bit grey, 0 and 255), 100 pairs of 1024x1024, beside
@@ -13,16 +14,22 @@ size needs none and a file of another size is an error here.
 
 ## What it reads
 
-- **url**: one, the API's listing of a folder: `https://api.osf.io/v2/nodes/<node>/files/<provider>/` for a
-  project's whole storage (`<provider>` is `osfstorage`), or `.../<provider>/<folder id>/` for one folder. No
-  `::`: the pattern for the files goes in `glob`. The page a browser shows, `https://osf.io/<node>/files/<provider>`,
-  is not a listing; given it, the snippet fails before any request and names the API url of the same storage.
-- **the listing**: the url is fetched as given (the harness records its validators as the array's source) and
-  every page of it read (`links.next`); the API sends 10 entries a page unasked, so a folder that holds many
-  entries itself is bound with `?page[size]=100` at the end of its url. A subfolder is listed through its
-  `relationships.files` link, 100 entries a page, when a file the array needs can lie in it: when its path begins
-  as `glob`, or the partner side of `pair`, does before its first wildcard. A file's path is its names below the
-  bound folder, `Images/001-Overview-EP04V24.png`.
+- **url**: one, the page of a project's storage, `https://osf.io/<node>/files/<provider>` (`<provider>` is
+  `osfstorage`): what a record of such a dataset gives as its `download_url`. A binding's urls must be on the
+  record's hosts, and for such a record that is `osf.io`, not `api.osf.io`. The page lists nothing: it is the OSF
+  web app, the same 4 kB for every project, which asks the API for the files in the browser. So the snippet
+  takes `<node>` and `<provider>` from the url and asks the API for
+  `https://api.osf.io/v2/nodes/<node>/files/<provider>/`, the listing of the same storage. It fetches the page
+  as well, once an open: the harness records the validators of a bound url as the array's source, and `harness
+  verify` wants them. The API's address is taken as the url too, for a storage or for one folder
+  (`.../<provider>/<folder id>/`), for a record whose `download_url` is that listing. No `::`: the pattern for the files goes
+  in `glob`, which also chooses a folder (`Images/*.png`), so the storage page serves for any folder of it.
+- **the listing**: every page of it is read (`links.next`), 100 entries a page; an API url is fetched as it is
+  given, and the API sends 10 entries a page unasked, so a folder that holds many entries itself is bound with
+  `?page[size]=100` at the end of such a url. A subfolder is listed through its `relationships.files` link, 100
+  entries a page, when a file the array needs can lie in it: when its path begins as `glob`, or the partner side
+  of `pair`, does before its first wildcard. A file's path is its names below the bound folder,
+  `Images/001-Overview-EP04V24.png`.
 - **the files**: PNGs of one grey sample per pixel, 8 or 16 bits (PNG colour type 0). Colour, alpha, a palette, a
   transparent grey (tRNS) and 1-, 2- and 4-bit files raise, as does a file that is no PNG, each naming the file
   and what it is.
@@ -32,7 +39,7 @@ size needs none and a file of another size is an error here.
   resampled or converted. `access` is `plane`; `voxel_size_nm` is None (nothing in such a file states a pixel
   size; a pHYs chunk, when there is one, is a print density).
 
-`open_array` reads the listing and the header of the first file (the file is fetched whole for it, so that a job
+`open_array` reads the page, the listing and the header of the first file (the file is fetched whole for it, so that a job
 without the hosts can open the array from the dataset cache). `read` fetches the file of each plane it is asked
 for, whole, and decodes it whole: a PNG's rows are one deflate stream, each filtered against the row above. The
 last plane is kept, so the patches of one image cost one decoding.
@@ -74,10 +81,13 @@ None needs `harness describe`: bind without a param and the error says what the 
 - **Where the files are read.** A file is read from the `links.upload` url of its listing entry (its storage
   url, `https://files.osf.io/v1/resources/<node>/providers/<provider>/<id>`), which is where `links.download`
   (`https://osf.io/download/<id>/`) redirects to; an entry without it is read from `links.download`. This spares
-  osf.io a request per read. The job needs the hosts `api.osf.io`, `files.osf.io` and the storage host the latter
-  redirects to.
+  osf.io a request per read. The job needs the hosts `osf.io` (the bound page, and a file whose entry has no
+  `links.upload`), `api.osf.io`, `files.osf.io` and the storage host the latter redirects to.
 - **Whole files.** Every file is fetched whole (`io.fetch`) and decoded whole, so it suits files of a few MB.
   The dataset cache keeps them, and a job without the hosts reads the listing and the files from there.
+- **The source's validators are the page's.** The validators recorded for the bound url are those of the web
+  app's page (its ETag changes when OSF deploys the app, not when the project's files do). What tells a changed
+  folder is `count`, the listing itself, and the size and bit depth checks of each plane.
 - **A changing listing.** The listing's JSON carries each file's download count and has no ETag, so its cache
   entry is told apart by its length alone; a count that gains a digit between the HEAD and the GET of a page
   fails that open with a length error, and a rerun reads it.

@@ -4,18 +4,18 @@ snippets_commit: 7beedd4f41fb2e01fddd7ef5332b22db27a92bc1
 raw:
   # the 100 SEM images of Images/, zyx (100, 1024, 1024) uint16, ordered by file name
   - snippet: png-osf-folder-glob-i470
-    urls: ["https://api.osf.io/v2/nodes/rjndg/files/osfstorage/"]
+    urls: ["https://osf.io/rjndg/files/osfstorage"]
     params: {glob: "Images/*.png", pair: ["Images/*.png", "Masks/*.png"], count: 100}
 labels:
   # their 100 defect masks of Masks/, zyx (100, 1024, 1024) uint8 with the values 0 and 255, the same names in the same order
   - snippet: png-osf-folder-glob-i470
-    urls: ["https://api.osf.io/v2/nodes/rjndg/files/osfstorage/"]
+    urls: ["https://osf.io/rjndg/files/osfstorage"]
     params: {glob: "Masks/*.png", pair: ["Masks/*.png", "Images/*.png"], count: 100}
     pairs_with: 0
     label_key: unknown-fracture_defect-semantic
     segmentation_type: binary
 reasons:
-  - "png-osf-folder-glob-i470 for raw and labels, on the url https://api.osf.io/v2/nodes/rjndg/files/osfstorage/: the record's download_url, https://osf.io/rjndg/files/osfstorage, is the web page of the project's storage, and the files lie in OSF folders that no glob url can stand for (harness list reads neither that page nor the API's JSON listing). The url bound is the OSF API's listing of the same storage (node rjndg, provider osfstorage); the snippet reads it and the listings of Images/ and Masks/ and takes the files from there, so the binding holds all 100 image/mask pairs where the draft (png-image on the record's two sample urls) held one"
+  - "png-osf-folder-glob-i470 for raw and labels, on the url https://osf.io/rjndg/files/osfstorage: the record's download_url, the page of the project's storage, on the record's host. The files lie in OSF folders that no glob url can stand for (harness list reads neither that page nor the API's JSON listing), and the page itself lists nothing (the OSF web app, the same bytes for every project). The snippet reads node rjndg and provider osfstorage from the url, asks the OSF API (api.osf.io) for the listing of that storage and of Images/ and Masks/, and takes the files from there, so the binding holds all 100 image/mask pairs where the draft (png-image on the record's two sample urls) held one"
   - "glob 'Images/*.png' on the raw and 'Masks/*.png' on the labels: the record's path patterns. Models/ (unet.h5) and Scripts/ (*.py) match neither and are not listed"
   - "pair ['Images/*.png', 'Masks/*.png'] on the raw and ['Masks/*.png', 'Images/*.png'] on the labels: a mask has its image's file name in the other folder (record: Masks/<name>.png <-> Images/<name>.png). An image is kept only with its mask and a mask only with its image, and both arrays are ordered by the name, so plane z of the labels is the mask of plane z of the raw. All 100 names have both files"
   - "count 100 on both: the record's 100 pairs (n_items 100); a changed folder then fails at open instead of shifting z"
