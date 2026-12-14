@@ -185,8 +185,14 @@ Bound as one raw and one label per zip: training `(206, 2048, 2048)`, raw `uint1
 Tested:
 
 - From zenodo.org with `harness smoke`: the example binding (canvas and dtype given) is `ok` with no warning,
-  7,220,506 bytes. Without `canvas` and `dtype` the snippet measured the same shapes and dtypes; see the pull
-  request for that run.
+  7,220,506 bytes. The same binding without `canvas` and `dtype` is `ok` with no warning too: the snippet
+  measured the shapes `[206, 2048, 2048]` and `[31, 1952, 1952]` and the record's dtypes (raw `uint16`, label
+  `uint8`), taking both zips whole (549,214,772 bytes, 5 min 54 s). An earlier version that measured by range
+  reads, one request per member, had fetched 72 MB when it was stopped after several minutes.
+- `harness crop --n 4` on the example binding made 4 crops of 4 (1 box rejected for content, 1 for overlap;
+  18,754,842 bytes), two of them placed on an annotation; in `harness preview`'s overlays the mask outlines lie
+  on the microtubules, and a crop at an image's edge shows the fill beside it. `harness verify` passed every
+  check on them but one, `crop.json has no licence`: the issue's record block carries no licence.
 - All 474 planes were read through the snippet from copies of the zips behind a local range server and compared
   with a decoding of every member that uses neither `tifffile` nor the snippet (IFD and strip read by hand):
   each plane holds its file's pixels at the stated place and 0 elsewhere, the palette files' planes hold their
