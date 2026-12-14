@@ -79,6 +79,9 @@ reads no labels.
 - **The label ids are polygon fills, not the annotator's own raster.** A pipeline that rasterises with OpenCV
   (`fillPoly` on rounded vertices, edges included) can differ from this by a pixel along outlines. A polygon
   thinner than a pixel can enclose no pixel centre; its id is then absent from the plane.
+  Where a hand-drawn outline pinches or doubles back within a pixel, the fill is cut there, and an id then
+  has a second component of a few pixels (in the example's frame `Snap-09_66_png.rf.DXbL...`, 14 pixels
+  beside 229,624 and 1 beside 42,852).
 - Instance ids are line numbers per file: they mean nothing across planes.
 - A COCO JSON of the same polygons, YOLO boxes (`cx cy w h`), oriented boxes and keypoints are not read. JPEG or
   TIFF images are not read. Images outside a zip (plain urls, a directory index) are not read: the table and
