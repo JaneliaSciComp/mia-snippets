@@ -16,7 +16,8 @@ on the BioImage Archive, 572 slice folders of 36 polarization-state images each 
   order):
   - **a folder**, a url ending in `/`: its HTTP directory index (`io.list`), walked one folder level per `/` of
     `glob`. `*/*.tif` lists the folder and then every subfolder; `NCL01*/*.tif` only the subfolders of that
-    name. Each folder listed costs the host a HEAD and a GET, one after another.
+    name. Each folder listed costs the host a HEAD and a GET, one after another. A folder on the way whose
+    index names nothing raises.
   - **a file list**, any other url: a text file (UTF-8) with one file per line, named by its path below the
     folder the list lies in, in the first tab-separated cell. A first line whose first cell is `Files` is taken
     as the header of a BioStudies file list (`Files<TAB>Label`). Empty lines are skipped, a path named on two
@@ -62,11 +63,17 @@ None needs `harness describe`: bind without a param and the error says what the 
 
 ## Known limits
 
-- **A folder walk costs a listing per folder.** On ftp.ebi.ac.uk through the job's proxy a listing took 4.4 s
-  (40 folders in 177 s, a quarter of the requests dropped and asked again), and a request that is dropped four
-  times ends the open. Use the walk for a few folders and a file list for many, where the dataset has one.
+- **A folder walk costs a listing per folder.** On ftp.ebi.ac.uk through the job's proxy a listing took 2 to 4 s
+  (40 folders in 177 s, all 572 in 1325 s, a quarter of the requests dropped and asked again), and a request
+  that is dropped four times ends the open. Use the walk for a few folders and a file list for many, where the dataset has one.
+- **A listing can arrive without its entries.** Of the 572 slice folders listed once while this was written,
+  three (`normal/NCL2204/`, `normal/NCL312.304/`, `cancer/CLC23030.7/`) came back as an index that names nothing;
+  asked again from an empty cache, each named its 36 files. `io.list` cannot tell such a page from an empty folder and keeps it in the
+  dataset cache. The walk therefore raises on a folder whose index names nothing, and names the folder; a page
+  that arrives with some of its entries would pass, which `count` is there to catch.
 - **A file list is trusted.** The snippet does not ask the host whether each file it names exists; `count` pins
-  what the list says, not what the folder holds.
+  what the list says, not what the folder holds. For the example the two were compared once, by hand: the
+  indexes of all 572 slice folders hold the 20591 files that `full_list2.tsv` names, and no other.
 - **Provenance.** The harness records the validators of the bound url, which is the folder's index or the file
   list, not those of the TIFFs read through it. `harness fetch` caches the bound url alone, so a job without the
   host finds only the files that an earlier job read.

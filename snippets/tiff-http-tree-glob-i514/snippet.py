@@ -62,6 +62,9 @@ def _walk(io: IO, url: str, parts: list[str]) -> list[tuple[str, ...]]:
     """The files below the folder at `url` that the glob's segments match, as the names on the way to each: one
     index listing for the folder and one for every subfolder that a segment before the last matches."""
     names = io.list(url)
+    if not names:       # seen on a folder of 36 files: an index page that arrived without its entries
+        raise ValueError(f"the index of {url} names nothing: an empty folder, which params.glob has to leave out, "
+                         "or a listing that arrived without its entries (ask again with an empty cache)")
     if len(parts) == 1:
         return [(n,) for n in names if not n.endswith("/") and fnmatchcase(n, parts[0])]
     return [(n[:-1], *rest) for n in names if n.endswith("/") and fnmatchcase(n[:-1], parts[0])
