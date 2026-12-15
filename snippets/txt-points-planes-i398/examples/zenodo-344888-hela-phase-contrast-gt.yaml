@@ -1,0 +1,85 @@
+record: zenodo-344888-hela-phase-contrast-gt
+record_commit: 0200e2ec4b08fcfb7d4fcf61cf53d8406508f355
+snippets_commit: 0e271f6128144f0b013c076a8eaaa19af06abe5c
+raw:
+- snippet: pgm-targz-glob-krokicki-31
+  urls:
+  - https://www.robots.ox.ac.uk/~vgg/software/cell_detection/downloads/CellDetect_v1.0.tar.gz
+  params:
+    members: CellDetect_v1.0/phasecontrast/trainPhasecontrast/im[0-9][0-9].pgm
+labels:
+- snippet: image-tiles-glob-krokicki-344
+  urls:
+  - https://zenodo.org/records/344888/files/DS06_01_gt.tif
+  - https://zenodo.org/records/344888/files/DS06_02_gt.tif
+  - https://zenodo.org/records/344888/files/DS06_03_gt.tif
+  - https://zenodo.org/records/344888/files/DS06_04_gt.tif
+  - https://zenodo.org/records/344888/files/DS06_05_gt.tif
+  - https://zenodo.org/records/344888/files/DS06_06_gt.tif
+  - https://zenodo.org/records/344888/files/DS06_07_gt.tif
+  - https://zenodo.org/records/344888/files/DS06_08_gt.tif
+  - https://zenodo.org/records/344888/files/DS06_09_gt.tif
+  - https://zenodo.org/records/344888/files/DS06_10_gt.tif
+  - https://zenodo.org/records/344888/files/DS06_11_gt.tif
+  params:
+    dtype: uint16
+  pairs_with: 0
+  label_key: unknown-cell-semantic
+  segmentation_type: binary
+- snippet: txt-points-planes-i398
+  urls:
+  - https://zenodo.org/records/344888/files/lmk_centers_01.txt
+  - https://zenodo.org/records/344888/files/lmk_centers_02.txt
+  - https://zenodo.org/records/344888/files/lmk_centers_03.txt
+  - https://zenodo.org/records/344888/files/lmk_centers_04.txt
+  - https://zenodo.org/records/344888/files/lmk_centers_05.txt
+  - https://zenodo.org/records/344888/files/lmk_centers_06.txt
+  - https://zenodo.org/records/344888/files/lmk_centers_07.txt
+  - https://zenodo.org/records/344888/files/lmk_centers_08.txt
+  - https://zenodo.org/records/344888/files/lmk_centers_09.txt
+  - https://zenodo.org/records/344888/files/lmk_centers_10.txt
+  - https://zenodo.org/records/344888/files/lmk_centers_11.txt
+  params:
+    shape: [11, 400, 400]
+    columns: xy
+    origin: 1
+  pairs_with: 0
+  label_key: unknown-cell-points
+  segmentation_type: instance
+reasons:
+- 'raw: the 11 PGM images im01..im11 of trainPhasecontrast inside CellDetect_v1.0.tar.gz (record
+  technical.arrays[0].path_pattern and data.download_url; the Zenodo deposit holds labels only).
+  pgm-targz-glob-krokicki-31 reads binary PGM members of a tar.gz and is tested on this record; the archive''s plain
+  URL is bound and the members are named by params.members'
+- 'members: the glob names trainPhasecontrast only; testPhasecontrast holds 11 more PGM images that the Zenodo
+  labels do not cover (record layout). The 11 matches stack in name order im01..im11 as zyx (11, 400, 400); no
+  count is set'
+- 'masks: DS06_01_gt.tif..DS06_11_gt.tif (record path_pattern DS06_[0-9][0-9]_gt.tif), the 11 urls in number order
+  so plane NN-1 pairs with imNN.pgm: original-image-list.txt in the deposit maps DS06_NN to imNN.pgm of
+  /phasecontrast/trainPhasecontrast. Read with image-tiles-glob-krokicki-344 and dtype uint16, as in the issue''s
+  draft: DS06_02 and DS06_09 are stored uint8 {0, 255}, the other nine uint16 {0, 257}; uint16 holds both unchanged'
+- 'label_key unknown-cell-semantic: annotations.source is unknown, the masks mark HeLa cells, encoding binary;
+  segmentation_type binary (values {0, 257})'
+- 'points: lmk_centers_01.txt..lmk_centers_11.txt (record technical.arrays[2], path_pattern
+  lmk_centers_[0-9][0-9].txt), read with txt-points-planes-i398, written for them: headerless text, one point per
+  line as two whole numbers separated by a space, at plain URLs. The 11 urls in number order, so plane NN-1 is
+  lmk_centers_NN.txt and pairs with imNN.pgm: each file is, number for number and in the same order, the gt matrix
+  of trainPhasecontrast/imNN.mat in the raw''s tarball, the dot annotation CellDetect keeps beside imNN.pgm (all 11
+  compared; 1,073 points, 38 to 166 per image)'
+- 'shape [11, 400, 400]: the raw''s shape as pgm-targz-glob-krokicki-31 opens it (11 images of 400x400, record
+  shape [400, 400]); the tables state no size. One url per image'
+- 'columns xy: the files do not say. They are CellDetect''s dot annotations, of which its README.txt says "a Nx2
+  matrix, with (:,1) being the X coordinates and (:,2) the Y coordinates of the annotation dots". The data agree:
+  as (x, y) 1,049 of the 1,073 points lie on a cell of the same-numbered DS06 mask (the masks cover 8 to 33 % of an
+  image), as (y, x) 507'
+- 'origin 1: the files do not say and their numbers (10 to 398 on 400x400) fit either. CellDetect uses them as
+  MATLAB subscripts, which count from 1: encodeImage.m marks the dots with annot(sub2ind(size(img), jGT(:,2),
+  jGT(:,1))) = 1 and takes 1 and size(img) as the limits of a dot''s position. So the point "59 174" is the pixel
+  in row 173 and column 58 counted from 0. The masks cannot tell one pixel apart'
+- 'label_key unknown-cell-points: annotations.source is unknown -> unknown; the points mark the centres of HeLa
+  cells -> cell; record encoding points-table -> points. segmentation_type instance: each point holds its own id,
+  its 1-based line number in its file (ids restart in every plane); the binding schema has no points type. 0 means
+  no centre here'
+- 'voxel size: none; record voxel_size_nm is null, and neither a PGM header nor the tables state one'
+- 'snippets_commit is the commit before this snippet''s own (a binding can''t name the commit that adds it); a
+  binding written by the worker names a commit that contains the snippet'

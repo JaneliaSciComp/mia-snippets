@@ -1,0 +1,12 @@
+name: txt-points-planes-i398
+spec_version: 1
+summary: "Headerless point tables in text files (one point per line: two whole numbers separated by spaces or tabs, the pixel the point is in; nothing else in the file), one file per url and per z plane in the urls' order, marked on the grid of the images they annotate as a zyx (or, for one file and a raw without z, yx) uint16 label: 0 where no point is, a point's 1-based line number at its pixel (a points table, not masks). The files state neither the grid, nor which number is x, nor what the numbers count from: `shape`, `columns` and `origin` say so. Written for the lmk_centers_NN.txt cell centres of Zenodo 344888, which are the MATLAB dot annotations of the CellDetect demo images (x, y from 1)."
+formats: [csv, other]
+containers: [http, zip]
+params:
+  shape: {type: list, required: false, doc: "Required (declared optional so that the open error can say what the files hold). The shape of the raw the label pairs with, without its channels: [images, height, width] with one url per image, e.g. [11, 400, 400], or [height, width] for one url and a raw that has no z. The files do not state it: take it from the raw (the record's shape, or the shape smoke reports for the raw). The number of urls must be the number of images, and a point outside height x width raises when its plane is read, with the file's range of each number and the choices of columns and origin under which every point fits. Reason required in binding"}
+  columns: {type: str, required: false, doc: "Required. 'xy': a line is the point's x (column of the image), then its y (row); 'yx': row, then column. The files do not say which: take it from the documentation of the program that wrote them, or decide it by laying the points over the image or its mask (the points on the objects one way, off them the other). On images that are not square a wrong choice can also raise as points outside the grid. Reason required in binding"}
+  origin: {type: int, required: false, doc: "Required. What the numbers count from: 0, they are pixel indices (the first row and column are 0); 1, the first row and column are 1 (MATLAB subscripts) and 1 is taken off both. The files do not say which: a 0 anywhere in them means 0, a number equal to the height or width means 1, otherwise take it from the program that wrote them. Reason required in binding"}
+requires: [numpy]
+tested_on: [zenodo-344888-hela-phase-contrast-gt]
+supersedes: null
