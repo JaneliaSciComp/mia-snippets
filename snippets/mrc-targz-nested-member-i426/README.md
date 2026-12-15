@@ -112,3 +112,28 @@ ordinary `.tar.gz`. The binding reads tilt series ts066 through this snippet fro
 `starFiles/ts066.st_rec.mrc` (the first file of `tomos.tar.gz`, behind the entry of its directory), and its
 fascin and actin maps as binary labels with `ids: true`. All three are `zyx` 266x1920x1364, mode 2 (float32)
 with cell 0 (no voxel size in the header), access `chunk` (a plane is 10.5 MB).
+
+Tested while it was written:
+
+- `harness smoke`: ok, 25,165,824 bytes: one 1 MiB block each for the raw and the fascin map (first files of
+  their archives), the rest for the actin map, whose member lies behind four others (9.07 GB of masks that
+  deflate to 20 MB). Its two warnings are the labels' `int32` against the record's `float32`, which `ids` is for.
+- `harness crop --n 4`: 4 crops on planes 68, 167, 172 and 186, 601,882,624 bytes, 16 minutes, most of them
+  waiting on zenodo.org's request limit; `harness verify` found nothing wrong with them but the licence the
+  test's record file lacked. In the overlays the actin and fascin marks lie on the bundle seen in the tomogram.
+- The raw member against a reading that shares no code with the snippet: the archive's first 64 MiB inflated
+  twice with `zlib` in one piece (to 67.7 MB, then to 232 MB: the outer layer is 0.99 of what it holds, the
+  inner 0.29), which is the first 22 planes. 14 patches on those planes in scattered order and a three-plane
+  read through the snippet equal it, voxel for voxel: float32 whole numbers, -127..127.
+- The label members against `gzip` and `tarfile` of the standard library reading the same bytes forward: planes
+  0, 60, 133 and 140 of both maps, read through the snippet in falling order, equal them; their values are 0.0
+  and 1.0, returned as int32 0 and 1 (0.005% to 2.4% foreground a plane).
+- Archives made for the purpose, served by the harness's range server and read through the loader: one to four
+  layers and the refusal of five, a 70 MB member behind a 20 MB one read in scattered order with nothing fetched
+  twice, a member behind masks whose ratio changes (three requests, under twice the bytes needed), a list of
+  members for a name that is not there, concatenated gzip members and padding in both layers, a cut in either
+  layer, `ids` on masks, probabilities and integer modes, mode 0 with and without the IMOD stamp, either byte
+  order, a server that ignores Range.
+
+The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the
+commit that adds it); a binding written by the worker names a commit that contains the snippet.
