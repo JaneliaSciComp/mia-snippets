@@ -1,0 +1,203 @@
+record: zenodo-6014422-tiger-wsirois-breast-rois
+record_commit: 0200e2ec4b08fcfb7d4fcf61cf53d8406508f355
+snippets_commit: 11190957305b55df32ca7001bd6ca3dc59e2aa91
+raw:
+- snippet: png-coco-boxes-zip-canvas-glob-i411
+  urls:
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content::roi-level-annotations/tissue-cells/tiger-coco.json
+  params:
+    glob: roi-level-annotations/tissue-cells/images/*.png
+    larger_than: [320, 335]
+    canvas: [1253, 1419]
+    count: 135
+- snippet: png-coco-boxes-zip-canvas-glob-i411
+  urls:
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content::roi-level-annotations/tissue-cells/tiger-coco.json
+  params:
+    glob: roi-level-annotations/tissue-cells/images/*.png
+    canvas: [320, 335]
+    oversize: skip
+    count: 1744
+- snippet: png-coco-boxes-zip-canvas-glob-i411
+  urls:
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content
+  params:
+    glob: roi-level-annotations/tissue-bcss/images/*.png
+    sizes: roi-level-annotations/tissue-bcss/masks/*.png
+    canvas: [2048, 2048]
+    oversize: skip
+    count: 47
+- snippet: png-coco-boxes-zip-canvas-glob-i411
+  urls:
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content
+  params:
+    glob: roi-level-annotations/tissue-bcss/images/*.png
+    sizes: roi-level-annotations/tissue-bcss/masks/*.png
+    larger_than: [2048, 2048]
+    canvas: [3500, 3500]
+    oversize: skip
+    count: 67
+- snippet: png-coco-boxes-zip-canvas-glob-i411
+  urls:
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content
+  params:
+    glob: roi-level-annotations/tissue-bcss/images/*.png
+    sizes: roi-level-annotations/tissue-bcss/masks/*.png
+    larger_than: [3500, 3500]
+    canvas: [5586, 5922]
+    count: 37
+labels:
+- snippet: png-coco-boxes-zip-canvas-glob-i411
+  urls:
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content::roi-level-annotations/tissue-cells/tiger-coco.json
+  params:
+    glob: roi-level-annotations/tissue-cells/masks/*.png
+    larger_than: [320, 335]
+    canvas: [1253, 1419]
+    count: 135
+  pairs_with: 0
+  label_key: manual_gt-tissue-semantic
+  segmentation_type: semantic
+- snippet: png-coco-boxes-zip-canvas-glob-i411
+  urls:
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content::roi-level-annotations/tissue-cells/tiger-coco.json
+  params:
+    glob: roi-level-annotations/tissue-cells/images/*.png
+    boxes: instance
+    larger_than: [320, 335]
+    canvas: [1253, 1419]
+    count: 135
+  pairs_with: 0
+  label_key: manual_gt-lymphocyte-plasma-cell-instance
+  segmentation_type: instance
+- snippet: png-coco-boxes-zip-canvas-glob-i411
+  urls:
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content::roi-level-annotations/tissue-cells/tiger-coco.json
+  params:
+    glob: roi-level-annotations/tissue-cells/masks/*.png
+    canvas: [320, 335]
+    oversize: skip
+    count: 1744
+  pairs_with: 1
+  label_key: manual_gt-tissue-semantic
+  segmentation_type: semantic
+- snippet: png-coco-boxes-zip-canvas-glob-i411
+  urls:
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content::roi-level-annotations/tissue-cells/tiger-coco.json
+  params:
+    glob: roi-level-annotations/tissue-cells/images/*.png
+    boxes: instance
+    canvas: [320, 335]
+    oversize: skip
+    count: 1744
+  pairs_with: 1
+  label_key: manual_gt-lymphocyte-plasma-cell-instance
+  segmentation_type: instance
+- snippet: png-coco-boxes-zip-canvas-glob-i411
+  urls:
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content
+  params:
+    glob: roi-level-annotations/tissue-bcss/masks/*.png
+    canvas: [2048, 2048]
+    oversize: skip
+    count: 47
+  pairs_with: 2
+  label_key: manual_gt-tissue-semantic
+  segmentation_type: semantic
+- snippet: png-coco-boxes-zip-canvas-glob-i411
+  urls:
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content
+  params:
+    glob: roi-level-annotations/tissue-bcss/masks/*.png
+    larger_than: [2048, 2048]
+    canvas: [3500, 3500]
+    oversize: skip
+    count: 67
+  pairs_with: 3
+  label_key: manual_gt-tissue-semantic
+  segmentation_type: semantic
+- snippet: png-coco-boxes-zip-canvas-glob-i411
+  urls:
+  - https://zenodo.org/api/records/6014422/files/roi-level-annotations.zip/content
+  params:
+    glob: roi-level-annotations/tissue-bcss/masks/*.png
+    larger_than: [3500, 3500]
+    canvas: [5586, 5922]
+    count: 37
+  pairs_with: 4
+  label_key: manual_gt-tissue-semantic
+  segmentation_type: semantic
+reasons:
+- 'snippet png-coco-boxes-zip-canvas-glob-i411 for every array: the zip holds, per tissue-cells image, an RGB PNG, a
+  class mask of the same file name and cell boxes in tiger-coco.json, and png-zip-canvas-glob-i323 (the issue''s draft)
+  has no boxes while svs-coco-boxes-i308 and png-image take one image per binding entry. One snippet reads the three
+  on the same planes, and the 151 tissue-bcss pairs, which have no COCO file'
+- 'urls: roi-level-annotations.zip on Zenodo (the record''s download_url), a plain url, and
+  for the tissue-cells arrays the COCO file as its member roi-level-annotations/tissue-cells/tiger-coco.json. The S3
+  mirror of the record''s sample urls is not bound: it holds the files singly, and one more tissue-bcss image than
+  the zip (152 against 151; TCGA-OL-A5RW-..._[2888, 3422, 3494, 3935].png has no mask there)'
+- 'glob anchored at the four folders roi-level-annotations/tissue-cells/images/, .../tissue-cells/masks/, .../tissue-bcss/images/
+  and .../tissue-bcss/masks/: harness list shows 1,879 + 1,879 + 151 + 151 PNGs there, the same file names in images/
+  and masks/ of each set, and Thumbs.db in tissue-bcss/images/, which *.png does not match. Planes are sorted by member
+  name, so an image, its mask and its boxes have the same plane'
+- 'tissue-cells in two size classes, raw 0 (larger_than [320, 335], canvas [1253, 1419], count 135) and raw 1 (canvas
+  [320, 335], oversize skip, count 1744): the COCO file''s images[] state 1,139 different sizes with a gap in the
+  middle, 1,744 images of 64x64 to 320x335 (height x width) and 135 of 959x987 to 1253x1419, and nothing between.
+  One canvas for all 1,879 (the draft''s) would leave the small images on about 1% of their planes. On their own canvas
+  they cover 20% of it (most are about 144x144, and a 256-pixel crop holds one whole with 0 around it); the large
+  ones cover 78%. 135 + 1,744 = 1,879, the files of the folder, so none is left out and a changed zip is noticed'
+- 'the sizes of the tissue-cells files come from the COCO file (second url), for the masks too, by file name: open
+  then reads no PNG header but each array''s first, where png-zip-canvas-glob-krokicki-73 and the size params of
+  png-zip-canvas-glob-i323 read all 1,879 from a host that answers few range requests a minute. Checked beforehand
+  on the S3 copies: the header of every one of the 1,879 images and 1,879 masks states the height and width of its
+  images[] entry, the images 8-bit RGB and the masks 8-bit grey, none interlaced. At read the snippet raises on a
+  PNG that is not of the stated size'
+- 'boxes instance, label_key manual_gt-lymphocyte-plasma-cell-instance, segmentation_type instance (labels 1 and
+  3): the record''s boxes-table label, one category (id 1, lymphocytes and plasma cells), bbox [x, y, width, height]
+  in image pixels. Each box is filled with its 1-based number among its image''s annotations and moved by the image''s
+  offset in the plane. 30,524 boxes in all, whole numbers, 16x16 (24,442), 18x18 (5,516) and 12x12 (566): 10,236
+  on 125 of the 135 large images (up to 660 an image) and 20,288 on 1,014 of the 1,744 small ones; 740 images have
+  none and are background planes. 3,628 boxes reach past their image (a cell at the edge) and are cut to it; none
+  lies wholly outside. NEEDS A HUMAN DECISION, boxes as labels: the planes are filled squares about cell centres,
+  not cell outlines, and 24,006 pairs of boxes of one image overlap, where the later box is on top (the smaller
+  one where they differ), so a consumer must not take them for pixel-accurate instance masks'
+- 'label_key manual_gt-tissue-semantic, segmentation_type semantic for the masks (labels 0, 2, 4, 5, 6): annotations.source
+  manual; uint8 class ids as stored (record classes 0 exclude / not annotated, 1 invasive tumor, 2 tumor-associated
+  stroma, 3 in-situ tumor, 4 healthy glands, 5 necrosis not in-situ, 6 inflamed stroma, 7 rest). The canvas around
+  an image is 0 as well, the value of the class exclude'
+- 'tissue-bcss in three size classes, raws 2, 3 and 4 with labels 4, 5 and 6: canvas [2048, 2048] with oversize skip
+  (47 files), larger_than [2048, 2048] with canvas [3500, 3500] and oversize skip (67), larger_than [3500, 3500]
+  with canvas [5586, 5922] (37); 47 + 67 + 37 = 151. The 151 images are 578 to 5586 pixels high and 835 to 5922 wide with
+  no gap, and on one canvas they would cover 19% of their planes; in these classes about 54%, 47% and 37%. [5586, 5922] is the smallest
+  canvas that holds the largest files'
+- 'sizes roi-level-annotations/tissue-bcss/masks/*.png on the three tissue-bcss image arrays: there is no COCO file
+  for this set, and the header of each of the 151 images (1.4 to 65 MB each, 2.2 GB together; the record''s 1.4-16
+  MB is too low at the top) would cost a request and a 1 MiB block of its own, on a host that throttles. The 151 masks lie together
+  in 11.7 MB of the zip, have the names of the images and, by their headers on the S3 copies, their heights and
+  widths, so their headers state the classes; at read an image that is not of its mask''s size raises. The mask
+  arrays read their own headers'
+- 'raw arrays are zcyx uint8, c = R, G, B (record axes yxs, channels 3), labels zyx: masks uint8 (record), boxes uint16,
+  for which harness smoke warns that it is not the record''s uint8 or unknown (the record describes the boxes as
+  a table)'
+- voxel size 500 nm in x and y is the record's (Zenodo description); the PNGs carry no calibration and the snippet
+  reports none
+- 'tested on the host: harness smoke of the 12 arrays passes with an empty cache in 5 minutes, 23,352,317 bytes fetched
+  (the zip''s directory, the COCO file, the headers of the 151 tissue-bcss masks, the first header of each array of
+  PNGs and plane 0 of raw 0 with its mask), its only warnings the uint16 of the two box labels. As the issue asks,
+  100B_[10779, 11621, 12102, 12874].png was read (plane 0 of raw 0; 1253x1323 at columns 48..1370 of its plane, values
+  0..255, mask values {0, 4, 7}, boxes 1..24) and then TCGA-EW-A1P8-01Z-00-DX1.E9852193-8CDD-49EF-B49B-DA6931198F0D_[8510,
+  14570, 8664, 14739].png (plane 1335 of raw 1; 169x154 at rows 75..243 and columns 90..243, mask values {0, 1, 2},
+  its one box [107, 112, 16, 16] as value 1 on rows 187..202 and columns 197..212), and the smallest tissue-bcss
+  pair, TCGA-A7-A4SE-..._[25267, 5661, 26102, 6416].png (plane 7 of raw 2; 755x835, mask values {0, 1, 2, 7}). The
+  three images and three masks equal the S3 copies of the same files decoded apart from the snippet and centred,
+  and all 1,879 planes of boxes equal a separate rasterisation of tiger-coco.json (30,524 boxes; 125 of the 135
+  and 1,014 of the 1,744 planes have one)'
+- 'not bound: nothing of the zip but Thumbs.db. license.txt is the record''s other file'
+- snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding
+  written by the worker names a commit that contains the snippet
