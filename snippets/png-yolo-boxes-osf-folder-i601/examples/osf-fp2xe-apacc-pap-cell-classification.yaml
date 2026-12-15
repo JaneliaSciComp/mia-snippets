@@ -1,0 +1,51 @@
+record: osf-fp2xe-apacc-pap-cell-classification
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 7f6bc45954167a6e2d0bf5fe9d10e7e614c6cf24
+raw:
+# the 100 smear slices of dataset_sample's test split, zcyx (100, 3, 1984, 1984) uint8, ordered by file name
+- snippet: png-yolo-boxes-osf-folder-i601
+  urls:
+  - https://osf.io/fp2xe/files/osfstorage
+  params:
+    glob: dataset_sample/smear-slices/test/images/*.png
+    count: 100
+# the 100 of its train split
+- snippet: png-yolo-boxes-osf-folder-i601
+  urls:
+  - https://osf.io/fp2xe/files/osfstorage
+  params:
+    glob: dataset_sample/smear-slices/train/images/*.png
+    count: 100
+labels:
+# the box tables of the same slices, zyx (100, 1984, 1984) uint16: each box filled with its row number
+- snippet: png-yolo-boxes-osf-folder-i601
+  urls:
+  - https://osf.io/fp2xe/files/osfstorage
+  params:
+    glob: dataset_sample/smear-slices/test/images/*.png
+    count: 100
+    boxes: instance
+  pairs_with: 0
+  label_key: manual_gt-cell-instance
+  segmentation_type: instance
+- snippet: png-yolo-boxes-osf-folder-i601
+  urls:
+  - https://osf.io/fp2xe/files/osfstorage
+  params:
+    glob: dataset_sample/smear-slices/train/images/*.png
+    count: 100
+    boxes: instance
+  pairs_with: 1
+  label_key: manual_gt-cell-instance
+  segmentation_type: instance
+reasons:
+- "png-yolo-boxes-osf-folder-i601 instead of the draft's tiff-osf-folder-canvas-krokicki-109, which reads grey TIFF only and refused the PNG slices and the txt tables. The files lie in OSF folders that no glob url can stand for (harness list reads neither the storage page nor the API's JSON listing); this snippet reads the API's listing, the RGB PNG slices and their YOLO box tables."
+- "url https://osf.io/fp2xe/files/osfstorage, the record's data.download_url, instead of the draft's https://api.osf.io/v2/nodes/fp2xe/files/osfstorage/: a binding's urls are on the record's hosts, which are osf.io alone (the record names api.osf.io in no url of its data), and the worker refused the API url for that. The page is the storage's page in the OSF web app and lists nothing itself; the snippet takes it for the storage it shows, reads node fp2xe and provider osfstorage from it and asks the API for the same listing the draft's url is, so the arrays are those of the API url. The job still needs api.osf.io for the listing, and files.de-1.osf.io and the object storage it redirects to for the files (the hosts the issue grants)."
+- "Two raws, one per split folder of dataset_sample/smear-slices (test and train, 100 PNGs each), where the draft had one glob over both: glob 'dataset_sample/smear-slices/<split>/images/*.png' names the folder of the images in full, so that the snippet lists that folder (and, for the boxes, its labels folder) and nothing else of the project's ~100k files; an open costs the storage's page (4 kB) and 5 listing pages for a raw, 6 for its label. The planes are the images in file name order; z is a stack of separate 2D smear slices (record dimensionality 2D), not depth. The sample folder as in the draft: dataset_full holds the same kind of files (smear-slices/test 3,984 pairs, train 17,387, by the entry counts of their listings) and is bound the same way, one raw per split, at 40 and 174 listing pages a folder and one request a file."
+- "count 100 on each array: the listing's 100 images per split, each with a table of its stem (all 200 stems have both files); a changed folder then fails at open instead of shifting z."
+- "RGB samples kept as c 0..2 = R, G, B (zcyx, uint8; record axes yxs, 1984x1984x3, channels 3). The grid is the first image's PNG header (1984 x 1984), and every image read is held against it by its own header; the headers of all 200 sample images say 8-bit RGB, 1984x1984. Voxel size None (record: not found)."
+- "labels: the raw's glob and count with boxes instance: the snippet finds each image's table as <split>/labels/<stem>.txt (record: labels/<slice>.txt pairs with images/<slice>.png by stem) and refuses to open when one is missing, so plane k of a label is the table of plane k of its raw by construction. Each box is filled with its 1-based row number in its table (ids restart in every plane), which needs no class names: the record says the class id mapping is not stated in the files."
+- "No semantic label is bound: the tables of the two splits hold the class ids 0, 1, 2 and 3 (test: 209, 386, 6 and 21 boxes; train: 166, 503, 23 and 5), which the snippet's error for boxes semantic without classes states, and no file of the project names them. Once the mapping is known, boxes: semantic with classes: [<name of 0>, <name of 1>, <name of 2>, <name of 3>] binds it. An observation, not a statement of the files: 46 of the sample's cell crops (cell-images/<split>/<class>/<slice>__<n>__<a>_<b>__<date>.png) have a row centred within 5 px of (y a, x b) in their slice's table, and in all 46 the folder and the row's id agree as healthy 0, rubbish 1, unhealthy 2, bothcells 3; the other 409 crops of those slices match no row centre that way."
+- "label_key manual_gt-cell-instance, segmentation_type instance, as the draft: annotations.source manual; each row of a table is the box of one annotated cell (record: 'a text file per smear slice with the location of every annotated cell'). NEEDS A HUMAN DECISION, as for the catalog's other box bindings: the record's encoding is boxes-table, which has no segmentation_type; the labels are filled rectangles, not cell outlines, the boxes of neighbouring cells overlap in most slices (716 overlapping pairs among the 1,319 boxes of the 200 tables; the smaller box is on top), and the rows of every class id are painted alike, whatever id 1 turns out to name."
+- "The smoke warning that a label's dtype uint16 is not the record's float64 is expected: the record describes the tables' text, the array is their boxes painted as ids."
+- "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet."
