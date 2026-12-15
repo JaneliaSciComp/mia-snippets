@@ -1,0 +1,148 @@
+record: zenodo-22039777-materials-microscopy-seg-benchmark
+record_commit: 0200e2ec4b08fcfb7d4fcf61cf53d8406508f355
+snippets_commit: 0e271f6128144f0b013c076a8eaaa19af06abe5c
+raw:
+  # 0-5: Super, 23 RGB TIFFs of 512x512 in six file-name groups (two of the files are uint16)
+  - snippet: tiff-zip-glob-rgb
+    urls: ["https://zenodo.org/records/22039777/files/Super.zip::Super/*/images/spot*.tif"]
+    params: {samples: grey}
+  - snippet: tiff-zip-glob-rgb
+    urls: ["https://zenodo.org/records/22039777/files/Super.zip::Super/*/images/45kx*.tif"]
+    params: {samples: grey}
+  - snippet: tiff-zip-glob-rgb
+    urls: ["https://zenodo.org/records/22039777/files/Super.zip::Super/*/images/me3*.tif"]
+    params: {samples: grey}
+  - snippet: tiff-zip-glob-rgb
+    urls: ["https://zenodo.org/records/22039777/files/Super.zip::Super/*/images/lshr*.tif"]
+    params: {samples: grey}
+  - snippet: tiff-zip-glob-rgb
+    urls: ["https://zenodo.org/records/22039777/files/Super.zip::Super/*/images/SE_*.tif"]
+    params: {samples: grey}
+  - snippet: tiff-zip-glob-rgb
+    urls: ["https://zenodo.org/records/22039777/files/Super.zip::Super/*/images/pt2*.tif"]
+    params: {samples: grey}
+  # 6: EBC, 24 TIFFs of 1024x1024: 22 RGB and 2 RGBA (alpha 255 everywhere), R = G = B in all
+  - snippet: tiff-grey-rgb-zip-glob-i400
+    urls: ["https://zenodo.org/records/22039777/files/EBC.zip::EBC/*/images/*.tif"]
+    params: {}
+  # 7: UHCS, 516 TIFFs of 482x645: 434 grey and 82 RGB (R = G = B), no name pattern between them
+  - snippet: tiff-grey-rgb-zip-glob-i400
+    urls: ["https://zenodo.org/records/22039777/files/UHCS.zip::UHCS/*/images/*.tif"]
+    params: {}
+  # 8: UHCS, the 34 PNG images
+  - snippet: png-zip-canvas-glob-krokicki-73
+    urls: ["https://zenodo.org/records/22039777/files/UHCS.zip"]
+    params: {glob: "UHCS/*/images/*.png", canvas: [482, 645]}
+  # 9: EMPS
+  - snippet: png-zip-canvas-glob-krokicki-73
+    urls: ["https://zenodo.org/records/22039777/files/EMPS.zip"]
+    params: {glob: "EMPS/*/images/*.png", canvas: [621, 1088]}
+  # 10: Grain
+  - snippet: jpeg-png-zip-canvas-glob-krokicki-65
+    urls: ["https://zenodo.org/records/22039777/files/Grain.zip"]
+    params: {glob: "Grain/*/images/*", canvas: [400, 400]}
+  # 11: MetalDAM
+  - snippet: jpeg-zip-canvas-glob
+    urls: ["https://zenodo.org/records/22039777/files/MetalDAM.zip"]
+    params: {glob: "MetalDAM/*/images/*.jpg", canvas: [895, 1280]}
+  # 12: Aachen-Heerlen
+  - snippet: png-palette-glob
+    urls: ["https://zenodo.org/records/22039777/files/Aachen-Heerlen.zip::Aachen-Heerlen/*/images/*.png"]
+    params: {values: grey}
+labels:
+  - snippet: tiff-zip-glob-rgb
+    urls: ["https://zenodo.org/records/22039777/files/Super.zip::Super/*/masks/spot*.tif"]
+    params: {}
+    pairs_with: 0
+    label_key: unknown-microstructure-semantic
+    segmentation_type: semantic
+  - snippet: tiff-zip-glob-rgb
+    urls: ["https://zenodo.org/records/22039777/files/Super.zip::Super/*/masks/45kx*.tif"]
+    params: {}
+    pairs_with: 1
+    label_key: unknown-microstructure-semantic
+    segmentation_type: semantic
+  - snippet: tiff-zip-glob-rgb
+    urls: ["https://zenodo.org/records/22039777/files/Super.zip::Super/*/masks/me3*.tif"]
+    params: {}
+    pairs_with: 2
+    label_key: unknown-microstructure-semantic
+    segmentation_type: semantic
+  - snippet: tiff-zip-glob-rgb
+    urls: ["https://zenodo.org/records/22039777/files/Super.zip::Super/*/masks/lshr*.tif"]
+    params: {}
+    pairs_with: 3
+    label_key: unknown-microstructure-semantic
+    segmentation_type: semantic
+  - snippet: tiff-zip-glob-rgb
+    urls: ["https://zenodo.org/records/22039777/files/Super.zip::Super/*/masks/SE_*.tif"]
+    params: {}
+    pairs_with: 4
+    label_key: unknown-microstructure-semantic
+    segmentation_type: semantic
+  - snippet: tiff-zip-glob-rgb
+    urls: ["https://zenodo.org/records/22039777/files/Super.zip::Super/*/masks/pt2*.tif"]
+    params: {}
+    pairs_with: 5
+    label_key: unknown-microstructure-semantic
+    segmentation_type: semantic
+  - snippet: tiff-zip-glob-rgb
+    urls: ["https://zenodo.org/records/22039777/files/EBC.zip::EBC/*/masks/*.tif"]
+    params: {}
+    pairs_with: 6
+    label_key: unknown-microstructure-semantic
+    segmentation_type: semantic
+  - snippet: tiff-zip-glob-rgb
+    urls: ["https://zenodo.org/records/22039777/files/UHCS.zip::UHCS/*/masks/*.tif"]
+    params: {}
+    pairs_with: 7
+    label_key: unknown-microstructure-semantic
+    segmentation_type: semantic
+  - snippet: png-zip-canvas-glob-krokicki-73
+    urls: ["https://zenodo.org/records/22039777/files/UHCS.zip"]
+    params: {glob: "UHCS/*/images/*.png", canvas: [482, 645], masks: [/images/, /masks/]}
+    pairs_with: 8
+    label_key: unknown-microstructure-semantic
+    segmentation_type: semantic
+  - snippet: png-zip-canvas-glob-krokicki-73
+    urls: ["https://zenodo.org/records/22039777/files/EMPS.zip"]
+    params: {glob: "EMPS/*/images/*.png", canvas: [621, 1088], masks: [/images/, /masks/]}
+    pairs_with: 9
+    label_key: unknown-nanoparticle-semantic
+    segmentation_type: binary
+  - snippet: png-zip-canvas-glob-i333
+    urls: ["https://zenodo.org/records/22039777/files/Grain.zip"]
+    params: {glob: "Grain/*/masks/*.png"}
+    pairs_with: 10
+    label_key: unknown-grain-semantic
+    segmentation_type: binary
+  - snippet: png-zip-canvas-glob-i333
+    urls: ["https://zenodo.org/records/22039777/files/MetalDAM.zip"]
+    params: {glob: "MetalDAM/*/masks/*.png"}
+    pairs_with: 11
+    label_key: unknown-microstructure-semantic
+    segmentation_type: semantic
+  - snippet: png-zip-grey-glob-krokicki-92
+    urls: ["https://zenodo.org/records/22039777/files/Aachen-Heerlen.zip::Aachen-Heerlen/*/masks/*.png"]
+    params: {}
+    pairs_with: 12
+    label_key: unknown-microstructure-semantic
+    segmentation_type: binary
+reasons:
+  - "UHCS TIFF raw (raw 7): tiff-grey-rgb-zip-glob-i400, written for it, no params. UHCS/*/images/*.tif are 516 single-page uint8 482x645 LZW TIFFs in two layouts with no name pattern between them: 434 grey (MINISBLACK, one sample, strips of 12 rows) and 82 RGB (three samples interleaved, strips of 4 rows), e.g. grey UHCS/train/images/A_micrograph6.tif and RGB UHCS/train/images/A_micrograph76.tif. The draft's tiff-zip-glob-rgb with samples: grey takes its layout from the first file (grey) and raises on each of the 82 RGB ones ('uint8 (482, 645, 3) differs from the first file's uint8 (482, 645)'). The new snippet takes the layout of each file from the file: a grey page as stored, an RGB page as the one value its three samples share, raising where they differ"
+  - "EBC raw (raw 6): the same snippet, in place of the draft's tiff-zip-glob-rgb with samples: grey, which does not read the folder either. EBC/*/images/*.tif are 24 uncompressed uint8 1024x1024 TIFFs under photometric RGB, 22 of three samples and 2 of four (EBC/train/images/120718#4-B1_50cyc_14260025.tif and EBC/val/images/122018#3_100cyc-1426C0017.tif: R, G, B and an unassociated alpha, ExtraSamples 2, that is 255 at every pixel). tiff-zip-glob-rgb raises on those two ('uint8 (1024, 1024, 4) differs from the first file's uint8 (1024, 1024, 3)'); they are planes 18 and 23 of 24, and harness describe --binding measures raw 6 on plane 12 and its labels on planes 2, 7, 12, 16 and 21, so the match did not meet them. The new snippet reads an RGB page with an alpha sample as the value its three colour samples share where the alpha is opaque, and raises where it is not"
+  - "checked on every file of raw 6 and raw 7 (the zips taken whole): R = G = B at every pixel of all 82 UHCS RGB files, of all 22 EBC RGB files and of the 2 EBC RGBA files, whose alpha is 255 everywhere, so no file raises; all 516 + 24 planes, whole and as a 256x256 box, equal the file decoded by tifffile (its sample 0 where it has several). The issue's test, UHCS/train/images/A_micrograph76.tif (RGB) read after UHCS/train/images/A_micrograph6.tif (grey): planes 258 and 232 of raw 7, and as an array of those two files zyx (2, 482, 645) uint8, plane 0 holding 0..255 (mean 139.78), plane 1 0..255 (mean 77.80)"
+  - "harness smoke and harness describe --binding on this binding: ok, no errors. describe measures raw 7 on its middle plane 258, which is UHCS/train/images/A_micrograph76.tif, the RGB file the draft's reader stopped on there: min 0, p1 0, p50 65, p99 255, max 255; raw 6 on plane 12: min 72, p1 96, p50 153, p99 222, max 227. Their labels measure 2 ids (1-2) on every measured EBC plane and 1 to 3 ids within 1-5 on the UHCS planes, most ids in several components (semantic). The two warnings are raw 1 and raw 4, the uint16 Super files against the record's uint8"
+  - "Globs span train/val/test (`*` crosses `/`); images and masks share stems (record pairing rule), so name-sorted planes pair. Checked on the zips' directories for the TIFF sets: the names of <set>/*/images/*.tif with /images/ replaced by /masks/ are, in order, the names of <set>/*/masks/*.tif (Super 23, EBC 24, UHCS 516), and every mask has its image's height and width. tiff-grey-rgb-zip-glob-i400 and tiff-zip-glob-rgb both take their files from io.expand in plain name order, and both arrays of EBC and of UHCS are zyx (24, 1024, 1024) and (516, 482, 645)"
+  - "Super is six arrays by file-name group because its TIFFs differ in dtype: 45kx* and SE_* are uint16 (one file each: Super/test/images/45kx_SE_15kV-etched_0.tif, Super/train/images/SE_15kv_50kx_precip - untested-2_0.tif), spot*, me3*, lshr*, pt2* uint8 (21 files). (From the draft; every file's tags read.)"
+  - "samples: grey for the Super TIFF images, with the draft's tiff-zip-glob-rgb: all 23 are RGB of three samples with R = G = B at every pixel (every file read), grey stored as RGB as the record says, and within one name group they are of one type, so the draft's reader reads them. (From the draft.)"
+  - "The TIFF masks (labels 0-7) stay with the draft's tiff-zip-glob-rgb and no params: all 23 + 24 + 516 are grey uint8 pages of one sample (every file's tags read), values 0..2 in Super and EBC and 0..6 in UHCS. (From the draft, unchanged.)"
+  - "UHCS png canvas [482, 645] and EMPS canvas [621, 1088]: the sizes png-zip-canvas-glob-krokicki-73 reported (34 images all 482x645; 465 images 512-621 high, 512-1088 wide). (From the draft, unchanged.)"
+  - "Grain images are grey PNG, colour RGB PNG and JPEG mixed, so jpeg-png-zip-canvas-glob-krokicki-65 reads all 816 as RGB on canvas [400, 400] (PNGs 300x400, JPEGs 400x400 per smoke shapes); masks by png-zip-canvas-glob-i333 measured the same canvas, 816 planes. (From the draft, unchanged; jpeg-png-zip-sizes-glob-i565 has superseded the reader since the draft was written, and the binding keeps the one the draft was tested with.)"
+  - "MetalDAM canvas [895, 1280]: the largest mask size png-zip-canvas-glob-i333 measured; images share their masks' grid (record). (From the draft, unchanged.)"
+  - "Aachen-Heerlen images are 8-bit palette PNGs whose palette is the grey ramp (harness describe: palette [0,0,0],[1,1,1],...), so values: grey. (From the draft, unchanged.)"
+  - "Provenance unknown: annotations.source is mixed. (From the draft, unchanged.)"
+  - "Class slugs: multi-class maps (Super/EBC 1-2, UHCS 1-6, MetalDAM 1-4) and Aachen-Heerlen have no class names in the deposit, so the record's word 'microstructure' is used; EMPS is the nanoparticle set (1 id, 0.03-10% nonzero); Grain value 1 covers 79-91% of each plane in 7-27 components, i.e. grains not boundaries. (From the draft, unchanged.)"
+  - "segmentation_type binary where mask_instances_by_class.csv lists only class value 1 (Aachen-Heerlen, EMPS, Grain), semantic elsewhere. (From the draft, unchanged.)"
+  - "voxel size: the snippet states None and the record's voxel_size_nm is null; the UHCS and EBC TIFFs carry no resolution that measures the sample (EBC: XResolution 1 with no unit)"
+  - "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet"
