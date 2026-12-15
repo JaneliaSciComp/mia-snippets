@@ -1,0 +1,56 @@
+record: bbbc026-hepatocyte-fibroblast-coculture
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 18ea871195faeebcbc9f38585460541b2097bdb0
+raw:
+  # raw 0: the five images that have a ground-truth overlay, in the order of the GT files
+  - snippet: png-zip-grey-glob-krokicki-92
+    urls:
+      - "https://data.broadinstitute.org/bbbc/BBBC026/BBBC026_v1_images.zip::ADSASS092408-GHAD2-D6-20x_A03_s1_w12331389C-0911-4C7B-9D9D-CE01CC40B4D1.png"
+      - "https://data.broadinstitute.org/bbbc/BBBC026/BBBC026_v1_images.zip::ADSASS092408-GHAD2-D6-20x_A07_s4_w12416B745-8D8F-486C-BFFE-5F060BE46BBA.png"
+      - "https://data.broadinstitute.org/bbbc/BBBC026/BBBC026_v1_images.zip::ADSASS092408-GHAD2-D6-20x_C09_s2_w118B42D5C-A504-43E4-9B20-251AD03D9D6F.png"
+      - "https://data.broadinstitute.org/bbbc/BBBC026/BBBC026_v1_images.zip::ADSASS092408-GHAD2-D6-20x_E01_s8_w1BB1A6FF4-EFA8-4BDC-9503-D69D2BBCA2CB.png"
+      - "https://data.broadinstitute.org/bbbc/BBBC026/BBBC026_v1_images.zip::ADSASS092408-GHAD2-D6-20x_M19_s6_w1F92DC3C4-AE13-431F-81B3-3F1BE96D2979.png"
+    params: {}
+  # raw 1: the other 859 images
+  - snippet: png-zip-grey-glob-krokicki-92
+    urls:
+      - "https://data.broadinstitute.org/bbbc/BBBC026/BBBC026_v1_images.zip::*.png"
+    params:
+      skip: ["*_A03_s1_w1*.png", "*_A07_s4_w1*.png", "*_C09_s2_w1*.png", "*_E01_s8_w1*.png", "*_M19_s6_w1*.png"]
+labels:
+  - snippet: png-zip-glob-painted-classes-i405
+    urls:
+      - "https://data.broadinstitute.org/bbbc/BBBC026/BBBC026_GT_images.zip::A03_s1.png"
+      - "https://data.broadinstitute.org/bbbc/BBBC026/BBBC026_GT_images.zip::A07_s4.png"
+      - "https://data.broadinstitute.org/bbbc/BBBC026/BBBC026_GT_images.zip::C09_s2.png"
+      - "https://data.broadinstitute.org/bbbc/BBBC026/BBBC026_GT_images.zip::E01_s8.png"
+      - "https://data.broadinstitute.org/bbbc/BBBC026/BBBC026_GT_images.zip::M19_s6.png"
+    params:
+      classes:
+        - [[255, 10, 10], [255, 9, 8], [255, 0, 0]]     # id 1, red: hepatocyte
+        - [[10, 255, 10], [0, 255, 0]]                  # id 2, green: fibroblast
+        - [[10, 10, 255], [0, 0, 255]]                  # id 3, blue: other cell type
+        - [255, 255, 0]                                 # id 4, yellow: E01_s8 only, meaning not stated in the record
+      unlabelled_edge: {left: 1}
+      pair_urls:
+        - "https://data.broadinstitute.org/bbbc/BBBC026/BBBC026_v1_images.zip::ADSASS092408-GHAD2-D6-20x_A03_s1_w12331389C-0911-4C7B-9D9D-CE01CC40B4D1.png"
+        - "https://data.broadinstitute.org/bbbc/BBBC026/BBBC026_v1_images.zip::ADSASS092408-GHAD2-D6-20x_A07_s4_w12416B745-8D8F-486C-BFFE-5F060BE46BBA.png"
+        - "https://data.broadinstitute.org/bbbc/BBBC026/BBBC026_v1_images.zip::ADSASS092408-GHAD2-D6-20x_C09_s2_w118B42D5C-A504-43E4-9B20-251AD03D9D6F.png"
+        - "https://data.broadinstitute.org/bbbc/BBBC026/BBBC026_v1_images.zip::ADSASS092408-GHAD2-D6-20x_E01_s8_w1BB1A6FF4-EFA8-4BDC-9503-D69D2BBCA2CB.png"
+        - "https://data.broadinstitute.org/bbbc/BBBC026/BBBC026_v1_images.zip::ADSASS092408-GHAD2-D6-20x_M19_s6_w1F92DC3C4-AE13-431F-81B3-3F1BE96D2979.png"
+    pairs_with: 0
+    label_key: manual_gt-nucleus-semantic
+    segmentation_type: semantic
+reasons:
+  - "raw 0 (from the draft, unchanged): the five images that have a ground-truth overlay, named one by one in the order of the GT files (record alignment_notes: GT <well>_s<site>.png pairs with the image whose name contains _<well>_s<site>_); zyx (5, 1040, 1392) uint8"
+  - "raw 1 (from the draft, unchanged): the other 859 images of the zip (864 listed); skip leaves out the five already in raw 0 so no image is bound twice. It has no label"
+  - "label snippet png-zip-glob-painted-classes-i405 instead of the draft's tiff-zip-glob-painted-classes-krokicki-239, which reads TIFF only: the GT files are PNGs of the Hoechst image (r = g = b) with one 3 x 3 pixel seed mark per nucleus painted over it. A03_s1.png is RGB with alpha (255 on every pixel, left out), the other four are plain RGB (colour type 2), not RGBA as the record says of all five. A grey pixel is unlabelled, id 0; a painted pixel gets the id of its colour"
+  - "classes: the record's classes in its order, red hepatocyte id 1, green fibroblast id 2, blue other cell type id 3 (record technical.arrays classes). Each is painted in another shade from file to file, so an entry lists the shades found: red is (255, 10, 10) in A03_s1, (255, 9, 8) in A07_s4, C09_s2 and M19_s6, (255, 0, 0) in E01_s8; green is (10, 255, 10) in A03_s1 and (0, 255, 0) in the other four; blue is (10, 10, 255) in A03_s1 and (0, 0, 255) in A07_s4, C09_s2 and M19_s6. All five files were read whole: outside column x 0 no pixel that is not grey has any other colour except the yellow below, so the marks are not blended or antialiased"
+  - "class id 4, yellow (255, 255, 0): 48 pixels in four marks on bright compact nuclei of E01_s8.png (y 392..615, x 746..789; the raw median under them is 111.5, as under the blue marks of the other files), the only file with yellow and the only one without blue. The record names red, green and blue only, and the BBBC026 page could not be reached from the job (bbbc.broadinstitute.org is not a granted host), so what yellow marks is NOT stated anywhere this binding could read. It is kept as an id of its own, never merged into another class and never dropped as unlabelled; a reviewer who knows its meaning can rename or merge it"
+  - "id 0 is unlabelled, not background: the annotation is one small seed per nucleus, 0.15% to 0.19% of each image's pixels, and the rest of each nucleus is unmarked"
+  - "unlabelled_edge {left: 1}: in the four RGB files the first column (x 0) has its red sample set to 0 on 1007 of the 1040 rows (every row but each 32nd), leaving (0, v, v) in 43 to 77 colours per file where v is the image value; in A07_s4 and M19_s6 v equals the raw image there. That is damage from saving the file, not paint: no seed colour occurs in the column. The column is read as id 0"
+  - "pair_urls is raw 0's urls: open_array resolves them and raises unless each GT file name is a whole part of the raw file name at the same plane (A03_s1 in ..._A03_s1_w1<UUID>), the record's pairing rule; both arrays take their files in the order the urls give them, so z k of the label is the overlay of z k of raw 0"
+  - "the grey under the paint is not bound and not always the raw image: in A07_s4 and M19_s6 every grey pixel equals the raw image, in A03_s1, C09_s2 and E01_s8 it is an intensity-adjusted copy (A03_s1 about 2.2 times the raw value). The marks lie on the same 1040 x 1392 grid in all five"
+  - "label_key manual_gt-nucleus-semantic and segmentation_type semantic (from the draft): hand-placed seeds -> manual_gt; seeds mark nuclei -> nucleus; colour class ids -> semantic"
+  - "voxel_size_nm stays null: the record found no pixel size, and the snippet reports none. The GT files do carry pHYs chunks (3780 pixels per metre in A03_s1, 2835 in the other four), which are the 96 and 72 dpi defaults of the programs that saved them, not a microscope calibration"
+  - "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet"
