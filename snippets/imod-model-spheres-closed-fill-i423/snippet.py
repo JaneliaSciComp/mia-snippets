@@ -133,7 +133,7 @@ def _radii(o: dict) -> str:
     if obj:
         said.append(f"{obj} points by the object's sphere size, {o['radius']:.4g} voxels")
     if none:
-        said.append(f"{none} points without a radius (no size of their own, object sphere size "
+        said.append(f"{none} points without a radius (no size above 0 of their own, object sphere size "
                     f"{o['radius']:.4g})")
     return "radius: " + ", ".join(said or ["no points"])
 
