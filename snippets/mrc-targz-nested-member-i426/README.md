@@ -118,8 +118,8 @@ Tested while it was written:
 - `harness smoke`: ok, 25,165,824 bytes: one 1 MiB block each for the raw and the fascin map (first files of
   their archives), the rest for the actin map, whose member lies behind four others (9.07 GB of masks that
   deflate to 20 MB). Its two warnings are the labels' `int32` against the record's `float32`, which `ids` is for.
-- `harness crop --n 4`: 4 crops on planes 68, 167, 172 and 186, 601,882,624 bytes, 16 minutes, most of them
-  waiting on zenodo.org's request limit; `harness verify` found nothing wrong with them but the licence the
+- `harness crop --n 4`: 4 crops on planes 68, 167, 172 and 186, 601,882,624 bytes, 16 minutes at what
+  zenodo.org served that day (0.6 MB/s over the job, its request limit included); `harness verify` found nothing wrong with them but the licence the
   test's record file lacked. In the overlays the actin and fascin marks lie on the bundle seen in the tomogram.
 - The raw member against a reading that shares no code with the snippet: the archive's first 64 MiB inflated
   twice with `zlib` in one piece (to 67.7 MB, then to 232 MB: the outer layer is 0.99 of what it holds, the
