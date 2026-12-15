@@ -1,0 +1,9 @@
+name: tiff-grey-rgb-zip-glob-i400
+spec_version: 1
+summary: Single-page TIFFs chosen by glob from the members of a zip or an HTTP directory (or plain URLs), one file per z plane in plain name order (zyx), for a folder that mixes layouts of the same grey image with no name pattern between them - grey pages (one sample a pixel, MINISBLACK), RGB pages whose three samples are copies of each other (grey saved as RGB) and such RGB pages with an opaque alpha sample (RGBA). The layout is each file's own, not the first file's - a grey page is returned as stored, an RGB page as the one value its three colour samples share, and an RGB pixel whose samples differ (a colour picture, a coloured scale bar) or whose alpha is not opaque raises, stating where and with which values; nothing is averaged. The files of one array share height, width and type only. No params. 8 to 64 bits a sample, strips or tiles, chunky or planar, any compression tifffile decodes (LZW, none); read decodes only the strips or tiles of the rows and columns asked for.
+formats: [tiff]
+containers: [zip, http]
+params: {}
+requires: [numpy, tifffile, imagecodecs]
+tested_on: [zenodo-22039777-materials-microscopy-seg-benchmark]
+supersedes: null
