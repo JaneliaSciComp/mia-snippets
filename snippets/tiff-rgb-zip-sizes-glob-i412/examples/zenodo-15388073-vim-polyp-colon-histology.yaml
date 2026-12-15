@@ -1,0 +1,95 @@
+record: zenodo-15388073-vim-polyp-colon-histology
+record_commit: 0200e2ec4b08fcfb7d4fcf61cf53d8406508f355
+snippets_commit: 2bffb40e5a79c6e40040c5ab9ca0311f2106f8f1
+raw:
+- snippet: tiff-rgb-zip-sizes-glob-i412
+  urls:
+  - https://zenodo.org/api/records/15388073/files/histoImagesWithZoomingLabels.zip/content::histoImagesWithZoomingLabels/2,5x/*.tiff
+  params:
+    size: [1920, 2560]
+    skip:
+    - patho-patient168-polyp3-descending-neoplastic-tubular-slideX2,5.tiff
+    - patho-patient173-polyp1-transverse-neoplastic-tubular-slideX2,5.tiff
+- snippet: tiff-rgb-zip-sizes-glob-i412
+  urls:
+  - https://zenodo.org/api/records/15388073/files/histoImagesWithZoomingLabels.zip/content::histoImagesWithZoomingLabels/5x/*.tiff
+  params:
+    size: [1920, 2560]
+- snippet: tiff-rgb-zip-sizes-glob-i412
+  urls:
+  - https://zenodo.org/api/records/15388073/files/histoImagesWithZoomingLabels.zip/content::histoImagesWithZoomingLabels/10x/*.tiff
+  params:
+    size: [1920, 2560]
+- snippet: tiff-rgb-zip-sizes-glob-i412
+  urls:
+  - https://zenodo.org/api/records/15388073/files/histoImagesWithZoomingLabels.zip/content::histoImagesWithZoomingLabels/20x/*.tiff
+  params:
+    size: [1920, 2560]
+    skip:
+    - patho-patient168-polyp3-descending-neoplastic-tubular-slideX20.tiff
+- snippet: tiff-rgb-zip-sizes-glob-i412
+  urls:
+  - https://zenodo.org/api/records/15388073/files/histoImagesWithZoomingLabels.zip/content::histoImagesWithZoomingLabels/40x/*.tiff
+  params:
+    size: [1920, 2560]
+- snippet: tiff-rgb-zip-sizes-glob-i412
+  urls:
+  - https://zenodo.org/api/records/15388073/files/histoImagesWithZoomingLabels.zip/content::histoImagesWithZoomingLabels/2,5x/patho-patient168-polyp3-descending-neoplastic-tubular-slideX2,5.tiff
+  params:
+    size: [699, 932]
+- snippet: tiff-rgb-zip-sizes-glob-i412
+  urls:
+  - https://zenodo.org/api/records/15388073/files/histoImagesWithZoomingLabels.zip/content::histoImagesWithZoomingLabels/2,5x/patho-patient173-polyp1-transverse-neoplastic-tubular-slideX2,5.tiff
+  params:
+    size: [874, 1165]
+- snippet: tiff-rgb-zip-sizes-glob-i412
+  urls:
+  - https://zenodo.org/api/records/15388073/files/histoImagesWithZoomingLabels.zip/content::histoImagesWithZoomingLabels/20x/patho-patient168-polyp3-descending-neoplastic-tubular-slideX20.tiff
+  params:
+    size: [447, 596]
+labels: []
+reasons:
+- URL is record.yaml data.download_url (the histology zip); its TIFFs are bound as
+  one zip-member glob per magnification folder (2,5x, 5x, 10x, 20x, 40x), since the
+  folder is the magnification and files of different magnification are different
+  arrays. The globs end in .tiff, so the three .DS_Store members are not matched.
+- 'tiff-rgb-zip-sizes-glob-i412: the files are single-page 8-bit RGB TIFFs (YXS, photometric
+  RGB, packbits), read as zcyx with c = 0, 1, 2 the file''s R, G, B; matches record
+  technical.arrays (axes yxs, uint8, 3 channels).'
+- 'size [1920, 2560] on the five folder arrays instead of `measure` or `canvas`: all
+  1,906 members are deflated and each TIFF keeps its directory after its pixels (the
+  header of patho-patient130-...-slideX2,5.tiff points to offset 14,794,184 of 14,794,892
+  bytes), so a file''s height and width cost the whole file, about 21.5 GB for the
+  five folders against a job cap of 5 GB (zenodo.org served 10 MB members in 25 to
+  38 s while this was tested). With `size` open reads the zip''s directory only, each
+  plane is exactly its file, and `read` raises on any file of another size, stating
+  it. [1920, 2560] is the record''s shape.'
+- 'skip, and the three one-file arrays: three files are smaller, each measured by
+  the snippet. A test binding of [2,5x/patho-patient130-polyp1-sigmoid-neoplastic-tubular-slideX2,5.tiff,
+  2,5x/patho-patient168-polyp3-descending-neoplastic-tubular-slideX2,5.tiff] with
+  measure: true raises ''the 2 files have 2 different sizes [height, width]: [699,
+  932] has 1 (patho-patient168-polyp3-descending-neoplastic-tubular-slideX2,5.tiff);
+  [1920, 2560] has 1 (patho-patient130-polyp1-sigmoid-neoplastic-tubular-slideX2,5.tiff).
+  The canvas that holds them all is [1920, 2560], of which 43% would be fill''; 2,5x/patho-patient173-polyp1-transverse-neoplastic-tubular-slideX2,5.tiff
+  is 874x1165 and 20x/patho-patient168-polyp3-descending-neoplastic-tubular-slideX20.tiff
+  is 447x596. Each is left out of its folder''s array and bound alone with its own
+  size, so no file is left out and no plane holds fill (on a [1920, 2560] canvas 79
+  to 95% of each of these three planes would be zeros). 391 + 396 + 400 + 397 + 316
+  + 3 = 1,903, the record''s n_items.'
+- 'How the three were found, and what is not measured: the zip''s directory gives
+  each member''s uncompressed byte count. These three have 1,968,650, 3,076,798 and
+  806,036 bytes; the other 1,900 have between 14,178,278 and 14,862,170. Packbits
+  adds at most one byte in 128 (plus one per row), so a file of 14,178,278 bytes holds
+  at least 95% of the 14,745,600 samples of a 1920x2560 RGB picture, and 14,862,170
+  is what such a picture takes when nothing compresses. The file with the fewest bytes
+  of the 1,900 (2,5x/patho-patient83-normal-descending-normal-inflammation-slideX2,5.tiff)
+  was read and is 1920x2560. The headers of the remaining files were not read; the
+  snippet checks each file it reads against `size`.'
+- 'The three small files have the folder files'' 3:4 aspect (699/932, 874/1165 and
+  447/596 are 0.750), so they look like reduced copies of a camera frame: their pixel
+  size is then not their folder''s. They are their own arrays for that reason too;
+  a person may drop them.'
+- 'No labels: record annotations are image-level classes in the file names (no masks),
+  and no catalog snippet reads a whole-image class as a label plane.'
+- 'Voxel size left as the record''s null: the files carry the 72 dpi default only,
+  and the snippet reports none.'
