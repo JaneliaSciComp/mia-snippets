@@ -4,6 +4,7 @@ import json
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
+from collections.abc import Iterator
 from typing import Literal
 
 import numpy as np
@@ -117,6 +118,49 @@ def _read_yx(array: Array, outer: dict[str, int], rows: slice, cols: slice) -> n
     return block.T if plane_axes == ["x", "y"] else block
 
 
+def chunk_cut(plan: StagePlan, i: int, cy: int, cx: int) -> tuple[slice, slice, slice, slice]:
+    """A chunk's rows and columns in its level `i`, and the raw rows and columns they are made from."""
+    level, factor, patch = plan.levels[i], plan.levels[i].factor, plan.patch
+    ny, nx = level.shape[-2:]
+    y0, x0 = cy * patch, cx * patch
+    y1, x1 = min(y0 + patch, ny), min(x0 + patch, nx)
+    return (slice(y0, y1), slice(x0, x1),
+            slice(level.origin["y"] + y0 * factor, level.origin["y"] + y1 * factor),
+            slice(level.origin["x"] + x0 * factor, level.origin["x"] + x1 * factor))
+
+
+def chunk_blocks(array: Array, plan: StagePlan, axes: str,
+                 channels: int) -> Iterator[tuple[int, tuple[int, ...], int, int, int, np.ndarray]]:
+    """Every chunk of every level of `plan` with the raw block it is made from, raw (c, z) plane by raw plane:
+    (level index, stored (c, z) plane, chunk row, chunk column, part, block). `part` counts the raw planes of one
+    stored plane, more than one where the level scales z, and a stored plane's parts come in order. These reads
+    are what writing the plan reads, so a fetch of a sample ahead of its write makes them: a plane reader is read
+    once per raw plane, the box its chunks cover, any other reader per chunk."""
+    outer = [a for a in axes if a in "cz"]
+    todo: dict[tuple[int, ...], list[tuple[int, tuple[int, ...], int, int, int]]] = defaultdict(list)
+    for i, level in enumerate(plan.levels):
+        thick = level.factor if "z" in plan.scaled else 1
+        for chunk in level.chunks:
+            at = dict(zip(axes, chunk))
+            for channel, part in itertools.product(range(channels), range(thick)):
+                stored = tuple(channel if a == "c" else at["z"] for a in outer)
+                raw = tuple(channel if a == "c" else level.origin["z"] + at["z"] * thick + part for a in outer)
+                todo[raw].append((i, stored, at["y"], at["x"], part))
+    for raw in sorted(todo):
+        region = dict(zip(outer, raw))
+        plane = None
+        if reads_whole_planes(array):   # one read of the plane: the box its chunks cover, which is all it needs
+            cuts = [chunk_cut(plan, i, cy, cx) for i, _, cy, cx, _ in todo[raw]]
+            top, left = min(rows.start for *_, rows, _ in cuts), min(cols.start for *_, cols in cuts)
+            plane = _read_yx(array, region, slice(top, max(rows.stop for *_, rows, _ in cuts)),
+                             slice(left, max(cols.stop for *_, cols in cuts)))
+        for i, stored, cy, cx, part in sorted(todo[raw]):
+            _, _, rows, cols = chunk_cut(plan, i, cy, cx)
+            block = (plane[rows.start - top:rows.stop - top, cols.start - left:cols.stop - left] if plane is not None
+                     else _read_yx(array, region, rows, cols))
+            yield i, stored, cy, cx, part, block
+
+
 def write_pyramid(array: Array, out: Path, *, plan: StagePlan, voxel_size_nm: dict[str, float],
                   kind: Literal["raw", "label"], coordinate_system: str, mia: dict,
                   downsampling_metadata: dict) -> PyramidInfo:
@@ -146,9 +190,6 @@ def write_pyramid(array: Array, out: Path, *, plan: StagePlan, voxel_size_nm: di
     infos, arrays = [], []
     # ponytail: a deep crop touches a chunk per plane, up to 4 × depth files per level and channel; chunks several
     # planes deep, set by a key of the rule, if a deep buffer cannot feed a trainer
-    # the chunks of every level, grouped by the raw (c, z) plane they are cut from; `part` counts the raw planes of
-    # one stored plane, more than one where the level scales z
-    todo: dict[tuple[int, ...], list[tuple[int, tuple[int, ...], int, int, int]]] = defaultdict(list)
     for i, level in enumerate(plan.levels):
         factor = level.factor
         shape = tuple(channels if a == "c" else n for a, n in zip(axes, level.shape))
@@ -158,50 +199,23 @@ def write_pyramid(array: Array, out: Path, *, plan: StagePlan, voxel_size_nm: di
         scale = {a: voxel_size_nm[a] * (factor if a in plan.scaled else 1) for a in axes if a != "c"}
         translation = {a: (level.origin[a] + ((factor - 1) / 2 if a in plan.scaled else 0)) * voxel_size_nm[a]
                        for a in axes if a != "c"}
-        thick = factor if "z" in plan.scaled else 1   # raw planes per stored plane
         infos.append(LevelInfo(f"s{i}", factor, shape, scale, translation, dict(level.origin)))
-        for chunk in level.chunks:
-            at = dict(zip(axes, chunk))
-            for channel, part in itertools.product(range(channels), range(thick)):
-                stored = tuple(channel if a == "c" else at["z"] for a in outer)
-                raw = tuple(channel if a == "c" else level.origin["z"] + at["z"] * thick + part for a in outer)
-                todo[raw].append((i, stored, at["y"], at["x"], part))
     sums: dict[tuple, np.ndarray] = {}   # block sums of the stored planes whose raw planes are not all read yet
-    def cut(i: int, cy: int, cx: int) -> tuple[slice, slice, slice, slice]:
-        """A chunk's rows and columns in its level, and the raw rows and columns they are made from."""
-        level, factor = plan.levels[i], plan.levels[i].factor
-        ny, nx = level.shape[-2:]
-        y0, x0 = cy * patch, cx * patch
-        y1, x1 = min(y0 + patch, ny), min(x0 + patch, nx)
-        return (slice(y0, y1), slice(x0, x1),
-                slice(level.origin["y"] + y0 * factor, level.origin["y"] + y1 * factor),
-                slice(level.origin["x"] + x0 * factor, level.origin["x"] + x1 * factor))
-
-    for raw in sorted(todo):
-        region = dict(zip(outer, raw))
-        plane = None
-        if reads_whole_planes(array):   # one read of the plane: the box its chunks cover, which is all it needs
-            cuts = [cut(i, cy, cx) for i, _, cy, cx, _ in todo[raw]]
-            top, left = min(rows.start for *_, rows, _ in cuts), min(cols.start for *_, cols in cuts)
-            plane = _read_yx(array, region, slice(top, max(rows.stop for *_, rows, _ in cuts)),
-                             slice(left, max(cols.stop for *_, cols in cuts)))
-        for i, stored, cy, cx, part in sorted(todo[raw]):
-            factor = plan.levels[i].factor
-            thick = factor if "z" in plan.scaled else 1
-            inside_y, inside_x, rows, cols = cut(i, cy, cx)
-            block = (plane[rows.start - top:rows.stop - top, cols.start - left:cols.stop - left] if plane is not None
-                     else _read_yx(array, region, rows, cols))
-            where = stored + (inside_y, inside_x)
-            if thick == 1:
-                arrays[i][where] = down(block, factor).astype(dtype, copy=False)
-            elif kind == "label":
-                if part == (thick - 1) // 2:
-                    arrays[i][where] = stride(block, factor).astype(dtype, copy=False)
-            else:   # the raw planes of a stored plane come in order: sum them, write the mean with the last
-                key = (i, stored, cy, cx)
-                sums[key] = block_sum(block, factor) if part == 0 else sums[key] + block_sum(block, factor)
-                if part == thick - 1:
-                    arrays[i][where] = mean_of(sums.pop(key), factor * factor * thick, block.dtype).astype(dtype, copy=False)
+    for i, stored, cy, cx, part, block in chunk_blocks(array, plan, axes, channels):
+        factor = plan.levels[i].factor
+        thick = factor if "z" in plan.scaled else 1   # raw planes per stored plane
+        inside_y, inside_x, _, _ = chunk_cut(plan, i, cy, cx)
+        where = stored + (inside_y, inside_x)
+        if thick == 1:
+            arrays[i][where] = down(block, factor).astype(dtype, copy=False)
+        elif kind == "label":
+            if part == (thick - 1) // 2:
+                arrays[i][where] = stride(block, factor).astype(dtype, copy=False)
+        else:   # the raw planes of a stored plane come in order: sum them, write the mean with the last
+            key = (i, stored, cy, cx)
+            sums[key] = block_sum(block, factor) if part == 0 else sums[key] + block_sum(block, factor)
+            if part == thick - 1:
+                arrays[i][where] = mean_of(sums.pop(key), factor * factor * thick, block.dtype).astype(dtype, copy=False)
     datasets = [{"path": info.path, "coordinateTransformations": [{
         "type": "sequence", "input": {"path": info.path}, "output": {"name": coordinate_system},
         "transformations": [{"type": "scale", "scale": [1.0 if a == "c" else info.scale_nm[a] for a in axes]},
