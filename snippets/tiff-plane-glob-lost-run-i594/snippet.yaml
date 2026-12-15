@@ -1,0 +1,10 @@
+name: tiff-plane-glob-lost-run-i594
+spec_version: 1
+summary: Grey single-page TIFF files of one height, width and dtype, one file per z plane as zyx, from zip members or an HTTP directory chosen by glob (or plain URLs), where some files have lost a run of their pixel bytes - `lost` bytes are missing, `foreign` bytes stand in their place, every byte after them lies `lost - foreign` bytes early, so the header points past the directory ('suspicious number of tags') and the file ends with stray bytes. `damaged` names each such file and its run; the file is read with its bytes put back in place and the pixels of the lost run as 0, so no plane is dropped and z stays the position in the series. A damaged file that is not named raises with its name and the distance to its displaced directory.
+formats: [tiff]
+containers: [zip, http]
+params:
+  damaged: {type: dict, required: false, doc: "{file name (the part after the last /): {at: N, foreign: N, lost: N}} for each file that has lost a run of pixel bytes: `at` is the file offset of the first byte that is not the file's pixel data, `foreign` the number of such bytes, `lost` the number of pixel bytes missing there; the pixels of the lost run read as 0 and the rest of the plane from its own bytes. lost - foreign is how far the file's directory lies before the offset its header gives, which the error of an unnamed damaged file states and open checks; `at` and `foreign` are found by comparing the plane with the files before and after it (README, 'Finding the run'). A name that is not one file of the array raises with the file names; reason required in binding"}
+requires: [numpy, tifffile, imagecodecs]
+tested_on: [edinburgh-datashare-9192-coccolith-cryo-ptycho-tomo]
+supersedes: null

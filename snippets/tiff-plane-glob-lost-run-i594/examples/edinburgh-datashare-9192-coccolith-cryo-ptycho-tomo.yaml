@@ -1,0 +1,83 @@
+record: edinburgh-datashare-9192-coccolith-cryo-ptycho-tomo
+record_commit: 4cc653933e8e9db116b997cfd1bb9939e308c079
+snippets_commit: 3bdb139079802ba9cd4137f02d90bf1379280c96
+raw:
+- snippet: tiff-plane-glob-lost-run-i594
+  urls:
+  - https://datashare.ed.ac.uk/server/api/core/bitstreams/ea917506-2d13-4afc-9044-ec910d975d2c/content::tomo_delta_*.tif
+  params:
+    damaged:
+      tomo_delta_id_456_capil2_S00034_to_S01444_FBP_ram-lak_freqscl_1.00_0011.tif:
+        at: 6288070
+        foreign: 314
+        lost: 512
+      tomo_delta_id_456_capil2_S00034_to_S01444_FBP_ram-lak_freqscl_1.00_0109.tif:
+        at: 6288070
+        foreign: 314
+        lost: 512
+      tomo_delta_id_456_capil2_S00034_to_S01444_FBP_ram-lak_freqscl_1.00_0196.tif:
+        at: 6025926
+        foreign: 314
+        lost: 512
+      tomo_delta_id_456_capil2_S00034_to_S01444_FBP_ram-lak_freqscl_1.00_0263.tif:
+        at: 6288070
+        foreign: 314
+        lost: 512
+      tomo_delta_id_456_capil2_S00034_to_S01444_FBP_ram-lak_freqscl_1.00_0361.tif:
+        at: 6288070
+        foreign: 314
+        lost: 512
+      tomo_delta_id_456_capil2_S00034_to_S01444_FBP_ram-lak_freqscl_1.00_0432.tif:
+        at: 6288070
+        foreign: 314
+        lost: 512
+- snippet: image-tiles-glob-krokicki-344
+  urls:
+  - https://datashare.ed.ac.uk/server/api/core/bitstreams/7169a256-3bc6-43c2-9596-9685aac21f01/content::tomo_beta_*.tif
+  params: {}
+labels:
+- snippet: amiramesh-lattice-krokicki-111
+  urls:
+  - https://datashare.ed.ac.uk/server/api/core/bitstreams/1e7119b2-7215-4877-aba1-484d6f51321a/content::Full calcified
+    morphology 26-03-2026-files/tomo_delta_SAM2_FC_id_456_capil2_S00034_to_S01444_FBP_ram-lak_freqscl_1.00_2.labels.am_2.am
+  params: {}
+  pairs_with: 0
+  label_key: unknown-coccolith-semantic
+  segmentation_type: semantic
+reasons:
+- 'raw 0 and raw 1: one single-page uint16 1792x1792 uncompressed TIFF per z slice in a zip (record arrays, suffix
+  _0001.._0480), bound as a glob over the zip members and stacked along z in name order to 480 x 1792 x 1792 zyx,
+  plane z = member number - 1.'
+- 'raw 0 (delta) snippet tiff-plane-glob-lost-run-i594: six members (_0011, _0109, _0196, _0263, _0361, _0432 = planes
+  z 10, 108, 195, 262, 360, 431) cannot be parsed by any other catalog reader (''TiffFileError: suspicious number
+  of tags 34816'' with image-tiles-glob-krokicki-344 and tiff-single-plane-glob-i540). Their bytes were examined for
+  issue 594: each has the good members'' size 6423238 and header (directory named at offset 6422536), but its directory,
+  identical to a good member''s, lies 198 bytes earlier and 198 stray bytes end the file. The pixel data are therefore
+  not intact at the good members'' strip offset: 512 bytes (256 pixels of one row) are missing, 314 bytes that are
+  not the plane''s stand in their place, and everything after lies 198 bytes early. This snippet reads the rest of
+  each plane from its own bytes and the 256 lost pixels as 0, so no plane is dropped and z keeps to the 480-plane
+  label.'
+- 'raw 0 params.damaged: at/foreign/lost of each member, found by comparing its pixel stream with the mean of the
+  members before and after it (z-1, z+1). Up to byte offset `at` the plane fits its neighbours as it lies (mean absolute
+  difference 215-295 grey levels, the same as half the difference between the two neighbours, 233-283); from offset
+  at + 314 on it fits them read 198 bytes later and not as it lies; the 157 pixels between are 11000-47000 where the
+  neighbours are 5000-6500. at = 6288070 in five members (pixels y 1754, x 863-1118) and 6025926 in _0196 (y 1681,
+  x 607-862): both are 198 bytes into a 512-byte block of the file, and the foreign bytes end at the block''s end.
+  lost - foreign = 198 is what the snippet measures in each file (the distance of the directory from the offset the
+  header names) and checks on open.'
+- 'raw 0, what is not real data: in each of the six planes the 256 pixels of the lost run read 0 (the stored values
+  of these planes start at 1175, so 0 marks them); they lie near the rim of the reconstructed disc, 256 of 3,211,264
+  pixels of a plane. The seven-member probe (_0001, then the six, as raw and as a label array, harness describe --planes
+  7) gave seven planes and no error; the full pass (delta glob bound a second time as a label array, --planes 480)
+  ended with no error.'
+- 'raw 1 (beta) is the same scan on the same grid (record: alignment same-grid), not segmented; image-tiles-glob-krokicki-344
+  takes zip-member globs and the debugging round''s all-planes pass read its 480 planes with no error, so it stays
+  as drafted.'
+- 'label: the Avizo AmiraMesh label field (Lattice 1792x1792x480 byte, HxByteRLE) in the segmentation zip, read by
+  amiramesh-lattice-krokicki-111 (tested on this record); params {} returns the stored values (position in the header''s
+  Materials list, 0 = Exterior).'
+- 'pairs_with 0: the record says the label file segments the delta tomogram, on the grid of the 480 delta slices.'
+- 'label_key unknown-coccolith-semantic: annotations.source is unknown -> unknown; the mask marks coccoliths (record:
+  54 materials, ''coccolith stages'': Extracellular_coccoliths, Stage_1..4) -> coccolith; encoding semantic-ids ->
+  semantic.'
+- 'segmentation_type semantic: record encoding semantic-ids, ids 0-54 by material.'
