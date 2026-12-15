@@ -298,9 +298,9 @@ class _Planes:
                                  f"({damage._asdict()}), it is not a plane of this series: {e}") from None
             first = self._first
             if first is not None and (layout.height, layout.width, layout.dtype) != first[:3]:
-                raise ValueError(f"{url} is {layout.offer()} and the first file {self._urls[0]} is "
-                                 f"{first.offer()}: the files of one array must agree, since an array has one "
-                                 "shape and dtype")
+                raise ValueError(f"{_name(url)} is {layout.offer()} and the first file is {first.offer()}: the "
+                                 "files of one array must agree, since an array has one shape and dtype "
+                                 f"[{url}; first file {self._urls[0]}]")
             if damage is not None:
                 item = layout.dtype.itemsize
                 end = None if layout.offset is None else layout.offset + layout.height * layout.width * item

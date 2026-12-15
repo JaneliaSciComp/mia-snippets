@@ -58,18 +58,22 @@ reasons:
   each plane from its own bytes and the 256 lost pixels as 0, so no plane is dropped and z keeps to the 480-plane
   label.'
 - 'raw 0 params.damaged: at/foreign/lost of each member, found by comparing its pixel stream with the mean of the
-  members before and after it (z-1, z+1). Up to byte offset `at` the plane fits its neighbours as it lies (mean absolute
-  difference 215-295 grey levels, the same as half the difference between the two neighbours, 233-283); from offset
-  at + 314 on it fits them read 198 bytes later and not as it lies; the 157 pixels between are 11000-47000 where the
-  neighbours are 5000-6500. at = 6288070 in five members (pixels y 1754, x 863-1118) and 6025926 in _0196 (y 1681,
-  x 607-862): both are 198 bytes into a 512-byte block of the file, and the foreign bytes end at the block''s end.
-  lost - foreign = 198 is what the snippet measures in each file (the distance of the directory from the offset the
-  header names) and checks on open.'
-- 'raw 0, what is not real data: in each of the six planes the 256 pixels of the lost run read 0 (the stored values
-  of these planes start at 1175, so 0 marks them); they lie near the rim of the reconstructed disc, 256 of 3,211,264
-  pixels of a plane. The seven-member probe (_0001, then the six, as raw and as a label array, harness describe --planes
-  7) gave seven planes and no error; the full pass (delta glob bound a second time as a label array, --planes 480)
-  ended with no error.'
+  members before and after it (z-1, z+1), in mean absolute grey levels. Up to byte offset `at` the plane fits its
+  neighbours as it lies (215-294, where half the difference between the two neighbours is 233-283); from offset at
+  + 314 on it fits them read 198 bytes later (19-61, neighbours 11-40) and not as it lies (47-144); the 157 pixels
+  between are 11187-50846 where the neighbours are 4728-6858. at = 6288070 in five members (pixels y 1754, x 863-1118)
+  and 6025926 in _0196 (y 1681, x 607-862): both are 198 bytes into a 512-byte block of the file, and the foreign
+  bytes end at the block''s end. lost - foreign = 198 is what the snippet measures in each file (the distance of the
+  directory from the offset the header names) and checks when it reads the file; the snippet''s README has the table
+  per member.'
+- 'raw 0, what is not real data: in each of the six planes the 256 pixels of the lost run read 0 (the six planes hold
+  no 0 of their own, their minimum is 1175, so 0 marks them); they lie near the rim of the reconstructed disc, 256
+  of 3,211,264 pixels of a plane. Nothing is interpolated.'
+- 'raw 0, tested: the seven-member probe (_0001, then the six, as plain urls bound as raw and as a label array, harness
+  describe --binding --planes 7) measured seven planes with no error; the full pass (the delta glob bound a second
+  time as a label array, --planes 480) read all 480 members (2,136,455,049 bytes) and ended ok with no error; each
+  of the six planes read through the snippet equals the member''s bytes put back in place, with 256 zeros in its one
+  row.'
 - 'raw 1 (beta) is the same scan on the same grid (record: alignment same-grid), not segmented; image-tiles-glob-krokicki-344
   takes zip-member globs and the debugging round''s all-planes pass read its 480 planes with no error, so it stays
   as drafted.'

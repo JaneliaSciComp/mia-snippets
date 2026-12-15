@@ -112,7 +112,7 @@ between z-1 and z+1 over the same pixels):
 
 In each, the 157 foreign pixels start right after a pixel that fits its neighbours and end right before one that
 does, the directory found 198 bytes early is byte for byte a good member's, and the 99 stray pixels at the end
-of the file are as bright as the foreign ones. The planes hold no 0 of their own (minimum 1175), so the 256
+of the file are as bright as the foreign ones. The six planes hold no 0 of their own (minimum 1175), so the 256
 zeros of each mark the lost run.
 
 ## Limits
