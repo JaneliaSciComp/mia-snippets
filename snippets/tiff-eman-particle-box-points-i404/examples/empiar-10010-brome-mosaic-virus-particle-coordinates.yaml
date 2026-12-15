@@ -1,0 +1,85 @@
+record: empiar-10010-brome-mosaic-virus-particle-coordinates
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 4c2233f8b4d21f48e4ed5d7c94255b742e78efe5
+raw:
+- snippet: tiff-eman-particle-box-points-i404
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/10010/data/micrographs/non_gain_corrected/box_files/::*.box
+  params:
+    read: image
+    image: ../{stem}/FinalImage.tif
+    no_image: leave_out
+    count: 424
+labels:
+- snippet: tiff-eman-particle-box-points-i404
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/10010/data/micrographs/non_gain_corrected/box_files/::*.box
+  params:
+    image: ../{stem}/FinalImage.tif
+    no_image: leave_out
+    count: 424
+    x_runs: right
+    y_runs: up
+  pairs_with: 0
+  label_key: unknown-virus_particle-points
+  segmentation_type: instance
+reasons:
+- >-
+  tiff-eman-particle-box-points-i404 for the label instead of the draft's mrc-unpadded-xy-points, and for the raw
+  instead of the draft's tiff-series-glob: no catalog snippet read a 4-column EMAN particle .box (x y w h), and
+  the draft bound one micrograph of 424. The new snippet takes the box files as the urls of both arrays, so that
+  plane k of the raw and of the label is one box file and its FinalImage.tif; a glob url reaches one folder only,
+  and the micrographs lie one folder each (<stem>/FinalImage.tif), which tiff-series-glob would need 424 urls for
+- >-
+  urls box_files/::*.box on both arrays: the folder index lists 425 .box files. image '../{stem}/FinalImage.tif':
+  the record's pairing (file stem = micrograph folder name); the snippet's error without the param lists
+  non_gain_corrected/ with the folders of the box files' names and 20130109_10497/ with FinalImage.tif in it
+- >-
+  no_image leave_out on both, count 424: the index of non_gain_corrected/ has no folder for 20130113_11264.box
+  (the snippet's error with the default names it), so that box file has no micrograph in this image set and is
+  left out; the other 424 box files are the 424 micrograph folders, one each. count fails the open if a listing
+  changes or arrives cut short, instead of shifting z
+- >-
+  raw: read image. FinalImage.tif is the summed micrograph (EMPIAR: the sum of the 37 frames without drift
+  correction), one uncompressed uint16 page of 4096 rows by 3072 columns, read by range as stored; z counts
+  micrographs, not depth (record dimensionality 2D), zyx [424, 4096, 3072]. The RawImage frames and the .mrcs
+  movies are not bound: they are 3072 x 4096, another grid than the boxes'
+- >-
+  x_runs right, y_runs up, decided on pixels: the box x counts columns from the left and the box y counts rows
+  from the bottom of FinalImage.tif as stored (EMAN's origin, bottom left). With x along the rows the boxes of
+  20130109_10497.box reach outside the image (y + h up to 4060 against 3072 columns; the snippet's error says
+  so), which leaves the two flips. Measured on 8x binned, background-flattened micrographs as the mean within
+  96 px of each box centre minus the mean of the ring 192 to 240 px from it (the virus is darker than the ice):
+  with right/up the centre is darker for 73 of 73 boxes of 20130109_10497 (mean -17 counts), 78 of 78 of
+  20130110_10718, 88 of 88 of 20130111_10995 and 80 of 80 of 20130113_11348; with y down, x left or both it is
+  darker for 19 to 49 of them (means -3 to +3), as for random positions. Drawn on 20130109_10497, the right/up
+  centres sit one on each particle. EMPIAR's note that the boxes are rotated 90 degrees relative to the frames
+  agrees: FinalImage.tif is itself 4096 x 3072 where the frames are 3072 x 4096
+- >-
+  right/up holds over the set as far as it was looked at: of 46 planes measured that way (0 to 5, 422, 423 and
+  38 spread between), every box centre is darker than its ring on 44 (3,675 boxes) and 83 of 84 on
+  20130110_10654. NEEDS A HUMAN DECISION, plane 1: on 20130109_10499 the boxes lie on no particles in any
+  direction (43 of 85 darker with right/up, 34 to 46 with the other flips; no particle within 320 px of the
+  centres in the mean patch; no fit to the micrographs before and after it), though the particles are plain to
+  see. Most likely that box file or that folder's FinalImage.tif is of another exposure; nothing in the files says so.
+  The plane is bound like the others, since the snippet cannot tell it apart and one binding names one glob;
+  with 1 of 46 found, a few more among the 378 planes not looked at are to be expected. Leaving such planes out
+  means listing the box files singly instead of the glob
+- >-
+  radius left at 0: each particle is its 1-based row number in its box file at the one pixel that holds its box
+  centre (x + w/2, y + h/2; every box is 420 x 420). A .box gives the picker's box, not the particle's outline,
+  so no disc or square is drawn; a consumer that wants an area sets radius (the particles are about 280 px
+  across at 0.099 nm/px)
+- >-
+  label_key and segmentation_type kept from the draft: annotations.source unknown -> unknown; class virus
+  particle from the record text; a particle box table read as centres -> points. instance is the draft's
+  placeholder for a points table: ids are row numbers, which start again in every plane, one pixel per particle
+- >-
+  coverage: only the particles the authors boxed carry an id (43 to 99 per box file, 35,091 in the 424 bound
+  ones); other particles in a micrograph and everything else are 0, which is 'not boxed', not 'background'
+- >-
+  smoke warns "label 0: dtype uint16 is not the record's ['unknown']": the record gives no dtype for a text
+  table; uint16 is the snippet's id type
+- >-
+  voxel size: the arrays state none (a .box has none, and the TIFFs' resolution tags are a 72 dpi print size);
+  the record's 0.099 nm/px (EMPIAR's 0.99 A) stands
