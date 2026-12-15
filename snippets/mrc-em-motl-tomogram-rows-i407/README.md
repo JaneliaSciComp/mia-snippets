@@ -74,9 +74,9 @@ All are for the label (two urls); a volume (one url) takes none and says so.
 
 What the errors list (`harness smoke` shows them; no other tool is needed):
 
-- a volume the list has no row of: `… holds no row of dataset 0 tomogram 1 (columns 2 and 3 of the list; the
-  numbers are from the volume's file name), so it gives no label for …/D00_TS_01_aligned.rec. It holds the rows of
-  34 tomograms, dataset 1: tomograms 2, 3, 4, 5, 6, 7, 9; dataset 2: tomograms 1, 3, 4, 6, 7, 10, 15, 16, 17;
+- a volume the list has no row of: `… holds no row of dataset 0 tomogram 1 (columns 2 and 3 of the list;
+  dataset from the volume's file name, tomogram from the volume's file name), so it gives no label for
+  …/D00_TS_01_aligned.rec. It holds the rows of 34 tomograms, dataset 1: tomograms 2, 3, 4, 5, 6, 7, 9; dataset 2: tomograms 1, 3, 4, 6, 7, 10, 15, 16, 17;
   dataset 3: tomograms 2, 4, 5, 8, 10, 12, 13, 14; dataset 4: tomograms 2, 3, 4, 5, 8, 9, 10, 11, 12, 14: bind a
   label for those volumes only, …`;
 - a file name without the numbers, on a list of several tomograms: the same list, and `set params.dataset and
@@ -151,7 +151,8 @@ of ultrafresh synapses" (`12795.xml`).
 
 - `harness smoke` on the example: **ok**, no errors; 143 raw arrays and 68 labels opened, 173,370,000 bytes
   fetched (the 23 MB list once, a header and a patch of the rest). Raw `zyx` `[121..323, 927, 959]` uint8 (the 14
-  `D00_*`), `[140..507, 928, 960]` float32 (the 79 `D01_*`-`D05_*`), `[180..693, 1024, 1024]` float32 (in-tissue);
+  `D00_*`), `[140..450, 928, 960]` float32 (the 79
+  `D01_*`-`D05_*`); in-tissue float32, `[180..693, 1024, 1024]` (43 files) and `[247..507, 928, 960]` (7 files);
   each label has its raw's shape, uint32. 82 warnings, all dtype: the 14 `D00_*` raws (`uint8 is not the
   record's ['float32', 'int8']`, the IMOD signed-bytes rule) and the 68 labels (the record gives the table's
   float32). The first full run stopped on `ProxyError: 502 Bad Gateway`, the sandbox proxy's transient answer the

@@ -12,8 +12,9 @@ rows of this volume are those whose columns 2 (dataset number) and 3 (tomogram n
 `tomogram`, which come from the params or from the volume's file name (`D<dataset>_TS_<tomogram>`). `feature`
 (column 6, the index of the feature in its tomogram) and `class_number` (column 20) narrow the rows further. The
 label has the volume's shape: 0 background and, at the voxel of each kept row's position (columns 8-10: x, y, z,
-counted from 1 as MATLAB counts them, so position p is voxel p - 1) or in a ball of `radius` voxels around it, the
-row's number in the list, or its feature or class number (`ids`). Of the volume only the header is read.
+counted from 1 as MATLAB counts them, so position p is voxel p - 1; plus the shifts of columns 11-13 with
+`shifts`) or in a ball of `radius` voxels around it, the row's number in the whole list, from 1. Of the volume
+only the header is read.
 """
 import math
 import re
@@ -290,10 +291,10 @@ def _select(table: np.ndarray, url: str, volume: str, params: dict) -> tuple[np.
             raise ValueError(f"params.{k} must be a whole number, the {SELECT[k][1]} in column {SELECT[k][0]} of the "
                              f"motive list, got {v!r}")
     named = FILE_NUMBERS.search(volume.rsplit("::", 1)[-1].rsplit("/", 1)[-1])
-    source = "params"
+    source = {k: "params" for k in ("dataset", "tomogram")}
     for group, k in enumerate(("dataset", "tomogram"), 1):
         if want[k] is None and named:
-            want[k], source = int(named.group(group)), "the volume's file name"
+            want[k], source[k] = int(named.group(group)), "the volume's file name"
     keep = np.ones(len(table), bool)
     for k in ("dataset", "tomogram"):
         col = table[:, SELECT[k][0] - 1]
@@ -305,7 +306,8 @@ def _select(table: np.ndarray, url: str, volume: str, params: dict) -> tuple[np.
                              "params.dataset and params.tomogram to the numbers of this volume")
     what = " ".join(f"{k} {want[k]}" for k in ("dataset", "tomogram") if want[k] is not None) or "the list"
     if not keep.any():
-        raise ValueError(f"{url} holds no row of {what} (columns 2 and 3 of the list; the numbers are from {source}), "
+        said = ", ".join(f"{k} from {source[k]}" for k in ("dataset", "tomogram") if want[k] is not None)
+        raise ValueError(f"{url} holds no row of {what} (columns 2 and 3 of the list; {said}), "
                          f"so it gives no label for {volume}. It holds the rows of {_tomograms(table)}: bind a label "
                          "for those volumes only, or set params.dataset and params.tomogram when the file is named "
                          "otherwise")
