@@ -1,0 +1,52 @@
+record: figshare-13102961-simulated-bcell-overlap
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 45c68d25baeb9350d06d922ee6a9ce6a8bc17ef4
+raw:
+- snippet: png-zip-grey-glob-krokicki-92
+  urls:
+  - https://ndownloader.figshare.com/files/25115549::simulated cell images/*/cell[0-9][0-9][0-9].png
+  params: {}
+- snippet: png-zip-grey-glob-krokicki-92
+  urls:
+  - https://ndownloader.figshare.com/files/25115549::simulated cell images/*/nucleus[0-9][0-9][0-9].png
+  params: {}
+labels:
+- snippet: png-zip-colour-contour-fill-i432
+  urls:
+  - https://ndownloader.figshare.com/files/25115549::simulated cell images/*/cell_gt[0-9][0-9][0-9].png
+  params: {}
+  pairs_with: 0
+  label_key: auto_pred-cell-instance
+  segmentation_type: instance
+- snippet: png-zip-colour-contour-fill-i432
+  urls:
+  - https://ndownloader.figshare.com/files/25115549::simulated cell images/*/nucleus_gt[0-9][0-9][0-9].png
+  params: {}
+  pairs_with: 1
+  label_key: auto_pred-nucleus-instance
+  segmentation_type: instance
+reasons:
+- 'raw: record says grey stored as RGB with identical samples; png-zip-grey-glob-krokicki-92 reads the shared
+  value, one file per z plane, and raises if the samples differ. One glob over the 10 overlap folders gives 300
+  planes of 1040 x 1392 uint8 per array (smoke).'
+- 'two raw arrays: cell<n> (F-actin) and nucleus<n> (DAPI) are separate files, each with its own ground truth
+  (record alignment_notes), so each is an array of its own and no channel axis is made of them.'
+- 'pairing: record alignment_notes pair cell<n>.png with cell_gt<n>.png and nucleus<n>.png with nucleus_gt<n>.png
+  in the same folder on the same grid; the raw and label globs sort alike, by folder then zero-padded number, and
+  all four arrays are 300 x 1040 x 1392.'
+- 'labels: png-zip-colour-contour-fill-i432 because the *_gt PNGs hold one coloured contour per object on black,
+  one pixel wide, not filled masks (issue 432). The snippet reads each colour as one object, closes its contour
+  and fills it: zyx uint16 instance ids. Read on all 600 files (12393 colours): 7775 contours enclose an area as
+  drawn, 4617 are closed by joints through pixels of other colours or round the outside of the image (10765
+  joints), 1 is closed as drawn apart from dead ends; none is left open.'
+- 'not png-zip-colour-contour-fill-i528: it raises on 0.14/cell_gt003.png and 0.14/cell_gt009.png, where a
+  contour is drawn along the image border and runs on past the place where it turns into the image; it reads the
+  other 598 files to the same ids as this snippet, pixel for pixel. png-zip-colour-instance-ids-krokicki-287
+  labels the lines only and png-zip-outline-fill-krokicki-398 rejects RGB.'
+- 'max_gap left at its default of 32: the most pixels of one joint that lie under other colours in these files is
+  30 (3 of the 10765 joints hide more than 16, 2 more than 24).'
+- 'skip_unclosed_px left at its default of 0: every colour of the 600 files closes.'
+- 'overlap: the objects overlap by design (folders 0.00 to 0.56). A pixel holds one id, the smallest object''s;
+  the snippet''s README says so.'
+- 'label keys: annotations.source automatic (ground truth made by the simulator) -> auto_pred; classes cell and
+  nucleus from the file names; one colour per object, one id per object -> instance.'
