@@ -1,0 +1,32 @@
+record: mendeley-gtjrgwbntc-sinus-her2-singular-nuclei
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 3bdb139079802ba9cd4137f02d90bf1379280c96
+raw:
+  - snippet: image-tiles-glob-krokicki-344
+    urls:
+      - "https://prod-dcd-datasets-public-files-eu-west-1.s3.eu-west-1.amazonaws.com/8c9a3225-571e-47b9-a8c6-13daecfed95f"
+    params: {}
+labels:
+  - snippet: png-antialiased-masks-i430
+    urls:
+      - "https://prod-dcd-datasets-public-files-eu-west-1.s3.eu-west-1.amazonaws.com/e710d5b0-56e7-4b87-b333-88b3db952bc6"
+    params: {}
+    pairs_with: 0
+    label_key: manual_gt-nucleus-semantic
+    segmentation_type: binary
+  - snippet: png-antialiased-masks-i430
+    urls:
+      - "https://prod-dcd-datasets-public-files-eu-west-1.s3.eu-west-1.amazonaws.com/889d9e93-ce4c-4e52-ba5f-5306296612e4"
+    params: {}
+    pairs_with: 0
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+reasons:
+  - "one image only (from the draft): the record's technical.sample gives URLs for Image 1 alone (Original/Image 1.JPG, its exclusive-set Binary Mask and MultiColour Mask); the other 38 images and the inclusive set have no URL on the record. The three files' sizes and SHA-256 are those Mendeley's file listing gives for these three names"
+  - "raw on image-tiles-glob-krokicki-344 with no params, instead of the draft's jpeg-tiles-canvas-glob-krokicki-58 with a canvas: the draft took the canvas reader only because it returns zcyx, which the zyx label of png-zip-grey-glob-krokicki-92 needed. png-antialiased-masks-i430 reads one file as yx, so the JPEG is read as what it is, cyx (3, 1200, 1600) uint8, with no canvas to choose"
+  - "binary mask (label 0) on png-antialiased-masks-i430 instead of the draft's png-zip-grey-glob-krokicki-92: the file is a 16 bit grey PNG with an opaque alpha (colour type 4) rendered with smooth edges, 3,050 distinct grey values, 0 on 98.92% of the pixels, 65535 on 0.85% and 4,351 edge pixels in between. The older snippet returns those greys; this one returns 1 where the grey is at least half of full scale (32768) and 0 elsewhere, yx (1200, 1600) uint8, 18,447 pixels (0.96%). threshold is left at its default 0.5: the dataset states no other rule, and half is where the two masks agree (next reason)"
+  - "instance mask (label 1) on png-antialiased-masks-i430 instead of the draft's png-colour-coded-instances-i324, which refuses 16 bit: the file is a 16 bit RGB PNG with an opaque alpha (colour type 6), 21 flat colours on black, one per nucleus, and 7,949 blend colours on 9,709 edge pixels. Each edge pixel goes to the flat colour beside it when that colour covers at least half of it, else to the background, and each region of one flat colour gets an id: 21 ids of 866 to 2,199 pixels, yx (1200, 1600) uint32. Checked against the binary mask: for 12 nuclei the ids' pixels are exactly the binary mask's, edge pixels included, also along the seam of the two nuclei that touch (ids 4 and 5)"
+  - "the two labels are not the same selection of nuclei, and a reviewer should decide whether both stay: the file named Image 1_MultiColour Mask_ens.png holds 21 nuclei, Image 1_Binary Mask_ens.png holds 13 of them. Ids 2, 3, 6, 8, 9, 12, 13 and 18 (976 to 2,199 pixels each) are nuclei where the binary mask is 0 everywhere, and id 1 is drawn 56 pixels larger along its outline in the binary mask. This is what the files hold, not a reading error. Mendeley's listing gives Image 1's MultiColour Mask the same size, 94,504 B, in the exclusive and the inclusive folder (different checksums), the only one of the 39 images where that is so, so the exclusive folder's colour mask of Image 1 may show the inclusive selection; the inclusive file has no URL on the record and was not read"
+  - "pairing: the three URLs are Image 1's files by the record's technical.sample, all 1200x1600. Checked on the pixels: the JPEG's mean grey is 203.1 outside every label, 178.0 inside the binary mask and 178.6 inside the ids, and 193.2 to 199.9 with the ids shifted by 40 pixels"
+  - "label keys (from the draft): annotations.source manual -> manual_gt; class nucleus (record: singular nucleus); binary -> semantic with segmentation_type binary, one colour per nucleus -> instance"
+  - "smoke warns that the labels' dtypes uint8 and uint32 are not the record's uint16: the record describes the stored samples, the arrays hold the mask and the ids decoded from them"
