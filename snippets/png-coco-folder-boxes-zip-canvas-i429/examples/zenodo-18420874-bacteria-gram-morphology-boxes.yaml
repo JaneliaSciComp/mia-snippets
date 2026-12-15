@@ -1,0 +1,69 @@
+record: zenodo-18420874-bacteria-gram-morphology-boxes
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 3bdb139079802ba9cd4137f02d90bf1379280c96
+raw:
+- snippet: png-coco-folder-boxes-zip-canvas-i429
+  urls:
+  - https://zenodo.org/records/18420874/files/bacteria.zip
+  params:
+    images: bacteria/*/images/*.png
+    annotations: ../result.json
+labels:
+- snippet: png-coco-folder-boxes-zip-canvas-i429
+  urls:
+  - https://zenodo.org/records/18420874/files/bacteria.zip
+  params:
+    images: bacteria/*/images/*.png
+    annotations: ../result.json
+    boxes: semantic
+    classes: [Bacillus, Coccobacillus, Coccus, Diplobacilli, Diplococci, Palisading, Staphylococci, Streptobacilli,
+      Streptococci]
+  pairs_with: 0
+  label_key: manual_gt-bacteria_morphology-semantic
+  segmentation_type: semantic
+- snippet: png-coco-folder-boxes-zip-canvas-i429
+  urls:
+  - https://zenodo.org/records/18420874/files/bacteria.zip
+  params:
+    images: bacteria/*/images/*.png
+    annotations: ../result.json
+    boxes: semantic
+    classes: [Gram-negative, Gram-positive]
+  pairs_with: 0
+  label_key: manual_gt-gram_stain-semantic
+  segmentation_type: semantic
+reasons:
+- 'one raw for all 1972 PNGs of the 32 taxon folders: the images are square RGBA uint8 files of 95 sizes from
+  739 to 1532 px (541 of them 1225, the record''s shape), as the images[] of the 32 result.json state and every
+  PNG header confirms, so one array per size would be 95 raws with two labels each.
+  png-coco-folder-boxes-zip-canvas-i429 puts each file at the top left of a 1532 x 1532 plane and fills the
+  rest with 0: raw (1972, 4, 1532, 1532), z in the natural order of the member names (folder by folder)'
+- 'url: the zip as a plain url (the record''s download_url without ?download=1, as its inspected_urls write
+  it); the snippet chooses the members by params, so harness fetch takes the zip as one download'
+- 'images bacteria/*/images/*.png: the pattern the snippet''s error offers for the PNGs of all folders (1972 in
+  32 folders); it is the record''s path_pattern of the raw array'
+- 'annotations ../result.json: each image is read with the COCO file of its own taxon folder, one folder above
+  images/ (bacteria/Escherichia coli/images/67d3979d-01.png with bacteria/Escherichia coli/result.json), found
+  there by the base name of images[].file_name, a Label Studio upload path with backslashes; all 1972 PNGs are
+  listed by the file of their folder and no file lists a PNG that is missing'
+- 'c = R, G, B, A, the four samples as the PNGs store them (record axes yxs, 4 samples): a file is a round
+  field of view on a transparent surround. In every file alpha is 0 on 21.2 % to 21.3 % of the pixels (the
+  corners of the square outside the circle, the record''s 21 % zeros) and R, G and B are 0 there too. The
+  snippet neither drops nor applies the alpha, and the canvas fill is 0 in alpha as well'
+- 'two label arrays, because the 11 categories are two kinds of statement that lie on one image and overlap:
+  9 cell-shape classes drawn around cells and groups of cells, and 2 Gram classes drawn as a region box around
+  the stained area (median 74 % of its image; 1962 of the 1972 images have at least one). In one array the
+  region box and the cell boxes would hide one another'
+- 'boxes semantic with classes: each box carries one category and that class is all the annotation states.
+  The files number their categories from 0 (Bacillus, 6677 of the 14615 boxes), which would be the
+  background, so classes numbers them from 1 by their place in the list: morphology 1 Bacillus, 2
+  Coccobacillus, 3 Coccus, 4 Diplobacilli, 5 Diplococci, 6 Palisading, 7 Staphylococci, 8 Streptobacilli, 9
+  Streptococci (record ids 0, 1, 2, 3, 4, 7, 8, 9, 10); Gram 1 Gram-negative, 2 Gram-positive (record ids 5,
+  6). The 32 files have the same 11 categories; Diplobacilli, Diplococci and Palisading have no box in any
+  file and are named so that the values keep the record''s order'
+- 'label_key manual_gt-bacteria_morphology-semantic and manual_gt-gram_stain-semantic, segmentation_type
+  semantic: manual annotation (Label Studio), class ids. The labels are filled boxes, not outlines of cells:
+  where two boxes of one array overlap the smaller one is on top (2065 pairs of morphology boxes and 53 pairs
+  of Gram boxes overlap)'
+- 'the record has no voxel size and the snippet states none: the PNGs carry no pHYs, and their eXIf chunk holds
+  only the colour space and the pixel dimensions'
