@@ -1,0 +1,36 @@
+record: czcdp-10330-synaptosome-vesicle-synapsenet-cryoet
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 18ea871195faeebcbc9f38585460541b2097bdb0
+raw:
+  - snippet: mrc-http-3
+    urls:
+      - https://files.cryoetdataportal.cziscience.com/10443/24sep24a_Position_108/Reconstructions/VoxelSpacing4.990/Tomograms/100/24sep24a_Position_108.mrc
+    params: {}
+labels:
+  - snippet: mrc-http-3
+    urls:
+      - https://files.cryoetdataportal.cziscience.com/10443/24sep24a_Position_108/Reconstructions/VoxelSpacing4.990/Annotations/101/synaptic_vesicle-1.0_segmentationmask.mrc
+    params: {}
+    pairs_with: 0
+    label_key: auto_pred-vesicle-semantic
+    segmentation_type: binary
+  - snippet: ndjson-instance-points-mrc-volume-i416
+    urls:
+      - https://files.cryoetdataportal.cziscience.com/10443/24sep24a_Position_108/Reconstructions/VoxelSpacing4.990/Annotations/101/synaptic_vesicle-1.0_instancesegmentation.ndjson
+      - https://files.cryoetdataportal.cziscience.com/10443/24sep24a_Position_108/Reconstructions/VoxelSpacing4.990/Tomograms/100/24sep24a_Position_108.mrc
+    params: {scale: 0.998}
+    pairs_with: 0
+    label_key: auto_pred-vesicle-points
+    segmentation_type: instance
+reasons:
+  - "raw: the denoised MRC tomogram of the record's sample run 24sep24a_Position_108 (technical.sample.urls), mrc-http-3 with default params: zyx 370x1264x1264 float32, voxel 0.499 nm from the header, as the record states. Unchanged from the draft"
+  - "label 0: the run's synaptic_vesicle segmentation mask MRC with mrc-http-3, default params (mode 0 without IMOD stamp reads as int8, the record's dtype); same grid 370x1264x1264 as raw 0. Unchanged from the draft"
+  - "label 0 segmentation_type binary and key auto_pred-vesicle-semantic: annotations.source automatic (SynapseNet prediction), class 'synaptic vesicle' (technical.arrays classes), encoding binary; the mask holds the single id 1 and vesicles that touch are one blob in it"
+  - "label 1 with ndjson-instance-points-mrc-volume-i416: the run's instancesegmentation.ndjson, then the tomogram of raw 0. The draft's ndjson-points-mrc-volume-krokicki-35 refuses the file's type 'instancePoint'. The snippet reads the tomogram's 1024-byte header for the grid, so the label is zyx 370x1264x1264 like the raw, and checks that every point lies on it"
+  - "label 1 values: the file has 43 lines with 43 distinct instance_id 0 to 42, one centre per vesicle (the annotation metadata gives object_count 43), so each line is its own instance. A point holds instance_id + 1, values 1 to 43, because the file's ids start at 0 and 0 is the label's background. 43 voxels of the volume are labelled, on 41 of its 370 planes; background means 'no vesicle centre here'"
+  - "label 1 scale 0.998 (= 4.99 / 5): the file's locations are 5 / 4.99 times the voxel index, as if written for 5 A voxels on this 4.99 A tomogram. Measured on this run against label 0's mask: for 40 of the 43 points the location is the centre of mass of the point's own mask component times 1.0020040080160 on each of z, y and x, with no offset and no residual above 1e-12 voxel (two others are two touching vesicles in one component, one has its centre in a gap of its segment). With the scale every mark of an isolated vesicle is the voxel of its centre of mass; without it the marks are 1.2 to 3.1 voxels further from the origin, still inside the vesicle (figures in the snippet's README)"
+  - "label 1 frame: plane = z, row = y from the first stored MRC row, column = x, nearest voxel. Read this way 42 of the 43 locations are on a mask voxel; with y mirrored 2, x mirrored 5, z mirrored 12, x and y swapped 2"
+  - "label 1 no radius: each point marks its one voxel, which is all the file states as a position; the vesicles' extent is in label 0. A human who wants a visible mark can set radius (a ball in voxels)"
+  - "label 1 key auto_pred-vesicle-points and segmentation_type instance: source automatic, class synaptic vesicle (GO:0008021), encoding points-table; each vesicle holds its own value and the binding schema has no points type"
+  - "the label dtype warning is expected: the record gives the ndjson's dtype as 'unknown'; the painted values are uint16"
+  - "only run 24sep24a_Position_108 is bound: the record names file URLs for this run only and the host serves no directory index (harness list on .../Annotations/101/ answers 404), so the other 69 runs and the Tomograms/101 filtered tomogram cannot be bound from this record"
