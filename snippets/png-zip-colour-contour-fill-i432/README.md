@@ -135,6 +135,8 @@ for each plane that raises.
   contours meet.
 - Overlap is settled by size, not by which object lies on top; the file does not say that. A large object
   under several small ones can be left in several components.
+- A file of which more than a quarter of the pixels are not black raises: it is an image or a filled mask, not
+  thin lines on black (the lines of the example cover at most 0.5% of a file).
 - Only black is background, and the lines must be flat colours. Anti-aliased lines give a rim of many colours,
   each a colour that does not close, and the read raises.
 - Only the first file is looked at when the array is opened. A later file of another size or kind, or with a

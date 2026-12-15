@@ -377,6 +377,12 @@ def _ids(packed: np.ndarray, max_gap: int, skip: int, url: str) -> np.ndarray:
     """A (Y, X) plane of 24-bit colours as uint16 instance ids."""
     height, width = packed.shape
     ys, xs = np.nonzero(packed)
+    if 4 * len(ys) > packed.size:
+        # lines one pixel wide leave a picture black; closing the "contours" of a photograph would take hours
+        raise ValueError(f"{url}: {len(ys)} of the {packed.size} pixels are not black, more than a quarter; this "
+                         "snippet reads contours drawn as thin lines on black, and this file looks like an image "
+                         "or a filled mask (the raw image bound as a label, or a glob that also matches the "
+                         "images?)")
     keys = packed[ys, xs]
     order = np.argsort(keys, kind="stable")         # each colour's pixels together, in reading order
     ys, xs, keys = ys[order], xs[order], keys[order]
