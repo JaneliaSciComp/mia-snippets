@@ -13,12 +13,18 @@ says where each inner chunk lies in the member, and a read asks for the inner ch
 The group one directory up names the axes and the voxel size (`attributes.ome.multiscales`). The array is
 presented with its axes in the order c, z, y, x, whatever order the store keeps them in (x, y, z in the store
 this was written for).
+
+A read is many requests (a member's header, a shard's index, the inner chunks), and the host this was written
+for is reached through a proxy that refuses a share of them. So the inner chunks of a read that lie near each
+other in a shard are asked for together, and a request that still fails in transit after `io`'s own attempts is
+tried again after a wait (WAITS), which costs only the blocks it did not get.
 """
 import json
 import re
 import struct
+import time
 import zlib
-from typing import BinaryIO, Callable, NamedTuple
+from typing import BinaryIO, Callable, NamedTuple, TypeVar
 
 import imagecodecs
 import numpy as np
@@ -50,7 +56,11 @@ FLOATS = {"NaN": float("nan"), "Infinity": float("inf"), "-Infinity": float("-in
 MISSING = 2**64 - 1                              # offset and length of an inner chunk the shard does not hold
 CACHE_BYTES = 256 << 20                          # decoded chunks that are kept per array (most recently used)
 INDEXES = 64                                     # shard indexes kept per array
+GAP = 2 << 20                                    # inner chunks of a read this near in a member share a request
+RUN = 32 << 20                                   # the most bytes of a member that are asked for at once
 LISTED = 16                                      # arrays an error lists with their shapes
+WAITS = (5.0, 15.0, 30.0, 60.0, 120.0, 120.0)    # seconds before each further try of a request that failed in transit
+T = TypeVar("T")
 PARTS = "the urls must be the archive's parts, complete and in order (.z01, .z02, ..., then the .zip)"
 
 _CRC_TABLE: list[int] = []
@@ -66,6 +76,30 @@ def _crc32c(data: bytes) -> int:
     for b in data:
         crc = _CRC_TABLE[(crc ^ b) & 0xFF] ^ (crc >> 8)
     return crc ^ 0xFFFFFFFF
+
+
+def _transient(e: Exception) -> bool:
+    """A failure worth asking again for: the HTTP client's transport errors (a proxy's 502 to the CONNECT, a
+    timeout, a connection dropped or cut inside a body) and 5xx/429 answers. Told by class name, since a snippet
+    may not import the client."""
+    names = {c.__name__ for c in type(e).__mro__}
+    status = getattr(getattr(e, "response", None), "status_code", None)
+    return "TransportError" in names or ("HTTPStatusError" in names and isinstance(status, int)
+                                         and (status >= 500 or status == 429))
+
+
+def _retry(step: Callable[[], T]) -> T:
+    """`step()`, tried again after each of WAITS while it fails in transit; any other error (the byte cap, a
+    host that is not allowed, a 404, NeedsFetch) is raised at once, and so is the failure of the last try. `io`
+    keeps the 1 MiB blocks a read got before it failed, so a read tried again asks only for those it lacks."""
+    for wait in WAITS:
+        try:
+            return step()
+        except Exception as e:
+            if not _transient(e):
+                raise
+            time.sleep(wait)
+    return step()
 
 
 class _Member(NamedTuple):
@@ -94,9 +128,9 @@ class _Zip:
     def _file(self, part: int) -> BinaryIO:
         if part not in self._files:
             try:
-                self._files[part] = self._io.open(self.urls[part])
+                self._files[part] = _retry(lambda: self._io.open(self.urls[part]))
             except NeedsFetch:      # a server that names no length: the part is staged whole
-                self._files[part] = open(self._io.fetch(self.urls[part]), "rb")
+                self._files[part] = open(_retry(lambda: self._io.fetch(self.urls[part])), "rb")
         return self._files[part]
 
     def _length(self, part: int) -> int:
@@ -105,14 +139,16 @@ class _Zip:
         return self._sizes[part]
 
     def _read(self, part: int, offset: int, count: int) -> bytes:
+        def ranged() -> bytes:
+            f.seek(offset)
+            return f.read(count)
+
+        f = self._file(part)
         try:
-            f = self._file(part)
-            f.seek(offset)
-            return f.read(count)
+            return _retry(ranged)
         except NeedsFetch:          # a server that ignores Range: the part is staged whole
-            f = self._files[part] = open(self._io.fetch(self.urls[part]), "rb")
-            f.seek(offset)
-            return f.read(count)
+            f = self._files[part] = open(_retry(lambda: self._io.fetch(self.urls[part])), "rb")
+            return ranged()
 
     def at(self, part: int, offset: int, count: int) -> bytes:
         """`count` bytes from `offset` of part `part`, running on into the parts after it."""
@@ -398,9 +434,12 @@ class _SplitZipZarr3:
         self.voxel_size_nm: dict[str, float] | None = meta.voxel_nm
         self.access = "chunk"
         self._indexes: dict[str, np.ndarray] = {}               # shard member -> its index, (inner chunks, 2)
-        self._whole: dict[tuple[str, int], np.ndarray] = {}     # decoded chunks, oldest first
+        self._whole: dict[tuple[str, int], np.ndarray] = {}     # (member, offset) -> decoded chunk, oldest first
 
     def read(self, region: dict[str, int | slice]) -> np.ndarray:
+        """The region, from the inner chunks it touches: those kept from an earlier read, and the others fetched
+        member by member in runs of chunks that lie near each other (`_runs`), each decoded whole. Up to
+        CACHE_BYTES of decoded chunks are kept, and always the last."""
         m = self._m
         unknown = sorted(set(region) - set(self.axes))
         if unknown:
@@ -417,53 +456,65 @@ class _SplitZipZarr3:
             for p, size in zip(picks, m.inner):
                 ks = p // size
                 groups.append([(int(k), np.flatnonzero(ks == k), p[ks == k] - k * size) for k in np.unique(ks)])
+            wanted: dict[str, list[tuple[int, int, list]]] = {}     # member -> (offset, bytes, where it goes)
             for combo in np.ndindex(*[len(g) for g in groups]):
                 parts = [g[i] for g, i in zip(groups, combo)]
-                block = self._inner([k for k, _, _ in parts])
-                if block is not None:
-                    out[np.ix_(*[pos for _, pos, _ in parts])] = block[np.ix_(*[local for _, _, local in parts])]
+                found = self._locate([k for k, _, _ in parts])
+                if found is None:
+                    continue                        # never written: the fill value stays
+                name, offset, nbytes = found
+                if (name, offset) in self._whole:
+                    self._whole[name, offset] = self._whole.pop((name, offset))      # most recently used last
+                    _paste(out, self._whole[name, offset], parts)
+                else:
+                    wanted.setdefault(name, []).append((offset, nbytes, parts))
+            for name, chunks in wanted.items():
+                for run in _runs(sorted(chunks, key=lambda c: c[0])):
+                    start = run[0][0]
+                    data = self._zip.read(self._zip.members[name], start, run[-1][0] + run[-1][1] - start)
+                    for offset, nbytes, parts in run:
+                        block = self._decode(name, offset, data[offset - start:offset - start + nbytes])
+                        self._whole[name, offset] = block
+                        while len(self._whole) > 1 and sum(c.nbytes for c in self._whole.values()) > CACHE_BYTES:
+                            del self._whole[next(iter(self._whole))]
+                        _paste(out, block, parts)
         out = np.ascontiguousarray(out.transpose(self._perm))    # stored order -> c, z, y, x
         return out.reshape([out.shape[j] for j, i in enumerate(self._perm) if kept[i]])
 
-    def _inner(self, k: list[int]) -> np.ndarray | None:
-        """Inner chunk `k` (the chunk, where there are no shards) decoded, or None when it was never written. Up
-        to CACHE_BYTES of them are kept, and always the last."""
+    def _locate(self, k: list[int]) -> tuple[str, int, int] | None:
+        """Where inner chunk `k` (the chunk, where there are no shards) is: the zip member, the offset in it and
+        the number of bytes; None when it was never written."""
         m = self._m
-        key = m.key_prefix + m.separator.join(str(i // n) for i, n in zip(k, m.per))
-        member = self._zip.members.get(m.prefix_dir + key)
+        name = m.prefix_dir + m.key_prefix + m.separator.join(str(i // n) for i, n in zip(k, m.per))
+        member = self._zip.members.get(name)
         if member is None:
             return None                             # the zip has no member for this chunk (shard)
-        offset, nbytes = 0, member.size
+        if not m.sharded:
+            return name, 0, member.size
+        if name not in self._indexes:
+            self._indexes[name] = self._index(member)
+            while len(self._indexes) > INDEXES:
+                del self._indexes[next(iter(self._indexes))]
         within = [i % n for i, n in zip(k, m.per)]
-        if m.sharded:
-            if key not in self._indexes:
-                self._indexes[key] = self._index(member)
-                while len(self._indexes) > INDEXES:
-                    del self._indexes[next(iter(self._indexes))]
-            offset, nbytes = (int(v) for v in self._indexes[key][np.ravel_multi_index(within, m.per)])
-            if offset == MISSING and nbytes == MISSING:
-                return None
-        if (key, offset) in self._whole:
-            self._whole[key, offset] = self._whole.pop((key, offset))    # most recently used last
-            return self._whole[key, offset]
-        where = f"zip member {member.name}" + (f" inner chunk {within}" if m.sharded else "")
-        size = int(np.prod(m.inner)) * m.stored.itemsize
-        data = self._zip.read(member, offset, nbytes)
+        offset, nbytes = (int(v) for v in self._indexes[name][np.ravel_multi_index(within, m.per)])
+        return None if offset == MISSING and nbytes == MISSING else (name, offset, nbytes)
+
+    def _decode(self, name: str, offset: int, data: bytes) -> np.ndarray:
+        """The inner chunk (the chunk, where there are no shards) that `data`, from `offset` of the member, encodes."""
+        m = self._m
+        where = f"zip member {name}" + (f" inner chunk at byte {offset}" if m.sharded else "")
+        size, nbytes = int(np.prod(m.inner)) * m.stored.itemsize, len(data)
         if m.checksum:
             data = data[:-4]
         if m.compressor is not None:
             try:
                 data = WHOLE[m.compressor](data)
             except Exception as e:
-                raise ValueError(f"{where}: its {nbytes} bytes at {offset} do not decode as {m.compressor} "
+                raise ValueError(f"{where}: its {nbytes} bytes do not decode as {m.compressor} "
                                  f"({type(e).__name__}: {e}); {PARTS}") from None
         if len(data) != size:
             raise ValueError(f"{where}: {len(data)} bytes decoded, a {m.stored} chunk of {m.inner} holds {size}")
-        chunk = np.frombuffer(data, m.stored).reshape(m.inner)
-        self._whole[key, offset] = chunk
-        while len(self._whole) > 1 and sum(c.nbytes for c in self._whole.values()) > CACHE_BYTES:
-            del self._whole[next(iter(self._whole))]
-        return chunk
+        return np.frombuffer(data, m.stored).reshape(m.inner)
 
     def _index(self, member: _Member) -> np.ndarray:
         """A shard's index: (offset, length) in the member of each inner chunk, in C order."""
@@ -482,6 +533,26 @@ class _SplitZipZarr3:
         if len(held) and int((held[:, 0] + held[:, 1]).max()) > member.size:
             raise ValueError(f"{where}: the shard index points past the member's {member.size} bytes")
         return index
+
+
+def _paste(out: np.ndarray, block: np.ndarray, parts: list) -> None:
+    """The elements of the decoded chunk `block` that a read asked for, into their places in `out`; `parts` is,
+    per axis, (inner chunk index, positions in out, indices in the chunk)."""
+    out[np.ix_(*[pos for _, pos, _ in parts])] = block[np.ix_(*[local for _, _, local in parts])]
+
+
+def _runs(chunks: list[tuple[int, int, list]]) -> list[list[tuple[int, int, list]]]:
+    """The chunks of one member, sorted by offset, in the runs they are asked for: a chunk joins the run before
+    it when it starts within GAP of that run's end and the run stays within RUN bytes. What lies between the
+    chunks of a run is fetched with them and not decoded."""
+    runs: list[list[tuple[int, int, list]]] = []
+    for chunk in chunks:
+        if runs and (chunk[0] <= runs[-1][-1][0] + runs[-1][-1][1] + GAP
+                     and chunk[0] + chunk[1] - runs[-1][0][0] <= RUN):
+            runs[-1].append(chunk)
+        else:
+            runs.append([chunk])
+    return runs
 
 
 def _shape(listed: object, rank: int, what: str) -> tuple[int, ...]:

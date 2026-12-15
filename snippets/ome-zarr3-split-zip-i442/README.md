@@ -69,8 +69,23 @@ next part too where the member crosses the end of its part. A zip of one part is
   `zarr.json` and the group's, each with its 30-byte local header; no chunk. `read` then asks, for each shard
   the region touches, the member's local header and the shard's index (16 bytes per inner chunk and its
   `crc32c`, which is verified; up to 64 indexes are kept), and then **only the inner chunks the region touches**,
-  each fetched and decoded whole. Up to 256 MiB of decoded chunks are kept per array, most recently used.
-  Without shards the unit is the chunk member.
+  each decoded whole. Up to 256 MiB of decoded chunks are kept per array, most recently used. Without shards
+  the unit is the chunk member.
+- **Inner chunks that lie together come in one read.** The inner chunks a read needs from one shard are sorted
+  by their place in the member, and one that starts within 2 MiB of the end of the one before joins its read
+  (up to 32 MiB a read; `io` then asks for the 1 MiB blocks of that span it lacks, in pieces of 8 MiB). What
+  lies between two such chunks is fetched and not decoded: at most one inner chunk of the EBB store (1.2 to
+  1.6 MB each). The EBB shards keep their inner chunks in Morton order with x fastest, so the four inner chunks
+  of an even-aligned 2×2 block in x and y at one z are consecutive and come as one request of 5 to 6 MB.
+- **Failures in transit.** `io` asks a request that a host or proxy drops four times, 1, 4 and 16 s apart, and
+  then raises. A read of this store is many small requests through a proxy that refuses a varying share of them
+  (see the example), so the snippet tries a request that ends that way again after 5, 15, 30, 60, 120 and
+  120 s: seven tries of four attempts each, at most 350 s of the snippet's waiting per request, and the seventh
+  try's failure is raised. Tried again are the HTTP client's transport errors (a proxy's `502` to the CONNECT,
+  a timeout, a connection dropped or cut inside a body) and 5xx and 429 answers; anything else (the byte cap,
+  a host that is not allowed, a 404 or another 4xx, `NeedsFetch`) is raised at once. This applies to the
+  opening of a part (its HEAD) and to every range read. `io` keeps the 1 MiB blocks a read got before it
+  failed, so a read tried again asks only for the blocks it lacks, and no byte is counted twice.
 - **Missing chunks.** A chunk or shard the zip has no member for, and an inner chunk the shard index marks
   absent, were never written and read as `fill_value` (a number, or `NaN`/`Infinity`/`-Infinity`) without a
   request. Members that are no chunk key are never read: the EBB zip holds one leftover of the upload,
@@ -81,10 +96,15 @@ next part too where the member crosses the end of its part. A zip of one part is
 ## Known limits
 
 - **A crop costs whole inner chunks.** In the EBB store an inner chunk is 128×128×128 uint16 (4.2 MB decoded,
-  about 1.5 MB as blosc-zstd) and the store is in x, y, z order, so a z plane cuts across every row of an inner
+  about 1.3 MB as blosc-zstd) and the store is in x, y, z order, so a z plane cuts across every row of an inner
   chunk: no part of one serves a plane region, and blosc's blocks are not read singly as `ome-zarr3-zip-i330`
-  reads them. A 256×256 region of one plane touches 4 to 9 inner chunks (6 to 14 MB fetched; `io` reads in
-  1 MiB blocks), each in a different place of a shard of up to 854 MB, so each is its own request.
+  reads them. A 256×256 region of one plane touches 4 to 9 inner chunks in 1 to 4 shards of up to 854 MB:
+  7 to 19 MB fetched (`io` reads in 1 MiB blocks) in 1 to 4 requests for the chunks (4 where it touches 9,
+  which were 9 requests when each inner chunk was its own read), and for each shard not met before one request
+  for its local header and one for its index. The host served about 1 MB/s when this
+  was tested, so a crop takes 10 to 30 s when no request fails.
+- **It cannot make a host reliable.** Seven tries per request (see Failures in transit); a host that is away
+  for longer than the 350 s of waiting ends the job with the last failure, and a rerun is then the remedy.
 - **The parts are far too large to stage.** They are read by range only. `harness fetch` of a binding fetches
   every bound url whole, which for this dataset is 2.46 TB against the job's byte cap; and a server that
   answers no Range makes `io` raise `NeedsFetch`, on which the part is staged whole with `io.fetch` (fine for a
@@ -137,15 +157,31 @@ What was checked on the data, from ftp.ebi.ac.uk through the harness's `io`:
 - **`harness smoke`** of the example: ok, raw `zyx` [21517, 18709, 18709], 3.3 MB fetched (the directory and
   the two `zarr.json`; the patch at the volume's origin lies in shard `0/c/0/0/0`, which is not in the zip, and
   reads as 0 without a request).
-- **`harness crop --n 4`** was run twice and neither run finished: the first made 1 crop (2 draws rejected by
-  the content filter, 27 MB, 6 minutes), the second 2 crops (7 rejected, 52 MB, 10 minutes), and each then
-  ended with `ProxyError: 502 Bad Gateway` once the harness's retries of one request were used up. On that day
-  the proxy in front of `ftp.ebi.ac.uk` refused 4 of 6 single `curl` range requests the same way. The three
-  crops made (z 18566, 6317 and 7406) show brain tissue, vessels and a sulcus, continuous across the 128-pixel
-  borders of the inner chunks they are assembled from; `harness verify` found their PNGs, boxes and checksums
-  in order, its one error, `crop.json has no licence`, being the record block of the issue, which carries no
-  licence. A crop here is many requests (see Known limits), so a job meets a host that fails often sooner
-  than with other stores; a rerun is the remedy.
+- **`harness crop --n 16`**, twice, with different seeds, both complete and without an error: 16 crops and
+  26 draws rejected by the content filter (377 MB, 8 min 45 s, 181 requests), and 16 crops and 22 rejected
+  (352 MB, 10 min 58 s, 174 requests). The proxy in front of `ftp.ebi.ac.uk` refused 23 requests of the first
+  run and 34 of the second (`502` to the CONNECT, within 0.1 s), and 5 more were cut or timed out. In the first
+  run `io`'s own four attempts got every request through. In the second, all four attempts of a request were
+  refused, twice (8 refusals that `io`'s meter counts as final), which is what ended the jobs below with
+  `ProxyError: 502 Bad Gateway`; the snippet asked again and the run went on.
+- **The crops.** All 32 show brain tissue: areas of different texture, vessels, sulci and the brain's surface,
+  continuous across the 128-pixel borders of the inner chunks they are assembled from; values lie between
+  14,298 and 14,584 in tissue. Two crops lie on the edge of the mask and are half 0: the edge runs on a grid
+  of 16 voxels (x 9056; a staircase with steps at x 14256, 14288, … and y 2528, 2544, …), not on the borders
+  of inner chunks or shards, so it is the image's own mask (made at 123 µm, 16 voxels), not chunks that were
+  left out. Five regions read identical through this version and the one before it, which asked for every
+  inner chunk on its own and is the one the checks above were made with: three of shard `0/c/9/9/10` (2×2
+  aligned inner chunks, 3×3, and a y-z patch across two chunks in z) and two of shard `0/c/6/3/15`, the inner
+  chunk that lies across the end of `.z02` among them. `harness verify` of each run: PNGs, boxes and checksums in order, its one error on every crop
+  being `crop.json has no licence`, which is the record block of the issue: it carries no licence. With a
+  licence written into a copy of the 16 `crop.json` of the first run, 16 of 16 verify.
+- **Before the tries and the runs** (the first version of this snippet): `harness crop --n 4` was run twice
+  and neither run finished. The first made 1 crop (2 draws rejected, 27 MB, 6 minutes), the second 2 crops
+  (7 rejected, 52 MB, 10 minutes), and each then ended with `ProxyError: 502 Bad Gateway` once `io`'s attempts
+  of one request were used up; the proxy refused 4 of 6 single `curl` range requests that day. The worker's
+  crop job of that version ended the same way after 20 MB, and the next day a `harness smoke` did at its
+  first request, the HEAD of the `.zip`. Single `curl` range requests that hour: 5 of 12 refused, then 24 of
+  125, alone or up to four in a row, among them one `403` from the host itself.
 
 Other layouts and the errors were checked against stores written by zarr-python 3.4, zipped by Info-ZIP `zip`
 (`-s 64k` for 17 and more parts, stored and deflated, and one part) and served by the harness's test range
@@ -156,6 +192,13 @@ chunks fetch no chunk; unsharded gzip big-endian float32 chunks with a `NaN` fil
 `y, x, c` shards with the index at the start; an array without a group; a server that ignores Range (parts
 staged whole); and each error named above (no `array`, a wrong one, a group, too few urls, the `.zip` not last,
 parts out of order, a `::member` url, a url twice).
+
+The reads in runs and the tries were checked the same way on a 200×180×150 x, y, z store of 64³ shards and 16³
+inner chunks in a zip of 159 parts: 32 regions equal to the numpy array with the limits as they are, with every
+inner chunk its own read and with runs cut at 300 bytes' distance and 2,000 bytes' length; an open whose first
+request is answered 503 nine times opens after waits of 5 and 15 s; a read through eleven 503s and cut bodies
+in a row returns the right pixels; a 503 that never ends is raised after the six waits; a 404 is raised at
+once, with no wait.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
 that adds it); a binding written by the worker names a commit that contains the snippet.
