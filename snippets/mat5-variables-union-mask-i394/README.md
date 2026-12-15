@@ -78,12 +78,27 @@ Both files are `MATLAB 5.0 MAT-file, Platform: PCWIN64`, every variable compress
 | file | size | variables (file order) | bound |
 | --- | --- | --- | --- |
 | `Case2Vf.mat` | 101,516,725 B | `BW`, `BW1`, `BW2` (logical uint8), `maskedImage1`, `maskedImage2` (uint8), all 11381x15406 | `keys: [BW1, BW2]` on the Case 2 mosaic |
-| `Case1Vf.mat` | 72,790,299 B | `BW`, `BW1` .. `BW8` (logical uint8), all 7559x41693 | `keys: [BW1 .. BW8]` on the Case 1 mosaic |
+| `Case1Vf.mat` | 72,790,299 B | `BW`, `BW1` .. `BW8` (logical uint8), `maskedImage1` .. `maskedImage8` (uint8), all 7559x41693 | `keys: [BW1 .. BW8]` on the Case 1 mosaic |
 
 `BW` is an automatic binarisation of the whole image (the scripts compute `sum(BWn.*BW)/sum(BWn)`, the fibre
 fraction inside bundle n) and `maskedImageN` are image pixels; neither is a bundle mask and neither is named.
 
-What was checked on the two files, through the snippet, is in the binding's `reasons` and in the pull request.
+What was checked on the two files, through the snippet:
+
+- `harness smoke` on the binding: ok, labels `[11381, 15406]` and `[7559, 41693]` `uint8` on their raws' grids.
+- The whole union of each file equals the OR of its named variables, each decoded separately in the plainest
+  way (the whole element inflated at once). Values are 0 and 1 in every named variable.
+- Case 2: `BW1` 69,530,909 and `BW2` 71,840,992 pixels, none in both; the union is 80.6% of the image (two
+  large bundles, rows 320 to 10523, columns 20 to 15385).
+- Case 1: eight bundles of 5.2 to 6.7 million pixels each, 9 pixels in more than one variable; the union is
+  14.8% of the image and lies in rows 1342 to 6914, columns 7618 to 18693, so the central 1024x1024 holds none.
+- Rows are y, on the Case 2 mosaic: in three 768x768 patches on an edge of the mask the raw's mean is 18,319,
+  15,116 and 10,788 under the mask and 7,018, 6,668 and 4,210 outside it, and drawn over the raw the mask's
+  edge runs along the edge of the fibre bundle. The Case 1 mosaic was not read for this (an 810 MB LZW page
+  that is read whole): there the shapes agree, `[7559, 41693]`, which a transposed mask would not fit.
+- Bytes: opening costs at most one 1 MiB block per variable (4 MiB and 17 MiB); the named variables' data is
+  1.4 MiB (Case 2) and 9.3 MiB (Case 1) of files of 101.5 MB and 72.8 MB. A 256x256 patch at the centre
+  inflated 57% and 53% of each named variable; the rest of the plane then took 1 s and 3 s.
 
 The snippet's own reading of the format was tested with MAT-files written for the purpose (compressed and not,
 plain urls, stored and deflated zip members, a server without Range, narrowed and wide storage types, a small
