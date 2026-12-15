@@ -1,0 +1,209 @@
+record: empiar-11445-autaptic-synapse-sset
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: c6e6c4d2494214de0e2ccc8018758784559aa520
+raw:
+- snippet: mrc-http-3
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/volumes-models/t1_join.mrc']
+  params: {}
+- snippet: mrc-http-3
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/volumes-models/t2_join.mrc']
+  params: {}
+- snippet: mrc-http-3
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/volumes-models/a2_join.mrc']
+  params: {}
+- snippet: mrc-http-3
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/volumes-models/a4_join.mrc']
+  params: {}
+- snippet: mrc-http-3
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/volumes-models/a5_join.mrc']
+  params: {}
+labels:
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/t1.mod']
+  params: {objects: '1'}
+  pairs_with: 0
+  label_key: unknown-synaptic_vesicle-instance
+  segmentation_type: instance
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/t1.mod']
+  params: {objects: '2', draw: outline}
+  pairs_with: 0
+  label_key: unknown-presynaptic_terminal_membrane-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/t1.mod']
+  params: {objects: '20'}
+  pairs_with: 0
+  label_key: unknown-mitochondria-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/t1.mod']
+  params: {objects: '5,7,8,9,10,11,12,13,14,15,16,17,18,19,21'}
+  pairs_with: 0
+  label_key: unknown-endosome-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/t1.mod']
+  params: {objects: '4'}
+  pairs_with: 0
+  label_key: unknown-active_zone-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/t1.mod']
+  params: {objects: '3', draw: outline}
+  pairs_with: 0
+  label_key: unknown-microtubules-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/t2.mod']
+  params: {objects: '1'}
+  pairs_with: 1
+  label_key: unknown-synaptic_vesicle-instance
+  segmentation_type: instance
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/t2.mod']
+  params: {objects: '2', draw: outline}
+  pairs_with: 1
+  label_key: unknown-presynaptic_terminal_membrane-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/t2.mod']
+  params: {objects: '4,5,6,7,8,9,10,11,12,13,14,15,16,17'}
+  pairs_with: 1
+  label_key: unknown-mitochondria-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/t2.mod']
+  params: {objects: '19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50'}
+  pairs_with: 1
+  label_key: unknown-endosome-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/t2.mod']
+  params: {objects: '18'}
+  pairs_with: 1
+  label_key: unknown-active_zone-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/t2.mod']
+  params: {objects: '3', draw: outline}
+  pairs_with: 1
+  label_key: unknown-microtubules-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a2.mod']
+  params: {objects: '1'}
+  pairs_with: 2
+  label_key: unknown-synaptic_vesicle-instance
+  segmentation_type: instance
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a2.mod']
+  params: {objects: '2', draw: outline}
+  pairs_with: 2
+  label_key: unknown-presynaptic_terminal_membrane-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a2.mod']
+  params: {objects: '3'}
+  pairs_with: 2
+  label_key: unknown-mitochondria-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a2.mod']
+  params: {objects: '4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19'}
+  pairs_with: 2
+  label_key: unknown-endosome-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a2.mod']
+  params: {objects: '21'}
+  pairs_with: 2
+  label_key: unknown-active_zone-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a2.mod']
+  params: {objects: '22', draw: outline}
+  pairs_with: 2
+  label_key: unknown-microtubules-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a4.mod']
+  params: {objects: '1'}
+  pairs_with: 3
+  label_key: unknown-synaptic_vesicle-instance
+  segmentation_type: instance
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a4.mod']
+  params: {objects: '2', draw: outline}
+  pairs_with: 3
+  label_key: unknown-presynaptic_terminal_membrane-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a4.mod']
+  params: {objects: '3,4,5,6,7', close_open: true}
+  pairs_with: 3
+  label_key: unknown-mitochondria-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a4.mod']
+  params: {objects: '8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39'}
+  pairs_with: 3
+  label_key: unknown-endosome-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a4.mod']
+  params: {objects: '41'}
+  pairs_with: 3
+  label_key: unknown-active_zone-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a4.mod']
+  params: {objects: '42', draw: outline}
+  pairs_with: 3
+  label_key: unknown-microtubules-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a5.mod']
+  params: {objects: '1'}
+  pairs_with: 4
+  label_key: unknown-synaptic_vesicle-instance
+  segmentation_type: instance
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a5.mod']
+  params: {objects: '2', draw: outline}
+  pairs_with: 4
+  label_key: unknown-presynaptic_terminal_membrane-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a5.mod']
+  params: {objects: '4,5,6,7,8,9,10,11,12'}
+  pairs_with: 4
+  label_key: unknown-mitochondria-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a5.mod']
+  params: {objects: '13,14,15,16,17,18,19,20,21,22,23,24,25,27,29,30,31,32,33,34,35,36,37,38,39,40'}
+  pairs_with: 4
+  label_key: unknown-endosome-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a5.mod']
+  params: {objects: '26'}
+  pairs_with: 4
+  label_key: unknown-active_zone-semantic
+  segmentation_type: binary
+- snippet: imod-model-spheres-closed-fill-i423
+  urls: ['https://ftp.ebi.ac.uk/empiar/world_availability/11445/data/a5.mod']
+  params: {objects: '3', draw: outline}
+  pairs_with: 4
+  label_key: unknown-microtubules-semantic
+  segmentation_type: binary
+reasons: ['raw: the record''s five joined tomograms data/volumes-models/{t1,t2,a2,a4,a5}_join.mrc, each a plain MRC under data.download_url, read by mrc-http-3 with no params as zyx; smoke shapes 407x3217x2350, 429x2314x2722, 616x2716x3754, 627x2628x3546, 588x3150x2664 match the record''s notes. One raw entry per volume: shape, dtype and voxel size differ', 'raw dtype: t1/t2 are mode 0 and come back uint8 (middle plane 0..255, p50 130 and 135) where the record says int8: mrc-http-3 follows the IMOD header stamp; mode0 is not set. a2/a4/a5 are int16, as the record''s alignment_notes say. Smoke warns of both, no error', 'voxel size from the MRC headers: 2.052 nm (t1, t2) and 1.303 nm (a2, a4, a5); the record leaves voxel_size_nm null because it differs per volume', 'labels with imod-model-spheres-closed-fill-i423: data/<name>.mod are IMOD binary models whose header dims equal the paired <name>_join.mrc grid (x,y,z: t1 2350x3217x407, t2 2722x2314x429, a2 3754x2716x616, a4 3546x2628x627, a5
+    2664x3150x588); the pairing <name>.mod <-> <name>_join.mrc is the record''s alignment_notes, and each model''s MINX chunk holds its volume''s header: pixel spacing 20.52 A (t1, t2) or 13.03 A (a2, a4, a5) and the z origin (t1 1559.52, t2 1805.76, a2 3830.82, a4 4065.36, a5 5394.42 A). This snippet because it draws the scattered-point objects (the synaptic vesicles, which imod-model-mesh-lines-krokicki-242 and imod-model-mask refuse) and fills a4''s ''Mito1'', an object flagged open (close_open); every other object it draws as imod-model-mesh-lines-krokicki-242 does, so one snippet reads all labels', 'object numbers and names from the snippet''s own listing (the error of an entry without objects). t1: 1 SVs, 2 terminal, 3 microtubules, 4 AZ, 5 ''endosomes 11x'', 7-19 Endo12-24, 20 Mito1, 21 Endo25. t2: 1 SVs, 2 terminal, 3 Microtubules, 4-17 Mitocondria1-14, 18 AZ, 19-50 Endo1-32. a2: 1 SVs, 2 terminal, 3 Mito1, 4-19 Endo1-16, 21 AZ, 22 Microtubules. a4: 1 SVs, 2 terminal, 3-7 Mito1-5,
+    8-39 Endo1-32, 41 AZ, 42 Microtubules. a5: 1 SVs, 2 terminal, 3 Microtubules, 4-12 Mito1-9, 13-25 Endosome1-13, 26 AZ, 27 Endosome14, 29-40 Endo15-26', 'synaptic vesicles: object 1 ''SVs'' of each model, scattered points (t1 830, t2 1654, a2 883, a4 2323, a5 1359). Each point is a ball of the radius the model states for it. No point of these models has a size of its own (there is no SIZE chunk), so every radius is its object''s sphere size, as the listing says (''830 points by the object''s sphere size, 13 voxels''): 13 voxels in t1, a2 and a5, 15 in t2, 20 in a4. No point is without a radius, so unsized_points is not set', 'spheres left at its default (instance) with segmentation_type instance and label_key unknown-synaptic_vesicle-instance: one id per marked vesicle (uint16), the point''s number in the file''s order. harness describe --binding: every id on the measured planes is one 4-connected component (e.g. t2 193, 206, 77, 49, 43 ids on its 5 planes, a4 up to 236). spheres: binary
+    would give the same voxels as one {0,1} mask', 'y_origin left at its default (top, row = y) for every label: the raws are MRC files read in stored row order. Checked on the raw of each volume, on the three sections with the most vesicle points: the raw inside a ball against the ring at 1.2 to 1.5 radii round it differs for 86% (t1), 80% (t2), 88% (a4) of the points with top (ball darker: the ball holds the vesicle''s dark membrane), and for 73% (a2), 76% (a5) the other way (ball lighter: see the next reason); with bottom 16 to 54%, with the points shifted by 3 radii 47 to 52%. On t1 also: x mirrored 47%, z mirrored 36%. The edge of the filled a4 ''Mito1'' lies on the mitochondrion''s membrane in the raw (sections 80 and 160)', 'the ball is the model''s sphere, not a traced vesicle; a human should confirm it is what is wanted. Mean radial profile of the raw round the points: the vesicle membrane (darkest ring) is at 18.5 nm (t1, t2), 19.5 nm (a2, a4) and 22 nm (a5) from the point, dark
+    out to about 28 nm. The model''s radius is 26.7 nm (t1), 30.8 nm (t2) and 26.1 nm (a4), which holds the vesicle with its membrane, but 16.9 nm in a2 and a5 (13 voxels at 1.303 nm), which is the lumen inside the membrane: in a2 and a5 each ball marks its vesicle''s centre and is smaller than the vesicle. The snippet draws the size the model states and has no param to change it', 'z_scale left at its default, the models'' z scale of 1: a ball reaches as many sections as its radius in pixels, the sphere 3dmod shows. On t1 the vesicles end sooner in z than their spheres: the centre of the disc is as dark as the membrane ring (the vesicle''s cap) 6 to 8 sections off the point''s section, where the membrane is 9 pixels from the point in plane, and the share of points whose ball is darker than its surround falls from 86% on the point''s section to 74-80% at 6 sections and 68-72% at 12 (shifted control 52%), while the ball reaches 13. The default keeps what the model says; a z_scale above 1
+    would end the balls sooner. A human should confirm', 'overlap and duplicates: neighbouring balls overlap (pairs: t1 1056, t2 1838, a2 69, a4 1609, a5 79), and a voxel in two balls goes to the one it is deeper inside. a4 and a5 each hold one point twice (two points at the same place), so one id of each has no voxel: a4 2322 of 2323 ids present, a5 1358 of 1359; in t1, t2 and a2 every id is present', 'NOT BOUND: the other scattered-point objects, t1 6 ''Endo SVs'' (6 points, radius 10), a2 20 ''SVs MVB'' (1 point), a5 28 ''SVs MB'' (20 points). Their names set them apart from ''SVs'' (vesicles at endosomes, in a multivesicular body) and the record has no class for them; the snippet would draw them into the same label (''1,6'') if a human decides they are synaptic vesicles', 'several objects per mask: the models hold each mitochondrion and endosome as its own numbered object of one class, so they are drawn into one binary mask per class per volume; they are not numbered as instances', 'close_open:
+    true for the a4 mitochondria (objects 3,4,5,6,7): object 3 ''Mito1'' is flagged open, but its 200 contours are loops, one on each section of z 59..258: their ends are 0.89 voxels apart at the median and 22.5 at most, against an extent of 227 (the snippet''s listing). Each is closed by a line from its last point to its first and filled, like the closed Mito2-5; overlaid on the raw the edge of the fill lies on the mitochondrion''s membrane (sections 80 and 160; raw inside darker than round it on 80, 160 and 240, 196 against 219 on section 80). Its mesh, a sheet, is not used and not needed: every section of its range carries a contour', 'draw: outline for ''terminal'': closed contours that the record names as the presynaptic terminal membrane, so the line is the class; filled it would be the whole terminal. A human should confirm which is wanted. draw: outline for microtubules: open contours running through z (traced filaments), drawn as 3D lines one voxel wide', 'draw: fill (default) for
+    mitochondria, endosomes and AZ: closed contours with meshes, drawn around bodies. The record does not say whether the active zone is meant as an area or as a membrane patch; fill is the snippet default', 'between left at mesh (default): every bound closed object has a mesh in its model (the snippet''s listing says ''with mesh''). a4 object 40 ''Endo33'' has no contours and is left out', 'label_keys unknown-<class>-semantic with segmentation_type binary for the contour classes: annotations.source is mixed (semi-automated IMOD segmentation), which maps to unknown; classes from the record''s classes and the object names; each mask is {0,1}, and binary folds to semantic in the key', 'coverage is partial (record): only the modelled terminal is annotated, so 0 elsewhere means not annotated. harness describe --binding, 5 planes per volume, central 1024x1024: vesicles nonzero on 2-5 planes per volume (fraction up to 0.0087 t1, 0.097 t2, 0.0007 a2, 0.198 a4, 0.032 a5), terminal membrane on 3-5
+    planes (0.0003-0.0037), mitochondria up to 0.10 (t2, a4, a5; a4 0.073 with Mito1), endosomes up to 0.0044, AZ up to 0.034 (a4), microtubule lines up to 0.0004; masks empty on every measured plane (t1/a2 mitochondria, t1/a2/a5 AZ, t1/a2/a4 microtubules) lie outside that window or between the planes: drawn whole from the models, every bound label has voxels (README)', snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet]
