@@ -155,7 +155,12 @@ and the first image of each split).
   (`669_15_34000_70000`, the file the issue names: one box of class 1 over 99.4% of the slice), z 1, z 2 and
   z 63 (`669_15_46000_200000`, 25 boxes), train z 0 and z 24 (`19_17_22000_54000`, 24 boxes). Whole planes,
   256x256 regions and single channels are equal, for the images and for `instance` and `semantic` boxes.
+- **The images.** The PNG header of each of the 200 was read apart from the snippet (a range request for its
+  first 33 bytes): all are 8-bit RGB, 1984x1984, not interlaced.
 - **Looked at**: the boxes of train `19_17_22000_54000` drawn on its image each frame one cell.
+- **`harness crop --n 4`** wrote four crops with their label (22.4 MB fetched). `harness verify` on them, run
+  with the issue's record block, reports one error per crop, `crop.json has no licence` (that block carries
+  no licence), and no other.
 - **Class ids.** No file of the project names the ids 0 to 3, so the example binds `instance` alone. An
   observation, not a statement of the files: of the sample's cell crops
   (`cell-images/<split>/<class>/<slice>__<n>__<a>_<b>__<date>.png`) whose slice has a sample table, 46 have a row
