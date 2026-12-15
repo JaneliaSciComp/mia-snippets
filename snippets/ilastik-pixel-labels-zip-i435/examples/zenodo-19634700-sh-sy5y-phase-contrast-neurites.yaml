@@ -1,0 +1,407 @@
+record: zenodo-19634700-sh-sy5y-phase-contrast-neurites
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 3bdb139079802ba9cd4137f02d90bf1379280c96
+raw:
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_raw\\0.63%_Sn1.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_raw\\0.63%_Sn10.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_raw\\1.25%_Sn1.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_raw\\1.25%_Sn3.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_raw\\1.25%_Sn4.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_raw\\10%_Sn5.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_raw\\10%_Sn7.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_raw\\2.5%_Sn2.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_raw\\2.5%_Sn3.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_raw\\5%_Sn3.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_raw\\5%_Sn5.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_preprocessed\\0.63%_Sn1.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_preprocessed\\0.63%_Sn10.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_preprocessed\\1.25%_Sn1.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_preprocessed\\1.25%_Sn3.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_preprocessed\\1.25%_Sn4.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_preprocessed\\10%_Sn5.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_preprocessed\\10%_Sn7.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_preprocessed\\2.5%_Sn2.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_preprocessed\\2.5%_Sn3.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_preprocessed\\5%_Sn3.tif"]
+    params: {}
+  - snippet: image-tiles-glob-krokicki-344
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_preprocessed\\5%_Sn5.tif"]
+    params: {}
+  - snippet: tiff-zip-glob-rgb
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\training_images_preprocessed\\*.tif"]
+    params: {}
+labels:
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\0.63%_Sn1_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 0
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\0.63%_Sn1_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 0
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\0.63%_Sn10_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 1
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\0.63%_Sn10_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 1
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\1.25%_Sn1_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 2
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\1.25%_Sn1_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 2
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\1.25%_Sn3_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 3
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\1.25%_Sn3_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 3
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\1.25%_Sn4_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 4
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\1.25%_Sn4_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 4
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\10%_Sn5_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 5
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\10%_Sn5_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 5
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\10%_Sn7_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 6
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\10%_Sn7_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 6
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\2.5%_Sn2_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 7
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\2.5%_Sn2_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 7
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\2.5%_Sn3_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 8
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\2.5%_Sn3_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 8
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\5%_Sn3_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 9
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\5%_Sn3_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 9
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\5%_Sn5_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 10
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\5%_Sn5_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 10
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\0.63%_Sn1_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 11
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\0.63%_Sn1_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 11
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\0.63%_Sn10_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 12
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\0.63%_Sn10_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 12
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\1.25%_Sn1_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 13
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\1.25%_Sn1_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 13
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\1.25%_Sn3_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 14
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\1.25%_Sn3_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 14
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\1.25%_Sn4_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 15
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\1.25%_Sn4_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 15
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\10%_Sn5_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 16
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\10%_Sn5_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 16
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\10%_Sn7_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 17
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\10%_Sn7_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 17
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\2.5%_Sn2_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 18
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\2.5%_Sn2_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 18
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\2.5%_Sn3_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 19
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\2.5%_Sn3_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 19
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\5%_Sn3_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 20
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\5%_Sn3_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 20
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\5%_Sn5_Simple Segmentation.tiff"]
+    params: {class_id: 1}
+    pairs_with: 21
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: tiff-zip-member-class
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\example_expected_outputs\\5%_Sn5_Simple Segmentation.tiff"]
+    params: {class_id: 3}
+    pairs_with: 21
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: ilastik-pixel-labels-zip-i435
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\model\\Ilastik1_probably_working.ilp"]
+    params:
+      images: "ilastik\\training_images_preprocessed\\*.tif"
+      count: 11
+      order: name
+      label: Body
+    pairs_with: 22
+    label_key: unknown-cell-semantic
+    segmentation_type: binary
+  - snippet: ilastik-pixel-labels-zip-i435
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\model\\Ilastik1_probably_working.ilp"]
+    params:
+      images: "ilastik\\training_images_preprocessed\\*.tif"
+      count: 11
+      order: name
+      label: Neurite
+    pairs_with: 22
+    label_key: unknown-neurite-semantic
+    segmentation_type: binary
+  - snippet: ilastik-pixel-labels-zip-i435
+    urls: ["https://zenodo.org/records/19634700/files/PhaseContrastNeuriteAnalyzer_dataset_v1.0.0.zip::ilastik\\model\\Ilastik1_probably_working.ilp"]
+    params:
+      images: "ilastik\\training_images_preprocessed\\*.tif"
+      count: 11
+      order: name
+      label: Background
+    pairs_with: 22
+    label_key: unknown-background-semantic
+    segmentation_type: binary
+reasons:
+- 'The draft binding in the issue is cut off inside its 11th raw. What is legible is kept: raws 0-10 are the 11
+  ilastik\training_images_raw TIFFs, one per array with image-tiles-glob-krokicki-344, in the order of their names;
+  the draft''s labels pair the 11 Simple Segmentation TIFFs with raws 0-10 and again with raws 11-21, in the same
+  order of names, so raws 11-21 are written here as the 11 ilastik\training_images_preprocessed TIFFs with the same
+  snippet (the record says they are on the grid of the training raws; smoke reads them as yx [1936, 2592] and the
+  training raws as cyx [3, 1936, 2592]). The issue says the draft has 24 raws; the two that cannot be read from it
+  are not guessed, so raw_images\ (547 TIFFs and one JPEG) is not bound in this example.'
+- 'Labels 0-43 (from the draft): tiff-zip-member-class on each image''s Simple Segmentation TIFF, class_id 1 as
+  unknown-cell-semantic and class_id 3 as unknown-neurite-semantic (label_mapping.txt and the record''s classes:
+  1 cell bodies, 3 neurites, 255 background), binary. They are the classifier''s output, not manual masks.'
+- 'Raw 22 and labels 44-46 are what this issue adds: the brush strokes of ilastik\model\Ilastik1_probably_working.ilp,
+  which the record mentions (notes: manual partial labels inside the .ilp) and no merged snippet reads, because the
+  zip''s member names separate folders with ''\''. The project''s lanes are the 11 preprocessed images (filePath
+  selection/bckgnd_clear/<stem>.tif, nickname <stem>, shape [1936, 2592], axes yx), so the strokes are bound to the
+  preprocessed folder: raw 22 is its 11 files as one stack with tiff-zip-glob-rgb (glob, sorted by name; grey YX
+  files, so no samples param; zyx [11, 1936, 2592]), as the match agent''s report proposes. The same pixels are
+  raws 11-21 too; the strokes get a raw of their own because a raw takes a label_key once and raws 11-21 carry
+  unknown-cell-semantic and unknown-neurite-semantic for the classifier''s output.'
+- 'images: raw 22''s glob, ''ilastik\training_images_preprocessed\*.tif'', so the label''s planes are that raw''s
+  files; count 11 from the record''s complete listing, so that a changed zip fails at open instead of shifting
+  planes.'
+- 'order name: tiff-zip-glob-rgb sorts its matches by name, and for these names that is not the numeric order
+  (10%_Sn5.tif is plane 5 by name, before 2.5%_Sn2.tif; plane 9 by number), so the snippet asks. The lanes are in
+  the numeric order (lane0009 is 10%_Sn5); each file gets the lane that names it, not the lane of its position.'
+- 'label: PixelClassification/LabelNames is Background, Body, Neurite (stored values 1, 2, 3; 0 is not painted),
+  read from the snippet''s error for label ''?''. One binary mask per name, as the draft binds the classifier''s
+  classes: Body as unknown-cell-semantic and Neurite as unknown-neurite-semantic (the keys the draft gives the same
+  two classes), Background as unknown-background-semantic, which keeps the strokes that say what is not a cell.
+  Source unknown as in the draft and the issue (the record''s annotations are mixed). Note that the numbers are not
+  the classifier output''s: there 1 is cell bodies, 3 neurites and 255 background.'
+- 'These are scribbles, not a segmentation: 28496 of 55199232 pixels are painted (Background 14189, Body 10815,
+  Neurite 3492), on all 11 planes; a 0 means nobody said what the pixel is.'
+- 'Checked on the whole arrays: each of the three masks and the array of stored values equal an independent painting
+  of the project''s blocks with h5py (lane by nickname), and 600 regions (ints, slices of both directions, steps)
+  equal numpy indexing. Alignment: the strokes agree with the classifier''s output for the same image (Background
+  on 255, Body on 1, Neurite on 3) at 99.66% of the painted pixels as bound (100% on 10 planes, 94.5% on
+  0.63%_Sn10), against 48.9% with the next plane''s segmentation, 42.3% and 42.4% flipped in y or in x, and 72.5%
+  with the planes in lane order instead of by name.'
