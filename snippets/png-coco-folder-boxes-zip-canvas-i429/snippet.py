@@ -8,8 +8,10 @@ each image is read with the file of its own folder; a member is the `images[]` e
 `file_name` has its base name.
 
 Every plane is a canvas, the largest height and the largest width that the COCO files state for the array's
-images. A file sits unchanged at the top left of its plane and the rest of the plane is 0. The samples of a PNG
-are the c axis as the file stores them, an alpha sample included.
+images. A file sits at the top left of its plane and the rest of the plane is 0. The colour samples of a PNG are
+the c axis (R, G, B; a grey file has none). An alpha sample is not a channel of the array: it says where the
+file's picture is, so a pixel of alpha 0 is 0 in every colour sample, as the plane beyond the image is, and every
+other pixel has the colour the file stores for it.
 
 With `params.boxes` the array is the boxes, each `[x, y, width, height]` filled with its number among its image's
 boxes (`instance`) or with its class (`semantic`). `params.classes` names the categories whose boxes are read; a
@@ -44,6 +46,7 @@ PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 PNG_HEAD = 33       # the signature and the IHDR chunk
 COLOUR_TYPES = {0: "grey", 2: "RGB", 3: "palette", 4: "grey with alpha", 6: "RGB with alpha"}
 SAMPLES = {0: 1, 2: 3, 4: 2, 6: 4}      # the colour types this snippet reads, and their samples per pixel
+ALPHA = (4, 6)      # the colour types whose last sample is alpha: it is not a channel of the array
 
 
 class _Image(NamedTuple):
@@ -59,6 +62,11 @@ class _Header(NamedTuple):
     size: tuple[int, int]       # height, width
     depth: int                  # bits per sample
     colour: int                 # colour type
+
+    @property
+    def colours(self) -> int:
+        """The colour samples per pixel: the stored ones without an alpha."""
+        return SAMPLES[self.colour] - (self.colour in ALPHA)
 
     @property
     def kind(self) -> str:
@@ -434,18 +442,19 @@ class _Stack:
 
 
 class _Pixels(_Stack):
-    """The PNGs: (Y, X) per plane for files of one sample, (C, Y, X) for the others, c the samples in file order
-    (R, G, B and then alpha where the files have one)."""
+    """The PNGs: (Y, X) per plane for grey files, (C, Y, X) with c = R, G, B for colour files. An alpha sample
+    is no channel: where it is 0 the plane is 0, as it is beyond the image; elsewhere the plane has the colour
+    samples as stored (PNG stores them not multiplied by alpha)."""
 
     def __init__(self, io: IO, zip_url: str, images: list[_Image], canvas: tuple[int, int]) -> None:
         super().__init__()
         self._io, self._zip, self._images = io, zip_url, images
-        # the first image's file, for its IHDR: the array's bit depth and samples. Nothing is decoded
+        # the first image's file, for its IHDR: the array's bit depth and channels. Nothing is decoded
         with _file(zip_url, images[0].member, io).open("rb") as fh:
             self._header = self._check(0, fh.read(PNG_HEAD))
-        samples = SAMPLES[self._header.colour]
-        self.axes = "zcyx" if samples > 1 else "zyx"
-        self.shape = (len(images), *((samples,) if samples > 1 else ()), *canvas)
+        colours = self._header.colours
+        self.axes = "zcyx" if colours > 1 else "zyx"
+        self.shape = (len(images), *((colours,) if colours > 1 else ()), *canvas)
         self.dtype = np.dtype("uint8" if self._header.depth == 8 else "uint16")
 
     def _check(self, k: int, data: bytes) -> _Header:
@@ -475,8 +484,15 @@ class _Pixels(_Stack):
             # e.g. a tRNS chunk, which the decoder turns into an alpha sample the IHDR does not announce
             raise ValueError(f"{name}: decoded as {img.dtype} {img.shape}, not the {self.dtype} {want} its header "
                              "announces (a transparency chunk?); this snippet reads the samples a PNG stores")
-        plane = np.zeros(self.shape[1:], self.dtype)        # 0 beyond the image, in every sample
-        plane[..., :image.size[0], :image.size[1]] = np.moveaxis(img, 2, 0) if samples > 1 else img
+        if header.colour in ALPHA:
+            # the last sample is alpha, the others colour: a pixel of alpha 0 shows nothing of the file and is
+            # 0 like the plane beyond the image; the colour of every other pixel is kept as stored
+            alpha, img = img[..., -1], img[..., :-1].copy()
+            img[alpha == 0] = 0
+            if header.colours == 1:
+                img = img[..., 0]
+        plane = np.zeros(self.shape[1:], self.dtype)        # 0 beyond the image, in every channel
+        plane[..., :image.size[0], :image.size[1]] = np.moveaxis(img, 2, 0) if header.colours > 1 else img
         return plane
 
 

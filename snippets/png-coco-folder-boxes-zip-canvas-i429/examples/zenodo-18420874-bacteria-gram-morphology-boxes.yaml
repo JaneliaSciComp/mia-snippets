@@ -37,7 +37,7 @@ reasons:
   739 to 1532 px (541 of them 1225, the record''s shape), as the images[] of the 32 result.json state and every
   PNG header confirms, so one array per size would be 95 raws with two labels each.
   png-coco-folder-boxes-zip-canvas-i429 puts each file at the top left of a 1532 x 1532 plane and fills the
-  rest with 0: raw (1972, 4, 1532, 1532), z in the natural order of the member names (folder by folder)'
+  rest with 0: raw (1972, 3, 1532, 1532), z in the natural order of the member names (folder by folder)'
 - 'url: the zip as a plain url (the record''s download_url without ?download=1, as its inspected_urls write
   it); the snippet chooses the members by params, so harness fetch takes the zip as one download'
 - 'images bacteria/*/images/*.png: the pattern the snippet''s error offers for the PNGs of all folders (1972 in
@@ -46,10 +46,13 @@ reasons:
   images/ (bacteria/Escherichia coli/images/67d3979d-01.png with bacteria/Escherichia coli/result.json), found
   there by the base name of images[].file_name, a Label Studio upload path with backslashes; all 1972 PNGs are
   listed by the file of their folder and no file lists a PNG that is missing'
-- 'c = R, G, B, A, the four samples as the PNGs store them (record axes yxs, 4 samples): a file is a round
-  field of view on a transparent surround. In every file alpha is 0 on 21.2 % to 21.3 % of the pixels (the
-  corners of the square outside the circle, the record''s 21 % zeros) and R, G and B are 0 there too. The
-  snippet neither drops nor applies the alpha, and the canvas fill is 0 in alpha as well'
+- 'c = R, G, B, the three colour samples of the PNGs; the fourth sample the record counts (axes yxs, 4
+  samples) is alpha and is not a channel of the raw. A file is a round field of view on a transparent
+  surround: alpha is 255 inside the circle and 0 on 21.2 % to 21.3 % of the pixels (the corners of the square
+  outside it, the record''s 21 % zeros), with a thin antialiased rim between. As a fourth channel it was a
+  plane without a micrograph, and the harness crops every c plane as raw: a crop of it is flat 255 in the field
+  and 0 outside. The snippet gives a pixel of alpha 0 as 0 in R, G and B, which is what every file stores there
+  anyway, and keeps the stored colour of all other pixels, so the surround reads as the canvas fill does'
 - 'two label arrays, because the 11 categories are two kinds of statement that lie on one image and overlap:
   9 cell-shape classes drawn around cells and groups of cells, and 2 Gram classes drawn as a region box around
   the stained area (median 74 % of its image; 1962 of the 1972 images have at least one). In one array the
