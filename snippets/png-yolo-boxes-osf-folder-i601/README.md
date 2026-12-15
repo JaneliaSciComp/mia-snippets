@@ -25,6 +25,12 @@ directory or plain urls.
   record's `download_url`), is taken too: it lists nothing (the web app's shell, the same for every project), so
   the snippet fetches it once, for the harness's record of the bound url, and asks the API for the listing. No
   `::`: the pattern for the files goes in `glob`.
+
+  **Which of the two to bind:** a binding's urls must be on the record's hosts, and the worker refuses one that
+  is not (`host 'api.osf.io' is not one of the record's hosts ['osf.io']`). A record that gives the storage's
+  page as its `download_url` and names `api.osf.io` in no url of its data is bound with the page; both urls
+  give the same arrays. Only the project's whole storage has such a page url: a folder further down is bound
+  by its API listing, when the record's hosts allow it, or by the page and a longer `glob`.
 - **the listing**: a folder's listing is read page by page (`links.next`), the bound url as it is given (the API
   sends 10 entries a page unasked), a subfolder through its `relationships.files` link at 100 entries a page.
   A folder is listed **only when the array needs it**:
@@ -124,19 +130,25 @@ None needs `harness describe`: bind without a param and the error says what the 
   `dataset_full/smear-slices/`, the `labels` folders included. Name the folder in full instead.
 - **A changing listing.** A listing's JSON carries each file's download count and has no ETag, so the harness
   tells a cached page from a new one by its length; a count that gains a digit between the HEAD and the GET of
-  a page fails that open with a length error, and a rerun reads it.
+  a page fails that open with a length error, and a rerun reads it. The web page's ETag and Last-Modified
+  differ from one request to the next (two answers 3 s apart gave two of each, both 4,207 bytes), so the
+  validators a crop records for the page say which answer that job got, not a state of the files; the page is
+  fetched again when they differ, 4 kB.
 - PNG only: 8-bit RGB or 8-bit grey. Alpha, palette, 16-bit and transparent (tRNS) PNGs raise, naming the kind.
   More than 65,535 boxes in a table raise. One url, one folder tree; a table is looked for in the same listing.
 - Tested on real data on RGB images and CRLF tables without an empty one. Grey images, empty tables, a BOM,
-  tabs, clipped boxes, listings of several pages, the page limit, the web page url and every refusal were
-  exercised on a made-up folder tree served by a stand-in for `io`.
+  tabs, clipped boxes, listings of several pages, the page limit and every refusal were exercised on a made-up
+  folder tree served by a stand-in for `io`.
 
 ## Tested on
 
 `examples/osf-fp2xe-apacc-pap-cell-classification.yaml`: the two split folders of `dataset_sample/smear-slices/`
 of OSF project `fp2xe`, 100 images and 100 tables each, bound as two raws `zcyx (100, 3, 1984, 1984) uint8` and
-an `instance` label `zyx (100, 1984, 1984) uint16` for each. `harness smoke` passes on it (11.2 MB: the listing
-and the first image of each split).
+an `instance` label `zyx (100, 1984, 1984) uint16` for each. The url of all four arrays is the storage's page,
+`https://osf.io/fp2xe/files/osfstorage`, the record's `download_url`: the record's hosts are `osf.io` alone, and
+the worker refused the binding's first form, which gave the API's listing
+`https://api.osf.io/v2/nodes/fp2xe/files/osfstorage/`. `harness smoke` passes on it (11.2 MB: the page, 4 kB,
+the listing and the first image of each split), with the shapes it gave for the API url.
 
 - **The tables.** All 200 were downloaded apart from the snippet and held against the sha256 their listing
   entries state: 1,319 rows of five space-separated fields with CRLF line ends, 1 to 25 rows a table, no empty
@@ -158,9 +170,11 @@ and the first image of each split).
 - **The images.** The PNG header of each of the 200 was read apart from the snippet (a range request for its
   first 33 bytes): all are 8-bit RGB, 1984x1984, not interlaced.
 - **Looked at**: the boxes of train `19_17_22000_54000` drawn on its image each frame one cell.
-- **`harness crop --n 4`** wrote four crops with their label (22.4 MB fetched). `harness verify` on them, run
-  with the issue's record block, reports one error per crop, `crop.json has no licence` (that block carries
-  no licence), and no other.
+- **`harness crop --n 4`** on the binding as it is now (the page url) wrote four crops with their label
+  (23.6 MB fetched), and each `crop.json` names the page as its source with the validators of the page.
+  `harness verify` on them, run with the issue's record block, reports one error per crop, `crop.json has no
+  licence` (that block carries no licence), and no other. The planes compared above were read with the API url;
+  from the listing on the two urls take the same path through the snippet.
 - **Class ids.** No file of the project names the ids 0 to 3, so the example binds `instance` alone. An
   observation, not a statement of the files: of the sample's cell crops
   (`cell-images/<split>/<class>/<slice>__<n>__<a>_<b>__<date>.png`) whose slice has a sample table, 46 have a row

@@ -5,14 +5,14 @@ raw:
 # the 100 smear slices of dataset_sample's test split, zcyx (100, 3, 1984, 1984) uint8, ordered by file name
 - snippet: png-yolo-boxes-osf-folder-i601
   urls:
-  - https://api.osf.io/v2/nodes/fp2xe/files/osfstorage/
+  - https://osf.io/fp2xe/files/osfstorage
   params:
     glob: dataset_sample/smear-slices/test/images/*.png
     count: 100
 # the 100 of its train split
 - snippet: png-yolo-boxes-osf-folder-i601
   urls:
-  - https://api.osf.io/v2/nodes/fp2xe/files/osfstorage/
+  - https://osf.io/fp2xe/files/osfstorage
   params:
     glob: dataset_sample/smear-slices/train/images/*.png
     count: 100
@@ -20,7 +20,7 @@ labels:
 # the box tables of the same slices, zyx (100, 1984, 1984) uint16: each box filled with its row number
 - snippet: png-yolo-boxes-osf-folder-i601
   urls:
-  - https://api.osf.io/v2/nodes/fp2xe/files/osfstorage/
+  - https://osf.io/fp2xe/files/osfstorage
   params:
     glob: dataset_sample/smear-slices/test/images/*.png
     count: 100
@@ -30,7 +30,7 @@ labels:
   segmentation_type: instance
 - snippet: png-yolo-boxes-osf-folder-i601
   urls:
-  - https://api.osf.io/v2/nodes/fp2xe/files/osfstorage/
+  - https://osf.io/fp2xe/files/osfstorage
   params:
     glob: dataset_sample/smear-slices/train/images/*.png
     count: 100
@@ -40,8 +40,8 @@ labels:
   segmentation_type: instance
 reasons:
 - "png-yolo-boxes-osf-folder-i601 instead of the draft's tiff-osf-folder-canvas-krokicki-109, which reads grey TIFF only and refused the PNG slices and the txt tables. The files lie in OSF folders that no glob url can stand for (harness list reads neither the storage page nor the API's JSON listing); this snippet reads the API's listing, the RGB PNG slices and their YOLO box tables."
-- "url https://api.osf.io/v2/nodes/fp2xe/files/osfstorage/, as the draft: the API's listing of the storage that the record's data.download_url (https://osf.io/fp2xe/files/osfstorage) shows, from the record's provenance.evidence_urls. The snippet takes the storage page as the url too."
-- "Two raws, one per split folder of dataset_sample/smear-slices (test and train, 100 PNGs each), where the draft had one glob over both: glob 'dataset_sample/smear-slices/<split>/images/*.png' names the folder of the images in full, so that the snippet lists that folder (and, for the boxes, its labels folder) and nothing else of the project's ~100k files; an open costs 5 listing pages for a raw and 6 for its label. The planes are the images in file name order; z is a stack of separate 2D smear slices (record dimensionality 2D), not depth. The sample folder as in the draft: dataset_full holds the same kind of files (smear-slices/test 3,984 pairs, train 17,387, by the entry counts of their listings) and is bound the same way, one raw per split, at 40 and 174 listing pages a folder and one request a file."
+- "url https://osf.io/fp2xe/files/osfstorage, the record's data.download_url, instead of the draft's https://api.osf.io/v2/nodes/fp2xe/files/osfstorage/: a binding's urls are on the record's hosts, which are osf.io alone (the record names api.osf.io in no url of its data), and the worker refused the API url for that. The page is the storage's page in the OSF web app and lists nothing itself; the snippet takes it for the storage it shows, reads node fp2xe and provider osfstorage from it and asks the API for the same listing the draft's url is, so the arrays are those of the API url. The job still needs api.osf.io for the listing, and files.de-1.osf.io and the object storage it redirects to for the files (the hosts the issue grants)."
+- "Two raws, one per split folder of dataset_sample/smear-slices (test and train, 100 PNGs each), where the draft had one glob over both: glob 'dataset_sample/smear-slices/<split>/images/*.png' names the folder of the images in full, so that the snippet lists that folder (and, for the boxes, its labels folder) and nothing else of the project's ~100k files; an open costs the storage's page (4 kB) and 5 listing pages for a raw, 6 for its label. The planes are the images in file name order; z is a stack of separate 2D smear slices (record dimensionality 2D), not depth. The sample folder as in the draft: dataset_full holds the same kind of files (smear-slices/test 3,984 pairs, train 17,387, by the entry counts of their listings) and is bound the same way, one raw per split, at 40 and 174 listing pages a folder and one request a file."
 - "count 100 on each array: the listing's 100 images per split, each with a table of its stem (all 200 stems have both files); a changed folder then fails at open instead of shifting z."
 - "RGB samples kept as c 0..2 = R, G, B (zcyx, uint8; record axes yxs, 1984x1984x3, channels 3). The grid is the first image's PNG header (1984 x 1984), and every image read is held against it by its own header; the headers of all 200 sample images say 8-bit RGB, 1984x1984. Voxel size None (record: not found)."
 - "labels: the raw's glob and count with boxes instance: the snippet finds each image's table as <split>/labels/<stem>.txt (record: labels/<slice>.txt pairs with images/<slice>.png by stem) and refuses to open when one is missing, so plane k of a label is the table of plane k of its raw by construction. Each box is filled with its 1-based row number in its table (ids restart in every plane), which needs no class names: the record says the class id mapping is not stated in the files."
