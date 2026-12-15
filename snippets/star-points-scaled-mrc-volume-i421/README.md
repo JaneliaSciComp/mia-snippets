@@ -1,12 +1,18 @@
 # star-points-scaled-mrc-volume-i421
 
-A label only. Reads the points of one **STAR table** and marks them on the grid of a **3D MRC tomogram**, as a
-`zyx` instance label of the tomogram's shape. It does what `star-points-mrc-volume-krokicki-89` does (the parser,
-the painting and the three required conventions are that snippet's) and two things it cannot:
+Reads the points of one **STAR table** and marks them on the grid of a **3D MRC tomogram**, as a `zyx` instance
+label of the tomogram's shape; and reads that tomogram itself, as the raw. For a label it does what
+`star-points-mrc-volume-krokicki-89` does (the parser, the painting and the three required conventions are that
+snippet's) and two things it cannot:
 
 - **the table may be in voxels of another binning of the bound tomogram** (`scale`, required), with RELION's
   refined shifts `_rlnOriginX/Y/Z` taken off the coordinates or not (`origins`);
 - **the id may come from a column** (`id_column`), so that the points of one filament share the filament's id.
+
+And it reads the files of an **EMPIAR entry bound by its page**, `https://www.ebi.ac.uk/empiar/EMPIAR-<n>/`: a
+binding's urls are on the record's hosts, the record of such an entry gives that page as its `download_url`, and
+the page serves no file. That is why it reads the raw as well: `mrc-http-3` takes the file's own url, which is on
+another host.
 
 Written for EMPIAR-11709, a cryo-electron tomogram of a neutrophil's nucleus, deposited once, at bin 4, with
 three tables:
@@ -30,11 +36,42 @@ A table holds positions, not voxels: it says where a centre was found, not which
 
 ## Urls
 
-Two, in either order, told apart by their first bytes: the STAR table (text) and the MRC volume (binary: its
-header has NUL bytes), normally the URL of the raw the label pairs with. Plain URLs or zip members; no globs. Of
-the MRC only the 1024-byte header is read (one range request of `io`'s 1 MiB block; a server without Range has
-the file staged whole), for `nx, ny, nz` and the voxel size. The table is read whole at open. The raw is bound
-with `mrc-http-3`.
+One of two forms. No globs in either.
+
+**The page of an EMPIAR entry**, one url: `https://www.ebi.ac.uk/empiar/EMPIAR-<n>/`, the record's
+`download_url`. The files are named by params, as paths in the entry: `volume` (the MRC) and, for a label,
+`table` (the STAR table).
+
+- The page is the web application's shell (31,941 bytes for EMPIAR-11709) and lists no file. It names the
+  archive its files are served from, `public-archive-ftp-url="https://ftp.ebi.ac.uk/empiar/world_availability"`,
+  and its entry, `empiar-id="EMPIAR-11709"`. The snippet fetches the page once an open, takes those two values
+  from it and reads the files at `<archive>/<n>/<path>`, each path segment percent-encoded. A page without the
+  two values, or of another entry, is refused with what it does say. The archive's address is not written in
+  the snippet.
+- **The job needs both hosts**: `www.ebi.ac.uk` for the page and the archive's (`ftp.ebi.ac.uk`) for the files.
+  Without the second, the open is a `HostNotAllowed` that names it, which the harness reports as
+  `host_not_allowed`.
+- With `volume` alone the array is the volume's voxels (a raw). With `table` as well it is the label of that
+  table's points on the volume's grid.
+- A path the entry does not hold is refused with what the folder it leaves does hold, read from the archive's
+  directory index (only then: an open that succeeds lists nothing):
+
+  ```
+  params.volume 'data/Neutro_087/Segmentation/Neutro_tomo087/tomo_087.mrc' is not a file of the entry:
+  https://ftp.ebi.ac.uk/empiar/world_availability/11709/data/Neutro_087/Segmentation/Neutro_tomo087/ has no file
+  'tomo_087.mrc'. It holds: 053_IF1.mrc, 053_IF2.mrc, 087_NE_erased.mrc, ..., tomo_087_dose-filt_deconv.mrc
+  ```
+
+  and a page bound without `volume` with what the entry's top folder holds (`11709.xml, data/`).
+
+**The files themselves**: two urls in either order, told apart by their first bytes, the STAR table (text) and
+the MRC volume (binary: its header has NUL bytes), for a label; or the MRC volume alone, for its voxels. Plain
+URLs or zip members. `volume` and `table` are refused here. For a volume alone `mrc-http-3` is the snippet to
+bind; this form of it exists because the code is the same.
+
+For a label, of the MRC only the 1024-byte header is read (one range request of `io`'s 1 MiB block; a server
+without Range has the file staged whole), for `nx, ny, nz` and the voxel size, and the table is read whole at
+open.
 
 ## The table
 
@@ -51,6 +88,14 @@ and CRLF line ends are accepted.
   tomogram, the table is refused unless `tomogram` says which rows to paint.
 
 ## The array
+
+**The volume** (no table): `zyx`, shape `(nz, ny, nx)`, the stored type, the header's voxel size, access `chunk`
+(`file` where the server has no Range and the file is staged whole). It is read as `mrc-http-3` reads the same
+file without params: modes 0, 1, 2, 6 and 12, both byte orders, the voxels after the extended header (`nsymbt`),
+axis order 1 2 3 only; mode 0 is `uint8` in a file with the IMOD stamp (stored `value - 128` when its
+signed-bytes flag is set) and `int8` without it. A read is one range request: the rows it asks for of one plane.
+
+**The label** (a table):
 
 - **Axes** `zyx`, shape `(nz, ny, nx)` of the MRC header, the shape `mrc-http-3` gives the same file. `uint16`
   (`uint32` when an id passes 65,535). Access `plane`: a plane costs no bytes once the table is read, so the
@@ -80,10 +125,18 @@ the array `mrc-http-3` returns.
 
 ## Params, and how each is chosen
 
-None needs `harness describe`. Four are **required**, because a STAR table states none of them and **each wrong
-choice still gives a label of the right shape**, misplaced, mirrored or a voxel off. The binding decides them on
-the data and says how in its `reasons`. A value that is not one of the choices raises an error that lists them; a
-missing required one is refused by the loader, by name.
+None needs `harness describe`.
+
+- `volume`, `table`: only with an entry's page as the url. The paths of the MRC volume and of the STAR table in
+  the entry, folders divided by `/`, as the entry's file tree and the record's `layout` and `path_pattern` give
+  them (`data/Neutro_087/ribo_coord/run_data.star`). `volume` is required there; `table` makes the array the
+  label. A path that is missing or wrong gets the error above, which lists the folder.
+
+The rest are a label's, and refused for the volume itself. Four are **required for a label**, because a STAR
+table states none of them and **each wrong choice still gives a label of the right shape**, misplaced, mirrored
+or a voxel off. The binding decides them on the data and says how in its `reasons`. `snippet.yaml` cannot
+declare them required, since a binding of the volume has none of them: the snippet refuses a label without
+them, and a value that is not one of the choices, with an error that lists the choices.
 
 - `scale` (> 0): voxels of the bound volume per unit of the table's coordinates. `1` for a table in the volume's
   voxels, `0.25` for a table in voxels of the unbinned reconstruction on a bin 4 volume. Take the binning from
@@ -137,17 +190,45 @@ The whole table is checked at open; each error names the file and the line.
   finite number; text outside any loop; a table that is not UTF-8 text or is over 256 MiB.
 - Rows of several tomograms without `tomogram`; a `tomogram` the table does not have, or one given for a table
   with no name column.
-- Urls that are not exactly one text file and one MRC; an MRC whose mode is not 0, 1, 2, 6 or 12 or whose axis
-  order is not 1 2 3 (what `mrc-http-3` reads).
+- Urls that are not an entry's page, or one MRC, or one text file and one MRC; an MRC whose mode is not 0, 1,
+  2, 6 or 12 or whose axis order is not 1 2 3 (what `mrc-http-3` reads); for the volume itself, a file shorter
+  than its header says.
+- With an entry's page: no `volume`; a `volume` or `table` that is not a file of the entry (a folder, a name its
+  folder does not list); a `table` that is not text or is over 256 MiB, refused on its first 1024 bytes and its
+  length; a page that does not name the entry and its archive. Without one: `volume` or `table` given.
+- A label's param on a binding without a table.
 
 ## Binding it
 
-One label per table: `urls` the table and the tomogram, `pairs_with` that tomogram's raw, `segmentation_type:
-instance` (the binding schema has no points type). Two tables of one raw need two label keys, and their ids are
-not comparable (each table of the tested deposit numbers its filaments from 1).
+One label per table, `pairs_with` its tomogram's raw, `segmentation_type: instance` (the binding schema has no
+points type). Two tables of one raw need two label keys, and their ids are not comparable (each table of the
+tested deposit numbers its filaments from 1).
+
+```yaml
+raw:
+  - snippet: star-points-scaled-mrc-volume-i421
+    urls: [https://www.ebi.ac.uk/empiar/EMPIAR-11709/]
+    params: {volume: data/Neutro_087/Segmentation/Neutro_tomo087/tomo_087_dose-filt_deconv.mrc}
+labels:
+  - snippet: star-points-scaled-mrc-volume-i421
+    urls: [https://www.ebi.ac.uk/empiar/EMPIAR-11709/]
+    params: {table: data/Neutro_087/ribo_coord/run_data.star, volume: <the raw's>, scale: 0.25, ...}
+```
+
+Where the record's hosts include the files' own, the urls can be the files (`urls: [<table>, <volume>]`), with
+the raw on `mrc-http-3`.
 
 ## Known limits
 
+- **The source a crop records is the page.** The harness records the validators of a binding's urls; with an
+  entry's page those are the page's (its length; it sends no ETag and no Last-Modified), not the MRC's or the
+  table's. A file replaced in the archive is not noticed through them. `harness fetch` likewise stages the page
+  and not the files, so a job without the archive's host cannot read from the cache.
+- **Only the EBI page** `https://www.ebi.ac.uk/empiar/EMPIAR-<n>/` (with or without the last `/`) is taken as an
+  entry, and only as far as it states `empiar-id` and `public-archive-ftp-url`; a changed page is refused, not
+  guessed around. A path is one file: no zip member inside the entry, no glob.
+- **The volume's mode 0 without the IMOD stamp is `int8`**, as MRC2014 says; `mrc-http-3`'s `mode0: uint8` for a
+  file of unsigned bytes is not here. No extended-header parsing, axis order 1 2 3 only.
 - **About one voxel.** A mark is the voxel nearest the table's position; no param moves one axis alone. On the
   tested data the raw's density sits up to about one voxel from the marks on one axis of each table (x for the
   ribosomes, y for the filaments; "Tested on" has the figures), which no choice of `first_voxel` removes.
@@ -166,7 +247,7 @@ not comparable (each table of the tested deposit numbers its filaments from 1).
 - Only positions: orientations, scores and track lengths are dropped.
 - STAR beyond what these programs write is not read: `;` multi-line values, `save_` frames, a quote inside a
   quoted value.
-- Only an MRC gives the grid. One table and one volume per label: no globs.
+- Only an MRC gives the grid. One table and one volume per label.
 - `first_voxel: 1`, `last_row`, `last_section`, `origins: ignore`, `radius`, `tomogram` and scales other than 1
   and 0.25 were tested on synthetic files and by reading the tested tables with them; the published binding
   uses none of them.
@@ -175,13 +256,20 @@ not comparable (each table of the tested deposit numbers its filaments from 1).
 
 ## Tested on
 
-`examples/empiar-11709-neutrophil-nuclear-concave-tomogram.yaml`: the tomogram (`mrc-http-3`) and three labels,
+`examples/empiar-11709-neutrophil-nuclear-concave-tomogram.yaml`: every array's url is the entry's page,
+`https://www.ebi.ac.uk/empiar/EMPIAR-11709/`, the record's `download_url` and its only host; the files are read
+from `https://ftp.ebi.ac.uk/empiar/world_availability/11709/`, which the page names. The tomogram (`volume`
+alone) and three labels,
 
 | label | table | params beside `first_voxel: 0`, `first_row`, `first_section` | points | ids | sections |
 |---|---|---|---|---|---|
 | `unknown-ribosome-points` | `run_data.star` | `scale: 0.25`, `origins: subtract` | 159 | 1 to 159 | 158 to 297 (85) |
 | `unknown-filament_interpo1-points` | `087_interpo1.star` | `scale: 1`, `id_column: _rlnHelicalTubeID` | 1,701 | 1 to 39, 38 to 47 voxels each | 160 to 298 (139) |
 | `unknown-filament_interpo2-points` | `087_interpo2.star` | `scale: 1`, `id_column: _rlnHelicalTubeID` | 1,332 | 1 to 22, 36 to 117 voxels each | 169 to 290 (122) |
+
+The measurements below were made on the first head of this pull request, whose binding gave the files' own
+urls and read the raw with `mrc-http-3`. They hold for this one: the three labels opened through the page have
+the same points, ids and voxels as opened from the two urls, and that form reads as it did (see "This head").
 
 Sections 140 to 309 of the tomogram (1,002,700,800 B, by range; every point lies in sections 158 to 298) and
 the same sections of `087_ribo.mrc`, the deposit's ribosome-only density map on the same grid, were fetched
@@ -270,25 +358,56 @@ to 14 voxels, in sd.
   the label has those ids, each on as many voxels as the tube has rows. What sets the two tables apart was not
   found (the maps `053_IF1.mrc` and `053_IF2.mrc` were not opened).
 
-**Harness.** `smoke` ok from an empty cache, 2,471,047 bytes fetched (two 1 MiB blocks of the MRC, its header and the
-raw's patch, and the three tables whole); its three warnings are the label dtype, which the record gives as `unknown`.
-`crop --n 4` with seeds 1 and 2 made 4 crops each (7 and 6 draws rejected as unlabelled). Of the 8, 4 hold marks
+**This head** (the page as the url, the raw read here), with the job granted `www.ebi.ac.uk` and
+`ftp.ebi.ac.uk`:
+
+- **The raw against `mrc-http-3`** on the tomogram's own url: the same axes, shape `(450, 1440, 1024)`,
+  `float32`, voxel size and access, and the same values on 6 regions (a 256 x 256 box of section 225, the first
+  and last rows of the first and last sections, stepped and reversed slices, single rows and columns), through
+  the page and from the file's url. An empty range of sections is an empty array here and an error there.
+- **The labels through the page against the two urls**: for the three tables the same shape, dtype, points and
+  ids (159 / 159, 1,701 / 39, 1,332 / 22) and the same voxels on 5 whole sections each.
+- **The two-url label against the first head's code**, on the three real tables: 384 bindings (scale, first
+  voxel, both mirrorings, origins, id column, radius 0 and 2, both url orders) open and read alike, and 722 are
+  refused with the same words.
+- **Errors, on the real entry** (about 50 kB in all): no `volume`; a `volume` and a `table` that the folder does
+  not list, with the folder's names; a folder given as either; the volume given as the table (refused on its
+  first bytes and length, nothing more read) and the table as the volume; a label's param without a table; a
+  label without `scale`; `volume` with the files' own urls; a page with a file as second url; the page of an
+  entry that does not exist. With `www.ebi.ac.uk` alone, `smoke` reports `host_not_allowed: ftp.ebi.ac.uk`.
+
+**Harness.** `smoke` ok from an empty cache, 2,502,988 bytes fetched (the page, two 1 MiB blocks of the MRC, its
+header and the raw's patch, and the three tables whole); its three warnings are the label dtype, which the record
+gives as `unknown`. `crop --n 4` with seeds 1 and 2 made 4 crops each (7 and 6 draws rejected as unlabelled), the
+same crops as the first head's. Of the 8, 4 hold marks
 in `labels/*.png` (16-bit): section 257 tubes 15 and 30 of interpo1 and 1 and 2 of interpo2; section 200 tubes
 3, 6, 9 of interpo2; section 248 tubes 15, 22, 31, 38 of interpo1 and 1, 5, 7, 18, 22 of interpo2; section 245
-tube 18 of interpo2; one voxel each. No crop met a ribosome: 159 voxels of the volume. `verify` reports only
-`crop.json has no licence`: the Record block of the issue has no licence field.
+tube 18 of interpo2; one voxel each. No crop met a ribosome: 159 voxels of the volume. Each `crop.json` names the
+page as its source, with the page's validators (size 31,941, no ETag). `verify` reports only `crop.json has no
+licence`: the Record block of the issue has no licence field.
 
-**Synthetic files** over the harness's local range server (47 tests, not part of this directory since a snippet
-PR adds nothing outside it): the whole array and any region (ints, slices, steps, reversed, empty) against an
+**Synthetic files, this head** (behind a stand-in for `io`; not part of this directory, since a snippet PR adds
+nothing outside it): 28 volumes, modes 0, 1, 2, 6 and 12, both byte orders, with and without an extended header,
+mode 0 with the IMOD stamp (signed and unsigned bytes) and without, each read on 9 regions with the same result
+as `mrc-http-3` and as the values written; an index out of range; a server without Range (access `file`); a file
+shorter than its header says; an unread mode and axis order. An entry's page with and without its last `/`, a
+path with a space, the volume and a label (ids from a column, scale 0.25) with one page fetch and no listing;
+every path error above; a page without the two values and one of another entry; a file its folder lists but the
+server does not give, and an archive that lists nothing (the open's own error both times); the page's host and
+the archive's host not granted (`HostNotAllowed`, passed on).
+
+**Synthetic files, first head** over the harness's local range server (47 tests): the whole array and any region
+(ints, slices, steps, reversed, empty) against an
 independent painting, for radius 0, 1, 2, 5 and 50 and the four mirrorings; scales 0.25, 0.5, 1/6, 1.5 and 2
 with `first_voxel` 0 or 1; scale 1 against the older snippet's rule; the first two rows of `run_data.star` with
 origins ignored and subtracted; `id_column` with ids out of order, a tie between two tubes, an id above 65,535;
 both url orders; BOM, CRLF, spaces for tabs, unnumbered columns and a missing final newline; other blocks and
 quoted values; `tomogram`; a table without rows; a big-endian header with a voxel size; a volume of which one
-block is fetched; stored and deflated zip members; and every error named above.
+block is fetched; stored and deflated zip members; and every error named above. They were not run again on this
+head, whose table parser and painting are unchanged.
 
-**Not bound.** The 11 per-structure maps of the deposit are float density maps without a documented threshold;
-this snippet does not read them.
+**Not bound.** The 11 per-structure maps of the deposit are float density maps without a documented threshold.
+This snippet would read one as a float volume, which is not a label; it thresholds nothing.
 
 The header of this tomogram gives a cell of 1024 x 1440 x 450 Å for as many voxels, so the raw and these labels
 report 0.1 nm, a value its writer left unset; the record's 1.332 nm is the paper's.

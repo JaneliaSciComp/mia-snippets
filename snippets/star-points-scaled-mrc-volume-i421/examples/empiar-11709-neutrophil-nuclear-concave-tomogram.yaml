@@ -2,16 +2,18 @@ record: empiar-11709-neutrophil-nuclear-concave-tomogram
 record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
 snippets_commit: 36b3f5428af7b10a823be8f033ffeb53e9cbd236
 raw:
-  - snippet: mrc-http-3
+  - snippet: star-points-scaled-mrc-volume-i421
     urls:
-      - https://ftp.ebi.ac.uk/empiar/world_availability/11709/data/Neutro_087/Segmentation/Neutro_tomo087/tomo_087_dose-filt_deconv.mrc
-    params: {}
+      - https://www.ebi.ac.uk/empiar/EMPIAR-11709/
+    params:
+      volume: data/Neutro_087/Segmentation/Neutro_tomo087/tomo_087_dose-filt_deconv.mrc
 labels:
   - snippet: star-points-scaled-mrc-volume-i421
     urls:
-      - https://ftp.ebi.ac.uk/empiar/world_availability/11709/data/Neutro_087/ribo_coord/run_data.star
-      - https://ftp.ebi.ac.uk/empiar/world_availability/11709/data/Neutro_087/Segmentation/Neutro_tomo087/tomo_087_dose-filt_deconv.mrc
+      - https://www.ebi.ac.uk/empiar/EMPIAR-11709/
     params:
+      table: data/Neutro_087/ribo_coord/run_data.star
+      volume: data/Neutro_087/Segmentation/Neutro_tomo087/tomo_087_dose-filt_deconv.mrc
       scale: 0.25
       origins: subtract
       first_voxel: 0
@@ -22,9 +24,10 @@ labels:
     segmentation_type: instance
   - snippet: star-points-scaled-mrc-volume-i421
     urls:
-      - https://ftp.ebi.ac.uk/empiar/world_availability/11709/data/Neutro_087/fiber_coord/087_interpo1.star
-      - https://ftp.ebi.ac.uk/empiar/world_availability/11709/data/Neutro_087/Segmentation/Neutro_tomo087/tomo_087_dose-filt_deconv.mrc
+      - https://www.ebi.ac.uk/empiar/EMPIAR-11709/
     params:
+      table: data/Neutro_087/fiber_coord/087_interpo1.star
+      volume: data/Neutro_087/Segmentation/Neutro_tomo087/tomo_087_dose-filt_deconv.mrc
       scale: 1
       id_column: _rlnHelicalTubeID
       first_voxel: 0
@@ -35,9 +38,10 @@ labels:
     segmentation_type: instance
   - snippet: star-points-scaled-mrc-volume-i421
     urls:
-      - https://ftp.ebi.ac.uk/empiar/world_availability/11709/data/Neutro_087/fiber_coord/087_interpo2.star
-      - https://ftp.ebi.ac.uk/empiar/world_availability/11709/data/Neutro_087/Segmentation/Neutro_tomo087/tomo_087_dose-filt_deconv.mrc
+      - https://www.ebi.ac.uk/empiar/EMPIAR-11709/
     params:
+      table: data/Neutro_087/fiber_coord/087_interpo2.star
+      volume: data/Neutro_087/Segmentation/Neutro_tomo087/tomo_087_dose-filt_deconv.mrc
       scale: 1
       id_column: _rlnHelicalTubeID
       first_voxel: 0
@@ -47,8 +51,9 @@ labels:
     label_key: unknown-filament_interpo2-points
     segmentation_type: instance
 reasons:
-  - "raw: record technical.arrays names tomo_087_dose-filt_deconv.mrc as the reconstructed tomogram (mrc, zyx 450x1440x1024, float32); mrc-http-3 with no params. Unchanged from the draft. Its header gives a cell of 1024 x 1440 x 450 A for as many voxels, so the raw and the labels report 0.1 nm, a value its writer left unset; the record's 1.332 nm is the paper's"
-  - "the three labels use star-points-scaled-mrc-volume-i421 in place of the draft's star-points-mrc-volume-krokicki-89, which has no scale and no id column. Each label's urls are its table and the tomogram of raw 0, whose 1024-byte header gives the grid, so each is zyx 450x1440x1024 like the raw. Every figure below was measured on sections 140 to 309 of the tomogram (1,002,700,800 B fetched by range; every point lies in sections 158 to 298), density being dark; sd is the slab's standard deviation; the snippet's README has the methods"
+  - "urls: every array's url is https://www.ebi.ac.uk/empiar/EMPIAR-11709/, the record's download_url and its only host; the draft's urls on ftp.ebi.ac.uk were refused for that ('host ftp.ebi.ac.uk is not one of the record's hosts'). The page serves no file: it names the archive that does (public-archive-ftp-url https://ftp.ebi.ac.uk/empiar/world_availability), and star-points-scaled-mrc-volume-i421 reads <archive>/11709/<path> for the paths in params.volume and params.table, so the job needs both hosts, as the issue grants them"
+  - "raw: record technical.arrays names data/Neutro_087/Segmentation/Neutro_tomo087/tomo_087_dose-filt_deconv.mrc as the reconstructed tomogram (mrc, zyx 450x1440x1024, float32): params.volume is that path, the record's path_pattern. star-points-scaled-mrc-volume-i421 in place of the draft's mrc-http-3, which takes the file's own url; it reads the volume as mrc-http-3 does (same shape, float32 and values on 6 regions of this file). Its header gives a cell of 1024 x 1440 x 450 A for as many voxels, so the raw and the labels report 0.1 nm, a value its writer left unset; the record's 1.332 nm is the paper's"
+  - "the three labels use star-points-scaled-mrc-volume-i421 in place of the draft's star-points-mrc-volume-krokicki-89, which has no scale and no id column. Each label's params.table is its table's path in the entry (the record's layout: ribo_coord/run_data.star, fiber_coord/087_interpo1.star and 087_interpo2.star under data/Neutro_087/) and its params.volume the tomogram of raw 0, whose 1024-byte header gives the grid, so each is zyx 450x1440x1024 like the raw. Every figure below was measured on sections 140 to 309 of the tomogram (1,002,700,800 B fetched by range; every point lies in sections 158 to 298), density being dark; sd is the slab's standard deviation; the snippet's README has the methods"
   - "ribosome label, scale 0.25: run_data.star (159 rows, _rlnMicrographName 087.tomostar in every row) is in voxels of the unbinned 3.33 A reconstruction (its image names end _3.33A.mrc; X to 4044, Y to 5304, Z to 1182) and the tomogram is its bin 4 (record: 1.332 nm). The snippet refuses scale 1 (159 of 159 points outside) and reports that no scale above 0.2532 holds all the points. On the raw, mean within 6 voxels of the marks minus mean at 14 to 20 voxels: -1.55 sd at 0.25; -0.04 at 0.2525, +0.01 at 0.245, +0.05 at 0.24, -0.02 at 0.2, +0.04 at 1/6"
   - "ribosome label, origins subtract: the table has _rlnOriginX/Y/Z (-26.7 to +19.3 table pixels, up to 7 voxels) and RELION's refined centre is coordinate - origin. The raw's density lies nearer the positions read that way: rms distance of its centre of mass from the position 1.22 voxels subtracted, 1.61 ignored, 2.09 added; against the deposit's ribosome map 087_ribo.mrc 0.91, 1.53 and 2.71, and the map is above 0.5 at 99.4 % of the marked voxels subtracted, 96.9 % ignored"
   - "ribosome label, y_origin first_row and z_origin first_section: the same figure is -1.55 sd as stored and +0.01 with y mirrored, -0.18 with z mirrored, +0.02 with both, +0.01 with x mirrored, -0.01 with x and y swapped; 20 draws of 159 random voxels give -0.06 to +0.05"
@@ -61,5 +66,5 @@ reasons:
   - "no radius on any label: a table states positions and no size and the record's encoding is points-table, so a ribosome is one voxel and a filament a row of single voxels about 3 voxels apart"
   - "label_key: annotations.source is mixed -> unknown; classes ribosome and filament from the record's text and the folder names ribo_coord / fiber_coord; encoding points-table -> points. unknown-ribosome-points is the draft's; unknown-filament_interpo1-points and unknown-filament_interpo2-points replace the draft's unknown-filament-points"
   - "segmentation_type instance: each ribosome and each filament holds its own id (ids restart in every table); the binding schema has no points type. Background 0 means 'no point here': 159, 1,701 and 1,332 voxels of the volume are labelled"
-  - "the 11 per-structure MRC maps stay out, as in the draft: they are float density maps (087_ribo.mrc: 0 to 1.01, above 0.5 in 0.12 % of sections 140 to 309) with no documented threshold, and this snippet does not read them"
+  - "the 11 per-structure MRC maps stay out, as in the draft: they are float density maps (087_ribo.mrc: 0 to 1.01, above 0.5 in 0.12 % of sections 140 to 309) with no documented threshold, and this snippet thresholds nothing: it would read one as a float volume, which is not a label"
   - "the label dtype warnings are expected: the record gives the STAR tables' dtype as 'unknown'; the painted ids are uint16"
