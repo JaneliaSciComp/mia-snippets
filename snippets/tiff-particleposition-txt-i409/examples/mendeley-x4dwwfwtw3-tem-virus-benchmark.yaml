@@ -1,0 +1,48 @@
+record: mendeley-x4dwwfwtw3-tem-virus-benchmark
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 380c7894b73ae533e55474e25e106f32c88d4182
+raw:
+- snippet: tiff-particleposition-txt-i409
+  urls:
+  - https://prod-dcd-datasets-public-files-eu-west-1.s3.eu-west-1.amazonaws.com/b405ed36-df47-433e-a2b6-7957db2cbcdb
+  params: {}
+labels:
+- snippet: tiff-particleposition-txt-i409
+  urls:
+  - https://prod-dcd-datasets-public-files-eu-west-1.s3.eu-west-1.amazonaws.com/b405ed36-df47-433e-a2b6-7957db2cbcdb
+  - https://prod-dcd-datasets-public-files-eu-west-1.s3.eu-west-1.amazonaws.com/f6b55c74-5a84-45f4-ae9b-dd28ed218934
+  params: {}
+  pairs_with: 0
+  label_key: manual_gt-virus_particle-points
+  segmentation_type: instance
+reasons:
+- 'urls: only the image the record gives object URLs for (technical.sample.urls), context_virus_RAW/train/CCHF/1070.tif
+  with its particle_positions/1070_particlepositions.txt. The other 1,244 raw images and their texts have no
+  URL in the record (download_url is the landing page, Mendeley has no directory or archive URL), so this binding
+  covers 1 of 1,245 images; each further image needs its own raw and label entry, since image sizes (1376x1032
+  or 2048x2048) and pixel sizes differ per image'
+- 'raw: technical.sample.urls[0], opened with the TIFF alone: one grey page, yx 1032x1376 uint8, uncompressed,
+  as the record''s raw array says. Voxel size 0.7232 nm in y and x from the TIFF''s own Olympus SIS header
+  (pixelsizex 7.231684920690032e-10 m), equal to Xscale 0,723168492069003 in the image''s tags csv
+  (technical.sample.urls[2], not bound: it adds nothing the TIFF does not say); the record''s voxel_size_nm is
+  null because it varies per image'
+- 'label urls: the same TIFF and technical.sample.urls[1], its positions text. The text holds coordinates only,
+  so the snippet reads the TIFF''s header for the grid (no pixel); it tells the two urls apart by their first
+  bytes, as the object URLs have no names, and checks the text''s ''image size'' (1376;1032) against the TIFF.
+  That the two are a pair is the record''s (alignment_notes: <n>.tif -> particle_positions/<n>_particlepositions.txt;
+  sample.description names both as 1070)'
+- 'coordinates x;y as column;row of the raw image (record alignment_notes: raw-image pixels, same grid): the
+  text''s one point 801;602 marks row 602, column 801, which lies inside the single virus particle of the image,
+  about 6 px from the centroid of its bright core (about 100 px across); read transposed it would lie on empty
+  background'
+- 'params origin and radius left at their defaults: origin 0 (the text does not say what it counts from, the
+  point fits either way and one pixel is far below the accuracy of an approximate centre); radius 0, the point
+  marks one pixel, since the text states no particle size and nothing wider is claimed. A person should decide
+  whether one-pixel marks are what consumers of this label want'
+- 'label_key manual_gt-virus_particle-points, as the match agent drafted: each particle marked by hand with
+  its approximate centre point or centreline (record alignment_notes and the dataset''s description), encoding
+  points-table. It is not a mask: 0 means no mark, not no virus'
+- 'segmentation_type instance: one id per ''particleposition'' block, the block''s 1-based number (here one
+  particle, id 1). The virus class (CCHF) is the folder name and is not in the label'
+- 'smoke warns that the label dtype uint16 is not the record''s (unknown): the record gives no dtype for a
+  points table; uint16 is the snippet''s id type'

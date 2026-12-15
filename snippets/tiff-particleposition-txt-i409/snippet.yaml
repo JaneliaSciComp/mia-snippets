@@ -1,0 +1,11 @@
+name: tiff-particleposition-txt-i409
+spec_version: 1
+summary: "One single-page grey TIFF (a plain URL or a zip member) as yx, values as stored, its voxel size from the Olympus SIS header when it has one; or, with the image's 'particleposition' text beside the TIFF (the annotation files of the Mendeley TEM virus dataset: 'image size', 'width;height', then per particle a line 'particleposition' and one 'x;y' line for a centre point or several for the vertices of a centreline), each particle's point or centreline marked on that image's grid as yx uint16 with the particle's 1-based block number (a points table, not masks). The two urls are told apart by their first bytes, not by their names."
+formats: [tiff, other]
+containers: [http, zip]
+params:
+  origin: {type: int, required: false, doc: "label form only. What the text's coordinates count from: 0 (default), x;y are the column and row index of the pixel; 1, they count from 1 and 1 is taken off both. The text does not say which. Left alone unless the open error names it: a point outside the image under the origin in use raises with the file's range of x and y and says whether every point fits under the other origin. Reason required in binding when set"}
+  radius: {type: int, required: false, doc: "label form only. Pixels, 0 to 64; default 0: a centre point marks the one pixel it names and a centreline the 8-connected line of pixels through its vertices. With radius r every pixel whose centre is within r pixels of one of those pixels is marked too, clipped at the image edge, a pixel in reach of several particles taking the later one. The text states no size, so a wider mark is a drawing aid, not the particle's extent. Reason required in binding when set"}
+requires: [numpy, tifffile, imagecodecs]
+tested_on: [mendeley-x4dwwfwtw3-tem-virus-benchmark]
+supersedes: null
