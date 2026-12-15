@@ -1,0 +1,13 @@
+name: mrc-micrographs-anylabeling-json-i420
+spec_version: 1
+summary: "Cryo-EM micrographs, one single-section MRC file each (modes 1, 2, 6, 12), chosen by glob from an HTTP directory and stacked along z, rows of one file per range request; or the AnyLabeling / LabelMe JSON annotation files of those micrographs (one <stem>.json each, drawn on a binned copy), their polygons multiplied by `scale` and filled on the micrograph's `grid` as uint16 instance or class ids, one file per z plane. What the first file is (MRC or JSON) decides which. A polygon of fewer than 3 points (two clicks saved as a shape) paints nothing instead of raising, and a linestrip of 3 or more points is filled as the outline it leaves open."
+formats: [mrc, json]
+containers: [http]
+params:
+  scale: {type: int, required: false, doc: "annotation files only. The whole factor the micrograph was binned by to make the image the outlines were drawn on (the JSON's imageHeight x imageWidth): every x and y is multiplied by it. Default 1. From the record's alignment notes, or from the error a grid that does not fit raises, which lists the scales that fit it. Reason required in binding"}
+  grid: {type: list, required: false, doc: "annotation files only. [height, width] of the micrographs in pixels, the plane the label is painted on: the paired raw's ny and nx (its shape as smoke or the record gives it). The JSON's imageHeight and imageWidth must be these divided by `scale`, rounded down or up, else open raises and lists the scales that fit. Default: imageHeight x imageWidth times scale. Reason required in binding"}
+  ids: {type: str, required: false, doc: "annotation files only. 'instance' (the default) fills each shape with its 1-based number in its file's shapes list (ids restart in every plane); 'semantic' fills it with the 1-based index of its label in `classes`. 0 is background; where shapes overlap the smaller one is on top. Reason required in binding"}
+  classes: {type: list, required: false, doc: "annotation files only. The shape labels the files use, in class id order (semantic id = position, from 1); required for ids semantic. When given, a shape whose label is not listed raises with the labels of its file, in both modes. From the record's classes, or from the error ids semantic raises without it, which lists the first file's labels. Reason required in binding"}
+requires: [numpy]
+tested_on: [empiar-12287-cryoem-ice-contamination-labels]
+supersedes: null
