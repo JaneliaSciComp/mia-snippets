@@ -1,0 +1,1032 @@
+record: empiar-12795-psd95-synapse-cryoet
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 4c2233f8b4d21f48e4ed5d7c94255b742e78efe5
+raw:
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D00_TS_01_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D00_TS_03_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D00_TS_04_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D00_TS_05_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D00_TS_06_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D00_TS_07_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D00_TS_08_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D00_TS_09_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D00_TS_10_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D00_TS_11_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D00_TS_12_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D00_TS_13_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D00_TS_14_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D00_TS_15_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_02_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_03_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_04_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_05_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_06_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_07_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_08_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_09_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_01_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_02_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_03_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_04_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_05_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_06_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_07_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_09_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_10_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_11_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_13_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_14_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_15_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_16_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_17_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_01_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_02_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_03_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_04_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_05_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_06_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_07_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_08_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_09_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_10_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_11_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_12_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_13_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_14_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_16_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_02_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_03_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_04_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_05_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_06_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_08_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_09_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_10_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_11_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_12_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_13_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_14_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_15_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_01_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_02_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_03_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_04_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_05_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_06_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_08_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_09_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_10_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_11_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_12_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_14_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_17_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_18_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_19_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_20_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_24_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_26_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_27_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_29_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_30_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_31_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_32_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_33_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_34_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_36_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_37_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D05_TS_38_aligned.rec]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_01.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_02.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_03.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_04.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_05.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_06.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_07.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_08.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_09.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_10.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_11.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_12.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_13.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_14.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_15.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_16.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_17.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_18.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_19.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_20.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_21.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_22.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_23.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_24.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_25.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_26.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D01_REC_27.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D02_REC_01.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D02_REC_02.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D02_REC_03.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D02_REC_04.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D02_REC_05.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D02_REC_06.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D03_REC_01.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D03_REC_02.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D03_REC_03.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D03_REC_04.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D04_REC_01.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D04_REC_02.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D05_REC_01.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D05_REC_02.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D06_REC_01.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D06_REC_02.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D06_REC_03.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D06_REC_04.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D06_REC_05.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D06_REC_06.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D06_REC_07.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D07_REC_01.mrc]
+  params: {}
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls: [https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/in-tissue_synapse_data/tomogram_files/D08_REC_01.mrc]
+  params: {}
+labels:
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_02_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 14
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_02_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 14
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_03_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 15
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_03_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 15
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_04_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 16
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_04_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 16
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_05_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 17
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_05_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 17
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_06_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 18
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_06_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 18
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_07_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 19
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_07_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 19
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_09_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 21
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D01_TS_09_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 21
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_01_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 22
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_01_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 22
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_03_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 24
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_03_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 24
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_04_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 25
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_04_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 25
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_06_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 27
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_06_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 27
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_07_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 28
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_07_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 28
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_10_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 30
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_10_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 30
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_15_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 34
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_15_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 34
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_16_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 35
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_16_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 35
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_17_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 36
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D02_TS_17_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 36
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_02_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 38
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_02_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 38
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_04_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 40
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_04_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 40
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_05_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 41
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_05_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 41
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_08_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 44
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_08_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 44
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_10_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 46
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_10_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 46
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_12_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 48
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_12_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 48
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_13_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 49
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_13_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 49
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_14_aligned.rec
+  params: {feature: 1, radius: 2}
+  pairs_with: 50
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D03_TS_14_aligned.rec
+  params: {feature: 2, radius: 2}
+  pairs_with: 50
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_02_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 52
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_02_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 52
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_03_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 53
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_03_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 53
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_04_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 54
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_04_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 54
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_05_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 55
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_05_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 55
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_08_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 57
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_08_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 57
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_09_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 58
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_09_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 58
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_10_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 59
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_10_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 59
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_11_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 60
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_11_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 60
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_12_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 61
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_12_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 61
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_14_aligned.rec
+  params: {feature: 1, shifts: true, radius: 2}
+  pairs_with: 63
+  label_key: unknown-presynaptic_membrane-points
+  segmentation_type: instance
+- snippet: mrc-em-motl-tomogram-rows-i407
+  urls:
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/segmentations/ultrafresh_synapse_segmentations_motl.em
+  - https://ftp.ebi.ac.uk/empiar/world_availability/12795/data/ultrafresh_synaptoneurosome_data/tomograms/D04_TS_14_aligned.rec
+  params: {feature: 2, shifts: true, radius: 2}
+  pairs_with: 63
+  label_key: unknown-postsynaptic_membrane-points
+  segmentation_type: instance
+reasons:
+- 'raws 0-92: the 93 ultra-fresh 4x-binned tomograms of the draft, in the draft''s order, and raws 93-142: the 50
+  in-tissue tomograms of the record''s second raw array (the draft printed in the issue ends inside the list). All
+  through mrc-em-motl-tomogram-rows-i407 with no params: an MRC volume is read as it is stored, by range. The 14 files
+  D00_TS_* are mode 0 with the IMOD stamp and its signed-bytes flag (imodFlags 9), 959 x 927 in the plane: uint8,
+  stored + 128, as mrc-http-3 reads them; the record''s int8 is the same bytes without the stamp''s rule, hence the
+  dtype warnings. The 79 files D01_* to D05_* are mode 2 float32, 960 x 928 (the issue text calls D01_TS_02 mode 0;
+  its header says mode 2). Depth varies per file.'
+- 'labels: the one motive list of the deposit, ultrafresh_synapse_segmentations_motl.em (20 x 292,789 float32), holds
+  the points of 34 tomograms together. 12795.xml names its columns: 2 dataset number, 3 tomogram number, 6 index of
+  feature in tomogram, 8-10 X/Y/Z-coordinate in full tomogram, 11-13 shift after rotation, 20 class number. The snippet
+  keeps, for each volume, the rows whose columns 2 and 3 are the numbers in the file name D<dataset>_TS_<tomogram>_aligned.rec
+  (no dataset or tomogram param needed). The list holds datasets 1-4 only (1: tomograms 2-7, 9; 2: 1, 3, 4, 6, 7,
+  10, 15, 16, 17; 3: 2, 4, 5, 8, 10, 12, 13, 14; 4: 2-5, 8-12, 14): every one of the 34 has its file, and all of its
+  unshifted positions lie inside that file''s voxels (checked against the 34 headers), which is what says the numbers
+  are the file names'' and the positions are voxels of the deposited 4x-binned volume. D00_*, D05_*, the other 18
+  files of D01-D04 and the in-tissue tomograms have no row and so no label; bound to D00_TS_01 the snippet says so
+  and lists the 34.'
+- 'feature 1 and feature 2 as two labels per tomogram, presynaptic and postsynaptic membrane: the entry describes
+  the list as the coordinates of PreSM and PoSM segmentations. Column 20, which the issue proposed, does not tell
+  them apart: 292,745 rows are class 1 and 44 are class 2. Column 6 does: every tomogram has features 1 and 2, and
+  they are two sheets 30 to 36 voxels (about 40 nm) apart, facing each other. Which is which is not written in 12795.xml;
+  it was looked at. On planes of D01_TS_06, D03_TS_02, D04_TS_03 and D04_TS_10, where the cleft is cut edge-on and
+  synaptic vesicles show which side is presynaptic, feature 1 lies on the membrane of the compartment with the vesicles
+  and feature 2 on the membrane across the cleft. The other 30 tomograms were not judged this way (in several the
+  membranes lie in the plane, where the missing wedge hides them), so the naming rests on the list using one convention
+  throughout; the order PreSM, PoSM of the entry''s description agrees with it.'
+- 'shifts true: positions are columns 8-10 plus the shifts of columns 11-13. Measured on D01_TS_06 (whole file): the
+  tomogram at the unshifted positions is -0.78 standard deviations (membranes are dark), -0.02 with x mirrored, -0.12
+  with y mirrored, -0.04 with x and y swapped, -0.18 and -0.12 moved 40 voxels, so the positions are in this volume''s
+  frame; with the shifts added it is -1.08, with them subtracted -0.51. Along the line to the facing membrane the
+  darkest point of the mean profile deepens from -1.08 to -1.80 (feature 1) and from -1.36 to -1.63 (feature 2) and
+  narrows, so the shifts move the points onto the bilayer. On three planes of each of the 34 tomograms the shifted
+  positions are darker than the unshifted in 29 (median -0.55 against -0.16); the other five are tomograms whose membranes
+  lie in the plane and show no density either way. 161 of the 292,789 rows have a shift above 10 voxels (40 of them
+  the limit -32) and may sit off the membrane.'
+- 'labels of D03_TS_14 (raw 50) without shifts: 2 of its 17,376 shifted positions leave the volume (row 151872 at
+  z 0.05), which the snippet refuses rather than drop rows; its unshifted positions all lie inside. Its marks are
+  the points before refinement, a few voxels less well centred.'
+- 'radius 2: a row is a sample point of a membrane segmentation and states no size. A ball 5 voxels across is 6 nm
+  at 1.194 nm a voxel, about the thickness of the bilayer the point lies on, and the points of a feature are 3.4 to
+  4.5 voxels from their nearest neighbour (median, D01_TS_06 and D03_TS_12; 6 in the sparser feature 2 of D01_TS_02),
+  so the balls join into a band along the membrane without reaching the facing one, 30 voxels away. With radius 0
+  a point is one voxel on one plane.'
+- 'segmentation_type instance and label_key ...-points: each kept row is one mark with its own id, its 1-based row
+  number in the whole list (uint32, as the list has 292,789 rows), so an id leads back to the row and its angles.
+  The record''s encoding is points-table and the binding schema has no points type. The marks are not instances of
+  anything biological: the membrane is one object, sampled; a consumer that wants a mask takes label > 0. D04_TS_14
+  lists every position twice; the lower row number marks it. Provenance unknown: the record names no annotation source.'
+- 'positions count from 1 (voxel = position - 1), the format''s MATLAB convention, as mrc-em-zip-member-krokicki-127
+  measured on other lists. This dataset cannot test it: the density at position - 1 and at position differs by 0.005
+  standard deviations on a membrane 4 voxels thick.'
+- 'not bound: the two ChimeraX sessions (.cxs, one synapse per figure, no reader), and the tilt series (.st, .mrc),
+  which the record does not describe as arrays.'
