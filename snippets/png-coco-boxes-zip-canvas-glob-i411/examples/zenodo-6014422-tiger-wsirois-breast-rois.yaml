@@ -198,6 +198,11 @@ reasons:
   three images and three masks equal the S3 copies of the same files decoded apart from the snippet and centred,
   and all 1,879 planes of boxes equal a separate rasterisation of tiger-coco.json (30,524 boxes; 125 of the 135
   and 1,014 of the 1,744 planes have one)'
+- 'harness crop --n 4 on the same host made 4 crops of 4 in 90 seconds (77,705,446 bytes more: two planes of raw 4,
+  whose PNGs are the largest; 3 draws rejected for content, which a draw on the 0 around an image is), two of them placed
+  on an annotation, and the overlay shows tissue. The sampler draws a raw by its number of crop positions, so most
+  crops come from the tissue-bcss raws and few from the 320x335 planes. harness verify''s only finding on the crops
+  is ''crop.json has no licence'', which the issue''s record block does not carry'
 - 'not bound: nothing of the zip but Thumbs.db. license.txt is the record''s other file'
 - snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding
   written by the worker names a commit that contains the snippet
