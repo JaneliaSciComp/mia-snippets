@@ -152,7 +152,11 @@ as classes; raws 1 to 4 are each observer's images with that observer's marks as
 - **O1.** Plane 15 of raw 1 is S01: 11 pixels numbered 1..11 in row order at the table's points minus (108,
   174). Without `offset_columns` the open raises (467 of O1's 1183 points outside their image); with `where`
   on raw 0 it raises with the 26 images O1 did not mark and the 27 it did.
-- **Harness.** See the pull request for the `smoke` summary and the crops.
+- **Harness.** `smoke` ok on the example binding: raws (53, 3, 2048, 3072), (27, ...), (26, ...), (26, ...),
+  (27, ...) and their labels without `c`; 27,706,458 bytes from an empty cache; warnings only (the record gives
+  the labels no dtype). `crop --n 4` made 4 crops, two placed on an annotation and holding A1's ids 1 and 2
+  at the centres of the cells in the overlay `preview` drew. `verify` reported only `crop.json has no licence`
+  on each: the record block of the issue carries no licence.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
 that adds it); a binding written by the worker names a commit that contains the snippet.
