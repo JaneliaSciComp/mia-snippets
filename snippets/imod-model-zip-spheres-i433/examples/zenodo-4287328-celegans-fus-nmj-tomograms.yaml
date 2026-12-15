@@ -1,0 +1,56 @@
+record: zenodo-4287328-celegans-fus-nmj-tomograms
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 3bdb139079802ba9cd4137f02d90bf1379280c96
+raw:
+  - snippet: mrc-em-zip-member-krokicki-127
+    urls: ["https://zenodo.org/api/records/4287328/files/tomograms_of_motor_neurons_including_3d_models.zip/content::FUSwt_GABAergic.rec"]
+    params: {}
+labels:
+  - snippet: imod-model-zip-spheres-i433
+    urls: ["https://zenodo.org/api/records/4287328/files/tomograms_of_motor_neurons_including_3d_models.zip/content::FUSwtGABAergic.mod"]
+    params: {objects: "1", draw: outline}
+    pairs_with: 0
+    label_key: manual_gt-plasma_membrane-semantic
+    segmentation_type: binary
+  - snippet: imod-model-zip-spheres-i433
+    urls: ["https://zenodo.org/api/records/4287328/files/tomograms_of_motor_neurons_including_3d_models.zip/content::FUSwtGABAergic.mod"]
+    params: {objects: "2"}
+    pairs_with: 0
+    label_key: manual_gt-microtubule-semantic
+    segmentation_type: binary
+  - snippet: imod-model-zip-spheres-i433
+    urls: ["https://zenodo.org/api/records/4287328/files/tomograms_of_motor_neurons_including_3d_models.zip/content::FUSwtGABAergic.mod"]
+    params: {objects: "3"}
+    pairs_with: 0
+    label_key: manual_gt-dense_projection-semantic
+    segmentation_type: binary
+  - snippet: imod-model-zip-spheres-i433
+    urls: ["https://zenodo.org/api/records/4287328/files/tomograms_of_motor_neurons_including_3d_models.zip/content::FUSwtGABAergic.mod"]
+    params: {objects: "4"}
+    pairs_with: 0
+    label_key: manual_gt-dense_core_vesicle-instance
+    segmentation_type: instance
+  - snippet: imod-model-zip-spheres-i433
+    urls: ["https://zenodo.org/api/records/4287328/files/tomograms_of_motor_neurons_including_3d_models.zip/content::FUSwtGABAergic.mod"]
+    params: {objects: "5"}
+    pairs_with: 0
+    label_key: manual_gt-clear_core_vesicle-instance
+    segmentation_type: instance
+  - snippet: imod-model-zip-spheres-i433
+    urls: ["https://zenodo.org/api/records/4287328/files/tomograms_of_motor_neurons_including_3d_models.zip/content::FUSwtGABAergic.mod"]
+    params: {objects: "6"}
+    pairs_with: 0
+    label_key: manual_gt-docked_clear_core_vesicle-instance
+    segmentation_type: instance
+reasons:
+  - "raw: mrc-em-zip-member-krokicki-127 with no params, because the tomogram is a zip member and is deflated (the record says stored): the snippet stages FUSwt_GABAergic.rec whole (514,278,575 bytes for a 629 MB member) and opens it as zyx 150x2048x2048, voxel 0.8942 nm. It returns uint8 where the record says int8: the file is mode 0 and the snippet follows the file's own byte convention; smoke warns, no error"
+  - "one raw of the record's six: the six tomogram members are 6.30 GB deflated and each is staged whole, more than one job's 5 GB byte cap and, at the 4 to 9 minutes Zenodo took to stage the 514 MB of this one, more than a test job's time; the match agent's smoke of all six did not finish in 20 minutes. FUSwt_GABAergic.rec is the record's sample and the smallest. The other five pair the same way (README, 'The other five models'): <name>.mod with <name>.rec or .join, each model's image dims being its tomogram's shape"
+  - "labels with imod-model-zip-spheres-i433: FUSwtGABAergic.mod is an IMOD binary model and a deflated zip member, which imod-model-mesh-lines-krokicki-242 and imod-model-mask do not open (NeedsFetch); this snippet stages it with io.fetch (3,664,038 bytes, 2.6 MB of the zip). Its header dims are 2048x2048x150, the raw's zyx 150x2048x2048, and its MINX chunk holds the raw header's pixel spacing (8.942 A) and origin (0, 670.65, 0), so each object draws on the raw's grid and pairs with raw 0 (the record's notes pair them by name, the model's lacking the underscore)"
+  - "object numbers and names from the snippet's own listing (the error of an entry without objects): 1 'Plasmamembrane' closed, 2 'Microtubules' closed, 3 'Active Zone ' closed (the record's dense projections), 4 'DCV' scattered points (6; dense core vesicles), 5 'CCV' scattered points (287; clear core vesicles), 6 'Docked Vesicles' scattered points (3; docked clear core vesicles). The record's mitochondria, endoplasmic reticulum and endosome-like structures are not objects of this model; other models of the record have them"
+  - "draw: outline for object 1 (plasma membrane): the closed contour traces a membrane, so the line is the named class; filled it would be the whole terminal. A human should confirm which is wanted"
+  - "draw: fill (default) for 2 (microtubules: closed contours round each microtubule's cross-section, about 25 voxels across) and 3 (active zone / dense projection: closed contours round the body)"
+  - "between left at its default (mesh): every object has a mesh and every section of each object's range carries a contour, so the mesh only adds the lines of its own cut (intersection over union with between: none 0.92, 0.998, 0.992)"
+  - "y_origin left at its default (top, row = y): the raw is an MRC read in its stored row order. Checked on the data: the raw in the ring at each clear core vesicle's radius is darker than inside it for 94% of the 287 points with top and 52% with bottom (53% with z mirrored); under the microtubule outline the raw is 0.6 to 0.8 standard deviations darker than its surroundings with top, 0.0 with bottom"
+  - "objects 4, 5 and 6 as instance labels: each scattered point is a ball of the radius the model stores for that point (SIZE chunks; 18 to 38.4 voxels, none missing, so no unsized_points), its voxels holding the point's number, uint16. One entry per object because the three are three classes of the record"
+  - "z_scale left at its default, the model's z scale of 1: a ball reaches as many sections as its radius in pixels, which is the sphere 3dmod shows. Measured on the raw, the vesicles end sooner: the dark ring of a clear core vesicle is found at the ball's disc radius for 94% of points on the point's section, 72% at 8 sections from it and 53% (chance) at 12, where a ball of median radius 21.6 still has a disc 18 voxels in radius. z_scale 1.6 would fit the raw; the default keeps what the modeller's file says. A human should confirm which is wanted"
+  - "label keys manual_gt-<class>-semantic with segmentation_type binary for the contour objects (annotations are manual, each mask is {0,1} of one class) and manual_gt-<class>-instance with segmentation_type instance for the vesicles (one id per marked vesicle)"
