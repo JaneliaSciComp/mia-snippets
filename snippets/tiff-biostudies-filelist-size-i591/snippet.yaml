@@ -1,0 +1,13 @@
+name: tiff-biostudies-filelist-size-i591
+spec_version: 1
+summary: Single-page TIFF files named by a BioStudies JSON file list (one url, the list - a JSON array of {path, size, type} objects, paths relative to the deposit's Files/ folder), the files of ONE byte size chosen from the whole tree by `size` (and `glob` over the path), one file per z plane in path order; a colour file's samples are kept as c (zcyx), a file without samples gives zyx, values as stored. For a deposit whose images of different shapes lie mixed in the same folders, so that no folder glob separates them - one binding entry per size reads each kind as its own array, from one fetch of the list and no walk of the tree. Without `size`, or with one no file has, the error lists the sizes with their file counts. Each file is checked when opened (the list's size, one page, the first file's shape and dtype, strips inside the file), rows are read from the strips that hold them (access chunk for uncompressed strips), and requests that fail in transit (timeouts, dropped connections, proxy or gateway errors such as 502, 5xx) are tried 8 times over three minutes, as tiff-series-glob-checked-i584 does.
+formats: [tiff]
+containers: [http]
+params:
+  size: {type: int, required: false, doc: "byte size of the files to keep, as the list's `size` gives it: the files of one array. Needed when the files the glob keeps are of more than one size; the error then lists every size with its number of files and its first path, and so does a size that no file has. Without it every kept file must be of one size; reason required in binding"}
+  glob: {type: str, required: false, doc: "fnmatch pattern over each entry's whole `path` as the list writes it (`*` crosses `/`), e.g. '*/images/*.tif'; keeps the matching entries before `size` chooses among them. Without it every file of the list is a candidate; reason required in binding"}
+  count: {type: int, required: false, doc: "the number of files (z planes) the params must keep, from the size error's counts or the record. Open fails on another number and names how many it kept and the first and last of them, so a changed list is noticed instead of shifting z; reason required in binding"}
+  base: {type: str, required: false, doc: "url of the folder the list's paths are relative to. Without it: the list's own url up to and including its last '/Files/', a BioStudies deposit's file folder; a list url without '/Files/' needs it; reason required in binding"}
+requires: [numpy, tifffile, imagecodecs]
+tested_on: [s-biad598-tara-oceans-marquesas-protists-sem]
+supersedes: null
