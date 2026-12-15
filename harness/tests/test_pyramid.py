@@ -109,6 +109,24 @@ def test_a_level_keeps_its_plane_chunks_in_shards_of_64_planes_by_4_by_4_chunks(
     np.testing.assert_array_equal(s0[...], arr.data)
 
 
+def test_a_level_written_again_starts_from_nothing(tmp_path):
+    """A stage job that runs again in its directory: what an earlier write appended is gone, not appended to."""
+    arr = volume(z=3, y=200, x=200, dtype=np.uint8)
+
+    def write(out: Path) -> dict[str, int]:
+        write_pyramid(arr, out, plan=dense_plan("zyx", arr.shape, (1,), 64), voxel_size_nm=VOX, kind="raw",
+                      coordinate_system="r.v0", mia={}, downsampling_metadata={})
+        return {path.relative_to(out).as_posix(): path.stat().st_size for path in out.rglob("*") if path.is_file()}
+
+    once = write(tmp_path / "once")
+    write(tmp_path / "twice")
+    stale = tmp_path / "twice" / "s0" / "c" / "9" / "9" / "9"     # a shard of a write that was stopped
+    stale.parent.mkdir(parents=True)
+    stale.write_bytes(b"left behind")
+    assert write(tmp_path / "twice") == once
+    np.testing.assert_array_equal(zarr.open_array(tmp_path / "twice" / "s0", mode="r")[...], arr.data)
+
+
 def test_plane_access_reads_each_planned_plane_once(tmp_path):
     class PlaneArray(NpArray):
         access = "plane"
