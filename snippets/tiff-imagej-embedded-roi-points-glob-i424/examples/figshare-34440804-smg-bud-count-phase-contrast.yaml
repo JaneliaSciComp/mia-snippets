@@ -1,0 +1,66 @@
+record: figshare-34440804-smg-bud-count-phase-contrast
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 45c68d25baeb9350d06d922ee6a9ce6a8bc17ef4
+raw:
+- snippet: tiff-imagej-embedded-roi-points-glob-i424
+  urls:
+  - https://ndownloader.figshare.com/files/70034040::2021-03-25-BB94-washout/bud-count-records/*-record.tif
+  params: {}
+- snippet: tiff-imagej-embedded-roi-points-glob-i424
+  urls:
+  - https://ndownloader.figshare.com/files/70034049::2024-11-12-BB-94-titration-day0/bud-count-records/*-record.tif
+  params:
+    no_roi: skip
+labels:
+- snippet: tiff-imagej-embedded-roi-points-glob-i424
+  urls:
+  - https://ndownloader.figshare.com/files/70034040::2021-03-25-BB94-washout/bud-count-records/*-record.tif
+  params:
+    content: points
+  pairs_with: 0
+  label_key: manual_gt-bud-points
+  segmentation_type: instance
+- snippet: tiff-imagej-embedded-roi-points-glob-i424
+  urls:
+  - https://ndownloader.figshare.com/files/70034049::2024-11-12-BB-94-titration-day0/bud-count-records/*-record.tif
+  params:
+    content: points
+    no_roi: skip
+  pairs_with: 1
+  label_key: manual_gt-bud-points
+  segmentation_type: instance
+reasons:
+- >-
+  tiff-imagej-embedded-roi-points-glob-i424 for the raws instead of the draft's
+  tiff-imagej-results-points-glob-krokicki-289: the draft's raws pass smoke as they are, but an example binding
+  names the snippet it tests throughout, and this snippet's image form reads the same members into the same
+  arrays (series 0, one page; z is the file, one image per plane in sorted name order, not depth: the record's
+  dimensionality is 2D). It adds the voxel size the washout TIFFs state (ImageJ unit micron, 1.538461 pixels
+  per micron: 650.0002 nm, the README's 0.65 um/pixel); the titration TIFFs state unit inch at 1 pixel per
+  inch, a print size, so their voxel size is None as the record says
+- >-
+  raw 0: the 48 bud-count-records TIFFs of the 2021-03-25 washout zip (record technical.arrays[0]: yx uint16
+  2044x2048), shape [48, 2044, 2048]
+- >-
+  raw 1: the bud-count-records TIFFs of the 2024-11-12 titration day0 zip (record technical.arrays[1]: RGB uint8
+  3024x3226), the samples kept as c; original/ holds the same images under other names and is left out.
+  no_roi skip on raw 1 and label 1: 2 of the zip's 35 TIFFs (99df86e273df0015dcf299728c1f77fb-record.tif and
+  c7dc2ecf78598b85e64693651e555d7c-record.tif) carry no ROI in their ImageJ metadata (entries Info and
+  Properties only), while the set's budCount.txt gives each of them bud_number 1. The one bud of those two
+  glands was counted and not marked, so an all-0 plane (no_roi empty) would say a gland without a bud; both
+  arrays leave the two files out instead, shape [33, 3, 3024, 3226] and [33, 3024, 3226]
+- >-
+  labels 0 and 1, content points: the bud marks are ImageJ multi-point ROIs inside each record TIFF's own ImageJ
+  metadata (README: "the bud marks are stored as an ImageJ multi-point ROI in each TIFF"); the deposit has no
+  .roi files and its budCount.txt tables hold a count per file, no positions. Same urls as the raw each pairs
+  with, so plane k of the label is the ROI of the file that is plane k of the raw; zyx on the RGB files' y, x
+  grid (raw 1 is zcyx). Checked against the tables: in all 48 washout files and all 33 titration files with a
+  ROI the number of points equals the file's bud_number (1226 and 208 points; 3 to 101 and 3 to 11 per file)
+- >-
+  label_key manual_gt-bud-points, segmentation_type instance: buds marked by hand in Fiji with the multi-point
+  tool (README), one point per bud, each point its own id (its 1-based number in its file's ROI). All points
+  were clicked with counter 0, so the ROIs hold no classes. radius left at 0: a point marks the one pixel that
+  holds it; the ROI states no bud size
+- >-
+  only files 70034040 and 70034049 are zips named in record.yaml; the other four zips have no URL in the record
+  and are not bound
