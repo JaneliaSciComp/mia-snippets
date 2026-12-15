@@ -1,0 +1,10 @@
+name: mat5-variables-union-mask-i394
+spec_version: 1
+summary: "A label only. Several named 2-D variables (params.keys, e.g. [BW1, BW2]) of one MATLAB v5 MAT-file (.mat, as MATLAB -v6/-v7 and scipy.io.savemat write it, compressed or not; not the HDF5-based v7.3) at a plain URL or as a zip member, as one binary mask: yx uint8, 1 where any named variable is 1, 0 elsewhere. For masks kept one region per variable (BW1..BWn) that may overlap, so that their union is the one array they make. Rows are y and columns x; every named variable must be a real numeric (or logical) 2-D array of one size holding only 0 and 1. Only the named variables' bytes are fetched, each once, and inflated up to the last column a read asks for. A missing or unfit key is answered with every variable of the file, its class and its size. Parsed with numpy and zlib, no scipy."
+formats: [other]
+containers: [http, zip]
+params:
+  keys: {type: list, required: false, doc: "the names of the variables whose union is the mask, as a list, e.g. [BW1, BW2]; needed, though not marked required, so that leaving it out is answered by the snippet with the file's variables (name, class, 'logical' where MATLAB flags it, size) and not by the loader. Each must be a real numeric 2-D array, all of one size (rows = y, columns = x), holding only 0 and 1: a variable with another value (an image, a label of several ids) raises when a read meets the value. A name the file does not hold, or a name given twice, raises. Reason required in binding"}
+requires: [numpy]
+tested_on: [zenodo-4064835-glass-fibre-composite-sem-bundles]
+supersedes: null

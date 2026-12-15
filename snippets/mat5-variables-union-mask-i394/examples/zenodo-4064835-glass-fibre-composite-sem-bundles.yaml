@@ -1,0 +1,33 @@
+record: zenodo-4064835-glass-fibre-composite-sem-bundles
+record_commit: 0200e2ec4b08fcfb7d4fcf61cf53d8406508f355
+snippets_commit: f3474ec1020de166031feff9a2ac0a1cb0250c78
+raw:
+  - snippet: tiff-series-glob
+    urls: ["https://zenodo.org/api/records/4064835/files/Case2-PCB2_BSQ2_Correlation%20matching.tif/content"]
+    params: {}
+  - snippet: tiff-series-glob
+    urls: ["https://zenodo.org/api/records/4064835/files/Case1-Panorama%20-%20correlation%20matching.tif/content"]
+    params: {}
+labels:
+  - snippet: mat5-variables-union-mask-i394
+    urls: ["https://zenodo.org/api/records/4064835/files/Case2Vf.mat/content"]
+    params: {keys: [BW1, BW2]}
+    pairs_with: 0
+    label_key: manual_gt-fibre_bundle-semantic
+    segmentation_type: binary
+  - snippet: mat5-variables-union-mask-i394
+    urls: ["https://zenodo.org/api/records/4064835/files/Case1Vf.mat/content"]
+    params: {keys: [BW1, BW2, BW3, BW4, BW5, BW6, BW7, BW8]}
+    pairs_with: 1
+    label_key: manual_gt-fibre_bundle-semantic
+    segmentation_type: binary
+reasons:
+  - "raw (from the draft, unchanged): the two stitched BSE mosaics, single-page grey uint16 TIFFs (record technical.arrays), each one plain url read by tiff-series-glob with default params: yx [11381, 15406] (Case 2, uncompressed) and [7559, 41693] (Case 1, LZW)"
+  - "BMP tiles in Case2-PCB2.zip / Case1-Panorama.zip left unbound (from the draft): no masks per tile (record)"
+  - "labels: mat5-variables-union-mask-i394 instead of the draft's mat5-variable-zip-glob-i302, which reads one variable per entry, so the draft held BW1 only and two entries under the one label_key are refused. The new snippet returns the union of the named variables of one file as one 0/1 mask"
+  - "keys [BW1, BW2] for Case2Vf.mat and [BW1 .. BW8] for Case1Vf.mat: BW1..BWn are the manually drawn fibre-bundle masks, every one of them (record; the save() lines of Case1Vf.m/Case2Vf.m; the scripts compute sum(BWn.*BW)/sum(BWn) per bundle). The files' other variables are not bundle masks and are not named: BW is the automatic Otsu binarisation of the whole image, and maskedImage1/2 (Case 2 only) are image pixels, class uint8 without MATLAB's logical flag, which BW and BW1..BWn carry"
+  - "union and segmentation_type binary: the bundles are one class, and the masks of one file overlap (BW1 and BW6 of Case1Vf.mat), so one id per variable cannot be given to every pixel; the label is 1 where any bundle mask is 1"
+  - "the masks are on the image grid: every variable has the shape of its mosaic, [11381, 15406] and [7559, 41693], rows y and columns x, as the scripts multiply them elementwise with the image read by imread; pairs_with 0 (Case 2) and 1 (Case 1)"
+  - "label_key manual_gt-fibre_bundle-semantic (from the draft): annotations.source manual -> manual_gt; class fibre bundle from the record description; record encoding binary -> semantic"
+  - "voxel size: none from the files read here (a MAT-file has no calibration); the record gives 195.31 nm (Case 2) and 527.25 nm (Case 1) from the Tescan .hdr files"
+  - "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet"
