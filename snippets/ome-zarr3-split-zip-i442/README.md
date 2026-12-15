@@ -157,6 +157,8 @@ What was checked on the data, from ftp.ebi.ac.uk through the harness's `io`:
 - **`harness smoke`** of the example: ok, raw `zyx` [21517, 18709, 18709], 3.3 MB fetched (the directory and
   the two `zarr.json`; the patch at the volume's origin lies in shard `0/c/0/0/0`, which is not in the zip, and
   reads as 0 without a request).
+  One such smoke met a minute in which the proxy refused the same request 12 times in a row, three times all
+  four of `io`'s attempts: the snippet's waits of 5, 15 and 30 s got it through, and the smoke was ok.
 - **`harness crop --n 16`**, twice, with different seeds, both complete and without an error: 16 crops and
   26 draws rejected by the content filter (377 MB, 8 min 45 s, 181 requests), and 16 crops and 22 rejected
   (352 MB, 10 min 58 s, 174 requests). The proxy in front of `ftp.ebi.ac.uk` refused 23 requests of the first
@@ -165,16 +167,16 @@ What was checked on the data, from ftp.ebi.ac.uk through the harness's `io`:
   refused, twice (8 refusals that `io`'s meter counts as final), which is what ended the jobs below with
   `ProxyError: 502 Bad Gateway`; the snippet asked again and the run went on.
 - **The crops.** All 32 show brain tissue: areas of different texture, vessels, sulci and the brain's surface,
-  continuous across the 128-pixel borders of the inner chunks they are assembled from; values lie between
-  14,298 and 14,584 in tissue. Two crops lie on the edge of the mask and are half 0: the edge runs on a grid
-  of 16 voxels (x 9056; a staircase with steps at x 14256, 14288, … and y 2528, 2544, …), not on the borders
-  of inner chunks or shards, so it is the image's own mask (made at 123 µm, 16 voxels), not chunks that were
-  left out. Five regions read identical through this version and the one before it, which asked for every
-  inner chunk on its own and is the one the checks above were made with: three of shard `0/c/9/9/10` (2×2
-  aligned inner chunks, 3×3, and a y-z patch across two chunks in z) and two of shard `0/c/6/3/15`, the inner
-  chunk that lies across the end of `.z02` among them. `harness verify` of each run: PNGs, boxes and checksums in order, its one error on every crop
-  being `crop.json has no licence`, which is the record block of the issue: it carries no licence. With a
-  licence written into a copy of the 16 `crop.json` of the first run, 16 of 16 verify.
+  continuous across the 128-pixel borders of the inner chunks they are assembled from; values lie between 14,298
+  and 14,584 in tissue. Two crops lie on the edge of the mask and are half 0: the edge runs on a grid of 16
+  voxels (x 9056; a staircase with steps at x 14256, 14288, … and y 2528, 2544, …), not on the borders of inner
+  chunks or shards, so it is the image's own mask (made at 123 µm, 16 voxels), not chunks that were left out.
+  Five regions read identical through this version and the one before it, which asked for every inner chunk on
+  its own and is the one the checks above were made with: three of shard `0/c/9/9/10` (2×2 aligned inner chunks,
+  3×3, and a y-z patch across two chunks in z) and two of shard `0/c/6/3/15`, the inner chunk that lies across
+  the end of `.z02` among them. `harness verify` of each run: PNGs, boxes and checksums in order, its one error
+  on every crop being `crop.json has no licence`, which is the record block of the issue: it carries no licence.
+  With a licence written into a copy of the 16 `crop.json` of the first run, 16 of 16 verify.
 - **Before the tries and the runs** (the first version of this snippet): `harness crop --n 4` was run twice
   and neither run finished. The first made 1 crop (2 draws rejected, 27 MB, 6 minutes), the second 2 crops
   (7 rejected, 52 MB, 10 minutes), and each then ended with `ProxyError: 502 Bad Gateway` once `io`'s attempts
