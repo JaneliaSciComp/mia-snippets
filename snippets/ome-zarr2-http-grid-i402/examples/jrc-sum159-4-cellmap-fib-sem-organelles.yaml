@@ -1,0 +1,285 @@
+record: jrc-sum159-4-cellmap-fib-sem-organelles
+record_commit: 0200e2ec4b08fcfb7d4fcf61cf53d8406508f355
+snippets_commit: f3474ec1020de166031feff9a2ac0a1cb0250c78
+raw:
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop186/mito/s1/.zarray"}
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop187/mito/s1/.zarray"}
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop188/mito/s1/.zarray"}
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop189/mito/s1/.zarray"}
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop201/mito/s1/.zarray"}
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop202/mito/s1/.zarray"}
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop203/mito/s1/.zarray"}
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop206/mito/s1/.zarray"}
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop208/mito/s1/.zarray"}
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop209/mito/s1/.zarray"}
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop210/mito/s1/.zarray"}
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop211/all/s0/.zarray"}
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop212/mito/s1/.zarray"}
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop213/mito/s1/.zarray"}
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop216/mito/s1/.zarray"}
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop217/mito/s1/.zarray"}
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop218/mito/s1/.zarray"}
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop219/mito/s1/.zarray"}
+labels:
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop186/mito/s1/.zarray"]
+    params: {unknown: absent}
+    pairs_with: 0
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop186/nuc/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop186/mito/s1/.zarray", unknown: absent, empty: keep}
+    pairs_with: 0
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop187/mito/s1/.zarray"]
+    params: {unknown: absent, empty: keep}
+    pairs_with: 1
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop187/nuc/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop187/mito/s1/.zarray", unknown: absent, empty: keep}
+    pairs_with: 1
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop188/mito/s1/.zarray"]
+    params: {unknown: absent, empty: keep}
+    pairs_with: 2
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop188/nuc/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop188/mito/s1/.zarray", unknown: absent, empty: keep}
+    pairs_with: 2
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop189/mito/s1/.zarray"]
+    params: {unknown: absent}
+    pairs_with: 3
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop189/nuc/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop189/mito/s1/.zarray", unknown: absent}
+    pairs_with: 3
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop201/mito/s1/.zarray"]
+    params: {unknown: absent}
+    pairs_with: 4
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop201/nuc/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop201/mito/s1/.zarray", unknown: absent, empty: keep}
+    pairs_with: 4
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop202/mito/s1/.zarray"]
+    params: {unknown: absent}
+    pairs_with: 5
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop202/nuc/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop202/mito/s1/.zarray", unknown: absent, empty: keep}
+    pairs_with: 5
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop203/mito/s1/.zarray"]
+    params: {unknown: absent}
+    pairs_with: 6
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop203/nuc/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop203/mito/s1/.zarray", unknown: absent, empty: keep}
+    pairs_with: 6
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop206/mito/s1/.zarray"]
+    params: {unknown: absent, empty: keep}
+    pairs_with: 7
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop206/nuc/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop206/mito/s1/.zarray", unknown: absent, empty: keep}
+    pairs_with: 7
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop208/mito/s1/.zarray"]
+    params: {unknown: absent}
+    pairs_with: 8
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop208/nuc/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop208/mito/s1/.zarray", unknown: absent, empty: keep}
+    pairs_with: 8
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop209/mito/s1/.zarray"]
+    params: {unknown: absent, empty: keep}
+    pairs_with: 9
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop209/nuc/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop209/mito/s1/.zarray", unknown: absent}
+    pairs_with: 9
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop210/mito/s1/.zarray"]
+    params: {unknown: absent}
+    pairs_with: 10
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop210/nuc/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop210/mito/s1/.zarray", unknown: absent, empty: keep}
+    pairs_with: 10
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop211/all/s0/.zarray"]
+    params: {values: [3, 4]}
+    pairs_with: 11
+    label_key: manual_gt-mitochondria-semantic
+    segmentation_type: binary
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop211/nuc/s0/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop211/all/s0/.zarray"}
+    pairs_with: 11
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop212/mito/s1/.zarray"]
+    params: {unknown: absent, empty: keep}
+    pairs_with: 12
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop212/nuc/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop212/mito/s1/.zarray", unknown: absent, empty: keep}
+    pairs_with: 12
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop213/mito/s1/.zarray"]
+    params: {unknown: absent, empty: keep}
+    pairs_with: 13
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop213/nuc/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop213/mito/s1/.zarray", unknown: absent, empty: keep}
+    pairs_with: 13
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop216/mito/s1/.zarray"]
+    params: {unknown: absent}
+    pairs_with: 14
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop216/nuc/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop216/mito/s1/.zarray", unknown: absent, empty: keep}
+    pairs_with: 14
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop217/mito/s1/.zarray"]
+    params: {unknown: absent}
+    pairs_with: 15
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop217/nuc/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop217/mito/s1/.zarray", unknown: absent, empty: keep}
+    pairs_with: 15
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop218/mito/s1/.zarray"]
+    params: {unknown: absent, empty: keep}
+    pairs_with: 16
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop218/nuc/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop218/mito/s1/.zarray", unknown: absent}
+    pairs_with: 16
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop219/mito/s1/.zarray"]
+    params: {unknown: absent}
+    pairs_with: 17
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+  - snippet: ome-zarr2-http-grid-i402
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop219/nuc/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_sum159-4/jrc_sum159-4.zarr/recon-1/labels/groundtruth/crop219/mito/s1/.zarray", unknown: absent}
+    pairs_with: 17
+    label_key: manual_gt-nucleus-instance
+    segmentation_type: instance
+reasons:
+  - "ome-zarr2-http-grid-i402 for every array, as ome-zarr2-http-grid-i365 before it: levels of OME-Zarr v2 groups (NGFF 0.4 multiscales) in an S3 bucket read over https, which has no directory index, each ground-truth crop a small block placed only by its group's multiscales scale and translation. i402 supersedes i365 and adds the two params this binding needs: values and empty"
+  - "what was wrong (the rejected binding, request i29960465-e1797185980370): the mito label of raw 11 was crop211/mito/s0, an array that is 0 on all 512000000 voxels (its .zattrs complement_counts: absent 512000000, unknown 0), while crop211's block holds mitochondria and its array of class ids, crop211/all, marks them: read whole at s1, crop211/all holds the values 0, 3, 4 and 37, with 3 and 4 on 1074501 voxels, and on the planes looked at these lie on the organelles with cristae, 3 as their rim and 4 inside. The harness draws a crop in proportion to the positions a raw offers: 800 planes x 545 x 545 for crop211 against 200 for each of the 17 blocks of 200 x 200, so nearly every crop comes from crop211, and each showed mitochondria under an empty mito label"
+  - "raw 11 mito label: crop211/all/s0 with values [3, 4], read as 1 on those voxels and 0 elsewhere. That 3 and 4 are the mitochondria is taken from this dataset, as the store does not state the id-to-name map of 'all': in the 10 crops that have both a non-empty mito array and an 'all' array (186, 189, 201, 202, 203, 208, 210, 216, 217, 219), the voxels of all/s1 holding 3 or 4 are the nonzero voxels of mito/s1 (the same voxels in 7 crops, e.g. crop189 458200 of 458200; 5 to 63 voxels apart out of 540015 to 2268123 in crops 186, 203 and 217), and in the 7 crops whose mito array is empty no voxel of 'all' holds 3 or 4. No crop holds the value 5. crop211 has no mito_mem or mito_lum array to bind instead (404)"
+  - "raw 11 mito label_key manual_gt-mitochondria-semantic with segmentation_type binary: 'all' holds class ids, not object ids, so the mitochondria of crop211 are one class (1) and not instances; the other 17 crops keep manual_gt-mitochondria-instance from their mito arrays (annotation_type instance_segmentation)"
+  - "empty: keep on the mito label of crops 187, 188, 206, 209, 212, 213 and 218 and on the nuc label of the 13 crops other than 189, 209, 211, 218 and 219: the s0 .zattrs of each states complement_counts absent 64000000 of 64000000 voxels, and the snippet opens such an array only when told to. Each was checked against the block's 'all' array, read whole at s1: these blocks are annotated on every voxel (no voxel of 'all' is 0), none of the seven holds 3 or 4, and none of the thirteen holds a nuclear class (20 to 29, or 37), so the class is annotated and not there, and the empty label is true. crop211/mito is the one array where 'all' says otherwise, and it is not bound"
+  - "raw bound at EM level s0 (8 nm, translation 0), once per crop, with grid = that crop's label level, so that each raw is the part of the EM under the annotated block and every crop lies where something was annotated: crop*/mito/s1 for the 17 crops annotated at 4 nm (their s1 is the 8 nm level, 200 x 200 x 200, e.g. crop186 translation 23256/6000/24728 nm = EM s0 index 2907/750/3091), crop211/all/s0 for crop211, which is annotated at 8 nm (800 x 800 x 800, translation 27504/1760/31008 nm = index 3438/220/3876). Nothing is resampled: the snippet refuses a grid of another voxel size or a shift that is not whole voxels"
+  - "the nuc labels take grid = the level their raw is presented on, so that their placement is checked instead of assumed (shift 0 in every crop); the mito labels of the 17 crops are that level itself, and crop211/all/s0 is the grid of raw 11"
+  - "unknown: absent on every s1 label: annotation_type encoding {absent: 0, unknown: 255}, and the s1 levels carry no complement_counts of their own, so the snippet asks how 255 is read; it is not an object id. The s0 levels all state unknown 0. Not set on crop211/nuc/s0, whose own counts state unknown 0, nor with values"
+  - "label keys: annotations.source manual -> manual_gt; classes from cellmap class_name (mito -> mitochondria, nuc -> nucleus); annotation_type instance_segmentation -> instance. axes zyx and voxel size 8 nm from the multiscales, which agrees with the record"
