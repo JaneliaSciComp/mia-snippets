@@ -122,3 +122,8 @@ alike in the top left and bottom right corners, drops to 0.32 when the bins are 
 to 0.33 in the bottom right corner when the scale is taken as 3710 / 928 instead of 4, and to 0 when either
 axis is flipped. Read through this snippet, each of the two micrographs is darker under its own label (by 1.5
 and 3.1 grey levels of a standard deviation of 7.3) and not under the other's or under its own flipped.
+
+All 678 annotation files were read through the snippet, whole planes in both `ids` modes: none raises, 676
+planes hold ice (up to 0.88 of the plane, median 0.004), 2 hold none (an empty `shapes` list), and the 65
+two-point shapes are the only shapes that leave no pixel. Each plane agrees with the same file painted at
+`scale: 1` on its 928 x 960 image and enlarged 4 times, except at outline edges (at most 0.2 % of a plane).
