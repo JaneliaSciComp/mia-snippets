@@ -156,6 +156,18 @@ What was checked through the snippet, on the real files:
   comes from the record block the test was run with, which carries none.
 - The errors above were read from the real files: without `key`, with `shape` and no `origin`, and with
   `origin: [960, 0]`.
+- The exit status. The crop job on the snippet's first head (`8b682cd`) made and verified its 16 crops and
+  ended with exit 139: a request for a label file had failed for good in `io` while h5py was opening the file,
+  the snippet's second try read it, and the error of the first, kept with its traceback, crashed HDF5 when
+  the interpreter exited (Transit, above). Reproduced on the real files with the harness's own `crop`, its
+  HTTP client made to drop the first four requests (as many as `io` asks) for each of the first eight `.h5`
+  files: at `8b682cd` 4 crops made, a report without errors and exit 139; with this snippet the same 4 crops,
+  PNG for PNG, and exit 0. `harness smoke` with the same drops on three files: ok and exit 139 before, ok and
+  exit 0 now. Without any injected failure, `harness smoke` (ok, 6,956,598 bytes; 5 of 25 requests dropped and
+  asked again by `io`) and `harness crop --n 16` (16 crops made, none rejected for content or overlap, no
+  warning or error, 216,141,366 bytes: 14 from the brainstem, 7 of them placed on an annotation, one each from
+  the intestine and the testis) exit 0; in that crop job the host dropped 82 and cut short 6 of 263 requests,
+  and 5 requests failed for good in `io` and reached the snippets, which asked again.
 
 The snippet's own behaviour was tested with HDF5 files written for the purpose and served by the harness's
 range server, through the real loader and `io`: windows at several origins against numpy on the stored planes
@@ -163,6 +175,9 @@ range server, through the real loader and `io`: windows at several origins again
 several urls, a patch of a later plane costing less than its file, contiguous, big-endian, bool and float
 datasets, a server without Range, the refusals (window, key, count, a later file of another shape or dtype, a
 file that is not HDF5, a glob without a match), requests answered 503 or cut short more often than `io` asks
-again, a failure that stays, and 404, byte cap and host errors raised without a second try. Those tests are
-not part of the snippet directory. The example binding's `snippets_commit` is the commit before this
+again, a failure that stays, and 404, byte cap and host errors raised without a second try. With reads made
+to fail inside an open, inside a read, in both, on every try and with a 404, a process that reads four planes
+through the snippet ends with every handle it opened freed before the interpreter exits and with exit 0 (at
+`8b682cd` a failure inside an open left three handles alive and the process ended with exit 139). Those tests
+are not part of the snippet directory. The example binding's `snippets_commit` is the commit before this
 snippet's own (a binding can't name the commit that adds it).
