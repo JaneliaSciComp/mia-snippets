@@ -119,6 +119,10 @@ voxel's centre needs rounding to the nearest, which this snippet does not do.
 - **`harness smoke`** on the example passes (`ok: true`, no error): 9 raws and 18 labels, each label `zyx` on its
   raw's grid, `uint16` and `uint32` for FAFB. Its only warnings are the labels' dtypes, which are not the
   record's `float64` and `uint64` (the dtypes of the locations and partners tables).
+- **`harness crop --n 4`** made 4 crops with no error, all of H01 `h01_region_5`, the largest volume. Of the two
+  placed on an annotation, one holds a presynaptic and a postsynaptic site 26 pixels (about 100 nm) apart, which
+  lie on the two sides of a dark membrane in the raw crop, and the other one postsynaptic site; the two placed at
+  random hold none. That one crop is the only place where a mark was looked at on the image.
 
 ## Known limits
 
