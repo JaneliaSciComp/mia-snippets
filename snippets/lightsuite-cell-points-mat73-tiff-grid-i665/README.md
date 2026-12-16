@@ -79,6 +79,13 @@ the row's position inside its voxel passes 0.48 (y), 0.50 (x) and 0.54 (z) with 
 above, and 0.55, 0.57 and 0.79 with coordinates counted from 0. The half-way point, 0.5, is where it should
 change, so the coordinates count from 1 and the 20 µm stack starts at the corner of the full-resolution one.
 
+The factor is `pixel_size_um / voxel_um` exactly, not the ratio of the two stacks' sizes. The TIFF has the full
+stack's extent rounded up to whole voxels (`transform_params.mat` of YX001: `ori_size` 10261 × 8555 × 1436 voxels
+for 739 × 616 × 359; 10261 × 0.072 = 738.8 rows), so its last row, column or page may be partly empty, and a
+factor taken from the sizes would move a row at the far end of y by 0.21 voxel. Measured in thirds of the y axis,
+the change of sides stays at 0.49, 0.49 and 0.46 with the exact factor and drifts to 0.54, 0.59 and 0.62 with
+the ratio of sizes.
+
 ## Values, and several rows in one voxel
 
 A marked voxel holds the **row's number in `cell_locations`, from 1** as MATLAB numbers rows (row 1 is the first),
