@@ -134,7 +134,27 @@ binding's reasons say so.
 
 `examples/dryad-rg58m-rcm-skin-strata-sections.yaml`: `sections` of `sections_500.hdf5` as raw 0 through
 `hdf5-zip-member-krokicki-134`, column `strata` of `metadata.csv` as its semantic label through this snippet.
-What was run on it is in the pull request that added this snippet.
+With `MIA_HARNESS_JOB_BYTES=5000000000 MIA_HARNESS_ALLOWED_HOSTS=zenodo.org`:
+
+- `harness smoke`: ok; raw `[16144, 500, 500]`, label `[16144, 500, 500]`; one warning, `label 0: dtype uint8
+  is not the record's ['unknown']` (the record gives the table no dtype); 1,436,811 bytes fetched from an
+  empty cache: the table and one 1 MiB block of the HDF5 file, which the raw and the label share.
+- `harness describe --binding`, 5 planes (z 1614, 4843, 8072, 11300, 14529): `fraction_nonzero` 1.0 and one
+  id on each, ids 1, 3, 2, 1, 3; label `uint8`, `access: chunk`, `voxel_size_nm` null.
+- `harness crop --n 4 --seed 1`: 4 crops (planes 724, 724, 8474, 1303), none rejected for content. Each label
+  PNG holds one value, 4, 4, 1 and 4, equal to `strata + 1` of data rows 724 (3), 8474 (0) and 1303 (3) of
+  the table as fetched. `harness verify` found one fault per crop, `crop.json has no licence`: the record
+  block of the issue, all this test had of the record, carries no `license`.
+- The same binding on `sections_250.hdf5` (raw and the label's second url): smoke ok, raw and label
+  `[16144, 250, 250]`. With the raw on `sections_500.hdf5` and the label's second url on `sections_250.hdf5`
+  the harness refuses the pair (`label 0 zyx [16144, 250, 250] does not match raw 0 zyx [16144, 500, 500]`):
+  the label's second url is the raw's file.
+- The refusals above, on the real files: no params (the list of columns), `column: class`, `classes` left
+  out.
+- On synthetic files (plain HDF5 and a MATLAB variable; tables with a byte order mark, CRLF, semicolons,
+  quotes, empty lines, `1.0` cells, words as classes, 300 classes; files that must be fetched whole): 400
+  regions (ints, slices, steps, backward slices, numpy ints) equal to the reference array, and every refusal
+  this README names.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the
 commit that adds it); a binding written by the worker names a commit that contains the snippet.
