@@ -120,12 +120,25 @@ the CellCognition analysis lie under
 `20150916-mitocheck-analysis/mitocheck/<plate folder>/hdf5/<well>_01.ch5` on `ftp.ebi.ac.uk`; the plate
 `LT0070_41--ex2005_07_29--sp2005_06_14--tt17--c5` has 380 of them (wells 00001 to 00384 without 00311, 00322,
 00359 and 00370), about 37 MB
-each, every `image/channel` dataset `uint8 (1, 93, 1, 1024, 1344)`, gzip, chunks `(1, 1, 1, 256, 336)`. The binding
+each, every `image/channel` dataset `uint8 (1, 93, 1, 1024, 1344)` (gzip, chunks `(1, 1, 1, 256, 336)` in the two
+files looked at for it). The binding
 reads the folder by the glob `hdf5/::*.ch5` three times, at `t` 0, 46 and 92: three `zyx` arrays
 `[380, 1024, 1344]`, access `chunk`, voxel size none.
 
-What was checked, through the snippet: see the binding's `reasons` (smoke, a crop round, all 93 frames of one
-well against a plain h5py read of the staged file, and a patch of every one of the 380 files).
+What was checked, through the snippet:
+
+- `harness smoke` on the binding: ok, three raws `[380, 1024, 1344]`, no warning, 2,097,152 bytes fetched (two
+  blocks of the first file; the folder's index was already cached). `harness describe --binding`: ok, `uint8`, access `chunk`;
+  on plane 190 the values run 13 to 105 at `t` 0, 14 to 166 at `t` 46 and 14 to 228 at `t` 92, median 16 to 18.
+- `harness crop --n 4`: four crops made, none rejected, 11.5 MB fetched; one shows nuclei, three show
+  background (the fields are sparse, see below).
+- Well 00001, all 93 frames: each frame read through the snippet by range, whole and as a 256 x 256 patch, is
+  identical to a plain h5py read of the file staged whole (36,927,792 bytes).
+- All 380 files: a 256 x 256 patch of every plane at `t` 92 (1.23 GB, about 3.2 MB a file). No file is refused:
+  each holds `uint8 (1, 93, 1, 1024, 1344)` with all 93 frames flagged as written. The fields are sparse (H2B-GFP
+  nuclei on a background of about 16): 84 of the 380 central patches hold no value above 25.
+- The refusals on the real files: no `t`, `t` 93, `channel` 1, a wrong `key`, the glob `*.h5`, and the record's
+  sample file without pixels (the messages quoted above).
 
 The snippet's own behaviour was tested with CellH5 files written for the purpose and served by the harness's
 range server: one file and a directory glob, several URLs, every `t` against the source, regions with steps,
