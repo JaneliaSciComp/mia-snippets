@@ -192,6 +192,11 @@ first (an ordinary model) and `L1_E4` after it, each to its model.
 
 - **Smoke.** `harness smoke` on the example: ok; the four label grids equal their raws, (971, 1743, 1857),
   (3754, 1713, 2380), (2000, 3468, 2940), (2300, 1986, 2284), all uint16.
+- **Crop, describe.** `harness crop --n 4`: 4 crops (3 draws rejected for content), and `harness preview` shows
+  the outlines on the cell membranes. `harness verify` finds the PNGs in order; its one complaint, "crop.json
+  has no licence", is the test record's, which was the issue's Record block and has no licence field.
+  `harness describe --binding --planes 3`: a median of 1 component per id on 11 of the 12 planes measured (2 on
+  one plane of E3), 11 to 93 ids per central 1024 x 1024 window.
 - **Every model, through the real loader**, whole planes with the example's params:
 
   | model | objects drawn | planes read | errors | ids seen | fraction nonzero |
