@@ -416,7 +416,8 @@ def planes_of(samples: list[dict]) -> list[int]:
 def test_a_rule_that_gathers_nothing_documents_no_gather_and_keeps_its_digest():
     assert "gather" not in golden_rule().document() and golden_rule(gather=()).digest() == golden_rule().digest()
     assert golden_rule(gather=(0, 2)).document()["gather"] == [0, 2]
-    assert golden_rule(gather=(0,)).digest() != golden_rule().digest()
+    # mia-workflows pins the same hex from its own plan_digest(rule_dict)
+    assert golden_rule(gather=(0,)).digest() == "830dd7d1617b56c48cfce4b6a0f64088d75641919256389ca766deaddbd83433"
 
 
 def test_load_plan_reads_gather(tmp_path):
