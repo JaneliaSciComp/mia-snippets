@@ -132,12 +132,12 @@ No tool but this snippet and `harness list` is needed.
 
 ## Example
 
-`examples/drp-215-deeprock-sr-digital-rocks.yaml`: the sandstone test split of DeepRock-SR. Raws 0 to 4 are
-this snippet's, one array per folder of 100 files: HR `zyx (10000, 100, 100)`, the two x2 folders
-`(5000, 50, 50)`, the two x4 folders `(2500, 25, 25)`, all `uint8`, voxel size `None`. Plane 0 of raw 0 is plane
-0 of `DeepRockSR-3D/sandstone3D/sandstone3D_test_HR/0901.mat`. Raws 5 to 7 are the 2D PNGs of the same split,
-read by `png-zip-canvas-instance-masks-krokicki-56` and `png-zip-canvas-glob-krokicki-73` as the issue's draft
-bound them.
+`examples/drp-215-deeprock-sr-digital-rocks.yaml`: the sandstone test split of DeepRock-SR-3D, one array per
+folder of 100 files: HR `zyx (10000, 100, 100)`, the two x2 folders `(5000, 50, 50)`, the two x4 folders
+`(2500, 25, 25)`, all `uint8`, voxel size `None`. Plane 0 of raw 0 is plane 0 of
+`DeepRockSR-3D/sandstone3D/sandstone3D_test_HR/0901.mat`. The 2D PNGs of the dataset are read by
+`png-zip-canvas-instance-masks-krokicki-56` and `png-zip-canvas-glob-krokicki-73`; the binding's reasons say why
+they are not in this example and how they are bound.
 
 Checked on `0901.mat`, read through the snippet after a plane of another file: planes 0 to 99 of raw 0 equal
 h5py's read of `temp` (from the member as `zipfile` extracts it) with its last two dimensions exchanged, values
