@@ -124,6 +124,10 @@ as one block are unpacked from the folder's first byte: correct, at the cost of 
   publisher states no cut for the masks, so the midpoint is the binding's choice, for its reviewer to judge;
 - on the plane read of `189_aug_11_128` the raw's mean is 0.072 inside the mask and 0.006 outside.
 
-`harness smoke` on the binding: `ok`, no warnings; bytes and time are in the pull request. The example
+`harness smoke` on the binding in an empty workspace: `ok`, no warnings, 206,185,851 bytes fetched in 2 min 47 s.
+`harness crop --n 4` made 4 of 4 crops (6 draws rejected for overlap, 3 for a plane without mask, none for
+content). Three hold mask, and in each the raw is brighter inside it than outside (PNG levels 52228/15981,
+48104/35904, 38538/16069); the fourth is a plane its volume's mask does not reach, which the harness keeps as a
+crop without annotation. The example
 binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit that adds
 it); a binding written by the worker names a commit that contains the snippet.
