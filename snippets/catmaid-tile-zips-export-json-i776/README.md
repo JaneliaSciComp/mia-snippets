@@ -36,8 +36,9 @@ beside the zips a `metadata.json` written by the tile export:
 - **z**: the highest section number among the `<n>.zip` names of the folder's index, plus 1. **Plane z is section
   z**, CATMAID's z index, which the tracings count in. A number without a zip is a plane of 0: here the index
   lists `0.zip` to `6399.zip` without `3132.zip` and `3532.zip`, the two sections `metadata.json` names as
-  `missing_layers` and `INFO-Ben-EMPIAR.yaml` among its lost ones, so z is 6400. `volume_sections` and `missing_layers` agree
-  with the index here but are not used (in EMPIAR-13030 they count layers of the TrakEM2 project, not sections).
+  `missing_layers` and `INFO-Ben-EMPIAR.yaml` among its lost ones, so z is 6400. `volume_sections` and
+  `missing_layers` agree with the index here but are not used (in EMPIAR-13030 they count layers of the TrakEM2
+  project, not sections).
 - **Tile size**: from the first tile decoded (1024 x 1024 here). Every tile must have that size; another raises.
 - `offset_*`, `resolution_*` and `units` are not used: they describe the export in pixels, not the stack in nm.
 
@@ -210,8 +211,8 @@ None needs `harness describe`; a wrong or missing value raises with the choices.
     does not tell a small shift (27 and 25 of 28 still lie on tissue moved 3,000 px in x or y).
   - *x and y, the pictures.* Drawn on the raw of section 1150 (640 x 640 around y 16736, x 31380), of the
     nine nodes of seven skeletons eight sit inside a membrane-bound profile and one at a profile's edge, none
-    in the gaps between profiles, which are 100 to 300 pixels across there; a synaptic connector on section 1491 (y 15459,
-    x 27273) sits at the membrane where two profiles touch. That bounds a shift to well under a profile's
+    in the gaps between profiles, which are 100 to 300 pixels across there; a synaptic connector on section
+    1491 (y 15459, x 27273) sits at the membrane where two profiles touch. That bounds a shift to well under a profile's
     width, on two places; it is what a person can check further.
   - 30 % of the treenodes have x, and 32 % y, at a whole number of pixels (25 % both), as nodes placed at full
     zoom on a stack without a fractional translation do. The letters of skeleton 2048306 end 868 px left of and
