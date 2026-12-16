@@ -45,7 +45,8 @@ shape), and a missing or doubled file an error that says which.
 `cell_locations` is N × C in MATLAB, stored C × N, and its first three columns are x, y, z. When the file has
 `cell_locations_columns` the snippet reads the names and takes the columns called `x_px`, `y_px`, `z_px` wherever
 they are (and refuses a file whose names do not include them); without it, columns 1 to 3, the order the data set's
-README gives. The other columns (intensity, diameter_um, elongation) are not read.
+README gives. The other columns (intensity, diameter_um, elongation) are not read. A table stored the other way
+round (N × C, rows first, as a file not written by MATLAB might hold it; more than 64 "columns") is refused.
 
 x, y, z are **positions in the voxels of the full-resolution stack** (1.44 × 1.44 × 5 µm, not in the deposit), with
 fractions, counted as MATLAB counts: the centre of the first voxel is 1, so the stack starts at 0.5. x runs along

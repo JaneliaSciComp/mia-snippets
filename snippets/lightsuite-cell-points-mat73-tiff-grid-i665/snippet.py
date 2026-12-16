@@ -37,6 +37,7 @@ NAME = "lightsuite-cell-points-mat73-tiff-grid-i665"
 POINTS, CALLS, SIZE, COLUMNS = "cell_locations", "igood", "pixel_size_um", "cell_locations_columns"
 XYZ = ("x_px", "y_px", "z_px")      # what cell_locations_columns calls the three coordinates
 RADIUS_MAX = 16
+COLUMNS_MAX = 64            # a table of more columns than this is one stored rows first, not MATLAB's
 ID_MAX = 2**32 - 1
 LISTED = 30
 TIFF_AXIS = {"Z": "z", "Q": "z", "I": "z", "Y": "y", "X": "x"}      # tifffile letter -> zyx
@@ -103,12 +104,13 @@ class _Table:
 
     def __init__(self, f: h5py.File, url: str) -> None:
         ds = f.get(POINTS)
-        if not isinstance(ds, h5py.Dataset) or ds.dtype.kind not in "fiu" or ds.ndim != 2 or ds.shape[0] < 3:
+        if (not isinstance(ds, h5py.Dataset) or ds.dtype.kind not in "fiu" or ds.ndim != 2
+                or not 3 <= ds.shape[0] <= COLUMNS_MAX):
             found = f"{POINTS!r} is {ds.dtype} {list(ds.shape)}" if isinstance(ds, h5py.Dataset) else \
                 f"it has no {POINTS!r}"
             raise ValueError(f"{url}: {found}; this snippet reads {POINTS!r} as MATLAB v7.3 stores an N x C table "
-                             f"of numbers, C x N with the columns x, y, z first (C at least 3). The file holds "
-                             f"{_variables(f)}")
+                             f"of numbers, C x N with the columns x, y, z first (C from 3 to {COLUMNS_MAX}; a table "
+                             f"stored N x C, rows first, is not read). The file holds {_variables(f)}")
         width, rows = (int(n) for n in ds.shape)
         if not 1 <= rows <= ID_MAX:
             raise ValueError(f"{url}: {POINTS!r} has {rows} rows (stored {list(ds.shape)}); a row is painted as its "
