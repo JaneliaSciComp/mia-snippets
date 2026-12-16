@@ -146,6 +146,11 @@ What was checked through the snippet, on the real files:
 - `harness describe --binding --planes 5`: ok. Testis: every id one 4-connected component (39 to 65 ids on a
   central 1024 x 1024); intestine 12 to 33 of 15 to 39 ids one component, brainstem 88 to 170 of 95 to 183, at
   most 4 components; id values rise with z in all three (instance ids).
+- `harness crop --n 4` on the binding: 4 crops made, none rejected, 49,583,464 bytes fetched; one from the
+  intestine, one from the testis and two from the brainstem (one placed on an annotation at y 13707, x 8125,
+  one drawn at y 2774, x 10240). In the overlay of the first the label outlines lie on the dark mitochondria.
+  `harness verify` finds the PNGs, boxes and labels in order; its one complaint, `crop.json has no licence`,
+  comes from the record block the test was run with, which carries none.
 - The errors above were read from the real files: without `key`, with `shape` and no `origin`, and with
   `origin: [960, 0]`.
 
