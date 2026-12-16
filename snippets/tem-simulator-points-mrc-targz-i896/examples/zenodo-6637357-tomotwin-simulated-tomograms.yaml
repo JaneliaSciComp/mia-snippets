@@ -82,7 +82,7 @@ reasons:
   = floor(256 - y / 1.0204), row = floor(256 + x / 1.0204), section = floor(100 + z / 1.0204), the voxel size being
   the MRC header''s (cell 5224.49 A over 512, 2040.82 A over 200). Of the 16 ways to assign and mirror the axes
   this is the only one under which the tomogram is darker at the particles (mean within 4 voxels minus mean at 10
-  to 14 voxels: -0.35 standard deviations for the 700 proteins and -9.9 for the 10 gold fiducials; -0.02 to +0.01
+  to 14 voxels: -0.35 standard deviations for 677 of the 700 proteins and -9.9 for 9 of the 10 gold fiducials (those 14 voxels from every face); -0.02 to +0.01
   and -0.43 to +0.07 for the 15 others) and under which the deposit''s own occupancy map holds the particle''s class
   at its voxel (557 of 710; 0 to 35 for the others)'
 - 'no radius: a table states a position and no size, and the record''s annotation type is points, so each particle

@@ -147,7 +147,8 @@ Both archives named below were downloaded whole for the measurements, and the me
 Standard deviations are the tomogram's (about 68).
 
 - **The frame.** For each of the 16 ways to assign the table's x and y to columns and rows and to mirror the
-  three axes (`gen` archive, 700 proteins and 10 fiducials): the mean of the tomogram within 4 voxels of the
+  three axes (`gen` archive; the 677 of its 700 proteins and 9 of its 10 fiducials that lie at least 14 voxels
+  from every face): the mean of the tomogram within 4 voxels of the
   particle minus the mean at 10 to 14 voxels, and how many particles have their own class id at their voxel in
   `occupancy.mrc`.
 
@@ -179,7 +180,7 @@ Standard deviations are the tomogram's (about 68).
 - **A second archive, several folders.** `tomo_simulation_round_4.tar.gz` (1,559,088,012 B), one walk:
   the default volume and `coords/6mrc_coords.txt` stop at compressed byte 199,229,440; `volume:
   "*/tomo_02.*/tiltseries_rec.mrc"` walks on to 419,430,400; `tomo_03` to `tomo_08` on to the archive's end
-  (1,014 to 1,214 particles a folder with `coords/*_coords.txt`); a label of `tomo_01` asked for afterwards
+  (614 to 1,214 particles a folder with `coords/*_coords.txt`); a label of `tomo_01` asked for afterwards
   reads nothing more. 12 s in all from a local file.
 - **Harness**, on the example binding, from an empty cache: `smoke` ok, 201,326,592 bytes fetched, 2 minutes;
   the warnings are `record has no dtype for role 'label'`, once per label. `crop --n 6` made 6 crops on planes
