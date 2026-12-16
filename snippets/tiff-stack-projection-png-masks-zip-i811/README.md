@@ -30,7 +30,7 @@ says what the array is by its first bytes:
 `Data/Training data/Image21.tif` … `Image100.tif` planes 20–99, and `ImageN-labels.png` gets the same plane.
 
 **Bytes.** The members are deflated, so a file cannot be read by range: each is fetched whole with `io.fetch`,
-once (1.3 to 5 MB a stack here, under 1 kB a mask). Open reads the zip's directory and fetches the first file for
+once (1.0 to 18.7 MB a stack here as the zip holds it, 585 MB for all 100; at most 1.2 kB a mask). Open reads the zip's directory and fetches the first file for
 its header; nothing else is read until `read`. `access` is `plane`. From the staged file an uncompressed stack
 whose pages follow one another (ImageJ's layout) is read only under the rows and columns asked for; a compressed
 or scattered one is decoded whole.
