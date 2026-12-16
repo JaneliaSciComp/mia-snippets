@@ -113,11 +113,11 @@ does not serve ranges, and a deflated zip member, are fetched whole.
 ## Example
 
 `examples/hf-deepcell-brightfield-immune-cells.yaml`: Deepcell brightfield immune cells, 12,000 grey 256 x 256
-PNGs of single unstained cells in `images_bf_ic.zip` (24,002 members with the `__MACOSX/` copies the glob leaves
+PNGs of single unstained cells in `images_bf_ic.zip` (24,002 entries with the `__MACOSX/` copies the glob leaves
 out) and `embeddings_bf_ic.parquet` (73,419,920 bytes, written by parquet-cpp-arrow 20.0.0): one row group of
 12,000 rows, columns `cell_id`, `run_id`, `expected_class` (strings), three embedding list columns (`hfm`,
 `imagenet`, `cp`: 73.2 MB) and `__index_level_0__`. The three string columns are snappy pages with a dictionary
-(`RLE_DICTIONARY`, V1) in the first 176,574 bytes of the file.
+(`RLE_DICTIONARY`, V1; one dictionary page and one data page each) in the first 176,574 bytes of the file.
 
 - Raw: `png-zip-grey-glob-krokicki-92`, `zyx` (12000, 256, 256) `uint8`.
 - Label: `class_column: expected_class`, `key_column: cell_id`, `classes: [CD4 T Cells, NK Cells, Monocytes]`,
@@ -129,6 +129,10 @@ What was checked on the real files:
 - The three string columns, read with this snippet's chunk reader, equal row by row what the page reader of
   `parquet-png-column-krokicki-132` (merged, another code path: one page at a time through its page walk) gives
   for them: 12,000 rows, 12,000 different `cell_id`.
+- The file's own page headers agree: the dictionaries of `cell_id`, `run_id` and `expected_class` hold 12,000, 6
+  and 3 values, and the statistics the writer left give `cell_id` from `1727213554383_912349010008_26_00` to
+  `1745514879707_912301010001_107227_01`, the first and the last member of the glob, and `expected_class` from
+  `CD4 T Cells` to `NK Cells`.
 - The ids of all 12,000 planes equal a join written apart from the snippet (member name -> file name without
   `.png` -> the row of that `cell_id` -> `expected_class`). The table is in the members' sorted order, so the
   join is the identity here; the synthetic tables below are shuffled.
@@ -151,8 +155,9 @@ shuffled against the file order), over the harness's local range server and thro
 of the six codecs, page V1/V2, PLAIN/dictionary, required/optional with null classes, and run-length/bit-packed
 levels and indices (96 tables, two row groups and several pages each; every value of a string key, a string
 class, an int64 and an int32 class and a class nested in a struct compared, and the label of each); V2 pages left
-uncompressed in a compressed chunk; the three key forms; stored and deflated image members; plain image urls,
-with a query; two shards; the table as a stored and as a deflated zip member; a server that ignores Range; a glob
+uncompressed in a compressed chunk; a chunk that falls back from dictionary pages to PLAIN ones; null keys on rows
+whose files are not bound; the three key forms; stored and deflated image members; plain image urls,
+with a query, and a glob over an HTTP directory index; two shards; the table as a stored and as a deflated zip member; a server that ignores Range; a glob
 over part of the files; `skip`; and the refusals above (a file without a row, a row named twice, two rows with
 one key, more than 255 values, unfitting `classes`, a missing or wrong column, urls without a table or without
 images, an unread encoding, a damaged page header, a file that is not Parquet). A table with 9 MiB of another
