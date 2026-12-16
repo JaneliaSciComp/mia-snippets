@@ -117,7 +117,8 @@ fetched 32 MB.
 - `training_data/FishDev_WT_01_1_MMStack_A2-Site_0.ome.tif` opens as `(192, 2054, 2456)` uint8, voxel size
   `None`. Frames 0 and 3 are equal, pixel for pixel, to the pages tifffile finds by following the IFD chain.
 - Its mask, through `partner`, opens with the same shape. Frame 0 has 438,803 pixels of 255 and the rest 0: the
-  area the deposit's results table gives for `unhatched:1`. Frames 100 and 191 read as all 0; the table lists
+  area the deposit's results table gives for `unhatched:1`; frame 49 has 532,786, the table's area for slice 50.
+  Frames 100 and 191 read as all 0; the table lists
   objects on 59 of this well's 192 frames, and those two are not among them.
 - Raw array 2 of the binding (88 stacks) at plane 7690 is frame 10 of `..._D7-Site_0.ome.tif`, and the label
   array's plane 7690 is frame 10 of `..._D7-Site_0.ome_Probabilities.tiff_Binary.tiff`: 452,728 pixels of 255,
