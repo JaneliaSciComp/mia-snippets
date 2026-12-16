@@ -128,7 +128,13 @@ Tested:
 - **Errors**: an unknown channel name, a frame opened without `channels`, `channels` on a mask, a file that lacks
   a channel, two types, two pixel sizes, a canvas too small, masks matched by a frame glob and a glob that
   matches nothing each raise the message that names the file and what it has.
-- **`harness smoke`** on the binding from `zenodo.org`: see the pull request.
+- **`harness smoke`** on the binding from `zenodo.org`: ok, no warnings, 22 arrays opened, 14,573,611 bytes
+  fetched in 40 requests, 15 minutes (the host answered 318 further requests with 429, which the harness waited
+  out). Its patch is the top left of plane 0 of raw 0 and of its label, so it read pixels of a frame.
+- **`harness crop --n 4`** (seed 1) on the binding: 4 of 4 crops, two from raw 3 (a 512x512 frame of 4 planar
+  samples) and two from raw 8 (a 1628x1628 frame of 5 float32 pages), each with its mask (10 ids and 1 id in the
+  two crops placed on an annotation); none rejected for content, 2 draws for overlap, no warnings; 59,276,246
+  bytes fetched in 9 minutes. The brightfield channel of the first crop shows the cells its mask outlines.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
 that adds it); a binding written by the worker names a commit that contains the snippet.
