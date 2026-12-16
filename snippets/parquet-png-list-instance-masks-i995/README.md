@@ -111,7 +111,7 @@ What was checked on the real files (all 8 shards, every row of the mask column):
   of the label's outlines on the image shows one id along each dark filament.
 - A region (`z` a stepped slice, `y` and `x` slices) equals the same region of the planes read whole.
 - Opening raw and label over the 8 shards (smoke) fetched 8,653,013 bytes. Reading the mask column of all 8
-  shards whole fetched 62 MB; `harness crop --n 4` wrote four crops for 20,187,349 bytes, and the previews show
+  shards whole fetched about 57 MB; `harness crop --n 4` wrote four crops for 20,187,349 bytes, and the previews show
   the mask outlines on the microtubules.
 
 The variants these files do not have were run on synthetic Parquet files, written by hand for the test, over the
