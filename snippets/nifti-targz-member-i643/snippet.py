@@ -13,10 +13,16 @@ indexes up to them, and nothing behind the last row read is asked for.
 
 The 348-byte NIfTI-1 header is parsed here (no nibabel). The voxel size is reported only when the binding states
 the unit of `pixdim`: the header's own `xyzt_units` is not relied on (see README).
+
+The url is the archive's own, read as it is given. One form is read at a second address: the file link of a
+Figshare page, https://figshare.com/ndownloader/files/<id>, where figshare.com does not serve the archive there
+(it answers a client that is no browser with a challenge: status 202 and no bytes). The archive is then read at
+https://ndownloader.figshare.com/files/<id>, Figshare's own download address of the file with that id.
 """
 import bisect
 import math
 import posixpath
+import re
 import struct
 import tarfile
 import zlib
@@ -45,6 +51,13 @@ BLOCK = 1 << 20                 # compressed reads end on a multiple of this: th
 MAX_READ = 32 << 20             # the most compressed bytes asked for at once: four 8 MiB range requests side by side
 NAMES_MAX = 200                 # member names an error lists
 
+# The link a Figshare page gives for one of its files, and the address Figshare's API gives as that file's
+# download_url: the same id on the download host. A binding's urls are on the record's hosts, which for a record
+# that gives the page (https://figshare.com/articles/...) are figshare.com alone, so the link is what it binds.
+FIGSHARE_LINK = re.compile(r"https://figshare\.com/ndownloader/files/(\d+)/?")
+FIGSHARE_FORM = "https://figshare.com/ndownloader/files/<id>"
+FIGSHARE_FILE = "https://ndownloader.figshare.com/files/{}"
+
 
 class _Bytes(Protocol):
     """Bytes by offset: the archive as its server stores it, what it inflates to, or one member of that."""
@@ -62,13 +75,13 @@ class _Stored:
             self._fh: BinaryIO = io.open(url)
         except NeedsFetch:      # a server without Content-Length: the archive has to be staged whole
             self._fh = self._whole()
-        self._size = self._fh.seek(0, 2)
+        self.size = self._fh.seek(0, 2)
 
     def _whole(self) -> BinaryIO:
         return open(self._io.fetch(self._url), "rb")
 
     def read(self, start: int, stop: int) -> bytes:
-        stop = min(stop, self._size)
+        stop = min(stop, self.size)
         if stop <= start:
             return b""
         self._fh.seek(start)
@@ -381,6 +394,12 @@ class _Nifti:
         return out[0] if planes.ndim == 0 else out
 
 
+def _starts(archive: _Stored) -> str:
+    """What a file that is not the archive holds, for an error: its size and first bytes."""
+    head = archive.read(0, 8)
+    return f"starts with {head.hex()} ({archive.size} bytes)" if head else "is empty (0 bytes)"
+
+
 def open_array(src: Source, io: IO) -> Array:
     if len(src.urls) != 1:
         raise ValueError(f"{NAME} reads one member of one archive, got {len(src.urls)} urls")
@@ -397,11 +416,21 @@ def open_array(src: Source, io: IO) -> Array:
     if background is not None and (isinstance(background, bool) or not isinstance(background, int)):
         raise ValueError(f"params.background must be one whole number, the id the label gives its background, or "
                          f"absent, got {background!r}")
-    archive = _Stored(io, url)
-    head = archive.read(0, len(MAGIC))
-    if head != MAGIC:
-        raise ValueError(f"{url}: not a gzip file: it starts with {archive.read(0, 8).hex()}, a gzip stream with "
+    # The bound url is opened first, whatever it is: its validators are the array's source in the harness's
+    # provenance, and where it serves the archive (or a job holds the archive in its cache under it), it is read.
+    archive, where, other = _Stored(io, url), url, ""
+    link = FIGSHARE_LINK.fullmatch(url)
+    if link is not None and archive.read(0, len(MAGIC)) != MAGIC:
+        # figshare.com did not serve the file its link names: it answers a client that is no browser with a
+        # challenge (status 202, no bytes), whatever the path. The file is read at its download address.
+        other = f"{url} {_starts(archive)}, so the file it names is read at its download address; "
+        file = FIGSHARE_FILE.format(link[1])
+        archive, where = _Stored(io, file), f"{url} (read at {file})"
+    if archive.read(0, len(MAGIC)) != MAGIC:
+        page = (f". A file of a Figshare page is bound by its link there, {FIGSHARE_FORM}"
+                if link is None and url.startswith("https://figshare.com/") else "")
+        raise ValueError(f"{other}{archive.what}: not a gzip file: it {_starts(archive)}, a gzip stream with "
                          f"{MAGIC.hex()}. This snippet reads a tar inside gzip (.tar.gz), not a bare .nii.gz "
-                         "(nifti-http reads that), a plain .tar or another compression")
-    return _Nifti(_Inflated(archive, f"{url} (the archive's gzip stream)"), url, member, bool(stored), unit,
+                         f"(nifti-http reads that), a plain .tar or another compression{page}")
+    return _Nifti(_Inflated(archive, f"{where} (the archive's gzip stream)"), where, member, bool(stored), unit,
                   background)
