@@ -6,18 +6,27 @@ URL per array: the archive's own. The member is named by a param, not by `<url>:
 `::` as a zip member. `nifti-http` reads a NIfTI at its own URL; `image-targz-member` reads PNG and TIFF members.
 
 **A Figshare file** is given as `https://figshare.com/ndownloader/files/<id>`, `<id>` being the file's number in
-the article's file listing (the number its download link ends in), and is read from Figshare's download host,
-`https://ndownloader.figshare.com/files/<id>`, which redirects to the storage. The reason: a binding's urls are
-on the record's hosts, a Figshare record's `download_url` is the article's page on `figshare.com`, and
-`figshare.com` does not serve the file to `io`. It answers `/ndownloader/files/<id>` with `202`,
-`x-amzn-waf-action: challenge` and no body (an AWS WAF challenge that a browser solves; seen 2026-12-16 with curl
-and through the harness), which `io` takes for a file of 0 bytes. So the snippet does not ask `figshare.com` at
-all: the url names the file, and the rule from it to the download host's address is Figshare's and is written
-into `snippet.py`. The job needs the download host and the storage's (`ndownloader.figshare.com` and here
-`44c1cec316ec56bca76dfd65d2882b20.r2.cloudflarestorage.com`); one that is not granted is `io`'s
-`HostNotAllowed`, which names it. Any other url on `figshare.com` (an article's page) raises and says what a
-file's address is. Every other url, `https://ndownloader.figshare.com/files/<id>` included, is read as it is
-given; one that gives 0 bytes raises and says so.
+the article's file listing (the number its download link ends in). The reason: a binding's urls are on the
+record's hosts, and a Figshare record's `download_url` is the article's page on `figshare.com`. The url is opened
+through `io` as it is given, like every url, and read there if `figshare.com` serves it. It does not serve it to
+`io`: it answers `/ndownloader/files/<id>` with `202`, `x-amzn-waf-action: challenge` and no body (an AWS WAF
+challenge that a browser solves; seen 2026-12-16 with curl and through the harness), which `io` takes for a file
+of 0 bytes. Where the url gives 0 bytes, the snippet reads the same file from Figshare's download host,
+`https://ndownloader.figshare.com/files/<id>`, which redirects to the storage; the rule from the one address to
+the other is Figshare's and is written into `snippet.py`. The job needs all three hosts: `figshare.com`, the
+download host and the storage's (here `44c1cec316ec56bca76dfd65d2882b20.r2.cloudflarestorage.com`); one that is
+not granted is `io`'s `HostNotAllowed`, which names it. Any other url on `figshare.com` (an article's page) raises
+and says what a file's address is. Every other url, `https://ndownloader.figshare.com/files/<id>` included, is
+read as it is given; one that gives 0 bytes raises and says so.
+
+**What the provenance of such a url says** (for a person to decide): `io` records the validators of the urls it
+is asked, and a crop's `source.validators` are those of the binding's urls. For
+`https://figshare.com/ndownloader/files/<id>` they are what `figshare.com` answered: no `ETag`, no
+`Last-Modified`, size 0. They say that the url was asked and nothing of the archive, so a changed archive is not
+noticed through them. The archive's own validators (its `ETag`, `Last-Modified` and size on the storage) are in
+`io` under the download host's address, which is not a url of the binding. Until this snippet asked the url, a
+crop had no validators at all and `harness verify` refused it (`crop.json has no source validators`). A binding
+whose url is `https://ndownloader.figshare.com/files/<id>` records the archive's validators.
 
 Neither the archive nor the member is fetched whole, held in memory or written anywhere by the snippet. The
 volumes it was written for are 557 MB of uint16 each (83 to 120 MB as `.nii.gz`) in a 16.3 GB archive.
@@ -125,7 +134,7 @@ point in two tar.gz archives written by macOS `tar` (pax headers, an AppleDouble
 volume): `Phmamm-16-v2_intrareg_fuse.tar.gz` (16,284,061,832 B, the fused images, 83 to 120 MB a member,
 Figshare file 58493164) and `Phmamm-16-v2_intrareg_post.tar.gz` (387,953,197 B, the segmentations, about 3 MB a
 member, file 58493155). The binding's urls are `https://figshare.com/ndownloader/files/<id>`, on the record's
-host; the bytes come from `ndownloader.figshare.com`. Every volume is
+host, which gives 0 bytes of them; the bytes come from `ndownloader.figshare.com`. Every volume is
 NIfTI-1 `n+1`, little-endian, dim 585 x 678 x 702, uint16, `scl_slope` 1, pixdim 0.3 with `xyzt_units` 2 (mm),
 no qform or sform. The binding reads time point t015 from both, `zyx` 702x678x585 uint16, access `plane`
 (a plane is 793 kB), with `pixdim_unit: unknown`: 0.3 mm is implausible for a ~150 µm embryo and no source states
@@ -148,6 +157,16 @@ Tested while it was written:
   the job's hosts the smoke reports `host_not_allowed` naming it, and the article's page as the url raises and
   says what a file's address is. The earlier results in this list were measured with the urls on
   `ndownloader.figshare.com`, which is where the bytes come from either way.
+- With the url itself asked first (2026-12-16, the same three hosts): the worker's 16 crops of the head before
+  were all refused with `crop.json has no source validators`, because the snippet had asked `io` for the
+  download host's address alone. Now `harness smoke` is ok with no warnings, 365,953,024 bytes in 1 min 45 s,
+  and `harness crop --n 4` makes the same 4 crops (planes 559 and 248, 449,839,104 bytes, no warning or error)
+  with `source.validators` `{"https://figshare.com/ndownloader/files/58493164": {"etag": null, "last_modified":
+  null, "size": 0}}`; `harness verify` passes all 4 (the test's record file given a licence). Against an `io`
+  made for the purpose: a `figshare.com` file url that gives 0 bytes is asked first and the download host
+  second, one that serves the archive is read there and the download host is not asked, an article's page is
+  refused before anything is asked, and 0 bytes from both addresses, or from any other url, raise the
+  empty-file error.
 - Against a reading that shares no code with the snippet (the same bytes fetched with curl, walked with
   `tarfile` in stream mode and inflated with `gzip.decompress`): the whole of `fuse_t015`, `post_t015` and
   `post_t080`, all 702 planes each, read through the snippet in boxes of 64 planes from the last to the first

@@ -11,9 +11,10 @@ counted against the job's cap). A read of rows that lie behind a kept state star
 state before them; rows ahead of every state extend the indexes up to them. Nothing behind the last row read is
 asked for, so the archive is read at most up to the member's end.
 
-A url `https://figshare.com/ndownloader/files/<id>` is Figshare's file `<id>` and is read from Figshare's download
-host, `https://ndownloader.figshare.com/files/<id>`: figshare.com itself answers a client that is no browser with
-an empty 202 (an AWS WAF challenge), which `io` can only take for an empty file.
+Every url is opened through `io` as it is given, so `io` holds the validators of the url the binding names. A url
+`https://figshare.com/ndownloader/files/<id>` is Figshare's file `<id>`; figshare.com answers a client that is no
+browser with an empty 202 (an AWS WAF challenge), which `io` can only take for a file of 0 bytes, and where it
+does the file is read from Figshare's download host, `https://ndownloader.figshare.com/files/<id>`.
 
 The 348-byte header is parsed here (no nibabel): either byte order, the integer and float datatypes, `scl_slope`
 and `scl_inter`, voxel size from `pixdim` and `xyzt_units`. `background` returns the id a label stores for "no
@@ -55,7 +56,9 @@ NAMES_MAX = 200                 # member names an error lists
 # A Figshare file on figshare.com, the host of a Figshare record's download_url (and so of a binding's urls), and
 # the same file on Figshare's download host (the address the issue's report reads these archives at). figshare.com
 # answers the file's address there with `202`, `x-amzn-waf-action: challenge` and no body to a client that is no
-# browser (seen 2026-12-16), so the file is asked from the download host and figshare.com is not asked at all.
+# browser (seen 2026-12-16): the url is asked first, as every url is (io records a url's validators when it is
+# asked, and a crop's provenance is the validators of the binding's urls), and where it gives 0 bytes the file is
+# read from the download host.
 FIGSHARE = "figshare.com"
 FIGSHARE_HOST = re.compile(r"https?://figshare\.com(?::[0-9]+)?(?:[/?#]|$)", re.IGNORECASE)   # any url on it
 FIGSHARE_FILE = re.compile(r"https://figshare\.com/ndownloader/files/([0-9]+)")
@@ -224,25 +227,24 @@ class _Seekable:
         return data
 
 
-def _address(url: str) -> str:
-    """Where the archive's bytes are asked for: the url, or for a Figshare file on figshare.com the same file on
+def _archive(io: IO, url: str) -> _Bytes:
+    """The bytes of the tar: what the file's gzip stream inflates to, or the file itself when it is a plain tar.
+    The url is opened as it is given; a Figshare file that figshare.com gives 0 bytes of is then read from
     Figshare's download host."""
-    if file := FIGSHARE_FILE.fullmatch(url):
-        return FIGSHARE_DOWNLOAD.format(id=file[1])
-    if FIGSHARE_HOST.match(url):
+    file = FIGSHARE_FILE.fullmatch(url)
+    if file is None and FIGSHARE_HOST.match(url):
         raise ValueError(f"{url}: not a file of {FIGSHARE}. A Figshare file is https://{FIGSHARE}/ndownloader/files/"
                          "<id>, <id> being the file's number in the article's file listing (the number its download "
-                         f"link ends in); it is read from {FIGSHARE_DOWNLOAD.format(id='<id>')}. An article's page "
-                         "names no file")
-    return url
-
-
-def _archive(io: IO, url: str) -> _Bytes:
-    """The bytes of the tar: what the file's gzip stream inflates to, or the file itself when it is a plain tar."""
-    address = _address(url)
-    what = url if address == url else f"{url} (read from {address})"
-    stored = _Stored(io, address, what)
+                         f"link ends in); where {FIGSHARE} gives no bytes of it, it is read from "
+                         f"{FIGSHARE_DOWNLOAD.format(id='<id>')}. An article's page names no file")
+    what = url
+    stored = _Stored(io, url, what)
     head = stored.read(0, 512)
+    if not head and file is not None:
+        address = FIGSHARE_DOWNLOAD.format(id=file[1])
+        what = f"{url} (0 bytes there: read from {address})"
+        stored = _Stored(io, address, what)
+        head = stored.read(0, 512)
     if head[:3] == MAGIC:
         return _Inflated(stored, f"{what} (the archive's gzip stream)")
     if head[257:262] == b"ustar":
