@@ -148,6 +148,19 @@ dimension MATLAB has third (stored first) is z, as the default has it. Which of 
 agree either way. The float64 `maskCellpose` holds only whole numbers over all 654³ voxels (the `ids` check
 passed on the whole array).
 
+**Raw against label.** One window of that file (z 318, y 236..491, x 277..532) was read through the snippet
+from `RECON` and from three masks; each mask window equals the same window of the whole read above. `RECON`
+there is 1.3370 to 1.4187 with median 1.3380 (the file's `n_imm` is 1.338, the medium). Mean `RECON` inside the
+mask minus outside it, with the mask as read and moved against the raw:
+
+| mask | voxels set | as read | y and x exchanged | y reversed | x reversed |
+|---|---|---|---|---|---|
+| `maskCellpose` (`ids`) | 11,290 | 0.0185 | 0.0169 | 0.0065 | 0.0079 |
+| `maskODTSAS.Cell` | 15,570 | 0.0168 | 0.0143 | 0.0051 | 0.0068 |
+| `maskManual.Nucleoli` | 67 | 0.0242 | 0.0187 | 0.0198 | 0.0138 |
+
+The denser material lies under each mask as it is read, and less of it under the mask moved any other way.
+
 Read logic (regions against numpy, both directions and steps of slices, `ids` on whole and on fractional
 floats, a table of two rows, a numeric and a text column, every refusal above) was also run on a small file
 built with h5py in the layout of these files (object table included); that file is not part of the snippet.
@@ -158,9 +171,11 @@ built with h5py in the layout of these files (object table included); that file 
   with 429 while this was tested; `io` waits as the server asks and repeats them, so nothing failed, but a read
   takes minutes. A 256 x 256 patch of `RECON` is the expensive one, and that is the file's layout: MATLAB
   chunked `RECON` as `[654, 24, 1]` in storage order, a chunk being every z of 24 columns of one row, so a patch
-  of one plane touches 256 x 11 chunks. The smoke above fetched 177 MB, nearly all of it for the four `RECON`
-  patches; a whole mask is a few MB. The snippet does not fetch the files whole to avoid this: the four are
-  3.3 GB.
+  of one plane touches 256 x 11 chunks. h5py asks for them one at a time and their index lies among them, so
+  `io` fetches one 1 MiB block per request: the window above cost 130 MB in about 130 requests and a quarter
+  of an hour, the smoke 177 MB, nearly all of it for the four `RECON` patches. A whole mask is a few MB.
+  Reading the chunks' byte runs ahead of h5py was tried and not kept: on this host the requests stayed one
+  block each. The snippet does not fetch the files whole to avoid this either: the four are 3.3 GB.
 - One array per binding entry; a table's columns are bound one by one.
 - Table columns that are not cells of arrays, object arrays, and objects of other classes (`string`,
   `datetime`, `categorical`) are not read. Complex and sparse variables are not arrays of numbers in the file
