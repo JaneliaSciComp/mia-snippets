@@ -119,11 +119,40 @@ ids 1 to 46.
   12 to 233. Two pixels have unequal samples, `[1, 2, 1]` and `[2, 2, 1]`. Every pixel off 0 and 255 touches
   its file's object: they are edge pixels. `background_max: 11`, `object_min: 234`: the dark ones are
   background, the 8 near-white ones object.
-- **Ids are tracks**: NNNN is the same sperm from frame to frame. The centroid of an id moves 2.3 px between
+- **Ids are tracks** in S_0001: NNNN is the same sperm from frame to frame. The centroid of an id moves 2.3 px between
   consecutive frames in the median, 13.1 px at the 99th percentile and 17.4 px at most (1,421 steps).
 - **Overlap**: 261 pixels of the 45 planes are marked by two files (crossing sperm) and have the higher id.
 - `S_0001_0026/S_0001_0026-0010.png` is object 10 of its frame, misnamed with a hyphen.
 - Not every dark object of a frame has a mask: Subset-B marks the tracked sperm.
+
+The 9 other videos of Subset-B are not bound; each binds the same way, with its own two globs. Read with
+this snippet from the same copy of the archive (bounds as the survey's gap gives them), every plane of each
+equals the reference described below:
+
+| video | planes | files | ids | stored values | pixels under two masks | centroid step of an id, px: median / 99% / max |
+|---|---|---|---|---|---|---|
+| S_0001 | 45 | 1,476 | 1-46 | 0, 255 and the edge values above | 261 | 2.3 / 13.1 / 17.4 |
+| S_0003 | 38 | 743 | 1-23 | 92 values, see below | 278 | 1.8 / 421.6 / 740.6 |
+| S_0005 | 36 | 2,507 | 1-80 | 0, 255 | 1,062 | 1.4 / 14.4 / 232.7 |
+| S_0006 | 26 | 1,834 | 1-79 | 0, 255 | 2,487 | 1.6 / 15.0 / 31.3 |
+| S_0007 | 10 | 562 | 1-60 | 0, 255 | 3 | 1.4 / 14.2 / 17.8 |
+| S_0008 | 90 | 4,468 | 1-69 | 0, 255 | 3,575 | 1.3 / 14.4 / 29.9 |
+| S_0009 | 48 | 3,128 | 1-70 | 0, 255 | 862 | 0.6 / 11.4 / 74.3 |
+| S_0010 | 32 | 2,343 | 1-81 | 0, 255 | 1,916 | 0.8 / 13.4 / 51.4 |
+| S_0011 | 39 | 2,937 | 1-80 | 0, 255 | 660 | 0.8 / 12.0 / 18.8 |
+| S_0012 | 87 | 5,967 | 1-83 | 0, 255 | 2,353 | 0.8 / 13.0 / 352.6 |
+
+- S_0005 to S_0012 hold exactly 0 and 255 (`background_max: 0`, `object_min: 255`). 13 of their files mark no
+  pixel (1 in S_0010, 3 in S_0011, 9 in S_0012); such an object is absent from its plane.
+- The largest steps (S_0003, S_0005, S_0012) are a number that goes to another sperm in the next frame: the
+  ids are tracks nearly always, not always.
+- **S_0003 needs a decision the snippet does not make.** `S_0003_0013/S_0003_001311png.png` is a second copy
+  of `S_0003_0013_0011.png` (the same pixels), so `*/*.png` raises for two files of id 11;
+  `Data Set/Subset-B/S_0003/*/S_0003_????_????.png` leaves it out (743 files). Three files hold grey regions
+  larger than their white object: `S_0003_0001_0004` (98 px of 148 to 230 beside 80 px of 255),
+  `S_0003_0005_0001` (804 px of 141 to 230, 57 of 255) and `S_0003_0027_0007` (1,551 px of 87 to 170, 64 of
+  255); the other files hold 0 to 27 and 255. The survey's gap (27 and 87) reads the grey as object; whether
+  it is has to be looked at, and bounds that leave it between them raise at those three planes.
 
 Tested from a downloaded copy of the archive: all 45 planes equal a reference built apart from the snippet's
 array code (each folder's files decoded one by one, plane = the largest id among the files that mark a pixel).
