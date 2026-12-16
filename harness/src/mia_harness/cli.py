@@ -1,6 +1,8 @@
 """`harness` command line (SPEC §6.1)."""
 import argparse
 import json
+import os
+import resource
 import shutil
 import sys
 from pathlib import Path
@@ -11,8 +13,9 @@ from .describe import PLANES, describe_arrays, describe_file
 from .fetch import fetch
 from .io import _split, from_env
 from .plan import load_plan
+from .png import sample_pngs
 from .preview import preview
-from .provenance import VoxelAxis, add_convention
+from .provenance import VoxelAxis
 from .run import crop, smoke
 from .stage import stage
 from .tensorize import tensorize
@@ -25,7 +28,27 @@ def _json_arg(text: str) -> dict:
     return json.loads(text if text.startswith("{") else Path(text).read_text())
 
 
+MEMORY_MB = 10_000   # of the 15 GB LSF gives a job of one slot, which a match job shares with its agent
+
+
+def cap_memory() -> None:
+    """Limit what this process may still allocate (`MIA_HARNESS_MEMORY_MB`), so a read too large for the job
+    fails here as a MemoryError that the command reports, where LSF would kill the whole job, the agent that
+    ran the command with it. The limit is on the writable memory the process reserves (RLIMIT_DATA) and is
+    counted from what it holds now: a numeric library's threads reserve gigabytes they never touch."""
+    try:
+        status = Path("/proc/self/status").read_text()
+    except OSError:      # no /proc: not Linux, and not a cluster job
+        return
+    held = next(int(line.split()[1]) for line in status.splitlines() if line.startswith("VmData:")) * 1024
+    allowed = held + int(os.environ.get("MIA_HARNESS_MEMORY_MB", MEMORY_MB)) * 2**20
+    soft, hard = resource.getrlimit(resource.RLIMIT_DATA)
+    if soft == resource.RLIM_INFINITY or allowed < soft:
+        resource.setrlimit(resource.RLIMIT_DATA, (allowed, hard))
+
+
 def main(argv: list[str] | None = None) -> int:
+    cap_memory()
     p = argparse.ArgumentParser(prog="harness")
     sub = p.add_subparsers(dest="cmd", required=True)
     jobs = {"smoke": "open every array, check against the record, read one patch",
@@ -55,7 +78,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--plan", type=Path, required=True, help="plan-rule.json: the rule and the artifact id inputs")
     s.add_argument("--voxel-size", type=Path, required=True,
                    help='voxel_size.json: {"<axis>": {"nm", "source", "basis"?, "range"?}}; the file wins per axis')
-    s.add_argument("--out", type=Path, required=True, help="directory for v<i>.zarr and stage.json")
+    s.add_argument("--out", type=Path, required=True, help="directory for v<i>.zarr, v<i>-crops and stage.json")
     s.add_argument("--seed", type=int, default=0)
     s = sub.add_parser("fetch", help="every URL of a binding into the raw cache; fetch.json has per-file outcomes")
     s.add_argument("binding", type=Path)
@@ -71,6 +94,7 @@ def main(argv: list[str] | None = None) -> int:
                                         "measure on a few planes; JSON on stdout")
     s.add_argument("address", nargs="?", help="a url, <zip>::<member>, or a glob (its first match), as `list` "
                                               "takes them; a url ending in / is a Zarr or N5 store, or a directory")
+    s.add_argument("--text", type=Path, help="write a document's text (a text file, a .docx) to this file")
     s.add_argument("--binding", type=Path, help="describe this binding's arrays instead of a file")
     s.add_argument("--snippets", type=Path, help="snippet snapshot directory (with --binding)")
     s.add_argument("--record", type=Path, help="with --binding: also smoke's checks against the record")
@@ -84,6 +108,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--descriptor", required=True, help="JSON text or a path to a JSON file")
     s.add_argument("--params", help="JSON text or a path to a JSON file (default: {})")
     s.add_argument("--out", type=Path, required=True, help="sample .npz; meta goes to the same name .json")
+    s.add_argument("--png", type=Path, help="also write the sample as pictures here: img-<i>.png and "
+                                           "label-<key>-<i>.png per level")
     s = sub.add_parser("verify", help="SPEC §6.4 checks; loads no snippet code")
     s.add_argument("dir", type=Path)
     s.add_argument("--binding", type=Path, required=True)
@@ -93,9 +119,6 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("check-stage", help="0.6 schemas, sample coverage and zarr.json digests of a stage output, "
                                            "recorded in it; loads no snippet code")
     s.add_argument("dir", type=Path, help="the directory `stage --out` wrote")
-    s = sub.add_parser("add-provenance", help="give every staged artifact under a directory the `provenance:` Zarr "
-                                              "convention attributes its `mia` already implies, in place")
-    s.add_argument("root", type=Path, help="a stage output directory, or any directory above several")
     s = sub.add_parser("preview", help="label overlay PNG per crop (SPEC §6.7)")
     s.add_argument("dir", type=Path)
     s.add_argument("--out", type=Path, required=True, help="directory for <crop_id>/overlay.png")
@@ -122,11 +145,9 @@ def main(argv: list[str] | None = None) -> int:
         import numpy as np
         np.savez(args.out, **{k: v for k, v in sample.items() if k != "meta"})
         args.out.with_suffix(".json").write_text(json.dumps(sample.get("meta", {}), indent=2, default=str) + "\n")
-        return 0
-    if args.cmd == "add-provenance":
-        for stage_json in sorted(args.root.rglob("stage.json")):
-            counts = add_convention(stage_json.parent)
-            print(f"{stage_json.parent}: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
+        if args.png:
+            args.png.mkdir(parents=True, exist_ok=True)
+            sample_pngs(sample, args.png)
         return 0
     if args.cmd == "preview":
         errors = preview(args.dir, args.out)
@@ -143,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.cmd == "describe":
             found = (describe_arrays(args.binding, args.snippets, args.record, io, planes=args.planes)
-                     if args.binding else describe_file(args.address, io))
+                     if args.binding else describe_file(args.address, io, args.text))
             text = json.dumps(found, indent=2) + "\n"
             print(text, end="")
             if args.out:
@@ -158,8 +179,11 @@ def main(argv: list[str] | None = None) -> int:
             except (OSError, AttributeError, TypeError, KeyError, ValueError) as e:  # incl. Validation, JSONDecode
                 print(f"{path}: {type(e).__name__}: {e}", file=sys.stderr)
                 return 1
-            return 0 if stage(args.binding, args.snippets, args.record, io, plan=plan, voxel=voxel, out=args.out,
-                              seed=args.seed)["ok"] else 1
+            report = stage(args.binding, args.snippets, args.record, io, plan=plan, voxel=voxel, out=args.out,
+                           seed=args.seed)
+            for error in report["errors"]:      # stage.json holds them too; the job's log says why it failed
+                print(error, file=sys.stderr)
+            return 0 if report["ok"] else 1
         if args.cmd == "fetch":
             result: dict = {"ok": False, "partial": False, "bytes_fetched": io.bytes_fetched, "files": [], "errors": []}
             try:

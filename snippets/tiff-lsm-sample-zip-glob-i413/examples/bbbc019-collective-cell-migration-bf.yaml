@@ -1,0 +1,70 @@
+record: bbbc019-collective-cell-migration-bf
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 11190957305b55df32ca7001bd6ca3dc59e2aa91
+raw:
+  # 0: MDCK, 14 grey packbits TIFFs of 1024x1024
+  - snippet: tiff-lsm-sample-zip-glob-i413
+    urls: ["https://data.broadinstitute.org/bbbc/BBBC019/MDCK.zip::MDCK/images/*.tif"]
+    params: {}
+  # 1: TScratch, the 11 colour JPEGs PC2*<digit>.jpg
+  - snippet: jpeg-zip-glob
+    urls: ["https://data.broadinstitute.org/bbbc/BBBC019/TScratch.zip"]
+    params: {glob: "TScratch/images/PC2*[0-9].jpg"}
+  # 2: TScratch, PC2cl.jpg on its own
+  - snippet: jpeg-zip-glob
+    urls: ["https://data.broadinstitute.org/bbbc/BBBC019/TScratch.zip"]
+    params: {glob: "TScratch/images/PC2cl.jpg"}
+  # 3: TScratch, the 12 grey starve* JPEGs
+  - snippet: jpeg-zip-glob
+    urls: ["https://data.broadinstitute.org/bbbc/BBBC019/TScratch.zip"]
+    params: {glob: "TScratch/images/starve*.jpg"}
+  # 4: Init, 22 single-page Zeiss LSM files of 1024x1024 under a .tif name; sample 1 is the DIC image
+  - snippet: tiff-lsm-sample-zip-glob-i413
+    urls: ["https://data.broadinstitute.org/bbbc/BBBC019/Init.zip::Init/images/*.tif"]
+    params: {sample: 1}
+labels:
+  - snippet: png-zip-staged-glob-krokicki-20
+    urls: ["https://data.broadinstitute.org/bbbc/BBBC019/MDCK.zip"]
+    params: {glob: "MDCK/manual/*_manual.png"}
+    pairs_with: 0
+    label_key: manual_gt-cell-semantic
+    segmentation_type: binary
+  - snippet: png-zip-staged-glob-krokicki-20
+    urls: ["https://data.broadinstitute.org/bbbc/BBBC019/TScratch.zip"]
+    params: {glob: "TScratch/manual/PC2*[0-9]_manual.png"}
+    pairs_with: 1
+    label_key: manual_gt-cell-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://data.broadinstitute.org/bbbc/BBBC019/TScratch.zip::TScratch/manual/PC2cl_manual.png"]
+    params: {}
+    pairs_with: 2
+    label_key: manual_gt-cell-semantic
+    segmentation_type: binary
+  - snippet: png-zip-staged-glob-krokicki-20
+    urls: ["https://data.broadinstitute.org/bbbc/BBBC019/TScratch.zip"]
+    params: {glob: "TScratch/manual/starve*_manual.png"}
+    pairs_with: 3
+    label_key: manual_gt-cell-semantic
+    segmentation_type: binary
+  - snippet: png-zip-staged-glob-krokicki-20
+    urls: ["https://data.broadinstitute.org/bbbc/BBBC019/Init.zip"]
+    params: {glob: "Init/manual/*_manual.png"}
+    pairs_with: 4
+    label_key: manual_gt-cell-semantic
+    segmentation_type: binary
+reasons:
+  - "Init raw (raw 4): tiff-lsm-sample-zip-glob-i413, written for it. Init/images/*.tif are 22 single-page Zeiss LSM files under a .tif name (Software 'ZIF 1.81 MAR-93', Make 'Carl Zeiss, Oberkochen, Germany', Model 'Laser Scan Microscope': a Zeiss scanner older than the LSM 510), each 3,146,442 bytes: one uncompressed page of 1024x1024, uint8, three samples stored one plane per sample under photometric RGB, with tag 34412 (CZ_LSMINFO). tifffile takes that tag to mean an LSM 510 file, whose image pages are each followed by a thumbnail page, and looks at a second page these files do not have: the 'IndexError: index out of range' of every TIFF reader tried and of harness describe. The snippet opens them as the plain TIFFs they are"
+  - "sample: 1 on raw 4. The three samples of an Init file are the channels of the scan, not the colours of one picture. Opened without sample the snippet raises with what a020.tif holds: 'sample 0 holds 5..255, mean 21.17; sample 1 holds 0..255, mean 44.64; sample 2 is 0 everywhere'. Looked at, sample 1 is the transmitted-light (DIC) image the record describes (channels 1, modality DIC): cell outlines and nucleoli on both sides of the wound, the wound smooth. Sample 0 is a dim fluorescence channel in which a few cells are bright, and sample 2 is empty. All 22 files were read whole: sample 2 is 0 in every one, and in every one the mean horizontal step of sample 1 is 2.7 to 4.7 times larger inside the manual mask than outside it (cells against the bare wound), so sample 1 is the image the masks were drawn on in a020..a390 and b020..b270 alike. Samples 0 and 2 are not bound: the record has one channel, and a human who wants the fluorescence channel binds a second raw with sample 0"
+  - "MDCK raw (raw 0): the same snippet with no params, in place of the draft's tiff-zip-glob-rgb. MDCK/images/*.tif are ordinary TIFFs (one page, grey uint8 1024x1024, packbits strips of 16 rows, one sample, so no sample is given), the ordinary file the issue asks the new snippet to read before the Init ones: smoke and crop open raw 0 before raw 4. On all 14 files the planes equal those tiff-zip-glob-rgb returns. Unlike tiff-zip-glob-rgb the snippet decodes only the strips of the rows asked for"
+  - "checked on Init: all 22 planes of raw 4, whole and as a 256x256 box, equal plane 1 of the same file decoded by tifffile with its LSM handling off. Read in one array after MDCK/images/DKWH7_L16_007.tif (the issue's test), Init/images/a020.tif raises at read as a file of another layout (3 samples against 1), stating what it holds; read after it in an array of its own with sample 1, it is the DIC image. harness crop --n 12 drew 3 of 12 crops from raw 4, the mask edge on the cell front in the overlay"
+  - "Only the three zips the record names by URL are bound (MDCK.zip in technical.sample, Init.zip and TScratch.zip in provenance.evidence_urls); the other five sets (Melanoma, SN15, Scatter, Microfluidic, HEK293) have no URL in the record. (From the draft, unchanged.)"
+  - "Labels are the manual/ folder only (record: ground-truth masks); multiCellSeg/, topman/, tscratch/ are tool outputs and reannotation/ covers a subset, so they are not bound. (From the draft, unchanged.)"
+  - "Masks are 1-bit grey PNGs, so they are read with png-zip-staged-glob-krokicki-20 / png-image, which return a 1-bit mask as 0/1; segmentation_type binary from the record's encoding: binary. harness smoke warns for each label that uint8 is not the record's bool: the readers return the 0/1 of the 1-bit files as uint8. (From the draft.)"
+  - "label_key manual_gt-cell-semantic: annotations.source manual, class cell (record: manually segmented binary foreground (cell-covered) mask), encoding binary -> semantic. (From the draft, unchanged.)"
+  - "Pairing is by position in plain name order on both sides (io.expand, which this snippet uses, jpeg-zip-glob and png-zip-staged-glob all sort names as strings); <name>.tif and <name>_manual.png sort alike as long as no name is the start of another, which holds in MDCK, Init and the two TScratch stacks. For Init it was checked on the zip's directory: the 22 names of Init/images/*.tif without .tif are, in order, the 22 names of Init/manual/*_manual.png without _manual.png (a020 ... a390, b020 ... b270). Both arrays keep z for any number of files, so raw 4 and label 4 are both zyx (22, 1024, 1024)"
+  - "TScratch/images/PC2cl.jpg is bound on its own (with png-image for its mask, both without z): PC2cl.jpg sorts before PC2cl24.jpg but PC2cl_manual.png after PC2cl24_manual.png, so in one stack two planes would pair with the wrong mask. (From the draft, unchanged.)"
+  - "TScratch is split into PC2* and starve*: the starve files are grey uint8 (1028, 1384) against the PC2 files' (1028, 1384, 3), and jpeg-zip-glob needs one layout per array. The colour PC2 files keep their three samples as c (default). (From the draft; smoke gives raw 1 as (11, 3, 1028, 1384), raw 2 as (3, 1028, 1384), raw 3 as (12, 1028, 1384).)"
+  - "harness describe --binding on this binding: every measured label plane holds one id (1); on the Init labels (planes 2, 6, 11, 15, 19) fraction_nonzero is 0.79 to 0.95 in 1 to 3 components, a binary foreground mask of the cell sheet. Raw 0 measures p1 0, p50 115, p99 224 on plane 7, raw 4 p1 33, p50 136, p99 255 on plane 11"
+  - "voxel size: the snippet states None and the record's voxel_size_nm is null. The MDCK files' resolution tags (72 dpi) are a print size and the Init files have none; the Init files' CZ_LSMINFO block (432 bytes, starting 'LI' 03 00, which is not the LSM 510 layout tifffile reads) is not interpreted"
+  - "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet"

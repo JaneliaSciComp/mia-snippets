@@ -10,6 +10,8 @@ from mia_harness.plan import LevelPlan, StagePlan, patch_start, stage_plan, star
 from mia_harness.pyramid import (LevelInfo, NotStaged, block_mean, open_pyramid, stride, write_pyramid,
                                  write_volume_groups)
 from mia_harness.schemas import ngff
+from mia_harness.tensor_api import LevelPatch, bbox_of
+from mia_harness import pyramid as pyramid_module
 
 VOX = {"z": 300.0, "y": 10.0, "x": 10.0}
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -45,7 +47,6 @@ def dense_plan(axes: str, shape: tuple[int, ...], levels: tuple[int, ...], patch
     """The whole volume as a plan (origin 0, every plane and chunk, y/x trimmed to whole level blocks): the writer's
     dense edge cases without deriving samples."""
     size = dict(zip(axes, shape))
-    planes = tuple(range(size["z"])) if "z" in size else ()
     out = []
     for factor in levels:
         level_size = {"c": 1, "z": size.get("z", 0), "y": size["y"] // factor, "x": size["x"] // factor}
@@ -54,7 +55,7 @@ def dense_plan(axes: str, shape: tuple[int, ...], levels: tuple[int, ...], patch
         out.append(LevelPlan(factor=factor, origin={axis: 0 for axis in axes if axis != "c"},
                              extent={axis: size[axis] if axis == "z" else level_size[axis] * factor
                                      for axis in axes if axis != "c"},
-                             shape=tuple(level_size[axis] for axis in axes), planned_planes=planes,
+                             shape=tuple(level_size[axis] for axis in axes),
                              chunks=frozenset(itertools.product(*(grid[axis] for axis in axes)))))
     return StagePlan(levels=tuple(out), patch=patch)
 
@@ -110,6 +111,49 @@ def test_plane_access_reads_each_planned_plane_once(tmp_path):
     assert [r["z"] for r in arr.reads] == [0, 4]
     y2, x2 = info.levels[2].origin["y"], info.levels[2].origin["x"]
     np.testing.assert_array_equal(zarr.open_group(tmp_path / "raw", mode="r")["s2"][4], block_mean(arr.data[4, y2:y2 + 256, x2:x2 + 256], 4))
+    # of each plane the box its chunks cover, not the plane: a reader that can read less than a plane does
+    assert all((r["y"], r["x"]) == (slice(y2, y2 + 256), slice(x2, x2 + 256)) for r in arr.reads)
+
+
+def test_plane_access_reads_one_box_around_the_chunks_of_two_crops(tmp_path):
+    class PlaneArray(NpArray):
+        access = "plane"
+
+        def read(self, region):
+            self.reads.append(region)
+            return super().read(region)
+
+    arr = PlaneArray("zyx", volume(z=2).data)
+    arr.reads = []
+    plan = plan_for((2, 600, 700), levels=(1,), centres=((1000.0, 1500.0), (3000.0, 3500.0)))
+    info = write_pyramid(arr, tmp_path / "raw", plan=plan, voxel_size_nm=VOX, kind="raw", coordinate_system="r.v0", mia={}, downsampling_metadata={})
+    (read,) = arr.reads
+    top, left = info.levels[0].origin["y"], info.levels[0].origin["x"]
+    assert (read["y"].start, read["x"].start) == (top, left) == (68, 118)     # the first crop's corner
+    assert read["y"].stop <= 268 + 2 * 64 and read["x"].stop <= 318 + 2 * 64  # to the end of the second's chunks
+    staged = zarr.open_group(tmp_path / "raw", mode="r")["s0"][0]
+    for y, x in ((68, 118), (268, 318)):
+        np.testing.assert_array_equal(staged[y - top:y - top + 64, x - left:x - left + 64], arr.data[1, y:y + 64, x:x + 64])
+
+
+def test_a_plane_past_the_size_limit_is_read_by_region(tmp_path, monkeypatch):
+    """A plane-access source whose plane is too large to hold is read chunk by chunk: the same pixels land."""
+    class PlaneArray(NpArray):
+        access = "plane"
+
+        def read(self, region):
+            self.reads.append(region)
+            return super().read(region)
+
+    monkeypatch.setattr(pyramid_module, "WHOLE_PLANE_MAX", 600 * 700 - 1)
+    arr = PlaneArray("zyx", volume(z=5).data)
+    arr.reads = []
+    info = write_pyramid(arr, tmp_path / "raw", plan=plan_for((5, 600, 700), z=(0, 4)), voxel_size_nm=VOX,
+                         kind="raw", coordinate_system="r.v0", mia={}, downsampling_metadata={})
+    assert {r["z"] for r in arr.reads} == {0, 4} and all(r["y"] != slice(None) for r in arr.reads)
+    y2, x2 = info.levels[2].origin["y"], info.levels[2].origin["x"]
+    np.testing.assert_array_equal(zarr.open_group(tmp_path / "raw", mode="r")["s2"][4],
+                                  block_mean(arr.data[4, y2:y2 + 256, x2:x2 + 256], 4))
 
 
 def test_xy_stored_source_is_transposed(tmp_path):
@@ -135,6 +179,14 @@ def test_bool_label_becomes_uint8_and_float_label_is_refused(tmp_path):
     assert "colors" not in zarr.open_group(tmp_path / "b", mode="r").attrs["ome"]["image-label"]
     with pytest.raises(ValueError, match="integer"):
         write_pyramid(NpArray("zyx", np.ones((3, 600, 700), dtype=np.float32)), tmp_path / "f", plan=plan, voxel_size_nm=VOX, kind="label", coordinate_system="r.v0", mia={}, downsampling_metadata={})
+
+
+def test_a_longlong_array_is_written_as_int64(tmp_path):
+    """numpy's `longlong` prints as int64 but is another dtype class, which zarr has no data type for."""
+    plan = plan_for((3, 600, 700), levels=(1,))
+    longlong = NpArray("zyx", np.ones((3, 600, 700), dtype=np.dtype("q")))
+    info = write_pyramid(longlong, tmp_path / "q", plan=plan, voxel_size_nm=VOX, kind="label", coordinate_system="r.v0", mia={}, downsampling_metadata={})
+    assert info.dtype == "int64" and zarr.open_group(tmp_path / "q", mode="r")["s0"].dtype == np.int64
 
 
 def test_volume_root_is_one_0_6_image(tmp_path):
@@ -197,7 +249,7 @@ def _lead_layout(tmp_path):
 def test_open_pyramid_reads_canonical_order_from_xyz_storage(tmp_path):
     data = _lead_layout(tmp_path)
     p = open_pyramid(tmp_path / "crop.zarr" / "raw")
-    assert p.axes == "zyx" and p.factor_of(1) == 2 and p.levels[0].shape == (5, 30, 40)
+    assert p.axes == "zyx" and p.levels[1].factor == 2 and p.levels[0].shape == (5, 30, 40)
     assert p.levels[1].translation_nm == {"z": 0.0, "y": 2.15, "x": 2.15} and p.levels[1].scale_nm == {"z": 45.0, "y": 8.6, "x": 8.6}
     np.testing.assert_array_equal(p.read(0, {"z": 2, "y": slice(0, 30), "x": slice(0, 40)}), data[:, :, 2].T)
     np.testing.assert_array_equal(p.read(1, {"z": 4, "y": slice(3, 10), "x": slice(2, 9)}), data[::2, ::2, :][2:9, 3:10, 4].T)
@@ -271,7 +323,7 @@ def test_legacy_dense_pyramid_is_exempt_from_presence_check(tmp_path):
         "axes": [{"name": ax, "type": "space", "unit": "nanometer"} for ax in "zyx"],
         "datasets": [{"path": "s0", "coordinateTransformations": [{"type": "scale", "scale": [1.0, 10.0, 10.0]}]}]}]}
     p = open_pyramid(tmp_path / "d")
-    region = p.locate(0, (2000.0, 2000.0), 64, {"z": 0})   # an all-zero, never-written chunk
+    region = p.locate(0, {"centre_nm": (2000.0, 2000.0), "patch": 64, "plane": {"z": 0}})   # an all-zero, never-written chunk
     assert p.read(0, region).sum() == 0
 
 
@@ -288,7 +340,7 @@ def test_scale_only_0_5_pyramid_keeps_the_pre_0_6_read_path(tmp_path):
     p = open_pyramid(tmp_path / "d")
     assert not p.sparse and [lv.factor for lv in p.levels] == [1, 2, 4]
     assert all(lv.origin == {"z": 0, "y": 0, "x": 0} for lv in p.levels)
-    region = p.locate(2, (1000.0, 1500.0), 32, {"z": 3})
+    region = p.locate(2, {"centre_nm": (1000.0, 1500.0), "patch": 32, "plane": {"z": 3}})
     old = [patch_start(c, 40.0, 0.0, 32, 64) for c in (1000.0, 1500.0)]   # tensorize._start before the 0.6 work
     assert old == [9, 22] and (region["y"].start, region["x"].start) == tuple(old)
     assert region["z"] == 1                                              # level-0 z 3 // z factor 2, as _plane_index
@@ -310,7 +362,7 @@ def test_sparse_locate_checks_only_the_touched_chunks(staged_sparse, monkeypatch
     monkeypatch.setattr(zarr.storage.LocalStore, "list_dir", refuse)
     p = open_pyramid(staged_sparse / "raw")
     monkeypatch.setattr(zarr.storage.LocalStore, "exists", counting_exists)
-    p.locate(0, PLANNED_CENTRES[0], 64, {"z": 1})
+    p.locate(0, {"centre_nm": PLANNED_CENTRES[0], "patch": 64, "plane": {"z": 1}})
     assert 1 <= len(calls) <= 4 and all(key.startswith("s0/c/0/") for key in calls)
     assert all((staged_sparse / "raw" / key).is_file() for key in calls)   # the store key is the chunk on disk
 
@@ -326,14 +378,14 @@ def test_sparse_pyramid_reads_its_plan_and_origins(staged_sparse):
 def test_sparse_locate_raises_not_staged_with_keys(staged_sparse):
     p = open_pyramid(staged_sparse / "raw")
     with pytest.raises(NotStaged) as e:
-        p.locate(0, (5950.0, 6950.0), 64, {"z": 1})        # the far corner, never planned
+        p.locate(0, {"centre_nm": (5950.0, 6950.0), "patch": 64, "plane": {"z": 1}})        # the far corner, never planned
     assert e.value.keys and all(k.startswith("c/") for k in e.value.keys)
 
 
 def test_sparse_locate_refuses_an_absent_chunk_inside_the_box(staged_sparse):
     p = open_pyramid(staged_sparse / "raw")
     with pytest.raises(NotStaged) as e:
-        p.locate(0, (3000.0, 6500.0), 64, {"z": 1})        # inside the level-0 box, between the two planned samples
+        p.locate(0, {"centre_nm": (3000.0, 6500.0), "patch": 64, "plane": {"z": 1}})        # inside the level-0 box, between the two planned samples
     assert e.value.keys == ["c/0/3/4", "c/0/3/5", "c/0/4/4", "c/0/4/5"]
 
 
@@ -343,13 +395,18 @@ def test_inverse_mapping_round_trips_over_edges(staged_sparse):
     for level in range(3):
         for centre in PLANNED_CENTRES + [(0.0, 0.0), (1e9, 1e9)]:
             try:
-                region = p.locate(level, centre, 64, {"z": 1})
+                region = p.locate(level, {"centre_nm": centre, "patch": 64, "plane": {"z": 1}})
             except NotStaged:
                 continue
             located += 1
             box = p.raw_index_box(level, region)
             L = p.levels[level].factor
             assert (box["y"][1] - box["y"][0]) == 64 * L and box["y"][0] % L == 0 and box["z"] == (1, 2)
-            np.testing.assert_allclose(p.bbox_nm(level, region, 64)[0], [(box["y"][0] + (L - 1) / 2) * 10.0, (box["x"][0] + (L - 1) / 2) * 10.0])
+            info = p.levels[level]   # the nm box a tensorizer gets (bbox_of) starts at the raw box's first pixel
+            located_patch = LevelPatch(L, np.empty(0), {}, (info.scale_nm["y"], info.scale_nm["x"]),
+                                       (info.translation_nm["y"], info.translation_nm["x"]),
+                                       (region["y"].start, region["x"].start))
+            np.testing.assert_allclose(bbox_of(located_patch, 64)[0], [(box["y"][0] + (L - 1) / 2) * 10.0,
+                                                                         (box["x"][0] + (L - 1) / 2) * 10.0])
             clamped += box["y"][0] == 0 or box["x"][1] == 700 // L * L
     assert located == len(PLANNED_CENTRES) * 3 and clamped >= 2     # (500, 6500) clamps at levels 2 and 4

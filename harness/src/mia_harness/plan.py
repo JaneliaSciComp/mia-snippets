@@ -5,24 +5,38 @@ import itertools
 import json
 import random
 from collections import Counter
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, field
 from pathlib import Path
 
 
 
 @dataclass(frozen=True)
 class PlanRule:
-    """What to sample: patch size, pyramid levels, sample counts per split, the plane split and the channel recipe."""
+    """What to sample: patch size, pyramid levels, sample counts per split, the split, the channel recipe, the
+    filters a sample must pass (`{"name", **parameters}` each, in name order; see `filters.py`) and the crop's size
+    along the axes other than y and x (`{"z": 32}`; an axis it leaves out is one voxel)."""
     seed: int
     patch: int
     levels: tuple[int, ...]
     samples: dict[str, int]
     split: dict
     channel_recipe: dict | None
+    filters: tuple[dict, ...] = ()
+    size: dict[str, int] = field(default_factory=dict)
+
+    def document(self) -> dict:
+        """The rule as the worker wrote it: `filters` and `size` are there only when the rule has some."""
+        document = dataclasses.asdict(self)
+        document["filters"] = list(self.filters)
+        for key in ("filters", "size"):
+            if not document[key]:
+                del document[key]
+        return document
 
     def digest(self) -> str:
         """sha256 hex of the rule's canonical JSON; equal rules give equal digests."""
-        canonical = json.dumps(dataclasses.asdict(self), sort_keys=True, separators=(",", ":"))
+        canonical = json.dumps(self.document(), sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(canonical.encode()).hexdigest()
 
 
@@ -38,16 +52,18 @@ class PlanInput:
 
 def load_plan(path: Path) -> PlanInput:
     """Read plan-rule.json: {"artifact_id", "levels_key", "harness_commit"?, "env_digest"?,
-    "rule": {seed, patch, levels, samples, split, channel_recipe}}."""
+    "rule": {seed, patch, levels, samples, split, channel_recipe, filters?, size?}}."""
     document = json.loads(Path(path).read_text())
     rule = dict(document["rule"])
-    return PlanInput(rule=PlanRule(**{**rule, "levels": tuple(rule["levels"])}),
+    return PlanInput(rule=PlanRule(**{**rule, "levels": tuple(rule["levels"]),
+                                      "filters": tuple(rule.get("filters", ())),
+                                      "size": {axis: int(n) for axis, n in rule.get("size", {}).items() if n > 1}}),
                      artifact_id=document["artifact_id"], levels_key=document["levels_key"],
                      harness_commit=document.get("harness_commit", ""), env_digest=document.get("env_digest", ""))
 
 
 def split_counts(n: int, fractions: dict[str, float]) -> dict[str, int]:
-    """Largest-remainder apportionment of `n` keys; ties go to the earlier split in the spec's order."""
+    """Largest-remainder apportionment of `n` keys; ties go to the earlier split in the order given."""
     exact = {name: n * fraction for name, fraction in fractions.items()}
     counts = {name: int(value) for name, value in exact.items()}
     remainders = sorted(fractions, key=lambda name: -(exact[name] - counts[name]))
@@ -56,22 +72,63 @@ def split_counts(n: int, fractions: dict[str, float]) -> dict[str, int]:
     return counts
 
 
-def split_planes(volume_id: str, planes: int, split: dict) -> dict[str, list[int]]:
-    """Planes of one volume per split; byte for byte mia_buffers.register._split_planes (both repos pin its output)."""
-    fractions = split["fractions"]
+def crop_shape(rule: PlanRule, axes: str) -> dict[str, int]:
+    """Voxels of a crop along each axis of the volume but c: the patch along y and x, the rule's size along the
+    others, one voxel where it names none. A size along an axis the volume lacks is an error."""
+    lacking = [axis for axis, n in rule.size.items() if n > 1 and axis not in axes]
+    if lacking:
+        raise ValueError(f"the rule has a size along {lacking}, which the volume (axes {axes}) lacks")
+    return {axis: rule.patch if axis in "yx" else int(rule.size.get(axis, 1)) for axis in axes if axis != "c"}
+
+
+def scaled_axes(rule: PlanRule, axes: str) -> str:
+    """The axes a level scales: y and x, and z when the crop is more than one voxel along it. Never time."""
+    return "".join(axis for axis in axes if axis in "yx" or (axis == "z" and rule.size.get("z", 1) > 1))
+
+
+def footprint(rule: PlanRule, axes: str) -> dict[str, int]:
+    """Raw voxels the coarsest level of a crop covers along each axis but c: its size times the coarsest factor
+    along a scaled axis, its size along the others."""
+    scaled, coarsest = scaled_axes(rule, axes), max(rule.levels)
+    return {axis: n * (coarsest if axis in scaled else 1) for axis, n in crop_shape(rule, axes).items()}
+
+
+def split_ranges(volume_id: str, extents: dict[str, int], footprints: dict[str, int],
+                 split: dict) -> tuple[str, dict[str, tuple[int, int]]]:
+    """The one cut of a volume: the axis it is cut along and each split's half-open range of raw indices along it;
+    byte for byte mia_buffers.register._split_ranges (both repos pin its output).
+
+    The axis is the one that holds the most whole footprints, of equal ones the first of t, z, y, x. Its footprints
+    are shared by largest remainder, a split left with none takes one from the largest, and what is left after the
+    last whole footprint joins the last range; the order of the ranges along the axis is shuffled by the volume's
+    seed. A volume with fewer footprints than splits goes whole to one split, picked by fraction; under `holdout`
+    it is test. Splits are taken in the order of their names wherever order decides, so the order a definition
+    writes its fractions in changes nothing. A volume that holds no footprint has empty ranges."""
+    names = sorted(split["fractions"])
+    fractions = {name: split["fractions"][name] for name in names}
+    axis = max((a for a in "tzyx" if a in extents), key=lambda a: extents[a] // footprints[a])
+    extent, held = extents[axis], extents[axis] // footprints[axis]
+    whole = {name: (0, 0) for name in names}
+    if not all(extents[a] >= footprints[a] for a in extents):
+        return axis, whole
     if split["policy"] == "holdout":
-        return {name: list(range(planes)) if name == "test" else [] for name in fractions}
+        return axis, {name: (0, extent) if name == "test" else (0, 0) for name in names}
     rng = random.Random(f"{split['seed']}:{volume_id}")
-    order = list(range(planes))
+    live = [name for name in names if fractions[name] > 0]
+    if held < len(live):
+        return axis, whole | {rng.choices(names, weights=[fractions[name] for name in names])[0]: (0, extent)}
+    counts = split_counts(held, fractions)
+    for name in live:
+        if not counts[name]:
+            counts[max(counts, key=lambda other: counts[other])] -= 1
+            counts[name] = 1
+    order = [name for name in names if counts[name]]
     rng.shuffle(order)
-    out: dict[str, list[int]] = {name: [] for name in fractions}
-    if planes < len(fractions):
-        for plane in order:
-            out[rng.choices(list(fractions), weights=list(fractions.values()))[0]].append(plane)
-        return {name: sorted(chosen) for name, chosen in out.items()}
-    for name, count in split_counts(planes, fractions).items():
-        out[name], order = sorted(order[:count]), order[count:]
-    return out
+    out, low = dict(whole), 0
+    for name in order:
+        high = extent if name == order[-1] else low + counts[name] * footprints[axis]
+        out[name], low = (low, high), high
+    return axis, out
 
 
 def patch_start(centre_nm: float, scale: float, shift: float, patch: int, n: int) -> int:
@@ -86,64 +143,140 @@ def start_index(centre_nm: float, voxel_nm: float, factor: int, patch: int, exte
     return patch_start(centre_nm, factor * voxel_nm, (factor - 1) / 2 * voxel_nm, patch, extent_raw // factor)
 
 
-def planes_per_split(rule: PlanRule, record: str, volume: int, axes: str, shape: tuple[int, ...]) -> dict[str, int]:
-    """How many of the volume's planes each split holds; none when the coarsest footprint exceeds its y or x."""
-    planes = shape[axes.index("z")] if "z" in axes else 1
-    # the registry's volume id (record/<volume dir>), so both repos put every plane in the same split
-    by_split = split_planes(f"{record}/v{volume}.zarr", planes, rule.split)
-    footprint = rule.patch * max(rule.levels)
-    fits = all(shape[axes.index(axis)] >= footprint for axis in "yx")
-    return {split: len(chosen) if fits else 0 for split, chosen in by_split.items()}
+def level_start(first: int, covered: int, factor: int, size: int, extent_raw: int,
+                centre: float | None = None) -> int | None:
+    """Where a crop of `size` voxels starts on the grid of a level `factor` times coarser than raw, along an axis
+    the level scales, given the raw voxels [first, first + covered) its coarsest level covers: `start_index` about
+    `centre` (in raw voxels; their middle when none is given, which is where the planner puts it), moved by as
+    little as it takes to read no raw voxel outside them. None when the level's grid has no such start."""
+    low, high = -(-first // factor), (first + covered) // factor - size
+    if low > high:
+        return None
+    centre = first + covered / 2 if centre is None else centre
+    return min(max(start_index(centre, 1.0, factor, size, extent_raw), low), high)
 
 
-def share_out(rule: PlanRule, record: str, planes: list[dict[str, int]]) -> list[dict[str, int]]:
+def room_per_split(rule: PlanRule, record: str, volume: int, axes: str, shape: tuple[int, ...]) -> dict[str, int]:
+    """How many whole footprints of the rule's crop each split holds in the volume: those of its range along the
+    cut axis times those across the other axes; none when the volume holds no footprint."""
+    extents = {axis: n for axis, n in zip(axes, shape) if axis != "c"}
+    footprints = footprint(rule, axes)
+    # the registry's volume id (record/<volume dir>), so both repos cut every volume alike
+    axis, ranges = split_ranges(f"{record}/v{volume}.zarr", extents, footprints, rule.split)
+    across = 1
+    for other in extents:
+        across *= extents[other] // footprints[other] if other != axis else 1
+    return {split: (high - low) // footprints[axis] * across for split, (low, high) in ranges.items()}
+
+
+def share_out(rule: PlanRule, record: str, rooms: list[dict[str, int]]) -> list[dict[str, int]]:
     """Per volume, how many of the record's `samples[split]` crops it gets: each crop picks a volume in proportion
-    to the planes it holds in the split (`planes`, one entry per volume). The picks of a split come in order from
+    to the room it holds in the split (`rooms`, one entry per volume). The picks of a split come in order from
     one Random, so a larger count only adds to each volume's share."""
-    shares: list[dict[str, int]] = [{} for _ in planes]
-    for split in rule.split["fractions"]:
-        weights = [held.get(split, 0) for held in planes]
+    shares: list[dict[str, int]] = [{} for _ in rooms]
+    for split in sorted(rule.split["fractions"]):
+        weights = [held.get(split, 0) for held in rooms]
         picked: Counter[int] = Counter()
         if any(weights):
             rng = random.Random(f"{rule.seed}:{record}:{split}")
-            picked.update(rng.choices(range(len(planes)), weights=weights, k=rule.samples.get(split, 0)))
+            picked.update(rng.choices(range(len(rooms)), weights=weights, k=rule.samples.get(split, 0)))
         for index, share in enumerate(shares):
             share[split] = picked[index]
     return shares
 
 
-def derive_samples(rule: PlanRule, record: str, volume: int, axes: str, shape: tuple[int, ...],
-                   voxel_size_nm: dict[str, float], counts: dict[str, int]) -> dict[str, list[dict]]:
-    """Sample descriptors per split from `counts[split]` draws, placed at random: a plane of the split, then a
-    position whose coarsest footprint lies inside the volume (its start a multiple of the coarsest factor, so every
-    level's start lands on its own grid). Crops of a split may overlap, but a position drawn again is not listed
-    twice, so a small volume gives fewer crops than draws; a split without a plane gets none. A larger count
-    extends a smaller count's list; finer levels sit inside their coarsest footprint."""
-    planes = shape[axes.index("z")] if "z" in axes else 1
-    extents = [shape[axes.index(axis)] for axis in ("y", "x")]
+# ponytail: a sparse volume costs thousands of draws, each a label read, and a volume with nothing passable costs
+# this many per split before it stops; scan the label coarsely once and draw from where it is annotated.
+GIVE_UP = 2000   # rejected draws in a row after which a split of a volume ends with what it has
+BYTE_CAP = "byte_cap"   # a selection's `ended`: the job's byte cap ended the volume's draws
+
+
+class DrawsEnded(Exception):
+    """Raised by a `keep` to end a volume's draws with what they kept (`select_samples`): `why` is the word its
+    selection then carries as `ended`, BYTE_CAP for the job's byte cap."""
+
+    def __init__(self, why: str):
+        super().__init__(why)
+        self.why = why
+
+
+def select_samples(rule: PlanRule, record: str, volume: int, axes: str, shape: tuple[int, ...],
+                   voxel_size_nm: dict[str, float], counts: dict[str, int],
+                   keep: Callable[[dict], str | None] | None = None,
+                   fetch: Callable[[dict], None] | None = None) -> tuple[dict[str, list[dict]], dict[str, dict]]:
+    """Sample descriptors per split, placed at random: the raw voxels the coarsest level covers lie inside the
+    volume and, along the volume's cut axis (`split_ranges`), inside the split's range; along a scaled axis they
+    start on a multiple of the coarsest factor. Each finer level is placed by `level_start`, so no level reads a
+    voxel outside the coarsest one. Crops of a split may overlap, but a position drawn again is not listed twice,
+    and one where a level has no start (`levels`) is not listed; a split whose range holds no footprint gets none.
+
+    A crop that is one voxel along z names its plane (`plane`) and has `centre_nm` and `starts` along y and x. A
+    deeper one names its `size` and has them along z, y and x.
+
+    Without `keep` a split takes `counts[split]` draws, so a small volume gives fewer crops than draws. With
+    `keep` (a sample descriptor → the name of the filter that rejects it, or None) it draws until `counts[split]`
+    are kept or `GIVE_UP` draws in a row were rejected, a repeated position being one. `fetch` is given every
+    sample that is kept, before it is listed. Either of them raising `DrawsEnded` ends the volume's draws, this
+    split and the ones after it keeping what they have. Either way the draws come in order from one Random, so a
+    larger count extends a smaller count's list.
+
+    Also the selection, per split: {"wanted", "staged", "draws", "rejected": {"repeat", "levels" or a filter's
+    name: count}}, and "ended" (the `DrawsEnded`'s word) once the draws ended early."""
+    space = [axis for axis in axes if axis != "c"]
+    extents = {axis: shape[axes.index(axis)] for axis in space}
+    sizes, footprints, scaled = crop_shape(rule, axes), footprint(rule, axes), scaled_axes(rule, axes)
     coarsest = max(rule.levels)
-    footprint = rule.patch * coarsest
-    planes_by_split = split_planes(f"{record}/v{volume}.zarr", planes, rule.split)
+    cut, ranges = split_ranges(f"{record}/v{volume}.zarr", extents, footprints, rule.split)
+    thin = [axis for axis in space if axis not in "yx" and sizes[axis] == 1]   # named by `plane`
+    placed = [axis for axis in space if axis not in thin]                      # of `centre_nm` and `starts`
+    deep = {axis: sizes[axis] for axis in placed if axis not in "yx"}
     out: dict[str, list[dict]] = {}
-    for split, planes_of_split in planes_by_split.items():
+    selection: dict[str, dict] = {}
+    stopped: str | None = None
+    for split, (low, high) in ranges.items():
         rng = random.Random(f"{rule.seed}:{record}:v{volume}:{split}")
+        # per axis: the first start and how many there are, a step of the coarsest factor apart along a scaled axis
+        steps = {axis: coarsest if axis in scaled else 1 for axis in space}
+        bounds = {axis: (low, high) if axis == cut else (0, extents[axis]) for axis in space}
+        choices = {axis: (bounds[axis][1] - footprints[axis] - bounds[axis][0]) // steps[axis] + 1 for axis in space}
+        wanted = counts.get(split, 0) if all(n > 0 for n in choices.values()) else 0
         accepted: list[dict] = []
         drawn: set[tuple[int, ...]] = set()
-        for _ in range(counts.get(split, 0) if planes_of_split else 0):
-            z = rng.choice(planes_of_split)
-            plane = {"z": z} if "z" in axes else {}
-            first = [rng.randrange((extent - footprint) // coarsest + 1) * coarsest for extent in extents]
-            if (z, *first) in drawn:
+        rejected: Counter[str] = Counter()
+        draws = run = 0
+        while stopped is None and len(accepted) < wanted and (draws < wanted if keep is None else run < GIVE_UP):
+            draws += 1
+            first = {axis: bounds[axis][0] + rng.randrange(choices[axis]) * steps[axis] for axis in space}
+            at = tuple(first[axis] for axis in space)
+            reason = "repeat" if at in drawn else None
+            drawn.add(at)
+            if reason is None:
+                starts = {str(factor): [level_start(first[axis], footprints[axis], factor, sizes[axis], extents[axis])
+                                        if axis in scaled else first[axis] for axis in placed]
+                          for factor in rule.levels}
+                if any(start is None for level in starts.values() for start in level):
+                    reason = "levels"
+            if reason is None:
+                sample = {"plane": {axis: first[axis] for axis in thin}, **({"size": deep} if deep else {}),
+                          "centre_nm": [(first[axis] + footprints[axis] / 2) * voxel_size_nm[axis] for axis in placed],
+                          "levels": list(rule.levels), "patch": rule.patch, "starts": starts}
+                try:
+                    reason = keep(sample) if keep else None
+                    if reason is None and fetch is not None:
+                        fetch(sample)
+                except DrawsEnded as end:
+                    stopped, draws = end.why, draws - 1   # a draw not finished: neither kept nor rejected
+                    break
+            if reason:
+                rejected[reason] += 1
+                run += 1
                 continue
-            drawn.add((z, *first))
-            centre_nm = [(start + footprint / 2) * voxel_size_nm[axis] for start, axis in zip(first, "yx")]
-            starts = {str(factor): [start_index(centre, voxel_size_nm[axis], factor, rule.patch, extent)
-                                    for centre, axis, extent in zip(centre_nm, "yx", extents)]
-                      for factor in rule.levels}
-            accepted.append({"plane": plane, "centre_nm": centre_nm, "levels": list(rule.levels), "patch": rule.patch,
-                             "starts": starts})
+            run = 0
+            accepted.append(sample)
         out[split] = accepted
-    return out
+        selection[split] = {"wanted": wanted, "staged": len(accepted), "draws": draws, "rejected": dict(rejected),
+                            **({"ended": stopped} if stopped else {})}
+    return out, selection
 
 
 @dataclass(frozen=True)
@@ -154,47 +287,54 @@ class LevelPlan:
     origin: dict[str, int]
     extent: dict[str, int]
     shape: tuple[int, ...]
-    planned_planes: tuple[int, ...]
     chunks: frozenset[tuple[int, ...]]
 
 
 @dataclass(frozen=True)
 class StagePlan:
-    """The per-level plans in the order of the rule's levels; `patch` is the chunk edge on y and x."""
+    """The per-level plans in the order of the rule's levels; `patch` is the chunk edge on y and x. `scaled` names
+    the axes a level scales (`scaled_axes`): along z a level of a deep rule holds one plane per `factor` raw ones,
+    a level of a plane rule every plane."""
     levels: tuple[LevelPlan, ...]
     patch: int
+    scaled: str = "yx"
 
 
 def stage_plan(samples: dict[str, list[dict]], axes: str, shape: tuple[int, ...], levels: tuple[int, ...],
                patch: int) -> StagePlan:
     """Per level, the smallest box holding every sample (whole level blocks, origin on a sample start) and the set
-    of chunks, on a patch-sized grid anchored at the box origin, that some sample touches."""
+    of chunks, one plane of patch × patch each on a grid anchored at the box origin, that some sample touches."""
     drawn = [sample for split in samples.values() for sample in split]
     if not drawn:
         raise ValueError("no samples planned")
-    planes = [sample["plane"]["z"] for sample in drawn] if "z" in axes else []
+    deep = drawn[0].get("size", {})
+    placed = [axis for axis in axes if axis in "yx" or axis in deep]      # the axes of a sample's `starts`
+    sizes = {axis: patch if axis in "yx" else deep.get(axis, 1) for axis in axes if axis != "c"}
     out = []
     for factor in levels:
-        starts = [sample["starts"][str(factor)] for sample in drawn]
-        origin: dict[str, int] = {"z": min(planes)} if planes else {}
-        extent: dict[str, int] = {"z": max(planes) - min(planes) + 1} if planes else {}
-        for index, axis in enumerate("yx"):
-            origin[axis] = min(start[index] * factor for start in starts) // factor * factor
-            extent[axis] = max((start[index] + patch) * factor for start in starts) - origin[axis]
+        steps = {axis: factor if axis in placed else 1 for axis in sizes}
+        # per sample and axis, its first index on the level's grid: a start, or its plane
+        firsts = [{axis: sample["starts"][str(factor)][placed.index(axis)] if axis in placed else sample["plane"][axis]
+                   for axis in sizes} for sample in drawn]
+        origin: dict[str, int] = {}
+        extent: dict[str, int] = {}
+        for axis in sizes:
+            origin[axis] = min(first[axis] for first in firsts) * steps[axis]
+            extent[axis] = max(first[axis] + sizes[axis] for first in firsts) * steps[axis] - origin[axis]
             if origin[axis] + extent[axis] > shape[axes.index(axis)]:
                 raise ValueError(f"level {factor} box ends past the raw {axis} extent {shape[axes.index(axis)]}")
-        level_shape = {"c": 1, "z": extent.get("z", 0), "y": extent["y"] // factor, "x": extent["x"] // factor}
+        level_shape = {"c": 1} | {axis: extent[axis] // steps[axis] for axis in sizes}
         chunks = set()
-        for sample, start in zip(drawn, starts):
-            touched = {"c": [0], "z": [sample["plane"].get("z", 0) - origin.get("z", 0)]}
-            for index, axis in enumerate("yx"):
-                offset = start[index] - origin[axis] // factor
-                touched[axis] = range(offset // patch, (offset + patch - 1) // patch + 1)
+        for first in firsts:
+            touched: dict[str, range | list[int]] = {"c": [0]}
+            for axis in sizes:
+                offset = first[axis] - origin[axis] // steps[axis]
+                edge = patch if axis in "yx" else 1
+                touched[axis] = range(offset // edge, (offset + sizes[axis] - 1) // edge + 1)
             chunks.update(itertools.product(*(touched[axis] for axis in axes)))
         out.append(LevelPlan(factor=factor, origin=origin, extent=extent,
-                             shape=tuple(level_shape[axis] for axis in axes),
-                             planned_planes=tuple(sorted(set(planes))), chunks=frozenset(chunks)))
-    return StagePlan(levels=tuple(out), patch=patch)
+                             shape=tuple(level_shape[axis] for axis in axes), chunks=frozenset(chunks)))
+    return StagePlan(levels=tuple(out), patch=patch, scaled="".join(placed))
 
 
 def planned_bytes(plan: StagePlan, itemsize: int, channels: int) -> int:

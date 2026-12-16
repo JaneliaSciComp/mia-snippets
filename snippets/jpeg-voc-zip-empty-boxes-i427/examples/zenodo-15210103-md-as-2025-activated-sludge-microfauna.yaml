@@ -1,0 +1,57 @@
+record: zenodo-15210103-md-as-2025-activated-sludge-microfauna
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 45c68d25baeb9350d06d922ee6a9ce6a8bc17ef4
+raw:
+- snippet: jpeg-voc-zip-empty-boxes-i427
+  urls:
+  - https://zenodo.org/records/15210103/files/annotated%20dataset.zip
+  params:
+    images: train_val_test/images/*.JPG
+    annotations: train_val_test/labels/*.xml
+    size: [1216, 1824]
+- snippet: jpeg-voc-zip-empty-boxes-i427
+  urls:
+  - https://zenodo.org/records/15210103/files/annotated%20dataset.zip
+  params:
+    images: train_val_test/images/*.JPG
+    annotations: train_val_test/labels/*.xml
+    size: [1824, 2736]
+labels:
+- snippet: jpeg-voc-zip-empty-boxes-i427
+  urls:
+  - https://zenodo.org/records/15210103/files/annotated%20dataset.zip
+  params:
+    images: train_val_test/images/*.JPG
+    annotations: train_val_test/labels/*.xml
+    size: [1216, 1824]
+    boxes: instance
+    classes: [Ar, Do, Mo, Ne, Eu]
+    empty_boxes: 1
+  pairs_with: 0
+  label_key: manual_gt-microfauna-instance
+  segmentation_type: instance
+- snippet: jpeg-voc-zip-empty-boxes-i427
+  urls:
+  - https://zenodo.org/records/15210103/files/annotated%20dataset.zip
+  params:
+    images: train_val_test/images/*.JPG
+    annotations: train_val_test/labels/*.xml
+    size: [1824, 2736]
+    boxes: instance
+    classes: [Ar, Do, Mo, Ne, Eu]
+  pairs_with: 1
+  label_key: manual_gt-microfauna-instance
+  segmentation_type: instance
+reasons:
+- "jpeg-voc-zip-empty-boxes-i427 instead of the draft's tiff-jpeg-voc-zip-glob: the record's arrays are JPEGs in train_val_test/images and one PASCAL-VOC XML per image, same stem, in train_val_test/labels (record alignment_notes), and the XMLs hold two things that every VOC snippet of the catalog refuses: one box without area, and images of two sizes. This snippet reads every XML at open, checks every box, and holds the binding to what it finds."
+- "url: the record's one zip (technical.sample.urls), with the folders in params.images and params.annotations (technical.layout), not the draft's `<zip>::<glob>` urls: the snippet pairs the two folders by file name (4,000 stems, each with a JPG and an XML; open raises on a file without partner), and harness fetch takes the one zip whole. Read by range, harness smoke of the four arrays fetched 5.0 MB of 2.01 GB."
+- "size [1216, 1824] and [1824, 2736], two raws instead of the draft's one: the record sampled one image (1216x1824x3), but 11 of the 4,000 XMLs state <size> 2736 x 1824 (220624154723_9300, _9900, _13200, _15900, _16500, _16800 and 220624160824_0, _24300, _24600, _24900, _25200), which the snippet's error for a missing size lists ('[1216, 1824] (3989 files, the first 220614141750_1200), [1824, 2736] (11 files, the first 220624154723_13200)'). Their JPEGs are that size and their boxes use it (x up to 2503, y up to 1824), so they are larger pictures, not mislabelled ones: one array per size, each plane exactly its file, nothing padded or resampled. All 4,000 JPEGs were decoded and have the height and width their XML states."
+- "planes are the file names in sorted order (as strings) within one size; raw and label of a size get the same images, annotations and size, so plane k of the label is the XML of plane k of the raw. z is a stack of independent 2D pictures (record dimensionality 2D), not depth. RGB samples kept as c 0..2 = R, G, B (zcyx, uint8; record axes yxs, channels 3: a colour camera on brightfield). Voxel size None (record voxel_size_nm null; JPEG and VOC XML carry none)."
+- "empty_boxes 1 on the [1216, 1824] label: its XMLs hold one box without area among 5,804 objects, train_val_test/labels/230220095405.xml object 2 of 3 ('Ar', x 766..766, y 110..111), the box the issue's smoke error names; the snippet's open lists it and raises on any other number. It is left out and the other two objects keep their numbers, so that plane holds the ids 1 and 3. Drawn on the image, the zero-width box sits at the lower right corner of object 3 (x 697..768, y 40..113), which frames a testate amoeba: a stray click beside a drawn box, and no organism is lost. The [1824, 2736] XMLs hold none (default 0)."
+- "classes [Ar, Do, Mo, Ne, Eu]: the complete list of <name> strings, which the draft could not read (it had Ar, Do, Ne, Eu). The snippet read all 4,000 XMLs: 5,821 objects, Ar 2,808, Do 1,352, Mo 669, Ne 560, Eu 432 (the 11 large images: Do 16, Mo 1); listed by object count, and both labels get the same list. With boxes instance the list only has to be complete, which open checks."
+- "boxes instance, label_key manual_gt-microfauna-instance, as the draft: annotations.source manual; the boxes mark microfauna organisms (record title and description), one box per organism (one to twelve per image; on 230220095405, 220614141750_1200 and 220624160824_24600 each drawn box frames one organism). Ids are the object's number in its file and restart in every plane."
+- "NEEDS A HUMAN DECISION, no semantic label is bound: the five names are abbreviations whose key is not in the archive, and the Zenodo record's metadata has no description. The record names five orders (Arcellinida, Digononta, Monogononta, Nematoda, Hypotrichida); Ar, Mo and Ne are the first letters of three of them, Do and Eu are not, so which name is which class needs the paper or a person. The snippet's boxes semantic with this classes list would give the ids 1..5 in the order above once the names are confirmed."
+- "NEEDS A HUMAN DECISION, boxes as labels, as in the catalog's other box bindings: the labels are filled rectangles, not organism outlines, and where boxes overlap (202 pairs in 135 files) the smaller one is on top. The corners are taken as labelImg wrote them, edges between pixels counted from 0 with a minimum of 1: xmin is 1 in 204 boxes and ymin in 352 and never 0, xmax is the width in 167 and ymax the height in 304, so a box drawn to the left or top edge leaves column or row 0 outside it. No box reaches past its image and every corner is a whole number (all 5,821 checked at open)."
+- "tested on all files: all 4,000 label planes and all 4,000 image planes read through the snippet equal a separate reading of a downloaded copy of the zip (plain zipfile, imagecodecs, ElementTree and a rasterisation written another way); as the issue asks, the plane of train_val_test/labels/220614141750_1200.xml was read first and that of train_val_test/labels/230220095405.xml right after it."
+- "The smoke warning that a label's dtype uint16 is not the record's unknown is expected: the record describes the XML text, the array is its boxes painted as ids."
+- "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet."

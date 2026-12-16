@@ -1,0 +1,10 @@
+name: png-antialiased-masks-i430
+spec_version: 1
+summary: "One anti-aliased mask PNG per file, 8 or 16 bit, from plain URLs, zip members or files chosen by glob, stacked along z (zyx, yx for one file): masks drawn as filled shapes on black and rendered with smooth edges, so an edge pixel holds a share of its shape. The first file's colour type says what is read. Grey or grey with alpha: a binary mask, 1 where the grey sample is at least `threshold` of full scale (half by default), else 0, uint8. RGB or RGB with alpha: an instance mask of one flat colour per object, in which an edge pixel (a blend of the object's colour and black) goes to the adjoining flat colour when that colour covers at least `threshold` of it and to the background otherwise, and each connected region of one flat colour gets an id (1, 2, ... in the order of the regions' first pixels; black is 0), uint32. An opaque alpha is left out. No c axis."
+formats: [png]
+containers: [zip, http]
+params:
+  threshold: {type: float, required: false, doc: "above 0 and at most 1, default 0.5: the share from which a pixel belongs to the object. Grey mask: 1 where the sample is at least threshold x full scale (255 or 65535), so 0.5 is 128 of 255 and 32768 of 65535. Colour mask: an edge pixel joins the flat colour beside it when that colour's share of the pixel is at least threshold. 0.5 is where a rendered edge lies and keeps a binary and a colour mask of the same shapes on the same pixels; another value needs a statement by the dataset of where its edges lie; reason required in binding"}
+requires: [numpy, imagecodecs]
+tested_on: [mendeley-gtjrgwbntc-sinus-her2-singular-nuclei]
+supersedes: null

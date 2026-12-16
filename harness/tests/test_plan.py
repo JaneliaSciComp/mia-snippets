@@ -1,7 +1,11 @@
+import dataclasses
+import json
+
 import pytest
 
-from mia_harness.plan import (PlanRule, derive_samples, planes_per_split, planned_bytes, share_out, split_planes,
-                              stage_plan, start_index)
+from mia_harness import plan
+from mia_harness.plan import (PlanRule, footprint, level_start, load_plan, planned_bytes, room_per_split,
+                              select_samples, share_out, split_ranges, stage_plan, start_index)
 from mia_harness.sample import overlap_frac
 
 RULE = PlanRule(seed=0, patch=64, levels=(1, 2, 4), samples={"train": 10, "val": 3, "test": 3},
@@ -15,8 +19,76 @@ def test_digest_is_stable_and_record_local():
     assert RULE.digest() != PlanRule(**{**RULE.__dict__, "seed": 1}).digest()
 
 
-def test_split_planes_golden():   # part B asserts the same numbers in tests/test_buffers_register.py
-    assert split_planes("r/v0.zarr", 10, RULE.split) == {"train": [0, 1, 4, 5, 7, 8], "val": [3, 6], "test": [2, 9]}
+EIGHTY = {"policy": "fractions", "fractions": {"train": 0.8, "val": 0.1, "test": 0.1}, "seed": 0}
+
+
+def test_split_ranges_golden():   # part B asserts the same numbers in tests/test_buffers_register.py
+    """One cut along the axis that holds the most footprints: planes of a stack in runs, a thin volume and a single
+    image along y, each split at least one footprint, the tail in the last range."""
+    stack = split_ranges("r/v0.zarr", {"z": 10, "y": 600, "x": 700}, {"z": 1, "y": 256, "x": 256}, RULE.split)
+    assert stack == ("z", {"test": (6, 8), "train": (0, 6), "val": (8, 10)})
+    thin = split_ranges("r/v0.zarr", {"z": 100, "y": 2048, "x": 2048}, {"z": 64, "y": 512, "x": 512}, EIGHTY)
+    assert thin == ("y", {"test": (1024, 1536), "train": (0, 1024), "val": (1536, 2048)})   # 4 footprints: 2, 1, 1
+    image = split_ranges("r/v0.zarr", {"y": 2100, "x": 2048}, {"y": 256, "x": 256}, EIGHTY)
+    assert image == ("y", {"test": (1536, 1792), "train": (0, 1536), "val": (1792, 2100)})   # 8: 6, 1, 1 and the tail
+
+
+def test_a_volume_under_three_footprints_goes_whole_to_one_split_and_a_smaller_one_to_none():
+    small = {"y": 600, "x": 600}, {"y": 256, "x": 256}
+    assert split_ranges("r/v0.zarr", *small, RULE.split) == ("y", {"test": (0, 0), "train": (0, 600), "val": (0, 0)})
+    assert split_ranges("r/v1.zarr", *small, RULE.split) == ("y", {"test": (0, 600), "train": (0, 0), "val": (0, 0)})
+    none = split_ranges("r/v0.zarr", {"y": 200, "x": 200}, {"y": 256, "x": 256}, RULE.split)
+    assert none == ("y", {"test": (0, 0), "train": (0, 0), "val": (0, 0)})
+
+
+def test_holdout_is_all_test():
+    held = split_ranges("r/v0.zarr", {"z": 10, "y": 600, "x": 700}, {"z": 1, "y": 256, "x": 256},
+                        {**RULE.split, "policy": "holdout"})
+    assert held == ("z", {"test": (0, 10), "train": (0, 0), "val": (0, 0)})
+
+
+def test_the_order_fractions_are_written_in_changes_nothing():
+    """A rule's digest sorts its keys, so rules that differ in that order alone have one artifact id: one cut too."""
+    shape, voxels = (40, 600, 700), VOX
+    for names in (("train", "val", "test"), ("test", "val", "train"), ("val", "train", "test")):
+        split = {**RULE.split, "fractions": {name: RULE.split["fractions"][name] for name in names}}
+        rule = dataclasses.replace(RULE, split=split)
+        assert rule.digest() == RULE.digest()
+        assert split_ranges("r/v0.zarr", {"z": 40, "y": 600, "x": 700}, footprint(rule, "zyx"), split) == split_ranges(
+            "r/v0.zarr", {"z": 40, "y": 600, "x": 700}, footprint(RULE, "zyx"), RULE.split)
+        assert select_samples(rule, "r", 0, "zyx", shape, voxels, COUNTS) == select_samples(
+            RULE, "r", 0, "zyx", shape, voxels, COUNTS)
+
+
+COUNTS = {"train": 10, "val": 3, "test": 3}
+
+
+def test_level_start_keeps_every_level_inside_the_coarsest():
+    """`start_index` alone puts level 4 of a 2-plane crop at [1, 4, 5] on planes 8 to 15 when its coarsest level is
+    on planes 10 to 19; moved, it is on 12 to 19. A level whose grid has no start inside has none."""
+    assert start_index(15.0, 1.0, 4, 2, 40) * 4 == 8
+    assert level_start(10, 10, 4, 2, 40) == 3
+    assert level_start(5, 10, 4, 2, 40) is None   # planes 5 to 14 hold no 8 planes that start on a multiple of 4
+    assert (level_start(0, 6, 1, 3, 6), level_start(0, 6, 2, 3, 6)) == (2, 0)   # 3 planes at [1, 2]: planes 2 to 4
+    moved = 0
+    for levels in [(1, 2), (1, 2, 4), (1, 2, 4, 8), (1, 3), (1, 2, 3), (1, 4, 5), (1, 2, 5, 6)]:
+        coarsest, twos = max(levels), all(factor & (factor - 1) == 0 for factor in levels)
+        for size in range(1, 10):
+            covered = size * coarsest
+            for extent in range(covered, covered + 2 * coarsest + 2):
+                for first in range(0, extent - covered + 1, coarsest):
+                    for factor in levels:
+                        start = level_start(first, covered, factor, size, extent)
+                        if start is None:
+                            assert not twos
+                            continue
+                        low, high = start * factor, (start + size) * factor
+                        assert first <= low and high <= first + covered
+                        off = abs((low + high) / 2 - (first + covered / 2)) / factor
+                        moved += start != start_index(first + covered / 2, 1.0, factor, size, extent)
+                        assert off <= 0.5 if twos else off < 1
+                        assert not twos or start == start_index(first + covered / 2, 1.0, factor, size, extent)
+    assert moved   # the factors that are not powers of two needed it
 
 
 def test_start_index_rounds_then_clamps():
@@ -24,15 +96,13 @@ def test_start_index_rounds_then_clamps():
     assert start_index(0.0, 10.0, 1, 64, 600) == 0 and start_index(1e9, 10.0, 4, 64, 600) == 150 - 64
 
 
-COUNTS = {"train": 10, "val": 3, "test": 3}
+def test_room_per_split_counts_footprints_and_is_zero_for_a_volume_under_one():
+    # 10 planes cut 6, 2, 2, each plane 2 × 2 footprints of 256
+    assert room_per_split(RULE, "r", 0, "zyx", (10, 600, 700)) == {"test": 8, "train": 24, "val": 8}
+    assert room_per_split(RULE, "r", 0, "yx", (200, 200)) == {"test": 0, "train": 0, "val": 0}   # footprint 256
 
 
-def test_planes_per_split_is_zero_for_a_volume_under_the_footprint():
-    assert planes_per_split(RULE, "r", 0, "zyx", (10, 600, 700)) == {"train": 6, "val": 2, "test": 2}
-    assert planes_per_split(RULE, "r", 0, "yx", (200, 200)) == {"train": 0, "val": 0, "test": 0}   # footprint 256
-
-
-def test_share_out_follows_planes_and_only_adds():
+def test_share_out_follows_room_and_only_adds():
     planes = [{"train": 6, "val": 2, "test": 2}, {"train": 60, "val": 20, "test": 20},
               {"train": 0, "val": 0, "test": 0}]
     rule = PlanRule(**{**RULE.__dict__, "samples": {"train": 1100, "val": 3, "test": 3}})
@@ -46,39 +116,97 @@ def test_share_out_follows_planes_and_only_adds():
 
 
 def test_derive_is_deterministic_and_a_prefix():
-    a = derive_samples(RULE, "r", 0, "zyx", (10, 600, 700), VOX, COUNTS)
-    assert a == derive_samples(RULE, "r", 0, "zyx", (10, 600, 700), VOX, COUNTS)
+    a = select_samples(RULE, "r", 0, "zyx", (10, 600, 700), VOX, COUNTS)[0]
+    assert a == select_samples(RULE, "r", 0, "zyx", (10, 600, 700), VOX, COUNTS)[0]
     assert len(a["train"]) == 10 and set(a) == {"train", "val", "test"}
-    more = derive_samples(RULE, "r", 0, "zyx", (10, 600, 700), VOX, {**COUNTS, "train": 25})
+    more = select_samples(RULE, "r", 0, "zyx", (10, 600, 700), VOX, {**COUNTS, "train": 25})[0]
     assert more["train"][:10] == a["train"] and len(more["train"]) == 25
     for s in a["train"]:
         assert set(s["starts"]) == {"1", "2", "4"}
 
 
-def test_derived_planes_are_the_registry_split_of_the_volume_dir():
-    """The registry splits `<record>/<volume path>` (v<i>.zarr); a sample on another split's plane would leak."""
-    for volume in (0, 1):
-        derived = derive_samples(RULE, "r", volume, "zyx", (10, 600, 700), VOX, COUNTS)
-        by_split = split_planes(f"r/v{volume}.zarr", 10, RULE.split)
-        for split, samples in derived.items():
-            assert samples and all(s["plane"]["z"] in by_split[split] for s in samples)
+def covered(sample: dict, rule: PlanRule, axes: str, factor: int) -> dict[str, tuple[int, int]]:
+    """The raw voxels a sample's level reads, per axis but c."""
+    sizes = {axis: rule.patch if axis in "yx" else sample.get("size", {}).get(axis, 1) for axis in axes if axis != "c"}
+    placed = [axis for axis in sizes if axis in "yx" or axis in sample.get("size", {})]
+    out = {}
+    for axis in sizes:
+        if axis in placed:
+            start = sample["starts"][str(factor)][placed.index(axis)]
+            out[axis] = (start * factor, (start + sizes[axis]) * factor)
+        else:
+            out[axis] = (sample["plane"][axis], sample["plane"][axis] + 1)
+    return out
+
+
+def test_no_level_of_a_crop_reads_outside_its_splits_range():
+    """The registry cuts `<record>/<volume path>` (v<i>.zarr) the same way; a sample outside its range would leak."""
+    deep = dataclasses.replace(RULE, levels=(1, 2), size={"z": 8})
+    odd = dataclasses.replace(RULE, levels=(1, 2, 3), size={"z": 3})
+    for rule, shape in ((RULE, (10, 600, 700)), (RULE, (1, 1100, 700)), (deep, (40, 600, 700)), (deep, (100, 300, 300)),
+                        (odd, (60, 800, 800))):
+        for volume in (0, 1):
+            extents = dict(zip("zyx", shape))
+            axis, ranges = split_ranges(f"r/v{volume}.zarr", extents, footprint(rule, "zyx"), rule.split)
+            derived = select_samples(rule, "r", volume, "zyx", shape, VOX, {"train": 40, "val": 10, "test": 10})[0]
+            for split, samples in derived.items():
+                assert samples
+                for sample in samples:
+                    for factor in rule.levels:
+                        box = covered(sample, rule, "zyx", factor)
+                        assert ranges[split][0] <= box[axis][0] and box[axis][1] <= ranges[split][1]
+                        assert all(0 <= low and high <= extents[a] for a, (low, high) in box.items())
+                        coarse = covered(sample, rule, "zyx", max(rule.levels))
+                        assert all(coarse[a][0] <= box[a][0] and box[a][1] <= coarse[a][1] for a in box)
+
+
+def test_a_volume_one_footprint_deep_gives_every_split_crops():
+    """100 planes hold one 8-plane crop at [1, 2, 4, 8]; the volume is cut along x and every split uses its depth."""
+    deep = dataclasses.replace(RULE, levels=(1, 2, 4, 8), size={"z": 8}, patch=16)
+    axis, ranges = split_ranges("r/v0.zarr", {"z": 100, "y": 600, "x": 700}, footprint(deep, "zyx"), deep.split)
+    assert footprint(deep, "zyx") == {"z": 64, "y": 128, "x": 128} and axis == "x"
+    drawn = select_samples(deep, "r", 0, "zyx", (100, 600, 700), VOX, COUNTS)[0]
+    assert all(drawn.values())
+    sample = drawn["train"][0]
+    assert sample["plane"] == {} and sample["size"] == {"z": 8}
+    assert len(sample["centre_nm"]) == 3 and all(len(start) == 3 for start in sample["starts"].values())
+
+
+def test_a_rule_with_an_empty_size_is_the_rule_without_one():
+    sized = dataclasses.replace(RULE, size={})
+    assert "size" not in RULE.document() and sized.digest() == RULE.digest()
+    assert dataclasses.replace(RULE, size={"z": 8}).document()["size"] == {"z": 8}
+    assert dataclasses.replace(RULE, size={"z": 8}).digest() != RULE.digest()
+    with pytest.raises(ValueError, match="lacks"):
+        select_samples(dataclasses.replace(RULE, size={"z": 8}), "r", 0, "yx", (600, 700), VOX, COUNTS)
+
+
+def test_a_draw_whose_level_cannot_fit_gives_no_crop():
+    odd = dataclasses.replace(RULE, levels=(1, 4, 5), size={"z": 2}, patch=8,
+                              split={**RULE.split, "fractions": {"train": 1.0}})
+    samples, selection = select_samples(odd, "r", 0, "zyx", (40, 40, 40), VOX, {"train": 200})
+    assert selection["train"]["rejected"].get("levels") and len(samples["train"]) < 200
+    for sample in samples["train"]:
+        for factor in (1, 4):
+            z = sample["starts"][str(factor)][0]
+            assert sample["starts"]["5"][0] * 5 <= z * factor and (z + 2) * factor <= (sample["starts"]["5"][0] + 2) * 5
 
 
 def test_crops_are_random_inside_the_volume_on_their_splits_planes():
     wanted = {"train": 400, "val": 50, "test": 50}   # far over the 2x2 footprints a plane holds side by side
-    planes = split_planes("r/v0.zarr", 10, RULE.split)
-    drawn = derive_samples(RULE, "r", 0, "zyx", (10, 600, 700), VOX, wanted)
+    _, planes = split_ranges("r/v0.zarr", {"z": 10, "y": 600, "x": 700}, footprint(RULE, "zyx"), RULE.split)
+    drawn = select_samples(RULE, "r", 0, "zyx", (10, 600, 700), VOX, wanted)[0]
     for split, samples in drawn.items():
         assert len(samples) == wanted[split]
         for sample in samples:
-            assert sample["plane"]["z"] in planes[split]
+            assert planes[split][0] <= sample["plane"]["z"] < planes[split][1]
             y, x = sample["starts"]["4"]
             assert 0 <= y <= (600 - 256) // 4 and 0 <= x <= (700 - 256) // 4
     assert len({tuple(s["starts"]["4"]) for s in drawn["train"]}) > 4   # positions, not four tiles
 
 
 def test_a_volume_exactly_one_footprint_wide_holds_one_crop_at_zero():
-    drawn = derive_samples(RULE, "r", 0, "yx", (256, 256), {"y": 10.0, "x": 10.0}, {"train": 5, "val": 5, "test": 5})
+    drawn = select_samples(RULE, "r", 0, "yx", (256, 256), {"y": 10.0, "x": 10.0}, {"train": 5, "val": 5, "test": 5})[0]
     # the one plane is in one split and has one position: five draws of it are one crop, the other splits get []
     assert sum(len(s) for s in drawn.values()) == 1
     assert all(s["starts"] == {"1": [96, 96], "2": [32, 32], "4": [0, 0]} for split in drawn.values() for s in split)
@@ -86,8 +214,8 @@ def test_a_volume_exactly_one_footprint_wide_holds_one_crop_at_zero():
 
 def test_a_position_drawn_twice_is_one_crop_and_a_larger_count_still_only_adds():
     """A 260x260 plane holds 2x2 positions (starts 0 and 4 on each axis): no list repeats one, however many draws."""
-    few = derive_samples(RULE, "r", 0, "yx", (260, 260), {"y": 10.0, "x": 10.0}, {"train": 3, "val": 3, "test": 3})
-    many = derive_samples(RULE, "r", 0, "yx", (260, 260), {"y": 10.0, "x": 10.0}, {"train": 99, "val": 99, "test": 99})
+    few = select_samples(RULE, "r", 0, "yx", (260, 260), {"y": 10.0, "x": 10.0}, {"train": 3, "val": 3, "test": 3})[0]
+    many = select_samples(RULE, "r", 0, "yx", (260, 260), {"y": 10.0, "x": 10.0}, {"train": 99, "val": 99, "test": 99})[0]
     for split, samples in many.items():
         keys = [tuple(s["starts"]["1"]) for s in samples]
         assert len(keys) == len(set(keys)) and len(keys) in (0, 4)
@@ -95,7 +223,7 @@ def test_a_position_drawn_twice_is_one_crop_and_a_larger_count_still_only_adds()
 
 
 def test_2d_volume_has_no_plane_key():
-    drawn = derive_samples(RULE, "r", 0, "yx", (600, 700), {"y": 10.0, "x": 10.0}, COUNTS)   # one plane, one split
+    drawn = select_samples(RULE, "r", 0, "yx", (600, 700), {"y": 10.0, "x": 10.0}, COUNTS)[0]   # one plane, one split
     assert [s["plane"] for samples in drawn.values() for s in samples[:1]] == [{}]
 
 
@@ -105,7 +233,7 @@ def test_crops_of_a_split_may_overlap():
     dense = PlanRule(seed=0, patch=64, levels=(1, 2, 4), samples={"train": 50, "val": 50},
                      split={"policy": "fractions", "fractions": {"train": 0.5, "val": 0.5}, "seed": 0},
                      channel_recipe=None)
-    drawn = derive_samples(dense, "r", 0, "zyx", (2, 512, 512), VOX, dense.samples)
+    drawn = select_samples(dense, "r", 0, "zyx", (2, 512, 512), VOX, dense.samples)[0]
     for split, samples in drawn.items():
         assert 40 < len(samples) <= 50   # a position drawn twice is listed once
         boxes = [{"raw": 0, "plane": s["plane"], "y": s["starts"]["4"][0] * 4, "x": s["starts"]["4"][1] * 4}
@@ -117,8 +245,8 @@ def test_crops_of_a_split_may_overlap():
 
 
 def test_another_seed_draws_other_crops():
-    drawn = derive_samples(RULE, "r", 0, "zyx", (10, 600, 700), VOX, COUNTS)
-    other = derive_samples(PlanRule(**{**RULE.__dict__, "seed": 1}), "r", 0, "zyx", (10, 600, 700), VOX, COUNTS)
+    drawn = select_samples(RULE, "r", 0, "zyx", (10, 600, 700), VOX, COUNTS)[0]
+    other = select_samples(PlanRule(**{**RULE.__dict__, "seed": 1}), "r", 0, "zyx", (10, 600, 700), VOX, COUNTS)[0]
     assert other["train"] != drawn["train"]
 
 
@@ -129,7 +257,7 @@ def test_stage_plan_boxes_align_and_only_touched_chunks_are_planned():
     l4 = plan.levels[2]
     assert l4.origin == {"z": 2, "y": 100, "x": 200} and l4.origin["y"] % 4 == 0
     assert l4.extent == {"z": 1, "y": 64 * 4, "x": 64 * 4}
-    assert l4.shape == (1, 64, 64) and l4.planned_planes == (2,) and l4.chunks == {(0, 0, 0)}
+    assert l4.shape == (1, 64, 64) and l4.chunks == {(0, 0, 0)}
     l1 = plan.levels[0]
     # a chunk grid aligned to the box origin
     assert l1.origin == {"z": 2, "y": 100, "x": 200} and l1.chunks == {(0, 0, 0)}
@@ -140,7 +268,7 @@ def test_unplanned_planes_between_planned_ones_have_no_chunks_and_overlaps_dedup
     s = lambda z, y0: {"plane": {"z": z}, "centre_nm": [0, 0], "levels": [1], "patch": 64, "starts": {"1": [y0, 0]}}
     plan = stage_plan({"train": [s(1, 0), s(4, 32), s(4, 40)]}, "zyx", (10, 600, 700), (1,), 64)
     l1 = plan.levels[0]
-    assert l1.origin == {"z": 1, "y": 0, "x": 0} and l1.extent["z"] == 4 and l1.planned_planes == (1, 4)
+    assert l1.origin == {"z": 1, "y": 0, "x": 0} and l1.extent["z"] == 4
     # plane 4 is box index 3; y 32..104 touches chunk rows 0 and 1
     assert l1.chunks == {(0, 0, 0), (3, 0, 0), (3, 1, 0)}
 
@@ -151,7 +279,6 @@ def test_stage_plan_spans_only_the_stored_axes():
     plan = stage_plan(samples, "yx", (600, 700), (1, 2), 64)
     l1, l2 = plan.levels
     assert l1.origin == {"y": 64, "x": 0} and l1.shape == (64, 64) and l1.chunks == {(0, 0)}
-    assert l1.planned_planes == ()
     assert l2.origin == {"y": 80, "x": 200} and l2.extent == {"y": 128, "x": 128} and l2.chunks == {(0, 0)}
     with_channels = stage_plan(samples, "cyx", (3, 600, 700), (1, 2), 64).levels[0]
     assert with_channels.shape == (1, 64, 64) and with_channels.chunks == {(0, 0, 0)}
@@ -164,3 +291,107 @@ def test_plan_digest_golden():   # mia-workflows pins the same hex from its own 
                     split={"policy": "fractions", "fractions": {"train": 0.8, "val": 0.1, "test": 0.1}, "seed": 0},
                     channel_recipe=None)
     assert rule.digest() == "2827e3d249deb0a8bb8ecc10cb579ce0f37c9a4d2667f04af2914388bc04ae74"
+
+
+FILTERS = ({"name": "content"}, {"name": "labelled"})
+
+
+def golden_rule(**more) -> PlanRule:
+    return PlanRule(seed=0, patch=256, levels=(1, 2, 4), samples={"train": 1000, "val": 20, "test": 20},
+                    split={"policy": "fractions", "fractions": {"train": 0.8, "val": 0.1, "test": 0.1}, "seed": 0},
+                    channel_recipe=None, **more)
+
+
+def test_a_rule_without_filters_documents_none():   # its digest and its recorded parameters hold no filters key
+    assert "filters" not in golden_rule().document()
+    assert golden_rule().digest() == "2827e3d249deb0a8bb8ecc10cb579ce0f37c9a4d2667f04af2914388bc04ae74"
+
+
+def test_plan_digest_with_filters_golden():   # mia-workflows pins the same hex from its own plan_digest(rule_dict)
+    rule = golden_rule(filters=FILTERS)
+    assert rule.document()["filters"] == list(FILTERS)
+    assert rule.digest() == "543be40667f56b2ed78ee2da2472d6bf56a12649a3711589d3db493e1d5dbc5d"
+
+
+def test_load_plan_reads_filters(tmp_path):
+    rule = {"seed": 0, "patch": 64, "levels": [1, 2], "samples": {"train": 1}, "split": {}, "channel_recipe": None}
+    path = tmp_path / "plan-rule.json"
+    path.write_text(json.dumps({"artifact_id": "a", "levels_key": "k", "rule": rule}))
+    assert load_plan(path).rule.filters == ()
+    path.write_text(json.dumps({"artifact_id": "a", "levels_key": "k", "rule": {**rule, "filters": list(FILTERS)}}))
+    assert load_plan(path).rule.filters == FILTERS
+
+
+def select(counts, keep=None, shape=(40, 2000, 2000), rule=RULE):
+    return select_samples(rule, "r", 0, "zyx", shape, VOX, counts, keep)
+
+
+def test_select_without_keep_stages_every_draw():
+    counts = {"train": 10, "val": 3, "test": 3}
+    samples, selection = select(counts)
+    assert {split: len(drawn) for split, drawn in samples.items()} == counts
+    assert selection["train"] == {"wanted": 10, "staged": 10, "draws": 10, "rejected": {}}
+
+
+def test_keep_rejections_are_redrawn_until_the_count():
+    calls = []
+
+    def every_other(sample):
+        calls.append(sample)
+        return "content" if len(calls) % 2 else None
+
+    samples, selection = select({"train": 10}, every_other)
+    assert len(samples["train"]) == 10
+    assert selection["train"] == {"wanted": 10, "staged": 10, "draws": 20, "rejected": {"content": 10}}
+    assert samples["train"] == calls[1::2]   # the kept ones, in the order they were drawn
+
+
+def test_the_search_gives_up_after_a_run_of_rejections(monkeypatch):
+    monkeypatch.setattr(plan, "GIVE_UP", 7)
+    seen = []
+
+    def third_only(sample):
+        seen.append(sample)
+        return None if len(seen) == 3 else "labelled"
+
+    samples, selection = select({"train": 5}, third_only)
+    assert len(samples["train"]) == 1 and len(seen) == 3 + 7   # the run starts again after the kept one
+    assert selection["train"] == {"wanted": 5, "staged": 1, "draws": 10, "rejected": {"labelled": 9}}
+
+
+def test_a_volume_with_one_position_ends(monkeypatch):
+    monkeypatch.setattr(plan, "GIVE_UP", 50)
+    calls = []
+    samples, selection = select({"train": 4}, lambda sample: calls.append(sample), shape=(1, 256, 256),
+                                rule=dataclasses.replace(RULE, split={**RULE.split, "fractions": {"train": 1.0}}))
+    assert len(samples["train"]) == 1 and len(calls) == 1   # a repeat is rejected unread
+    assert selection["train"] == {"wanted": 4, "staged": 1, "draws": 51, "rejected": {"repeat": 50}}
+
+
+def test_a_larger_count_extends_a_smaller_under_a_keep():
+    def keep(sample):   # depends on the sample alone, as a filter does
+        return "content" if sample["starts"]["1"][0] % 3 == 0 else None
+
+    few, many = select({"train": 6}, keep)[0]["train"], select({"train": 20}, keep)[0]["train"]
+    assert len(few) == 6 and many[:6] == few
+
+
+def test_a_split_without_room_wants_none():
+    samples, selection = select({"train": 4, "val": 4, "test": 4}, lambda sample: None, shape=(1, 300, 300))
+    assert sum(len(v) for v in samples.values()) == 4   # under three footprints: the volume is one split's
+    assert sorted(split for split, counts in selection.items() if counts["wanted"]) == sorted(
+        split for split, kept in samples.items() if kept)
+
+
+def test_stage_plan_of_deep_samples_scales_z_and_plans_a_chunk_per_plane():
+    sample = {"plane": {}, "size": {"z": 4}, "centre_nm": [0, 0, 0], "levels": [1, 2], "patch": 64,
+              "starts": {"1": [12, 100, 200], "2": [4, 50, 100]}}
+    plan = stage_plan({"train": [sample]}, "czyx", (2, 40, 600, 700), (1, 2), 64)
+    assert plan.scaled == "zyx"
+    fine, coarse = plan.levels
+    assert fine.origin == {"z": 12, "y": 100, "x": 200} and fine.extent == {"z": 4, "y": 64, "x": 64}
+    assert fine.shape == (1, 4, 64, 64) and fine.chunks == {(0, z, 0, 0) for z in range(4)}
+    assert coarse.origin == {"z": 8, "y": 100, "x": 200} and coarse.extent == {"z": 8, "y": 128, "x": 128}
+    assert coarse.shape == (1, 4, 64, 64) and coarse.chunks == {(0, z, 0, 0) for z in range(4)}
+    assert stage_plan({"train": [{**sample, "plane": {"z": 3}, "size": {}, "starts": {"1": [100, 200], "2": [50, 100]}}]},
+                      "zyx", (40, 600, 700), (1, 2), 64).scaled == "yx"

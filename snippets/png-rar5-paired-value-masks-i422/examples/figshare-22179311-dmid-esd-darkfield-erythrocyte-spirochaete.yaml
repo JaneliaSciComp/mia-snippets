@@ -1,0 +1,54 @@
+record: figshare-22179311-dmid-esd-darkfield-erythrocyte-spirochaete
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 36b3f5428af7b10a823be8f033ffeb53e9cbd236
+raw:
+  # 366 darkfield images, 8-bit RGB, 305 different sizes, one per z plane on a canvas of [1324, 1805]
+  - snippet: png-rar5-paired-value-masks-i422
+    urls: ["https://ndownloader.figshare.com/files/40122634"]
+    params:
+      members: "DMID-ESD/original images/*.png"
+      pair_members: "DMID-ESD/masks/*.png"
+      size: canvas
+      staged: true
+labels:
+  # mask value 1: erythrocytes
+  - snippet: png-rar5-paired-value-masks-i422
+    urls: ["https://ndownloader.figshare.com/files/40122634"]
+    params:
+      members: "DMID-ESD/masks/*.png"
+      pair_members: "DMID-ESD/original images/*.png"
+      size: canvas
+      staged: true
+      values: [0, 1, 2]
+      keep: [1]
+    pairs_with: 0
+    label_key: unknown-erythrocyte-semantic
+    segmentation_type: binary
+  # mask value 2: spirochaetes
+  - snippet: png-rar5-paired-value-masks-i422
+    urls: ["https://ndownloader.figshare.com/files/40122634"]
+    params:
+      members: "DMID-ESD/masks/*.png"
+      pair_members: "DMID-ESD/original images/*.png"
+      size: canvas
+      staged: true
+      values: [0, 1, 2]
+      keep: [2]
+    pairs_with: 0
+    label_key: unknown-spirochaete-semantic
+    segmentation_type: binary
+reasons:
+  - "png-rar5-paired-value-masks-i422 instead of the draft's tiff-rar5-glob-krokicki-133: the archive (RAR 5, not solid) holds PNG members, which that snippet refuses as not TIFF (the match agent's report). 365 of the 366 images and all masks are RAR-compressed (method 3); this snippet unpacks them with its own RAR 5 decoder and checks each member against the CRC-32 of its header"
+  - "urls are the archive's plain url and the files are named by params.members, as in the draft: the <url>::<member> form is a zip member's address"
+  - "members and pair_members as drafted: raw DMID-ESD/original images/*.png, labels DMID-ESD/masks/*.png, each given the other's glob. A mask pairs with the image of the same file name without folder and extension (masks/007.png with original images/007.png); the planes are in the order of those names, 001 to 366, the same in all three arrays. z is that order of independent 2D images (record dimensionality 2D), not depth"
+  - "no unpaired: the record says 274 of the 366 images have a mask (7,559 files), a listing taken from the archive's quick open record, which lacks many headers. The archive's own headers list 12,161 files, among them 366 masks: every image has its mask and every mask its image (the snippet raises otherwise and names the files), and every mask has its image's height and width (the snippet compares the PNG headers of all 366 pairs at open)"
+  - "size canvas on all three arrays: the 366 images have 305 different sizes, heights 214 to 1324 and widths 309 to 1805 (the record's 1188 x 1805 is one sampled file; without size the snippet raises and lists them), so one array per size would be 305 raws. With canvas every plane is 1324 x 1805, the largest height and the largest width; each file is unchanged at the top left of its plane and the rest of the plane is 0"
+  - "the planes are padded: 78.5% of the array is fill, 0 in the image and 0 (background) in the labels. It cannot be told from data by its value, since the darkfield images are dark themselves; a plane's image extent is its file's height and width. Crops at the right or bottom edge of an image show black beyond it, and crops wholly in the fill are dropped by the harness's content filter (harness crop --n 8 made 8 crops with 3 boxes rejected for content). Nothing is cropped or resampled. A human should decide whether that is acceptable"
+  - "staged true: read by range, the archive costs nearly all of its bytes, 318 of its 330 blocks of 1 MiB (harness smoke: 332,967,395 of 345,550,307 bytes, 2 min 32 s), because its quick open record lacks many headers, so the listing touches 162 of its 330 1 MiB blocks, and because the header of a compressed image costs its packed bytes, the images filling 159 blocks. Taken whole it is one request of 345,550,307 bytes (14 s), shared by the three arrays"
+  - "raw: 8-bit RGB PNGs (all 366 headers), read as zcyx uint8 with c = R, G, B, the stored samples; the record's axes yxs, dtype uint8"
+  - "values [0, 1, 2]: the masks are 8-bit RGB PNGs whose three samples are equal at every pixel (grey stored as RGB), and they store 0 (161,442,628 pixels, in 366 files), 1 (24,498,688 pixels, 345 files) and 2 (2,006,574 pixels, 288 files) and nothing else, as the snippet lists after decoding all 366 (values []); a file with another value would raise at read. The record had not decoded them (encoding unknown)"
+  - "two labels, keep [1] erythrocytes and keep [2] spirochaetes, instead of the draft's one placeholder: the mask is a two-class semantic mask. The archive's readme.docx names the object types in this order ('1. Erythrocytes 2. Spirochaete') and the Pascal VOC boxes of DMID-ESD/label files/*.xml confirm the values: of 5,840 erythrocytes boxes 5,832 hold more mask pixels of value 1 than of 2 (25,764,654 against 91,957 pixels in all), of 1,466 spirochaete boxes 1,256 hold more of value 2 (2,220,647 against 1,209,471 pixels in all; the rest are thin spirochaetes lying among erythrocytes). Each label keeps its class's pixels (as 1 or 2, written as a binary mask) and is 0 elsewhere"
+  - "label_key unknown-erythrocyte-semantic and unknown-spirochaete-semantic, segmentation_type binary: provenance unknown as the match agent states (the readme does not say how the masks were drawn); the class is the object type; the kind is semantic, since all objects of a class share one value and touching erythrocytes are one region, not instances. A human should confirm the class names"
+  - "the label files (Pascal VOC boxes) and the sub-images (object cut-outs without coordinates in their image) are not bound, as in the match agent's report: the masks carry the same two classes per pixel"
+  - "voxel size: the snippet reports None; the PNGs carry no calibration it reads and the record states none"
+  - "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet"

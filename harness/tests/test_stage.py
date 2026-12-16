@@ -14,12 +14,16 @@ from mia_harness import cli
 from mia_harness.binding import binding_hash
 from mia_harness.check import check_stage
 from mia_harness.cache import DatasetCache
-from mia_harness.io import IO
-from mia_harness.plan import LevelPlan, PlanInput, PlanRule, derive_samples, planned_bytes, stage_plan
+from mia_harness.io import IO, BudgetExceeded
+from mia_harness.plan import LevelPlan, PlanInput, PlanRule, planned_bytes, select_samples, stage_plan
 from mia_harness.provenance import HARNESS_URI, VoxelAxis
 from mia_harness.pyramid import open_pyramid
 from test_provenance import convention_errors
-from mia_harness.stage import stage
+from mia_harness import plan as plan_module
+from mia_harness import pyramid as pyramid_module
+from mia_harness.png import content_ok
+from mia_harness import stage as stage_module
+from mia_harness.stage import keeper, stage
 
 VOXEL = {"z": VoxelAxis(300.0, "record"), "y": VoxelAxis(8.0, "assumed", "test"), "x": VoxelAxis(8.0, "assumed", "test")}
 SPLIT = {"policy": "fractions", "fractions": {"train": 0.6, "val": 0.2, "test": 0.2}, "seed": 0}
@@ -71,14 +75,14 @@ def test_stage_writes_sparse_0_6_volume_with_provenance(tmp_path, io, server, mo
     plan = plan_input((1, 2, 4), 64, {"train": 4, "val": 1, "test": 1})
     rep = stage(b, SNAP, r, io, plan=plan, voxel=VOXEL, out=tmp_path / "out")
     assert rep["ok"], rep["errors"]
-    assert rep["bytes_fetched"] == source_bytes   # each source fetched once, then read from the cache
+    assert rep["bytes_fetched"] == source_bytes   # this reader reads each source through, once
     attrs = zarr.open_group(tmp_path / "out" / "v0.zarr" / "raw", mode="r").attrs.asdict()
     mia = attrs["mia"]
     assert convention_errors(attrs) == []
     step, = attrs["provenance:steps"]           # how the group was made: the convention
     assert step["software"] == {"name": "mia-harness", "version": "c" * 40, "uri": HARNESS_URI}
     assert step["outputs"] == [{"id": "a" * 16, "name": "artifact"}] and step["started"] <= step["ended"]
-    assert step["parameters"]["plan"] == json.loads(json.dumps(dataclasses.asdict(plan.rule)))
+    assert step["parameters"]["plan"] == json.loads(json.dumps(plan.rule.document()))
     assert step["parameters"]["binding"]["record_commit"] == "0" * 40
     assert step["parameters"]["voxel_size"]["y"] == {"nm": 8.0, "source": "assumed", "basis": "test", "range": None}
     snippet = {"uri": f"{HARNESS_URI}/blob/{'1' * 40}/snippets/npy-local/snippet.py", "name": "snippet"}
@@ -109,7 +113,10 @@ def test_stage_writes_sparse_0_6_volume_with_provenance(tmp_path, io, server, mo
     assert sj["artifact"]["binding_hash"] == binding_hash(b) and sj["artifact"]["harness_commit"] == "c" * 40
     root = zarr.open_group(tmp_path / "out" / "v0.zarr", mode="r").attrs.asdict()
     assert convention_errors(root) == [] and root["ome"]["labels"] == ["gt"]
-    assert root["mia"] == {"schema": 2, "checks": {"geometry": {"samples": 12, "levels": 6, "mismatches": []}}}
+    assert root["mia"] == {"schema": 2, "checks": {"geometry": {"samples": 12, "levels": 6, "mismatches": []}},
+                           "crops": {"path": "../v0-crops", "format": "neuroglancer_annotations_v1"}}
+    crops = json.loads((tmp_path / "out" / "v0-crops" / "info").read_text())   # the planned crops as boxes
+    assert crops["@type"] == "neuroglancer_annotations_v1" and crops["spatial"][0]["limit"] == 6 * 3
     assert [i.get("uri", i.get("id")) for i in root["provenance:steps"][0]["inputs"]] == [
         "r", server.url("/raw0.npy"), server.url("/labels0.npy"), snippet["uri"]]      # the root's inputs are every group's
 
@@ -118,13 +125,13 @@ def test_stage_refuses_a_plan_over_the_byte_cap(tmp_path, io, server):
     b, r = write(tmp_path, (3, 600, 700))
     source_bytes = served(server, b)
     plan = plan_input((1, 2, 4), 64, {"train": 50})
-    samples = derive_samples(plan.rule, "r", 0, "zyx", (3, 600, 700), {a: v.nm for a, v in VOXEL.items()},
-                             {"train": 50})
-    budget = planned_bytes(stage_plan(samples, "zyx", (3, 600, 700), (1, 2, 4), 64), 2, 1)
+    samples = select_samples(plan.rule, "r", 0, "zyx", (3, 600, 700), {a: v.nm for a, v in VOXEL.items()},
+                             {"train": 50})[0]
+    first = planned_bytes(stage_plan({"": samples["train"][:1]}, "zyx", (3, 600, 700), (1, 2, 4), 64), 2, 1)
     rep = stage(b, SNAP, r, io, plan=plan, voxel=VOXEL, out=tmp_path / "out", stage_bytes=1000)
-    assert not rep["ok"] and rep["errors"][0] == f"plan exceeds stage cap: {budget} > 1000 bytes"
+    assert not rep["ok"] and rep["errors"][0] == f"plan exceeds stage cap: {first} > 1000 bytes after 1 crop of v0"
     assert not (tmp_path / "out" / "v0.zarr" / "raw" / "s0").exists()
-    assert 0 < io.bytes_fetched <= source_bytes   # the sources once (kept for a rebuild), never twice
+    assert 0 < io.bytes_fetched <= source_bytes   # what opening the arrays read, never twice
 
 
 def test_stage_byte_cap_defaults_to_the_environment(tmp_path, io, server, monkeypatch):
@@ -132,7 +139,7 @@ def test_stage_byte_cap_defaults_to_the_environment(tmp_path, io, server, monkey
     served(server, b)
     monkeypatch.setenv("MIA_HARNESS_STAGE_BYTES", "1000")
     rep = stage(b, SNAP, r, io, plan=plan_input((1, 2, 4), 64, {"train": 4}), voxel=VOXEL, out=tmp_path / "out")
-    assert rep["errors"][0].startswith("plan exceeds stage cap: ") and rep["errors"][0].endswith("> 1000 bytes")
+    assert rep["errors"][0].startswith("plan exceeds stage cap: ") and "> 1000 bytes after 1 crop" in rep["errors"][0]
 
 
 def test_stage_pairs_a_channel_raw_with_a_label_without_channels(tmp_path, io, server):
@@ -228,6 +235,8 @@ def test_stage_cli(tmp_path, monkeypatch, server, capsys):
     args = ["stage", str(b), "--snippets", str(SNAP), "--record", str(r), "--work", str(tmp_path / "work"),
             "--plan", str(plan), "--out", str(tmp_path / "out")]
     assert cli.main(args + ["--voxel-size", str(unknown)]) == 1  # no voxel size anywhere
+    said = json.loads((tmp_path / "out" / "stage.json").read_text())["errors"]
+    assert said and capsys.readouterr().err == "".join(error + "\n" for error in said)  # stderr says why, as stage.json
     malformed = tmp_path / "bad_voxel.json"
     malformed.write_text(json.dumps({"y": 8.0}))
     assert cli.main(args + ["--voxel-size", str(malformed)]) == 1
@@ -288,12 +297,31 @@ def test_stage_records_a_sorted_intensity_sample_per_channel(tmp_path, io, serve
     assert json.loads((tmp_path / "out" / "stage.json").read_text())["volumes"][0]["intensity_sample"] == sample
 
 
+def test_a_float_raw_with_nan_stages_and_writes_only_finite_json(tmp_path, io, server):
+    """NaN pixels (a masked region of a float volume) are staged as NaN and read back as NaN, which the geometry
+    check takes as the same pixel; the intensity sample keeps only finite values, since JSON holds no NaN."""
+    b, r = write(tmp_path, SHAPE)
+    data = np.random.default_rng(0).random(SHAPE).astype(np.float32)
+    data[:, ::7, ::5] = np.nan
+    np.save(tmp_path / "raw.npy", data)
+    served(server, b)
+    rep = stage(b, SNAP, r, io, plan=plan_input((1, 2), 64, {"train": 2}), voxel=VOXEL, out=tmp_path / "out")
+    assert rep["ok"], rep["errors"]
+    assert rep["volumes"][0]["intensity_sample"][0] and np.isfinite(rep["volumes"][0]["intensity_sample"][0]).all()
+
+    def refuse(constant):
+        raise ValueError(f"{constant} is not JSON")
+
+    for path in (tmp_path / "out" / "stage.json", *sorted((tmp_path / "out").rglob("zarr.json"))):
+        json.loads(path.read_text(), parse_constant=refuse)
+
+
 def test_intensity_sample_is_per_channel_and_reads_only_written_chunks():
     from mia_harness.stage import intensity_sample
 
     written = {(0, z, y, x) for z in range(3) for y in range(2) for x in range(2)}
     level = LevelPlan(factor=1, origin={"z": 0, "y": 0, "x": 0}, extent={"z": 3, "y": 100, "x": 100},
-                      shape=(1, 3, 100, 100), planned_planes=(0, 1, 2), chunks=frozenset(written))
+                      shape=(1, 3, 100, 100), chunks=frozenset(written))
     reads = []
 
     class FakePyramid:
@@ -312,25 +340,353 @@ def test_intensity_sample_is_per_channel_and_reads_only_written_chunks():
     assert {(r["z"], r["y"].start // 64, r["x"].start // 64) for r in reads} <= {k[1:] for k in written}
 
 
-def test_prefetch_expands_member_globs_so_an_offline_stage_reads_the_cache(tmp_path, make_io, server):
-    """The stage job's prefetch takes a `<zip>::<glob>` url the way `harness fetch` does: every member, offline,
-    from the directory and members the fetch cached; a glob no fetch cached fails naming the zip."""
-    import zipfile
-    from mia_harness.binding import load_binding
-    from mia_harness.fetch import fetch
-    from mia_harness.stage import prefetch
-    from test_fetch import write_binding
-    from test_io import zip_bytes
+def test_stage_transfers_what_its_crops_touch_and_keeps_no_whole_file(tmp_path, io, server):
+    """A reader that reads by range decides what a stage transfers: one crop of a 10 MB source costs the blocks
+    of its plane, and nothing lands in the dataset cache but the validators."""
+    b, r = write(tmp_path, (12, 600, 700))
+    source_bytes = served(server, b)
+    d = yaml.safe_load(b.read_text())
+    d["raw"][0]["params"]["lazy"] = True
+    b.write_text(yaml.safe_dump(d))
+    rep = stage(b, SNAP, r, io, plan=plan_input((1, 2, 4), 64, {"train": 1}), voxel=VOXEL, out=tmp_path / "out")
+    assert rep["ok"], rep["errors"]
+    assert 0 < rep["bytes_fetched"] < source_bytes // 2
+    assert io._local(d["raw"][0]["urls"][0]) is None
+    assert [p.name for p in (tmp_path / "shared").iterdir()] == ["files.json"]
 
-    members = {f"train/{i}.tif": (bytes([i]) * 8, zipfile.ZIP_STORED) for i in range(3)}
-    server.files["/g.zip"] = zip_bytes(members)
-    glob_url = server.url("/g.zip") + "::train/*.tif"
-    binding, record = write_binding(tmp_path, [glob_url], [])
-    assert fetch(binding, record, make_io())["ok"]
-    gets = len(server.gets())
+
+def test_stage_takes_a_file_whole_where_ranges_will_not_do(tmp_path, io, server):
+    b, r = write(tmp_path, SHAPE)
+    source_bytes = served(server, b)
+    server.ignore_range = True
+    url = yaml.safe_load(b.read_text())["raw"][0]["urls"][0]
+    rep = stage(b, SNAP, r, io, plan=plan_input((1, 2, 4), 64, {"train": 1}), voxel=VOXEL, out=tmp_path / "out")
+    assert rep["ok"], rep["errors"]
+    assert rep["bytes_fetched"] == source_bytes and io._local(url).stat().st_size == source_bytes
+    assert url in json.loads((tmp_path / "shared" / "files.json").read_text())
+
+
+def test_a_whole_file_that_fails_part_way_leaves_no_cache_entry(tmp_path, io, server, monkeypatch):
+    monkeypatch.setattr("mia_harness.io.time.sleep", lambda seconds: None)   # the retries' waits
+    b, r = write(tmp_path, SHAPE)
+    served(server, b)
+    server.ignore_range, server.fail = True, 99        # every body is cut short
+    url = yaml.safe_load(b.read_text())["raw"][0]["urls"][0]
+    rep = stage(b, SNAP, r, io, plan=plan_input((1, 2, 4), 64, {"train": 1}), voxel=VOXEL, out=tmp_path / "out")
+    assert not rep["ok"] and rep["errors"] and rep["bytes_fetched"] == 0
+    assert io._local(url) is None
+    assert [p.name for p in (tmp_path / "shared").iterdir()] == ["files.json"]   # no half-written file left
+
+
+def test_an_offline_stage_reads_the_cache(tmp_path, make_io, server):
+    """A stage with no hosts (a record whose files are in the raw cache already) makes no request."""
+    from mia_harness.fetch import fetch
+
+    b, r = write(tmp_path, SHAPE, SHAPE)
+    served(server, b)
+    assert fetch(b, r, make_io())["ok"]                # `harness fetch`: how a person fills a cache by hand
+    requests = len(server.requests)
     offline = make_io(hosts=())
-    prefetch(load_binding(binding), offline)   # the stage job: no hosts, every member a cache hit
-    assert offline.bytes_fetched == 0 and len(server.gets()) == gets
-    other, _ = write_binding(tmp_path, [server.url("/g.zip") + "::val/*.tif"], [])
-    with pytest.raises(ValueError, match="no member"):
-        prefetch(load_binding(other), offline)
+    rep = stage(b, SNAP, r, offline, plan=plan_input((1, 2, 4), 64, {"train": 1}), voxel=VOXEL, out=tmp_path / "out")
+    assert rep["ok"], rep["errors"]
+    assert rep["bytes_fetched"] == 0 and len(server.requests) == requests
+
+
+# ---- filters: a sample is staged only if its full-resolution box passes each (sample-filters spec §5.4) ----
+
+BOTH = ({"name": "content"}, {"name": "labelled"})
+TISSUE = (slice(None), slice(200, 500), slice(300, 650))   # where the fixture's raw has texture and its label ids
+
+
+def filtered(levels, patch, samples, filters=BOTH) -> PlanInput:
+    plan = plan_input(levels, patch, samples)
+    return dataclasses.replace(plan, rule=dataclasses.replace(plan.rule, filters=filters))
+
+
+def write_tissue(tmp_path, shape=SHAPE, label=True, blank=False):
+    """`write`'s binding and record, with a raw that is one value outside TISSUE and noise inside (nowhere when
+    `blank`), and a label that is 3 inside and 0 outside. Returns (binding, record, raw, label)."""
+    b, r = write(tmp_path, shape, shape if label else None)
+    raw = np.full(shape, 500, np.uint16)
+    if not blank:
+        raw[TISSUE] = np.random.default_rng(0).integers(0, 4000, raw[TISSUE].shape, dtype=np.uint16)
+    lab = np.zeros(shape, np.uint16)
+    if not blank:
+        lab[TISSUE] = 3
+    np.save(tmp_path / "raw.npy", raw)
+    if label:
+        np.save(tmp_path / "label.npy", lab)
+    return b, r, raw, lab
+
+
+def test_stage_without_filters_writes_no_selection(tmp_path, io, server):
+    b, r = write(tmp_path, SHAPE, SHAPE)
+    served(server, b)
+    rep = stage(b, SNAP, r, io, plan=plan_input((1, 2, 4), 64, {"train": 4}), voxel=VOXEL, out=tmp_path / "out")
+    assert rep["ok"] and "unstaged" not in rep and all("selection" not in volume for volume in rep["volumes"])
+    step, = zarr.open_group(tmp_path / "out" / "v0.zarr" / "raw", mode="r").attrs["provenance:steps"]
+    assert "filters" not in step["parameters"]["plan"]
+
+
+def test_filters_keep_only_crops_on_content_and_labels(tmp_path, io, server):
+    b, r, raw, lab = write_tissue(tmp_path)
+    served(server, b)
+    out = tmp_path / "out"
+    rep = stage(b, SNAP, r, io, plan=filtered((1, 2, 4), 64, {"train": 12, "val": 4, "test": 4}), voxel=VOXEL,
+                out=out)
+    assert rep["ok"], rep["errors"]
+    volume, = rep["volumes"]
+    assert {split: len(kept) for split, kept in volume["samples"].items()} == {"train": 12, "val": 4, "test": 4}
+    for kept in volume["samples"].values():
+        for sample in kept:
+            (y, x), z = sample["starts"]["1"], sample["plane"]["z"]
+            assert lab[z, y:y + 64, x:x + 64].any()
+            assert content_ok(raw[z, y:y + 64, x:x + 64])
+    rejected = 0
+    for split, counts in volume["selection"].items():
+        assert counts["staged"] == len(volume["samples"][split]) == counts["wanted"]
+        assert counts["staged"] + sum(counts["rejected"].values()) == counts["draws"]
+        assert set(counts["rejected"]) <= {"repeat", "labelled", "content"}
+        rejected += sum(counts["rejected"].values())
+    assert rejected > 0    # the tissue is a sixth of the plane: some draws fell outside it
+    step, = zarr.open_group(out / "v0.zarr" / "raw", mode="r").attrs["provenance:steps"]
+    assert step["parameters"]["plan"]["filters"] == list(BOTH)
+    assert check_stage(out)["ok"]
+
+
+def test_a_filtered_plan_over_the_cap_stops_its_draws(tmp_path, io, server, monkeypatch):
+    """Stage jobs of 2026-12-14 read draws for up to four hours under `content` and `labelled`, then refused the
+    plan they had drawn as over the cap, which the first tenth of the crops they kept had passed already."""
+    b, r, _, _ = write_tissue(tmp_path)
+    served(server, b)
+    kept = []
+
+    def counting(rule, raw, labels):
+        keep = keeper(rule, raw, labels)
+        return lambda sample: keep(sample) or kept.append(sample)
+
+    monkeypatch.setattr(stage_module, "keeper", counting)
+    plan = filtered((1, 2, 4), 64, {"train": 12, "val": 4, "test": 4})
+
+    def planned(samples: list[dict]) -> int:   # the raw and its label, uint16 each
+        return 2 * planned_bytes(stage_plan({"": samples}, "zyx", SHAPE, (1, 2, 4), 64), 2, 1)
+
+    whole = stage(b, SNAP, r, io, plan=plan, voxel=VOXEL, out=tmp_path / "whole")
+    assert whole["ok"] and len(kept) == 20
+    budget, first = planned(kept), planned(kept[:1])
+    kept.clear()
+    rep = stage(b, SNAP, r, io, plan=plan, voxel=VOXEL, out=tmp_path / "over", stage_bytes=first - 1)
+    assert rep["errors"] == [f"plan exceeds stage cap: {first} > {first - 1} bytes after 1 crop of v0"]
+    assert len(kept) == 1 and "unstaged" not in rep and not list((tmp_path / "over").glob("v*"))
+    kept.clear()   # a plan the cap holds is drawn to its end, and one byte less refuses it as it was refused before
+    assert stage(b, SNAP, r, io, plan=plan, voxel=VOXEL, out=tmp_path / "fits", stage_bytes=budget)["ok"]
+    assert len(kept) == 20
+    rep = stage(b, SNAP, r, io, plan=plan, voxel=VOXEL, out=tmp_path / "tight", stage_bytes=budget - 1)
+    assert rep["errors"][0].startswith("plan exceeds stage cap: ") and not list((tmp_path / "tight").glob("v*.zarr"))
+
+
+def _short(rep: dict) -> dict[str, dict]:
+    """The selection of the one volume a report lists, written or unstaged."""
+    volume, = rep["volumes"] or rep["unstaged"]
+    return volume["selection"]
+
+
+def lazy(binding: Path) -> None:
+    """Every array of the binding read by range, a plane at a time, as a production reader reads."""
+    d = yaml.safe_load(binding.read_text())
+    for role in ("raw", "labels"):
+        for entry in d[role]:
+            entry["params"]["lazy"] = True
+    binding.write_text(yaml.safe_dump(d))
+
+
+def test_a_stage_at_the_jobs_byte_cap_writes_the_crops_it_kept(tmp_path, make_io, server):
+    """A stage job of 2026-12-14 read for two hours under `content` and `labelled`, met the job's byte cap on a
+    draw and failed with nothing written: every crop it had kept was lost."""
+    b, r, _, _ = write_tissue(tmp_path)
+    served(server, b)
+    lazy(b)
+    plan = filtered((1, 2, 4), 64, {"train": 12, "val": 4, "test": 4})
+    whole_io = make_io(cap=1 << 30)
+    assert stage(b, SNAP, r, whole_io, plan=plan, voxel=VOXEL, out=tmp_path / "whole")["ok"]
+    io = make_io(cap=whole_io.bytes_fetched - 1, staging="short-blocks")   # one byte short of what the plan reads
+    out = tmp_path / "short"
+    rep = stage(b, SNAP, r, io, plan=plan, voxel=VOXEL, out=out)
+    assert rep["ok"], rep["errors"]
+    assert io.bytes_fetched <= io.byte_cap and "unstaged" not in rep
+    volume, = rep["volumes"]
+    kept = {split: len(samples) for split, samples in volume["samples"].items()}
+    assert 0 < sum(kept.values()) < 20
+    selection = volume["selection"]
+    ended = [split for split, counts in selection.items() if counts.get("ended")]
+    assert ended and all(selection[split]["ended"] == "byte_cap" for split in ended)
+    first = ended[0]
+    assert selection[first]["staged"] < selection[first]["wanted"]
+    for split, counts in selection.items():   # a draw the cap refused is neither kept nor rejected
+        assert counts["staged"] == kept[split]
+        assert counts["staged"] + sum(counts["rejected"].values()) == counts["draws"]
+        if split in ended[1:]:
+            assert counts["draws"] == 0 and counts["staged"] == 0
+    assert check_stage(out)["ok"]
+
+
+def test_a_stage_without_filters_also_ends_at_the_byte_cap_with_what_it_kept(tmp_path, make_io, server):
+    b, r = write(tmp_path, SHAPE, SHAPE)
+    served(server, b)
+    lazy(b)
+    plan = plan_input((1, 2, 4), 64, {"train": 12})
+    whole_io = make_io(cap=1 << 30)
+    assert stage(b, SNAP, r, whole_io, plan=plan, voxel=VOXEL, out=tmp_path / "whole")["ok"]
+    io = make_io(cap=whole_io.bytes_fetched - 1, staging="short-blocks")
+    out = tmp_path / "short"
+    rep = stage(b, SNAP, r, io, plan=plan, voxel=VOXEL, out=out)
+    assert rep["ok"], rep["errors"]
+    volume, = rep["volumes"]
+    assert 0 < len(volume["samples"]["train"]) < 12
+    assert volume["selection"]["train"]["ended"] == "byte_cap"
+    assert volume["selection"]["train"]["staged"] == len(volume["samples"]["train"])
+    assert check_stage(out)["ok"]
+
+
+def test_a_stage_whose_cap_refuses_every_draw_fails_naming_the_cap(tmp_path, io, server, monkeypatch):
+    b, r, _, _ = write_tissue(tmp_path)
+    served(server, b)
+
+    def refused(sample):
+        raise BudgetExceeded("x: 1 more bytes would pass the cap")
+
+    monkeypatch.setattr(stage_module, "keeper", lambda rule, raw, labels: refused)
+    rep = stage(b, SNAP, r, io, plan=filtered((1, 2, 4), 64, {"train": 4}), voxel=VOXEL, out=tmp_path / "out")
+    assert not rep["ok"] and rep["volumes"] == [] and not list((tmp_path / "out").glob("v*.zarr"))
+    assert rep["errors"] == [f"the job's byte cap ended the draws before a crop was kept "
+                             f"({io.bytes_fetched} of {io.byte_cap} bytes fetched)"]
+    assert _short(rep) == {"test": {"wanted": 0, "staged": 0, "draws": 0, "rejected": {}},   # drawn before the end
+                           "train": {"wanted": 4, "staged": 0, "draws": 0, "rejected": {}, "ended": "byte_cap"},
+                           "val": {"wanted": 0, "staged": 0, "draws": 0, "rejected": {}, "ended": "byte_cap"}}
+
+
+def test_a_volume_without_labels_keeps_nothing_under_labelled(tmp_path, io, server, monkeypatch):
+    monkeypatch.setattr(plan_module, "GIVE_UP", 30)
+    b, r, raw, _ = write_tissue(tmp_path, label=False)
+    served(server, b)
+    rep = stage(b, SNAP, r, io, plan=filtered((1, 2, 4), 64, {"train": 6}), voxel=VOXEL, out=tmp_path / "out")
+    assert not rep["ok"] and rep["volumes"] == []
+    assert rep["errors"] == ["no crop passed the filters (content, labelled): "
+                             "v0 train: 30 draws, rejected labelled 30"]
+
+
+def test_a_record_with_nothing_passable_fails_naming_the_filters(tmp_path, io, server, monkeypatch):
+    monkeypatch.setattr(plan_module, "GIVE_UP", 30)
+    b, r, _, _ = write_tissue(tmp_path, blank=True)
+    served(server, b)
+    out = tmp_path / "out"
+    rep = stage(b, SNAP, r, io, plan=filtered((1, 2, 4), 64, {"train": 4}), voxel=VOXEL, out=out)
+    assert not rep["ok"] and rep["volumes"] == [] and not list(out.glob("v*.zarr"))
+    assert rep["errors"] == ["no crop passed the filters (content, labelled): "
+                             "v0 train: 30 draws, rejected labelled 30"]
+    assert rep["unstaged"] == [{"volume": "v0.zarr", "planes": 5, "selection": {
+        "train": {"wanted": 4, "staged": 0, "draws": 30, "rejected": {"labelled": 30}},
+        "val": {"wanted": 0, "staged": 0, "draws": 0, "rejected": {}},
+        "test": {"wanted": 0, "staged": 0, "draws": 0, "rejected": {}}}}]
+
+
+def test_a_volume_that_accepted_nothing_is_unstaged_and_check_stage_passes(tmp_path, io, server, monkeypatch):
+    monkeypatch.setattr(plan_module, "GIVE_UP", 30)
+    b, r = write_two(tmp_path, (30, 600, 700), (30, 600, 700))
+    np.save(tmp_path / "raw.npy", np.full((30, 600, 700), 500, np.uint16))    # the first raw is blank slide
+    served(server, b)
+    out = tmp_path / "out"
+    rep = stage(b, SNAP, r, io, plan=filtered((1, 2, 4), 64, {"train": 40}, ({"name": "content"},)), voxel=VOXEL,
+                out=out)
+    assert rep["ok"], rep["errors"]
+    assert [volume["path"] for volume in rep["volumes"]] == ["v1.zarr"] == [d.name for d in out.glob("v*.zarr")]
+    short, = rep["unstaged"]
+    assert short["volume"] == "v0.zarr" and short["selection"]["train"]["rejected"] == {"content": 30}
+    assert short["planes"] == 30    # what registration needs to keep the written volume's share of the record
+    assert check_stage(out)["ok"]
+
+
+def test_an_unknown_filter_is_a_stage_error(tmp_path, io, server):
+    b, r = write(tmp_path, SHAPE, SHAPE)
+    served(server, b)
+    rep = stage(b, SNAP, r, io, plan=filtered((1, 2, 4), 64, {"train": 4}, ({"name": "sharp"},)), voxel=VOXEL,
+                out=tmp_path / "out")
+    assert rep["errors"] == ["ValueError: unknown filter 'sharp'"]
+
+
+class Counted:
+    """A reader over an array in memory that counts its reads."""
+    voxel_size_nm = None
+
+    def __init__(self, data: np.ndarray, axes: str, access: str = "chunk"):
+        self.data, self.axes, self.shape, self.dtype, self.access = data, axes, data.shape, data.dtype, access
+        self.reads = 0
+
+    def read(self, region):
+        self.reads += 1
+        return self.data[tuple(region.get(axis, slice(None)) for axis in self.axes)]
+
+
+def sample_at(y: int, x: int, z: int | None = None) -> dict:
+    return {"plane": {} if z is None else {"z": z}, "starts": {"1": [y, x]}}
+
+
+def test_a_rejected_label_draw_reads_no_raw():
+    raw = Counted(np.random.default_rng(0).integers(0, 255, (3, 200, 200), dtype=np.uint8), "cyx")
+    label = Counted(np.zeros((200, 200), np.uint16), "yx")
+    label.data[:64, :64] = 9
+    keep = keeper(filtered((1,), 64, {}).rule, raw, [label])
+    assert keep(sample_at(100, 100)) == "labelled" and (label.reads, raw.reads) == (1, 0)
+    assert keep(sample_at(0, 0)) is None and (label.reads, raw.reads) == (2, 3)   # one read per channel
+    raw.data[:, :64, :64] = 255
+    assert keep(sample_at(0, 0)) == "content"
+
+
+def test_labelled_tests_the_whole_footprint_and_content_the_full_resolution_box():
+    """A crop is its coarsest footprint: annotation in a corner of it, outside the full-resolution box at its
+    centre, is annotation in the crop (three datasets of buffer 28161271 had theirs only there)."""
+    raw = Counted(np.random.default_rng(0).integers(0, 255, (200, 200), dtype=np.uint8), "yx")
+    label = Counted(np.zeros((200, 200), np.uint16), "yx")
+    label.data[:8, :8] = 9
+    keep = keeper(filtered((1, 2, 4), 32, {}).rule, raw, [label])
+    corner = {"plane": {}, "starts": {"1": [48, 48], "2": [16, 16], "4": [0, 0]}}   # footprint 0..128, centre 48..80
+    assert keep(corner) is None
+    beside = {"plane": {}, "starts": {"1": [56, 56], "2": [20, 20], "4": [2, 2]}}   # footprint 8..136: no label in it
+    assert keep(beside) == "labelled"
+    raw.data[48:80, 48:80] = 7      # blank where the full-resolution box is, texture around it
+    assert keep(corner) == "content"
+
+
+def test_a_filter_that_reads_no_label_reads_none():
+    raw, label = Counted(np.zeros((200, 200), np.uint8), "yx"), Counted(np.ones((200, 200), np.uint16), "yx")
+    assert keeper(filtered((1,), 64, {}, ({"name": "content"},)).rule, raw, [label])(sample_at(0, 0)) == "content"
+    assert label.reads == 0
+    assert keeper(plan_input((1,), 64, {}).rule, raw, [label]) is None
+
+
+def test_a_plane_reader_is_read_once_per_plane_in_a_row():
+    noise = np.random.default_rng(0).integers(0, 255, (4, 200, 200), dtype=np.uint8)
+    raw, label = Counted(noise, "zyx", "plane"), Counted(np.ones((4, 200, 200), np.uint16), "zyx", "plane")
+    keep = keeper(filtered((1,), 64, {}).rule, raw, [label])
+    assert keep(sample_at(0, 0, z=1)) is None and keep(sample_at(100, 100, z=1)) is None
+    assert (label.reads, raw.reads) == (1, 1)
+    assert keep(sample_at(0, 0, z=2)) is None and (label.reads, raw.reads) == (2, 2)
+
+
+def test_a_plane_reader_past_the_size_limit_is_read_by_region(monkeypatch):
+    """A plane too large to hold (a label painted on a whole-slide image) is read box by box, never whole."""
+    monkeypatch.setattr(pyramid_module, "WHOLE_PLANE_MAX", 200 * 200 - 1)
+    noise = np.random.default_rng(0).integers(0, 255, (4, 200, 200), dtype=np.uint8)
+    raw, label = Counted(noise, "zyx", "plane"), Counted(np.ones((4, 200, 200), np.uint16), "zyx", "plane")
+    keep = keeper(filtered((1,), 64, {}).rule, raw, [label])
+    assert keep(sample_at(0, 0, z=1)) is None and keep(sample_at(100, 100, z=1)) is None
+    assert (label.reads, raw.reads) == (2, 2)
+
+
+def test_a_plane_reader_with_channels_is_read_once_per_channel():
+    noise = np.random.default_rng(0).integers(0, 255, (3, 200, 200), dtype=np.uint8)
+    raw, label = Counted(noise, "cyx", "plane"), Counted(np.ones((2, 200, 200), np.uint16), "cyx", "plane")
+    keep = keeper(filtered((1,), 64, {}).rule, raw, [label])
+    for corner in (0, 40, 80, 120):
+        assert keep(sample_at(corner, corner)) is None
+    assert (label.reads, raw.reads) == (2, 3)   # each channel's plane once, however many draws

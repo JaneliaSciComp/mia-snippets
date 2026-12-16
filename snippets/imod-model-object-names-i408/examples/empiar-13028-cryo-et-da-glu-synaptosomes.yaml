@@ -1,0 +1,58 @@
+record: empiar-13028-cryo-et-da-glu-synaptosomes
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 4c2233f8b4d21f48e4ed5d7c94255b742e78efe5
+raw:
+  - snippet: mrc-http-3
+    urls: ["https://ftp.ebi.ac.uk/empiar/world_availability/13028/data/EMPIAR/DA/0056_0/0056_0.mrc"]
+    params: {}
+  - snippet: mrc-http-3
+    urls: ["https://ftp.ebi.ac.uk/empiar/world_availability/13028/data/EMPIAR/GLU/0075_5/0075_5.mrc"]
+    params: {}
+labels:
+  - snippet: imod-model-object-names-i408
+    urls: ["https://ftp.ebi.ac.uk/empiar/world_availability/13028/data/EMPIAR/DA/0056_0/0056_0.mod"]
+    params: {names: "DA.???", draw: outline, others: "*_SV.*; *_SIDE.*"}
+    pairs_with: 0
+    label_key: manual_gt-plasma_membrane-semantic
+    segmentation_type: binary
+  - snippet: imod-model-object-names-i408
+    urls: ["https://ftp.ebi.ac.uk/empiar/world_availability/13028/data/EMPIAR/DA/0056_0/0056_0.mod"]
+    params: {names: "*_SV.*", ids: instance, others: "DA.???; *_SIDE.*"}
+    pairs_with: 0
+    label_key: manual_gt-vesicle-instance
+    segmentation_type: instance
+  - snippet: imod-model-object-names-i408
+    urls: ["https://ftp.ebi.ac.uk/empiar/world_availability/13028/data/EMPIAR/DA/0056_0/0056_0.mod"]
+    params: {names: "*_SIDE.*", others: "DA.???; *_SV.*"}
+    pairs_with: 0
+    label_key: manual_gt-side_structure-semantic
+    segmentation_type: binary
+  - snippet: imod-model-object-names-i408
+    urls: ["https://ftp.ebi.ac.uk/empiar/world_availability/13028/data/EMPIAR/GLU/0075_5/0075_5.mod"]
+    params: {names: "GLU.???-POST.???; POST.???-GLU.???", draw: outline, others: "*_SV.*; *_AZ"}
+    pairs_with: 1
+    label_key: manual_gt-plasma_membrane-semantic
+    segmentation_type: binary
+  - snippet: imod-model-object-names-i408
+    urls: ["https://ftp.ebi.ac.uk/empiar/world_availability/13028/data/EMPIAR/GLU/0075_5/0075_5.mod"]
+    params: {names: "*_SV.*", ids: instance, others: "GLU.???-POST.???; POST.???-GLU.???; *_AZ"}
+    pairs_with: 1
+    label_key: manual_gt-vesicle-instance
+    segmentation_type: instance
+  - snippet: imod-model-object-names-i408
+    urls: ["https://ftp.ebi.ac.uk/empiar/world_availability/13028/data/EMPIAR/GLU/0075_5/0075_5.mod"]
+    params: {names: "*_AZ", draw: outline, others: "GLU.???-POST.???; POST.???-GLU.???; *_SV.*"}
+    pairs_with: 1
+    label_key: manual_gt-active_zone-semantic
+    segmentation_type: binary
+reasons:
+  - "covers 2 of the deposit's tomogram folders, the two the issue names for the test: DA/0056_0 (34 objects) and, read after it, GLU/0075_5 (198 objects, which no snippet that lists 100 objects could bind). The other folders bind the same way, each with the patterns its own model's listing calls for"
+  - "raw: mrc-http-3, one MRC volume per url, no params; record technical.arrays[0] says zyx MRC whose modes differ per file (0056_0 is mode 0 read as uint8 by the IMOD header stamp, 0075_5 float32; both 256x1024x1024)"
+  - "labels: imod-model-object-names-i408 because the models hold one class as many objects whose numbers differ per model, so the objects are chosen by name pattern; each model's header dims are its tomogram's grid (1024x1024x256), so every label is zyx 256x1024x1024 and pairs with its raw"
+  - "names from the snippet's own listing (the error of an entry without names). 0056_0: 'DA.N' 1 object (1), 'DA.N_SV.N' 30 (2-31), 'DA.N_SIDE.N' 3 (32-34). 0075_5: 'GLU.N-POST.N' 1 (1), 'POST.N-GLU.N' 1 (2), 'GLU.N_AZ' 1 (3, open), 'GLU.N_SV.N' 195 (4-198)"
+  - "classes from the record: 'DA.001', 'GLU.001-POST.001' and 'POST.001-GLU.001' are the synaptosome plasma membranes (DA / GLU / POST; in 0075_5 the glutamatergic terminal and the postsynaptic element it contacts, one label), '*_SV.NNN' the synaptic vesicles, '*_AZ' the active zone, '*_SIDE.NNN' the side structures"
+  - "ids: instance for the vesicles: the model holds each vesicle as its own object and the record's annotations are instance segmentation, so each vesicle's voxels hold its object number in the model (2..31 in 0056_0, 4..198 in 0075_5); label_key manual_gt-vesicle-instance, segmentation_type instance"
+  - "draw: outline for the plasma membranes: closed contours named as membranes, so the line is the class; filled they would be the whole synaptosome. draw: outline for 'GLU.001_AZ': an open object (a sheet), which has no inside. Vesicles and side structures are filled (default): contours drawn around bodies"
+  - "others on every label: the patterns of the same model's other labels, so that an object no label takes is an error rather than silently missing; both models are covered completely (34 and 198 objects)"
+  - "between and y_origin left at their defaults: every object of both models has a mesh, and the raws are MRC volumes read in stored row order, where IMOD's y is the row. Checked on the data: the raw under the membrane outline is 0.5 to 1.6 standard deviations darker than its surroundings on planes 100, 128 and 150 of both tomograms with row = y, and not (0.0 to -0.3) with the rows mirrored"
+  - "label keys: annotations.source manual -> manual_gt; plasma_membrane, side_structure and active_zone are {0,1} masks, so kind semantic with segmentation_type binary"

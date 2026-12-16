@@ -1,0 +1,52 @@
+record: s-biad598-tara-oceans-marquesas-protists-sem
+record_commit: 4cc653933e8e9db116b997cfd1bb9939e308c079
+snippets_commit: 8f2651a3e586f67d63fda124f8334f2108cece04
+raw:
+- snippet: tiff-biostudies-filelist-size-i591
+  urls:
+  - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/598/S-BIAD598/Files/SEM-dataset_Tara-Oceans_STEFI-experiment/File_list_Images%20registry_SEM-dataset_Tara-Oceans_STEFI-experiment.json
+  params:
+    glob: SEM-dataset_Tara-Oceans_STEFI-experiment/images/*/*/*.tif
+    size: 3934581
+    count: 743
+- snippet: tiff-biostudies-filelist-size-i591
+  urls:
+  - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/598/S-BIAD598/Files/SEM-dataset_Tara-Oceans_STEFI-experiment/File_list_Images%20registry_SEM-dataset_Tara-Oceans_STEFI-experiment.json
+  params:
+    glob: SEM-dataset_Tara-Oceans_STEFI-experiment/images/*/*/*.tif
+    size: 15731061
+    count: 329
+- snippet: tiff-biostudies-filelist-size-i591
+  urls:
+  - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/598/S-BIAD598/Files/SEM-dataset_Tara-Oceans_STEFI-experiment/File_list_Images%20registry_SEM-dataset_Tara-Oceans_STEFI-experiment.json
+  params:
+    glob: SEM-dataset_Tara-Oceans_STEFI-experiment/images/*/*/*.tif
+    size: 5247599
+    count: 2
+labels: []
+reasons:
+- 'snippet tiff-biostudies-filelist-size-i591 for all three raw entries: the 1074 single-page uncompressed uint8
+  TIFFs under images/TaraOceans-STEFI_St122..St125/<21 sample folders>/ are of three kinds mixed inside 15 of the
+  21 folders, told apart by byte size or TIFF header only, so no folder glob separates them. The deposit''s
+  BioStudies JSON file list gives every file''s path and size; the snippet keeps the files of one size, one file
+  per z plane in path order, and keeps a colour file''s three samples as c (record alignment_notes: the three
+  samples are not identical, so none is dropped). z counts independent 2D images.'
+- 'one url, the JSON file list beside the images (File_list_Images registry_SEM-dataset_Tara-Oceans_STEFI-experiment.json,
+  1373213 bytes, the space written %20); its paths are relative to .../S-BIAD598/Files/, which the snippet takes
+  from the url, so no base param.'
+- 'glob SEM-dataset_Tara-Oceans_STEFI-experiment/images/*/*/*.tif: the record''s path_pattern
+  images/TaraOceans-STEFI_St*/*/*.tif under the folder name the list''s paths start with; it leaves out the
+  list''s first entry, 1_metadata_column_definitions.tsv (2916 bytes), and keeps 1074 files.'
+- 'size 3934581, count 743 (raw 0): 1024x1280x3 RGB, the record''s sampled array (shape [1024, 1280, 3], uint8,
+  sample size_bytes 3934581); smoke opens it as zcyx [743, 3, 1024, 1280].'
+- 'size 15731061, count 329 (raw 1): 2048x2560x3 RGB; smoke opens it as zcyx [329, 3, 2048, 2560].
+  .../St125_0-sur_5-20__031/S125--D0--SEM5--G100010625--L0749--i1.tif, the file that stopped an earlier round''s
+  crop job beside 1024x1280 files, is plane 274 of this array.'
+- 'size 5247599, count 2 (raw 2): 2048x2560 grey without sample axis (L0651 and L0746); smoke opens it as zyx
+  [2, 2048, 2560].'
+- 'sizes and counts are those the snippet''s own error lists when size is left out (3934581: 743 files, 15731061:
+  329, 5247599: 2, 2916: 1), and 743 + 329 + 2 = 1074 = record data.n_items.'
+- 'No labels: the record''s annotations are one taxon per image in the registry TSV (encoding other), not an
+  array on the image grid.'
+- 'No voxel size: record voxel_size_nm null; the TIFFs carry no calibration (resolution tags 0/3937) and the
+  snippet returns voxel_size_nm None.'

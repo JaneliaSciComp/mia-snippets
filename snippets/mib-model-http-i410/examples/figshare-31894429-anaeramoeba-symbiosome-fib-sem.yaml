@@ -1,0 +1,58 @@
+record: figshare-31894429-anaeramoeba-symbiosome-fib-sem
+record_commit: 0200e2ec4b08fcfb7d4fcf61cf53d8406508f355
+snippets_commit: f3474ec1020de166031feff9a2ac0a1cb0250c78
+raw:
+- snippet: mrc-http-3
+  urls:
+  - https://ndownloader.figshare.com/files/63304135
+  params: {}
+- snippet: mrc-http-3
+  urls:
+  - https://ndownloader.figshare.com/files/63305047
+  params: {}
+labels:
+- snippet: mib-model-http-i410
+  urls:
+  - https://ndownloader.figshare.com/files/63304084
+  params:
+    material: whole_cell
+    flip_y: true
+  pairs_with: 0
+  label_key: unknown-cell-semantic
+  segmentation_type: binary
+reasons:
+- 'raw 0 = 9235_1_corrected.mrc and raw 1 = 9235_2.mrc, read with mrc-http-3 and no
+  params; a raw-only smoke passes with shapes [1725,1070,1676] and [1300,1504,2374],
+  and harness describe --binding gives zyx, uint8 (plane z=862: min 40, p50 163, max
+  235) at 8.43x8.43x8.0 nm and uint16 (min 7429, p50 37958, max 53533) at 6.744x6.744x7.0
+  nm, matching the record'
+- 'no mode0 param on raw 0: mrc-http-3 already returns uint8 for this mode 0 file,
+  as the record states (header min/max 0..255)'
+- 'label = files/63304084, the 9235_1 whole-cell MIB model (record technical.sample:
+  ''its whole-cell model (1 segment)''); it is the only .model URL the record names,
+  so the five other models cannot be bound from this record'
+- 'label snippet mib-model-http-i410 in place of the draft''s hdf5-image-points-krokicki-72,
+  which reads 2-D datasets only: the model is the 3-D variable mibModel of a MATLAB
+  7.3 MAT-file, stored as (z, x, y) = [1725, 1676, 1070], and this snippet returns
+  it as zyx [1725, 1070, 1676], the grid of raw 0. The draft''s param key is gone:
+  the snippet takes the model variable from the file (modelVariable = mibModel)'
+- 'material: whole_cell: without the param the snippet lists what the model holds,
+  "the model has 1 material (id name): 1 ''whole_cell''; it can hold the ids 1..63
+  (modelType)". The one material is named, so the label is its mask (uint8, 1 inside
+  the cell, 0 outside), the same voxels as the stored ids of this one-material model'
+- 'flip_y: true: raw 0 is an MRC file that mrc-http-3 reads in stored row order,
+  and MIB shows an MRC with its first stored row at the bottom, so the model is upside
+  down against the stored rows. Measured on 9 planes (z = 100..1700): 98.7 % of the
+  dark organelle pixels of the raw (value < 100) lie inside the mask with y reversed,
+  72.0 % with the rows as stored, 64 to 91 % with any other combination of reversed
+  axes; overlaid on the raw, the outline follows the plasma membrane on every plane
+  looked at (snippet README)'
+- 'label_key unknown-cell-semantic: annotations.source is mixed -> unknown; the one
+  segment marks the whole cell -> cell; a one-segment mask is binary -> semantic in
+  the key, segmentation_type binary'
+- 'the label dtype warning is expected: the record gives the label''s dtype as unknown;
+  the mask is uint8'
+- 'no voxel size from the label: the model''s BoundingBox [0, 14.12025, 0, 9.01167,
+  0, 13.792] is in a unit the file does not name (as micrometres it is 8.43 x 8.43
+  x 8.0 nm over 1675 x 1069 x 1724 steps, the voxel size of raw 0''s MRC header);
+  its minima are 0, so the model starts at the volume''s origin'

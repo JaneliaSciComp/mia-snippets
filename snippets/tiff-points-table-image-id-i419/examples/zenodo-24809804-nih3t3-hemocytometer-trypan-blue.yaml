@@ -1,0 +1,358 @@
+record: zenodo-24809804-nih3t3-hemocytometer-trypan-blue
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: c6e6c4d2494214de0e2ccc8018758784559aa520
+raw:
+- snippet: tiff-points-table-image-id-i419
+  urls:
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::*_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::*_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::*_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::*_ch00_SV.tif
+  params: {}
+- snippet: tiff-points-table-image-id-i419
+  urls:
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image001_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image005_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_0000_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_000_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_0_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_10 4_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_10_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_25_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_50 3_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_50 4_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_75 1_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_75 2_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_75 4_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_90 1_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_90 2_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_90 3_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_90 4_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_DEAD TEST_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_Image002_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_misss2_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix3_Image001_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image004_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image010_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image002_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image003_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image004_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image006_ch00_SV.tif
+  params: {}
+- snippet: tiff-points-table-image-id-i419
+  urls:
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image002_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image003_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image004_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image006_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_000_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_10 2_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_10 3_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_10 4_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_10_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_25 3_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_25 4_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_25_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_50 1_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_50 3_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_75 3_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_90 1_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_90 3_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_Image001_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_Image003_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_Image004_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_miss_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_misss2_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image005_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image006_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image007_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image010_ch00_SV.tif
+  params: {}
+- snippet: tiff-points-table-image-id-i419
+  urls:
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image002_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image003_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_0000_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_00_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_10 2_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_25 2_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_50 1_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_50 2_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_75 1_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_75 3_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_75 4_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_DEAD TEST 2_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_Image002_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_Image003_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix3_Image001_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix3_Image002_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image003_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image004_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image005_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image007_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image008_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image009_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image003_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image004_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image005_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image006_ch00_SV.tif
+  params: {}
+- snippet: tiff-points-table-image-id-i419
+  urls:
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image001_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image004_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image005_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image006_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_00_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_0_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_10 3_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_25 2_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_25 3_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_25 4_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_50 2_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_50 4_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_75 2_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_90 2_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_90 4_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_DEAD TEST 2_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_DEAD TEST_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_Image001_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_Image004_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_miss_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix3_Image002_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image003_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image006_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image008_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image009_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image002_ch00_SV.tif
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image005_ch00_SV.tif
+  params: {}
+labels:
+- snippet: tiff-points-table-image-id-i419
+  urls:
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_data_annotations_scripts.zip::marks_A1.csv
+  params:
+    images:
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::*_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::*_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::*_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::*_ch00_SV.tif
+    index: https://zenodo.org/records/24809804/files/NIH3T3_revalidation_data_annotations_scripts.zip::images.csv
+    classes:
+    - live
+    - dead
+  pairs_with: 0
+  label_key: manual_gt-cell-points
+  segmentation_type: semantic
+- snippet: tiff-points-table-image-id-i419
+  urls:
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_data_annotations_scripts.zip::marks_O1-O4.csv
+  params:
+    images:
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image001_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image005_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_0000_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_000_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_0_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_10 4_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_10_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_25_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_50 3_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_50 4_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_75 1_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_75 2_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_75 4_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_90 1_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_90 2_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_90 3_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_90 4_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_DEAD TEST_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_Image002_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_misss2_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix3_Image001_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image004_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image010_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image002_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image003_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image004_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image006_ch00_SV.tif
+    index: https://zenodo.org/records/24809804/files/NIH3T3_revalidation_data_annotations_scripts.zip::images.csv
+    where:
+      observer: O1
+    offset_columns:
+    - crop_x0
+    - crop_y0
+  pairs_with: 1
+  label_key: manual_gt-cell_observer_o1-points
+  segmentation_type: instance
+- snippet: tiff-points-table-image-id-i419
+  urls:
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_data_annotations_scripts.zip::marks_O1-O4.csv
+  params:
+    images:
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image002_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image003_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image004_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image006_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_000_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_10 2_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_10 3_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_10 4_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_10_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_25 3_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_25 4_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_25_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_50 1_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_50 3_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_75 3_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_90 1_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_90 3_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_Image001_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_Image003_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_Image004_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_miss_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_misss2_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image005_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image006_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image007_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image010_ch00_SV.tif
+    index: https://zenodo.org/records/24809804/files/NIH3T3_revalidation_data_annotations_scripts.zip::images.csv
+    where:
+      observer: O2
+    offset_columns:
+    - crop_x0
+    - crop_y0
+  pairs_with: 2
+  label_key: manual_gt-cell_observer_o2-points
+  segmentation_type: instance
+- snippet: tiff-points-table-image-id-i419
+  urls:
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_data_annotations_scripts.zip::marks_O1-O4.csv
+  params:
+    images:
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image002_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image003_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_0000_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_00_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_10 2_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_25 2_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_50 1_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_50 2_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_75 1_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_75 3_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_75 4_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_DEAD TEST 2_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_Image002_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_Image003_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix3_Image001_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix3_Image002_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image003_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image004_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image005_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image007_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image008_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image009_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image003_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image004_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image005_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image006_ch00_SV.tif
+    index: https://zenodo.org/records/24809804/files/NIH3T3_revalidation_data_annotations_scripts.zip::images.csv
+    where:
+      observer: O3
+    offset_columns:
+    - crop_x0
+    - crop_y0
+  pairs_with: 3
+  label_key: manual_gt-cell_observer_o3-points
+  segmentation_type: instance
+- snippet: tiff-points-table-image-id-i419
+  urls:
+  - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_data_annotations_scripts.zip::marks_O1-O4.csv
+  params:
+    images:
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image001_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image004_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image005_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::h2 2_Image006_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_00_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_0_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part1of4.zip::live dead_10 3_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_25 2_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_25 3_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_25 4_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_50 2_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_50 4_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part2of4.zip::live dead_75 2_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_90 2_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_90 4_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_DEAD TEST 2_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::live dead_DEAD TEST_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_Image001_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_Image004_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix2_miss_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part3of4.zip::mix3_Image002_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image003_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image006_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image008_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix3_Image009_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image002_ch00_SV.tif
+    - https://zenodo.org/records/24809804/files/NIH3T3_revalidation_raw_part4of4.zip::mix_Image005_ch00_SV.tif
+    index: https://zenodo.org/records/24809804/files/NIH3T3_revalidation_data_annotations_scripts.zip::images.csv
+    where:
+      observer: O4
+    offset_columns:
+    - crop_x0
+    - crop_y0
+  pairs_with: 4
+  label_key: manual_gt-cell_observer_o4-points
+  segmentation_type: instance
+reasons:
+- >-
+  raw 0: the draft's raw, urls unchanged (the four raw zips by glob, 53 single-page uncompressed RGB TIFFs,
+  2048x3072x3 uint8, deflated members), read by tiff-points-table-image-id-i419 instead of the draft's
+  tiff-imagej-results-points-glob-krokicki-289: an example binding names the snippet it tests throughout,
+  and this snippet's image form reads the same members into the same array, zcyx (53, 3, 2048, 3072), the
+  samples R, G, B as c and one image per z plane. z is the file, not depth (record dimensionality 2D)
+- >-
+  label 0 (marks_A1.csv on raw 0): the draft's png-mask-csv-points-tiff-grid refuses these files. The url is
+  now the table alone; images is raw 0's urls exactly as raw 0 lists them, so plane k of the label is the
+  annotation of plane k of the raw
+- >-
+  index on every label: the tables name an image by an id (S01..S53) that is no file name; images.csv of the
+  same zip has one row per id with the file name in its column file (S01 is 'live dead_90 3_ch00_SV.tif', a
+  member of part3of4.zip and plane 28 of raw 0). id_column, file_column, x_column and y_column are left out:
+  the tables have the columns image_id, x, y and the index image_id, file, the snippet's defaults
+- >-
+  classes [live, dead] on label 0, segmentation_type semantic: the column label of marks_A1.csv (the default
+  class_column) holds exactly these two values (2047 live, 672 dead rows), the record's classes in the
+  record's order, so a live cell's pixel is 1 and a dead cell's 2. The table has 2719 points (the record's
+  2720 counts the header line), on all 53 images, and each image's live and dead counts equal A1_live and
+  A1_dead of counts_per_image.csv. Checked on the files: plane 28 holds S01's 12 points, all dead (2), each
+  at (floor(y), floor(x)); the grey level's standard deviation in the 13x13 window around A1's points is
+  28.8 (S01), 21.6 (S07) and 19.5 (S02) against 5.2, 4.3 and 2.6 at random places of the counted squares and
+  1.9 to 13 with x or y mirrored, x and y exchanged or the points moved by 60 px or by the crop origin: the
+  points lie on the cells as written, as the README says (pixels of the original image, origin top left)
+- >-
+  raws 1 to 4 and labels 1 to 4 (marks_O1-O4.csv): the table has no class column and four observers, each of
+  whom marked about half of the images (O1 27, O2 26, O3 26, O4 27; every image was marked by two of them),
+  so where {observer: O<n>} keeps one observer's rows and each observer is a label of its own. An image an
+  observer did not mark is unannotated, not empty, so no_rows stays 'error' and each of these labels pairs
+  with a raw of exactly that observer's images, listed one by one in the order of raw 0 (the snippet's error
+  at open lists them). Points are numbered per plane (no classes), segmentation_type instance; the label
+  keys carry the observer so that they differ from manual_gt-cell-points
+- >-
+  offset_columns [crop_x0, crop_y0] on labels 1 to 4: marks_O1-O4.csv is not in the images' pixels as the
+  README says. Read as written, 2580 of its 5829 points lie outside their 3072x2048 image (y up to 3016) and
+  the snippet refuses the table. Every point is the image's pixel plus that image's crop_x0, crop_y0 of
+  images.csv: with them subtracted no point is outside its image and all 5829 lie inside the image's two
+  counted squares, 87 % lie within 30 px of a mark of A1 (4 % as written) at a median difference of -1, -2
+  px, and the grey level's standard deviation around the points is 31.8 and 23.5 (S01, O1 and O2), 21.9 and
+  17.8 (S07), 21.3 and 21.1 (S02, O3 and O4) against 9.1 and 6.7, one point inside the image, 3.9 and 4.4 as
+  written. marks_A1.csv needs no offset (label 0 has none)
+- >-
+  no radius: the tables state no size (the README's 30 px is a matching tolerance), so a point marks the one
+  pixel that holds it. 0 is 'no mark here', not background: A1 and the observers marked only the cells
+  inside the two counted corner squares of each image (images.csv square1/square2/square_y columns), the
+  rest is unannotated
+- >-
+  voxel size: none in the files (the TIFFs carry the 72 dpi default), so voxel_size_nm is None

@@ -1,0 +1,10 @@
+name: tiff-lsm-sample-zip-glob-i413
+spec_version: 1
+summary: Single-page TIFFs chosen by glob from the members of a zip or an HTTP directory (or plain URLs), one file per z plane in plain name order (zyx), each plane one sample of its file - among them the single-page Zeiss LSM files (tag 34412 CZ_LSMINFO on a one-page baseline TIFF, as a Zeiss scanner older than the LSM 510 wrote them, under a .tif name) on which tifffile's LSM handling and every reader built on it stop with `IndexError - index out of range`, because it looks for the thumbnail page of an LSM 510 file. Such a file is opened as the plain TIFF it is. Its channels are the samples of its one page (three planes under photometric RGB), so `sample` names the one the array holds; without it a file of several samples raises with what each sample measures (range, mean, all zero, equal to another). Grey files of one sample need no param. 8 to 64 bits a sample, strips or tiles, any compression tifffile decodes (packbits, none); read decodes only the strips or tiles of the rows, columns and sample asked for.
+formats: [tiff]
+containers: [zip, http]
+params:
+  sample: {type: int, required: false, doc: "0-based index of the one sample (channel) of every file that the array holds. Needed when the files have several samples a pixel, and not accepted when they have one. Choose it from the error that opening without it raises: it states the number of samples and, for the first file, each sample's lowest and highest value and mean, which sample is one value everywhere and which equals another (BBBC019 Init: `sample 0 holds 5..255, mean 21.17; sample 1 holds 0..255, mean 44.64; sample 2 is 0 everywhere` - a fluorescence channel, the transmitted-light image, an unused channel). A sample the files do not have raises with the same list; reason required in binding"}
+requires: [numpy, tifffile, imagecodecs]
+tested_on: [bbbc019-collective-cell-migration-bf]
+supersedes: null

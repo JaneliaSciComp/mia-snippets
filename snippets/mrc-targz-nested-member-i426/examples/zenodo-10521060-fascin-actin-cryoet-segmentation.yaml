@@ -1,0 +1,36 @@
+record: zenodo-10521060-fascin-actin-cryoet-segmentation
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 45c68d25baeb9350d06d922ee6a9ce6a8bc17ef4
+raw:
+  - snippet: mrc-targz-nested-member-i426
+    urls: ["https://zenodo.org/records/10521060/files/tomos.tar.gz"]
+    params:
+      member: starFiles/ts066.st_rec.mrc
+labels:
+  - snippet: mrc-targz-nested-member-i426
+    urls: ["https://zenodo.org/records/10521060/files/semSeg_fascin_channel_binarized.tar.gz"]
+    params:
+      member: fascin_channel_binarized/ts066.st_rec_channel1.mrc
+      ids: true
+    pairs_with: 0
+    label_key: auto_pred-fascin-semantic
+    segmentation_type: binary
+  - snippet: mrc-targz-nested-member-i426
+    urls: ["https://zenodo.org/records/10521060/files/semSeg_actin_channel_binarized.tar.gz"]
+    params:
+      member: actin_channel_binarized/ts066.st_rec_channel0.mrc
+      ids: true
+    pairs_with: 0
+    label_key: auto_pred-actin-semantic
+    segmentation_type: binary
+reasons:
+  - "mrc-targz-nested-member-i426 for the raw: tomos.tar.gz is gzip applied twice (record technical.notes; its gzip stream inflates to a second gzip stream, and that one to the tar), which mrc-targz-member-krokicki-161 refuses with 'invalid header'. This snippet reads the number of gzip layers from the file and inflates each by range reads, so neither the 19.1 GB archive nor the 2.8 GB member is held"
+  - "the same snippet for the two label archives, which are ordinary single-gzip tar.gz: it reads one layer as it reads two, and it returns their float32 maps as integers (ids), which a label array has to be (SPEC 2)"
+  - "file URLs are the record's download_url https://zenodo.org/records/10521060 plus /files/<name>, three of the four archives named in record technical.layout"
+  - "member starFiles/ts066.st_rec.mrc: tomogram ts066 is the first file of tomos.tar.gz and of the fascin archive (record layout), so the raw costs the fewest bytes: a member further into the archive costs every compressed byte before it. Member names from record layout and alignment_notes (<ts>.st_rec.mrc, <ts>.st_rec_channel0/1.mrc)"
+  - "actin member ts066.st_rec_channel0.mrc is not its archive's first: ts058, ts070, ts064 and ts077 lie before it, 9.07 GB of float32 masks that deflate to about 20 MB, which opening it costs. It opens by that name with shape 266x1920x1364, equal to the fascin ts066 map and to the raw"
+  - "ids: true on both labels: the record gives them as role label, encoding binary, dtype float32 (MRC mode 2, 'binarized at 0.95'), and their values are 0.0 and 1.0; the snippet returns them as int32 0 and 1 and would fail on a value that is not a whole number. Hence smoke's two warnings that int32 is not the record's float32"
+  - "label keys: annotations.source automatic -> auto_pred; classes actin (F-actin filament channel, channel0) and fascin (fascin cross-bridge channel, channel1) from record description and alignment_notes; encoding binary -> semantic in the key, segmentation_type binary"
+  - "denoised.tar.gz is role other in the record (network-denoised copy, also gzip applied twice) and is not bound"
+  - "no voxel size from the files: the MRC headers have cell size 0 (record notes), so the arrays report none and the record's 0.78 nm stands"
+  - "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet"

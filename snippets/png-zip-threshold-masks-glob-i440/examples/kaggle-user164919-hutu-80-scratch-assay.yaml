@@ -1,0 +1,59 @@
+record: kaggle-user164919-hutu-80-scratch-assay
+record_commit: 0a60a95a0e04a4a45991e309840b9fb6159ef5e1
+snippets_commit: 3bdb139079802ba9cd4137f02d90bf1379280c96
+raw:
+- snippet: png-zip-threshold-masks-glob-i440
+  urls:
+  - https://www.kaggle.com/api/v1/datasets/download/user164919/hutu-80
+  params:
+    glob: HuTu 80 cell populations Dataset/images/*.png
+    count: 180
+labels:
+- snippet: png-zip-threshold-masks-glob-i440
+  urls:
+  - https://www.kaggle.com/api/v1/datasets/download/user164919/hutu-80
+  params:
+    glob: HuTu 80 cell populations Dataset/images/*.png
+    masks:
+    - /images/
+    - /masks/
+    threshold: 128
+    rgb: mean
+    count: 180
+  pairs_with: 0
+  label_key: manual_gt-cell-semantic
+  segmentation_type: binary
+reasons:
+- 'raw: the 180 RGB PNGs under images/ of the Kaggle archive (record download_url), one file per z plane in name
+  order, R, G and B as c (record alignment_notes: the samples are not identical, a colour camera); smoke opens it
+  as zcyx [180, 3, 1040, 1388] uint8. z counts independent 2D pictures.'
+- 'glob HuTu 80 cell populations Dataset/images/*.png: the record''s path_pattern for the raw; the label takes the
+  same glob, so both arrays have the same images as planes.'
+- 'masks [/images/, /masks/]: masks/<name>.png labels images/<name>.png (record alignment_notes; the zip''s
+  directory has the same 180 file names in both folders). The snippet finds each image''s mask by that name and
+  fails at open if one is missing, so plane k of the label is the mask of plane k of the raw; smoke opens it as zyx
+  [180, 1040, 1388] uint8.'
+- 'count 180 on both: record n_items and the zip''s directory (180 members under each folder), so a changed
+  archive fails at open instead of shifting z.'
+- 'threshold 128: the masks are black and white with smoothed edges (record: 0.26 % intermediate values,
+  threshold at 128; measured on all 180 masks: 0.28 % of the pixels are neither 0 nor 255, 254 to 256 distinct
+  values per file). The snippet returns 255 where the stored value is at least 128 and 0 elsewhere, so the
+  harness''s binary rule (value != 0) no longer marks every grey edge pixel: read as stored, 0.14 % of a plane''s
+  pixels (median, 0.20 % at most) are nonzero but below 128.'
+- 'rgb mean: 179 of the 180 masks are grey saved as RGB (R = G = B on every pixel). masks/0(control)_1_4(low)_040619_0h.png
+  (plane 12) is not: its last two rows (y 1038..1039, x 1305..1387) hold 123 coloured pixels with values 44..253,
+  which are no mask values (e.g. 116, 155, 146). On 90 of them the three samples are on one side of 128 (the
+  first, y 1038 x 1348: 247, 249, 248) and need no param; on 33 they are on both sides, which the snippet refuses
+  without rgb, listing the choices: mean makes 16 of the 33 foreground, red 0, green 33, blue 20. mean prefers
+  no sample. Whatever is chosen decides at most 33 pixels of that plane''s 1443520, in a corner where the mask
+  around them is white; no other mask is affected by the param.'
+- 'label_key manual_gt-cell-semantic: annotations.source manual; encoding binary; class cell because the white
+  fraction of the masks grows as the scratch closes (all 180 masks thresholded at 128: median 0.55 at 0 h, 0.77
+  at 24 h, 0.86 at 48 h, 0.92 at 72 h; larger at 72 h than at 0 h in each of the 45 fields; field 0(control)_1_4(low)
+  0.41, 0.65, 0.76, 0.83), so white marks the cell-covered area and black the scratch.'
+- 'No voxel size: record voxel_size_nm null; the PNGs carry no calibration (the masks have IHDR, IDAT and IEND
+  chunks only) and the snippet returns voxel_size_nm None.'
+- 'The host limits requests, not bytes: www.kaggle.com answered 120 requests of one job within a minute and the
+  next with 404 Not Found. This snippet opens with the zip''s directory and the first file, reads an image with
+  one request and all 180 masks from 5 blocks of the zip, so smoke and a crop round stay far below that; a job
+  that reads every image (a fetch of the whole 617 MB zip is about 75 requests) may still meet the limit.'

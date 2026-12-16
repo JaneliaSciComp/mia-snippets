@@ -1,16 +1,20 @@
-"""All snippet network I/O (SPEC §5.2): range files, whole-file fetches, byte cap, validators, host checks."""
+"""All snippet network I/O (SPEC §2): range files, whole-file fetches, byte cap, validators, host checks.
+
+Generic transport, the same for every host (SPEC §0): a server it cannot serve is a finding of the debugging round,
+decided by a person, not a new branch here. The three branches it has for single hosts are listed there."""
 from __future__ import annotations
 
 import hashlib
 import io
 import itertools
 import json
+import math
 import os
 import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing
+from contextlib import contextmanager
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import BinaryIO, Callable, Iterator, TypeVar
@@ -21,24 +25,31 @@ import httpx
 from . import remotezip
 from .api import BudgetExceeded, HostNotAllowed, NeedsFetch
 from .cache import DatasetCache
+from .meter import Meter, failed
 
 BLOCK = 1 << 20          # range reads are aligned to, and cached in, 1 MiB blocks
 PIECE = 8 * BLOCK        # anything longer (a run of missing blocks, a file, a zip member) is asked for in pieces
 PARALLEL = 4             # requests a job has in flight at once: a slow host limits each connection, not the client
 MAX_REDIRECTS = 10
+HEAD_REFUSED = (400, 403, 404, 405)   # what a host answers a HEAD it does not take, though it serves the file to a GET
 GLOB_CHARS = "*?["
 RETRY_WAIT = (1.0, 4.0, 16.0)   # seconds before each further attempt of a request a server dropped
+RATE_RESERVE = 8         # requests left in a host's rate limit window at which a job waits for the window's reset
+RATE_WAIT_MAX = 120.0    # the longest one wait for a rate limit, whatever the server asks for
+RATE_PATIENCE = 900.0    # seconds one request waits on 429s in all before the 429 is final
+HEADER_SLACK = 1024      # bytes asked for past a member's local header as guessed: its extra field is not in the directory
 S = TypeVar("S")
 T = TypeVar("T")
 
 
 class IO:
     def __init__(self, cache: DatasetCache, staging_dir: Path, byte_cap: int, allowed_hosts: set[str],
-                 client: httpx.Client | None = None):
+                 client: httpx.Client | None = None, meter: Meter | None = None):
         self.cache, self.staging_dir, self.byte_cap = cache, Path(staging_dir), byte_cap
         self.allowed_hosts = {h.lower() for h in allowed_hosts}
         self._own_client = client is None
         self._client = client or httpx.Client(follow_redirects=False, timeout=60)
+        self.meter = meter or Meter()            # what each host was asked and answered, per minute
         self.bytes_fetched = 0
         self._counting = threading.Lock()        # pieces and files are fetched on threads
         self._listing = threading.Lock()         # one thread reads a zip's directory or an index page
@@ -46,10 +57,16 @@ class IO:
         self.validators: dict[str, dict] = {}   # url -> {"etag", "last_modified", "size"}
         self._zips: dict[str, dict] = {}         # zip url -> members by name
         self._dirs: dict[str, list[str]] = {}    # directory url -> the names its index links to
+        self._resume: dict[str, float] = {}      # host -> the time its rate limit window resets, when nearly used up
+        self._request = threading.local()        # `failures`: this thread's request's failed attempts
 
     def close(self) -> None:
-        if self._own_client:
-            self._client.close()
+        try:
+            self.cache.flush()
+        finally:
+            if self._own_client:
+                self._client.close()
+            self.meter.close()
 
     def open(self, url: str) -> BinaryIO:
         """Seekable file whose reads are range GETs, cached on disk in 1 MiB blocks; a long read is several
@@ -79,11 +96,11 @@ class IO:
         info = self._member(url, member)
 
         def write(p: Path) -> None:
+            if info.compress_size <= PIECE or self._local(url) is not None:
+                self._retry(lambda: remotezip.extract(self._member_bytes(url, info), info, p))
+                return
             offset = self._data_offset(url, info)
             end = offset + info.compress_size
-            if info.compress_size <= PIECE or self._local(url) is not None:
-                self._retry(lambda: remotezip.extract(self._bytes(url, offset, end), info, p))
-                return
             stored = p.with_name(f"{p.name}.stored")   # the member as the zip holds it; inflated and checked from here
             try:
                 self._download(url, offset, end, stored)
@@ -168,6 +185,28 @@ class IO:
         head = self._retry(lambda: b"".join(self._bytes(url, info.header_offset, info.header_offset + 30)))
         return remotezip.data_offset(head, info)
 
+    def _member_bytes(self, url: str, info) -> Iterator[bytes]:
+        """The member's bytes as the zip holds them, its local header and data in one range request: a host that
+        limits requests counts each. A header longer than guessed costs a second request for the data."""
+        start = info.header_offset
+        end = min(self._size(url), start + 30 + len(info.filename.encode()) + HEADER_SLACK + info.compress_size)
+        chunks = self._bytes(url, start, end)
+        head = b""
+        for chunk in chunks:
+            head += chunk
+            if len(head) >= 30:
+                break
+        drop, left = remotezip.data_offset(head[:30], info) - start, info.compress_size
+        if drop + left > end - start:
+            chunks.close()
+            yield from self._bytes(url, start + drop, start + drop + left)
+            return
+        for chunk in itertools.chain([head], chunks):   # to the end, so a body cut short is noticed
+            chunk, drop = chunk[drop:], max(0, drop - len(chunk))
+            if chunk and left:
+                yield chunk[:left]
+                left -= len(chunk[:left])
+
     def _local(self, url: str) -> Path | None:
         """The whole file in the dataset cache (fetched before, or dropped by hand), or None."""
         return self.cache.get(_key(url, self._head(url)))
@@ -175,7 +214,13 @@ class IO:
     def _offline(self, url: str) -> bool:
         """No request may go to this URL: a manual:// one, or a host the job is not allowed (a stage from the raw
         cache). It resolves from files.json and the cache entries alone."""
-        return url.startswith("manual://") or (urlsplit(url).hostname or "").lower() not in self.allowed_hosts
+        return url.startswith("manual://") or not self.allows((urlsplit(url).hostname or "").lower())
+
+    def allows(self, host: str) -> bool:
+        """Whether the job may ask this host (lowercase): it is in the list, or under the domain of an entry
+        `*.<domain>`, which a person approved for a host that names a server per download."""
+        return host in self.allowed_hosts or any(
+            entry.startswith("*.") and host.endswith(entry[1:]) for entry in self.allowed_hosts)
 
     def _bytes(self, url: str, start: int, end: int) -> Iterator[bytes]:
         """Bytes [start, end): from the cached whole file when there is one, else a range GET."""
@@ -189,42 +234,95 @@ class IO:
     # -- HTTP
 
     def _retry(self, attempt: Callable[[], T]) -> T:
-        """`attempt` again after each RETRY_WAIT when the server drops the connection, times out, truncates the
-        body or answers 5xx (EBI does all of these, to about one request in seven, often several in a row).
-        Anything else (a 404, the cap, a host, Range ignored) is final."""
+        """`attempt` again after a failure, by the first of these rules that the failure fits:
+        1. A 404 or 410, or a status below 400 (a 3xx that is no followed redirect), is final at once, whatever
+           else the answer carries.
+        2. An answer that names a wait (a Retry-After above 0, on any status of 400 or more; for a 429 also
+           X-RateLimit-Reset), or a 429 (Zenodo's rate limit is per address, so every job of a deployment shares
+           it), is asked again after the wait it names, at least 1 second and at most RATE_WAIT_MAX each, and
+           RATE_PATIENCE seconds in all; a 429 that names no wait backs off by RETRY_WAIT, its last value
+           repeated, within the same patience.
+        3. Any other 4xx is asked once more after the last RETRY_WAIT, and is final at its second.
+        4. A 5xx, a dropped connection, a timeout or a body cut short (EBI does all of these, to about one request
+           in seven, often several in a row) is asked again after each RETRY_WAIT in turn, then is final.
+        Anything else (the cap, a host, Range ignored) is final. The repeat of rule 3, the waits of rule 4 and the
+        patience of rule 2 are the request's own, used up over all its attempts in whatever order they fail.
+        When it ends, each failed attempt is counted once more as recovered (served) or final (not)."""
         # ponytail: the whole request again, not a resume; what is lost is one piece at most (PIECE)
-        for wait in (*RETRY_WAIT, None):
-            try:
-                return attempt()
-            except (httpx.TransportError, httpx.HTTPStatusError, OSError) as e:
-                if wait is None or (isinstance(e, httpx.HTTPStatusError) and e.response.status_code < 500):
-                    raise
-                time.sleep(wait)
-        raise AssertionError("unreachable")
+        outer, failures = getattr(self._request, "failures", None), []
+        self._request.failures = failures
+        waits, refusals, waited, repeated, served = iter(RETRY_WAIT), 0, 0.0, False, False
+        try:
+            while True:
+                seen = len(failures)
+                try:
+                    result = attempt()
+                    served = True
+                    return result
+                except (httpx.TransportError, httpx.HTTPStatusError, OSError) as e:
+                    status = e.response.status_code if isinstance(e, httpx.HTTPStatusError) else None
+                    named, asked = 0.0, False
+                    if status is not None and (status < 400 or status in (404, 410)):
+                        raise
+                    if status is not None:
+                        headers = e.response.headers
+                        named = _until(headers.get("retry-after")) or (
+                            _until(headers.get("x-ratelimit-reset")) if status == 429 else 0.0)
+                    if status == 429 or named:
+                        pause, asked = named or RETRY_WAIT[min(refusals, len(RETRY_WAIT) - 1)], bool(named)
+                        refusals, waited = refusals + 1, waited + pause
+                        if waited > RATE_PATIENCE:
+                            raise
+                    elif status is not None and status < 500:
+                        if repeated:
+                            raise
+                        repeated, pause = True, RETRY_WAIT[-1]
+                    else:
+                        pause = next(waits, None)
+                        if pause is None:
+                            raise
+                    if len(failures) > seen:   # a failure that was no attempt (a local OSError) counts no wait
+                        self.meter.waited(failures[-1][0], pause, asked)
+                time.sleep(pause)
+        finally:
+            self._request.failures = outer
+            self.meter.settled(failures, served)
 
     def _head(self, url: str) -> dict:
-        """The URL's validators: a HEAD request when the host is allowed (so a changed upstream file is noticed),
+        """The URL's validators: asked of the host when it is allowed (so a changed upstream file is noticed),
         recorded in files.json for later; otherwise files.json, which is how an offline job (no hosts: a dataset a
         human dropped, or a re-stage from the cache) and every `manual://` URL resolve."""
-        # ponytail: HEAD only; if a host refuses HEAD, take size/validators from a ranged GET's Content-Range
         if url not in self.validators:
             if self._offline(url) and (known := self.cache.manifest_get(url)) is not None:
                 self.validators[url] = known
             elif url.startswith("manual://"):
                 raise FileNotFoundError(f"{url}: not in the raw cache's files.json; a human has to drop this file "
                                         "(buffers spec §3)")
-            else:   # a HEAD; for a host that is not allowed, _send raises HostNotAllowed
+            else:   # for a host that is not allowed, _send raises HostNotAllowed
                 self.validators[url] = self._retry(lambda: self._head_once(url))
                 if self.cache.writable:
                     self.cache.manifest_put(url, self.validators[url], "download")
         return self.validators[url]
 
     def _head_once(self, url: str) -> dict:
-        with self._slots, closing(self._send("HEAD", url)) as r:
+        """The validators from a HEAD request. A host that refuses HEAD (403 from storage whose redirect is signed
+        for GET alone, as figshare's and Dataverse's are; 404 from Kaggle's download API and 400 from the GDC's,
+        whatever the file; 405) is asked for its first byte instead: the Content-Range of that answer gives the
+        size (with or without the `bytes` unit: the GDC leaves it out), and its body is not read. An empty file has
+        no first byte: its 416 names a length of 0, and that is its size. A file that is not there answers that GET
+        with its 404."""
+        with self._slots, self._answer("HEAD", url) as (r, _):
+            if r.status_code not in HEAD_REFUSED:
+                r.raise_for_status()
+                return _validators(r, r.headers.get("content-length"))
+        with self._slots, self._answer("GET", url, {"Range": "bytes=0-0"}) as (r, _):
+            if r.status_code == 416 and re.fullmatch(r"(?:bytes )?\*/0", r.headers.get("content-range", "")):
+                return _validators(r, "0")
             r.raise_for_status()
-            size = r.headers.get("content-length")
-            return {"etag": r.headers.get("etag"), "last_modified": r.headers.get("last-modified"),
-                    "size": int(size) if size is not None else None}
+            if r.status_code == 206:
+                total = re.fullmatch(r"(?:bytes )?\d+-\d+/(\d+)", r.headers.get("content-range", ""))
+                return _validators(r, total[1] if total else None)
+            return _validators(r, r.headers.get("content-length"))   # Range ignored: the whole file's length
 
     def _size(self, url: str) -> int:
         size = self._head(url)["size"]
@@ -240,20 +338,21 @@ class IO:
         headers = {}
         if start is not None:
             headers["Range"] = f"bytes={start}-{end - 1}"
-        with self._slots, closing(self._send("GET", url, headers)) as r:
+        with self._slots, self._answer("GET", url, headers) as (r, host):
             r.raise_for_status()
             if start is not None and r.status_code != 206:
                 raise NeedsFetch(f"{url}: server ignored Range (status {r.status_code}); "
                                  "io.fetch can get a whole file, but not a zip member")
             if start is not None:
                 cr = r.headers.get("content-range", "")
-                m = re.match(r"bytes (\d+)-", cr)
+                m = re.match(r"(?:bytes )?(\d+)-", cr)
                 if not m or int(m[1]) != start:
                     raise OSError(f"{url}: Content-Range {cr!r} does not start at {start}")
             got = 0
             try:
-                for chunk in r.iter_bytes():
+                for chunk in r.iter_raw():  # the bytes as stored: a Content-Encoding the server sends unasked stays on
                     got += len(chunk)
+                    self.meter.received(host, len(chunk))
                     self._charge(len(chunk))
                     if self.bytes_fetched > self.byte_cap:
                         raise BudgetExceeded(f"{url}: passed the cap of {self.byte_cap} bytes")
@@ -310,24 +409,72 @@ class IO:
 
         self._together(keep, list(range(start, end, PIECE)))
 
-    def _send(self, method: str, url: str, headers: dict | None = None) -> httpx.Response:
-        """A streamed response; redirects are followed here so every hop's host is checked first."""
-        # identity on every request, HEAD included, so validators and sizes describe the bytes we get
+    def _send(self, method: str, url: str, headers: dict | None = None) -> tuple[httpx.Response, str]:
+        """A streamed response and the host it was metered under; redirects are followed here so every hop's host
+        is checked first."""
+        # identity on every request, HEAD included, so validators and sizes describe the bytes we get; a server that
+        # stores a file coded sends it coded all the same, and `_get` hands those bytes on undecoded
         headers = {**(headers or {}), "Accept-Encoding": "identity"}
+        # ponytail: every request starts at the url it was given, so a file behind a redirect costs two requests a
+        # read, and a gateway that refuses some of them (one refused a request in three, while the storage it
+        # redirects to read fine) fails reads its target would serve. Keeping a url's target while its link lasts,
+        # and going back to the url when the target refuses, would halve the requests to every redirecting host;
+        # each hop's host is checked either way.
         chain = [url]
         for _ in range(MAX_REDIRECTS + 1):
             parts = urlsplit(url)
             host = (parts.hostname or "").lower()
-            if parts.scheme not in ("http", "https") or host not in self.allowed_hosts:
+            if parts.scheme not in ("http", "https") or not self.allows(host):
                 raise HostNotAllowed(host or url, chain)
-            r = self._client.send(self._client.build_request(method, url, headers=headers),
-                                  stream=True, follow_redirects=False)
+            if (pause := self._resume.pop(host, 0.0) - time.time()) > 0:
+                self.meter.waited(host, pause, asked=True)
+                time.sleep(pause)   # the host's last answer said its rate limit window is nearly used up
+            self.meter.sent(host)
+            try:
+                r = self._client.send(self._client.build_request(method, url, headers=headers),
+                                      stream=True, follow_redirects=False)
+            except BaseException as error:
+                self._ended(host, _unanswered(error))
+                raise
+            remaining = r.headers.get("x-ratelimit-remaining", "")
+            if remaining.isdigit() and int(remaining) <= RATE_RESERVE:
+                # the count is the host's, over every job at this address: jobs slow down together, unasked
+                self._resume[host] = time.time() + _until(r.headers.get("x-ratelimit-reset"))
             if not r.is_redirect:
-                return r
-            r.close()
+                return r, host   # `_answer` ends the attempt when its block does
+            try:
+                r.close()
+            finally:
+                self._ended(host, str(r.status_code))
             url = str(r.url.join(r.headers["location"]))
             chain.append(url)
         raise httpx.TooManyRedirects(f"more than {MAX_REDIRECTS} redirects: {' -> '.join(chain)}")
+
+    @contextmanager
+    def _answer(self, method: str, url: str, headers: dict | None = None) -> Iterator[tuple[httpx.Response, str]]:
+        """The response of `_send` and its host, closed when the block ends; the meter hears how the attempt ended."""
+        r, host = self._send(method, url, headers)
+        outcome = str(r.status_code)
+        try:
+            yield r, host
+        except BaseException as error:
+            outcome = _failed_body(error, outcome)
+            raise
+        finally:
+            try:
+                r.close()
+            finally:
+                self._ended(host, outcome)
+
+    def _ended(self, host: str, outcome: str) -> None:
+        """An attempt closed: the meter hears it, and a failed one is kept for the request's end, or counted as
+        final at once when no request is being retried."""
+        self.meter.ended(host, outcome)
+        if failed(outcome):
+            if (failures := getattr(self._request, "failures", None)) is not None:
+                failures.append((host, outcome))
+            else:
+                self.meter.settled([(host, outcome)], served=False)
 
     # -- block cache (per job, under staging; distinct from the dataset cache)
 
@@ -399,6 +546,44 @@ class _RangeFile(io.RawIOBase):
         return len(data)
 
 
+def _unanswered(error: BaseException) -> str:
+    """The outcome of an attempt that got no status: `timeout`, `connect` or `dropped`."""
+    if isinstance(error, httpx.TimeoutException):
+        return "timeout"
+    return "connect" if isinstance(error, httpx.ConnectError) else "dropped"
+
+
+def _failed_body(error: BaseException, status: str) -> str:
+    """The outcome of an attempt whose block failed: the kind of failure of a body, else the status as text."""
+    if isinstance(error, httpx.TimeoutException):
+        return "timeout"
+    if isinstance(error, (httpx.RemoteProtocolError, OSError)):
+        return "truncated"
+    return "dropped" if isinstance(error, httpx.TransportError) else status
+
+
+def _validators(r: httpx.Response, size: str | None) -> dict:
+    """What identifies the file behind an answer: its ETag, its Last-Modified and its size in bytes."""
+    return {"etag": r.headers.get("etag"), "last_modified": r.headers.get("last-modified"),
+            "size": int(size) if size is not None else None}
+
+
+def _until(value: str | None) -> float:
+    """Seconds to wait from a Retry-After or X-RateLimit-Reset header: seconds from now, or an epoch time (Zenodo
+    and GitHub send the reset so); at least 1 and at most RATE_WAIT_MAX for a wait over 0, and 0 for a header that
+    is missing, not a finite number, or anything else."""
+    # ponytail: an epoch reset is compared with this host's clock; use the answer's Date header if clocks drift
+    try:
+        seconds = float(value)
+    except (TypeError, ValueError):
+        return 0.0
+    if not math.isfinite(seconds):
+        return 0.0
+    if seconds > 1e9:
+        seconds -= time.time()
+    return 0.0 if seconds <= 0 else min(max(seconds, 1.0), RATE_WAIT_MAX)
+
+
 def _split(url: str) -> tuple[str, str | None]:
     """(file url, zip member or None); `s3://bucket/key` becomes https://bucket.s3.amazonaws.com/key."""
     if url.startswith("s3://"):
@@ -441,4 +626,6 @@ def from_env(work: Path) -> IO:
     shared = Path(env["MIA_HARNESS_CACHE_DIR"]) if env.get("MIA_HARNESS_CACHE_DIR") else private
     hosts = {h.strip() for h in env.get("MIA_HARNESS_ALLOWED_HOSTS", "").split(",") if h.strip()}
     writable = env.get("MIA_HARNESS_CACHE_WRITABLE", "0") == "1"
-    return IO(DatasetCache(shared, private, writable), work / "staging", int(env["MIA_HARNESS_JOB_BYTES"]), hosts)
+    transfers = Path(env["MIA_HARNESS_TRANSFERS_DIR"]) if env.get("MIA_HARNESS_TRANSFERS_DIR") else work / "transfers"
+    return IO(DatasetCache(shared, private, writable), work / "staging", int(env["MIA_HARNESS_JOB_BYTES"]), hosts,
+              meter=Meter(transfers))

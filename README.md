@@ -36,8 +36,9 @@ Rules a snippet lives by (SPEC §2, §3):
 - **Pure, independent reader.** No cropping, resampling or normalising. No imports of other snippets; shared
   code becomes a new snippet. Dependencies must be on `harness/allowlist.txt`; an agent that needs a new one
   reports it, and a human extends the harness environment.
-- **Immutable.** A fix is a new directory (`tiff-zip-member-2`) whose `snippet.yaml` sets `supersedes`. A
-  wrong snippet is listed in `WITHDRAWN.yaml` by a maintainer, never edited or deleted (SPEC §6).
+- **Immutable.** A fix is a new directory, named after its issue (`tiff-zip-member-i90`, SPEC §1), whose
+  `snippet.yaml` sets `supersedes`. A wrong snippet is listed in `WITHDRAWN.yaml` by a maintainer, never edited
+  or deleted (SPEC §6).
 
 A **binding** (SPEC §4) is the data that connects a dataset to snippets: which snippet reads which URLs with
 which params, how labels pair with raws, and a reason for every non-default choice. Agents write bindings;
@@ -78,7 +79,8 @@ Comments and labels never authorise a merge; only the two required statuses and 
 multi-resolution patches to the arrays a model consumes (SPEC §8). The harness stages a dataset into a sparse OME-Zarr 0.6
 pyramid through its reader snippet (`harness stage`), reads a crop descriptor's patches back (`harness tensorize`)
 and runs the tensorizer, checking its output against its own `describe()`. The same PR rules apply: one new
-directory, immutable once merged, no I/O, static import check. `muvit-2d` is the first.
+directory, immutable once merged, no I/O, static import check. `muvit-2d` takes plane crops; `muvit-nd` takes the
+axes of its buffer (y, x, or z, y, x) and is `muvit-2d` on planes.
 
 ## Harness
 
@@ -87,6 +89,11 @@ reads one patch, `crop` makes the same checks and then samples and writes crops,
 directory without loading snippets, `preview` draws label overlays, `describe` prints what a file says about itself (format, layout, channel and
 object names, metadata) or what a binding's arrays measure on a few planes. Humans own it; agents use it and never modify it. Jobs pin the harness
 checkout's commit and `pixi.lock` digest when a round is admitted, and refuse to run if either moved.
+
+Because no agent can repair it, the harness stays small (SPEC §0). It keeps the promises made to every dataset:
+sampling, outputs, independent checks, limits and generic transport. Everything about one format or one dataset's
+files goes into a snippet. A quirk of one host or one file is handled by a snippet, a binding or a rerun, never by
+a branch in the harness.
 
 ## Branch protection
 

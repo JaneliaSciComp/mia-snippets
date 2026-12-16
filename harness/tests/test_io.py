@@ -1,15 +1,19 @@
+import gzip
 import hashlib
 import io as stdio
 import json
 import os
+import time
 import zipfile
 
 import httpx
 import pytest
-from rangeserver import server  # noqa: F401  (fixture)
+from rangeserver import RangeServer, server  # noqa: F401  (fixture)
 
+import mia_harness.io as io_module
 from mia_harness.cache import DatasetCache
 from mia_harness.io import BLOCK, IO, BudgetExceeded, HostNotAllowed, NeedsFetch, from_env
+from mia_harness.meter import Meter
 
 DATA = os.urandom(3 * BLOCK + 17)
 
@@ -18,14 +22,32 @@ DATA = os.urandom(3 * BLOCK + 17)
 def make_io(tmp_path):
     made = []
 
-    def make(cap=10 * BLOCK, hosts=("127.0.0.1",), writable=True):
+    def make(cap=10 * BLOCK, hosts=("127.0.0.1",), writable=True, staging="staging"):
         cache = DatasetCache(tmp_path / "shared", tmp_path / "private", writable)
-        made.append(IO(cache, tmp_path / "staging", cap, set(hosts)))
+        made.append(IO(cache, tmp_path / staging, cap, set(hosts), meter=Meter(tmp_path / "transfers", timer=False)))
         return made[-1]
 
     yield make
     for i in made:
         i.close()
+
+
+def totals(io, tmp_path):
+    """What the io's meter wrote, added up per host, after closing it."""
+    io.meter.close()
+    out = {}
+    for path in sorted((tmp_path / "transfers").glob("*.jsonl")):
+        for row in map(json.loads, path.read_text().splitlines()):
+            host = out.setdefault(row["host"], {"answers": {}, "recovered": {}, "final": {}})
+            for name, value in row.items():
+                if isinstance(value, dict):
+                    for key, count in value.items():
+                        host[name][key] = host[name].get(key, 0) + count
+                elif name == "peak":
+                    host[name] = max(host.get(name, 0), value)
+                elif name not in ("minute", "host"):
+                    host[name] = host.get(name, 0) + value
+    return out
 
 
 def zip_bytes(members, **kw):
@@ -126,6 +148,20 @@ def test_validators_describe_the_identity_body(server, make_io):
     assert v["size"] == len(body) and not v["etag"].endswith('-gzip"')
 
 
+def test_a_body_stored_gzip_coded_is_kept_as_stored(server, make_io):
+    """S3 and GCS send an object stored with Content-Encoding: gzip that way whatever the request accepts
+    (cloud-volume's precomputed chunks). Sizes and ranges count the stored bytes, so those are what a reader gets."""
+    stored = gzip.compress(b"compressible " * 200000, mtime=0)
+    server.files["/whole"] = server.files["/ranged"] = stored
+    server.stored_coding = "gzip"
+    io = make_io()
+    assert io.fetch(server.url("/whole")).read_bytes() == stored
+    with io.open(server.url("/ranged")) as ranged:   # a range that starts inside the gzip stream
+        ranged.seek(100)
+        assert ranged.read(1000) == stored[100:1100]
+    assert server.gets() == ["/whole", "/ranged"]
+
+
 def test_zip64(server, make_io, monkeypatch):
     a, b = os.urandom(3000), b"zip64 " * 5000
     with monkeypatch.context() as m:            # force ZIP64 extras, EOCD64 record and locator on a small zip
@@ -169,6 +205,21 @@ def test_redirect_to_a_disallowed_host_is_refused_before_the_request(server, mak
     assert io.open(server.url("/ok")).read(10) == DATA[:10]   # allowed hops are followed
 
 
+def test_a_host_under_an_allowed_pattern_is_allowed_and_one_beside_it_is_not(make_io):
+    io = make_io(hosts=("www.example.org", "*.dl.example.org"))
+    assert io.allows("www.example.org") and io.allows("uc1.dl.example.org") and io.allows("a.b.dl.example.org")
+    assert not io.allows("dl.example.org") and not io.allows("evildl.example.org")
+    assert not io.allows("dl.example.org.evil.invalid") and not io.allows("")
+
+
+def test_a_redirect_beside_an_allowed_pattern_is_refused_before_the_request(server, make_io):
+    server.redirects["/r"] = "http://evildl.example.invalid/x"
+    io = make_io(hosts=("127.0.0.1", "*.dl.example.invalid"))
+    with pytest.raises(HostNotAllowed) as e:
+        io.fetch(server.url("/r"))
+    assert e.value.host == "evildl.example.invalid"
+
+
 def test_ftp_and_other_hosts_are_refused(make_io):
     io = make_io()
     for call in (io.open, io.fetch, io.list):
@@ -184,7 +235,7 @@ def test_ftp_and_other_hosts_are_refused(make_io):
 
 def test_from_env(tmp_path, monkeypatch):
     for k in ("MIA_HARNESS_JOB_BYTES", "MIA_HARNESS_ALLOWED_HOSTS", "MIA_HARNESS_CACHE_DIR",
-              "MIA_HARNESS_CACHE_WRITABLE"):
+              "MIA_HARNESS_CACHE_WRITABLE", "MIA_HARNESS_TRANSFERS_DIR"):
         monkeypatch.delenv(k, raising=False)
     with pytest.raises(RuntimeError, match="MIA_HARNESS_JOB_BYTES"):
         from_env(tmp_path)
@@ -192,7 +243,13 @@ def test_from_env(tmp_path, monkeypatch):
     io = from_env(tmp_path)
     assert io.byte_cap == 1000 and io.allowed_hosts == set()
     assert io.cache.shared == io.cache.private == tmp_path / "cache-private" and not io.cache.writable
+    assert io.meter.directory == tmp_path / "transfers"
     io.close()
+    monkeypatch.setenv("MIA_HARNESS_TRANSFERS_DIR", str(tmp_path / "elsewhere"))
+    io = from_env(tmp_path)
+    assert io.meter.directory == tmp_path / "elsewhere"
+    io.close()
+    monkeypatch.delenv("MIA_HARNESS_TRANSFERS_DIR")
     monkeypatch.setenv("MIA_HARNESS_ALLOWED_HOSTS", "A.example.org, b.example.org")
     monkeypatch.setenv("MIA_HARNESS_CACHE_DIR", str(tmp_path / "shared"))
     monkeypatch.setenv("MIA_HARNESS_CACHE_WRITABLE", "1")
@@ -305,6 +362,27 @@ def test_allowed_host_still_heads_so_upstream_changes_are_noticed(server, make_i
     assert _manifest(tmp_path)[server.url("/d.bin")]["validators"]["size"] == 7
 
 
+def test_files_json_is_written_in_batches_and_keeps_rows_others_added(tmp_path, monkeypatch):
+    """A job that meets many files rewrites files.json a few dozen times, not once per file; a row it already holds
+    writes nothing; each write keeps what another writer (a manual drop) added meanwhile, and a flush writes the
+    rest."""
+    cache = DatasetCache(tmp_path / "shared", tmp_path / "private", True)
+    writes, replace = [], os.replace
+    monkeypatch.setattr(os, "replace", lambda source, target: (writes.append(target), replace(source, target)))
+    for i in range(1000):
+        cache.manifest_put(f"https://h/{i}", {"size": i}, "download")
+        if i == 500:
+            rows = json.loads((tmp_path / "shared" / "files.json").read_text())
+            (tmp_path / "shared" / "files.json").write_text(json.dumps({**rows, "manual://r/a": {"validators": {}}}))
+    assert len(writes) < 100 and cache.manifest_get("https://h/999") == {"size": 999}   # unwritten rows are read
+    cache.flush()
+    assert len(_manifest(tmp_path)) == 1001 and "manual://r/a" in _manifest(tmp_path)
+    before = len(writes)
+    cache.manifest_put("https://h/5", {"size": 5}, "download")
+    cache.flush()
+    assert len(writes) == before
+
+
 def test_read_only_cache_does_not_write_the_manifest(server, make_io, tmp_path):
     server.files["/d.bin"] = DATA
     make_io(writable=False).fetch(server.url("/d.bin"))
@@ -352,7 +430,7 @@ def test_a_dropped_truncated_or_5xx_response_is_retried_and_charged_once(server,
     assert io.bytes_fetched == 2 * BLOCK + len(DATA)       # the failed attempts charged nothing
     with pytest.raises(httpx.HTTPStatusError):           # a 404 is not retried
         io.open(server.url("/missing")).read(10)
-    assert server.heads().count("/missing") == 1
+    assert server.heads().count("/missing") == 1 and server.gets().count("/missing") == 1   # asked as a GET too
 
 
 def test_a_long_read_is_fetched_in_pieces_and_only_a_lost_piece_is_asked_for_again(server, make_io, monkeypatch):
@@ -422,3 +500,320 @@ def test_files_are_fetched_four_requests_at_a_time_whatever_their_size(server, m
     paths = io.fetch_all([server.url(f"/{i}.bin") for i in range(len(bodies))])
     assert [p.read_bytes() for p in paths] == bodies and io.bytes_fetched == sum(map(len, bodies))
     assert 1 < server.peak <= 4
+
+
+@pytest.fixture
+def sleeps(monkeypatch):
+    """The pauses the harness takes, recorded and not slept."""
+    taken = []
+    monkeypatch.setattr(time, "sleep", lambda seconds: taken.append(seconds) if seconds else None)
+    return taken
+
+
+def test_a_429_waits_as_long_as_the_server_says_and_asks_again(server, make_io, sleeps, monkeypatch):
+    import mia_harness.io as io_module
+    server.files["/d.bin"] = DATA
+    server.fail, server.fail_mode, server.extra_headers = 5, "429", {"Retry-After": "7"}
+    io = make_io()
+    assert io.fetch(server.url("/d.bin")).read_bytes() == DATA      # more refusals than a dropped request gets tries
+    assert sleeps == [7] * 5 and io.bytes_fetched == len(DATA)
+    assert server.requests == [("HEAD", "/d.bin")] * 6 + [("GET", "/d.bin")]
+    monkeypatch.setattr(io_module, "RATE_PATIENCE", 20)
+    server.files["/e.bin"], server.fail = DATA, 5
+    with pytest.raises(httpx.HTTPStatusError):                       # 7 + 7 s waited, a third wait would pass 20 s
+        io.fetch(server.url("/e.bin"))
+    assert server.heads().count("/e.bin") == 3
+
+
+def test_a_429_without_a_usable_hint_backs_off(server, make_io, sleeps, tmp_path):
+    server.files["/d.bin"] = DATA
+    server.fail, server.fail_mode, server.extra_headers = 2, "429", {"Retry-After": "Wed, 21 Oct 2015 07:28:00 GMT"}
+    io = make_io()
+    assert io.fetch(server.url("/d.bin")).read_bytes() == DATA
+    assert sleeps == [1.0, 4.0]
+    host = totals(io, tmp_path)["127.0.0.1"]
+    assert host["backoff_seconds"] == 5.0 and host["asked_wait_seconds"] == 0
+
+
+def test_requests_pause_until_the_reset_when_the_server_says_few_are_left(server, make_io, sleeps):
+    server.files["/d.bin"] = DATA
+    server.extra_headers = {"X-RateLimit-Remaining": "3", "X-RateLimit-Reset": str(int(time.time()) + 30)}
+    io = make_io()
+    f = io.open(server.url("/d.bin"))               # the HEAD: nothing said yet, so no pause before it
+    assert sleeps == []
+    assert f.read(10) == DATA[:10]                  # before the GET: until the reset the HEAD's answer named
+    assert len(sleeps) == 1 and 25 < sleeps[0] <= 30
+    server.extra_headers = {"X-RateLimit-Remaining": "100", "X-RateLimit-Reset": "5"}
+    f.seek(BLOCK)
+    f.read(10)                                      # one pause per notice (the GET's own said 3 again) ...
+    f.seek(2 * BLOCK)
+    f.read(10)                                      # ... and none once plenty are left
+    assert len(sleeps) == 2
+    server.extra_headers = {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "12"}   # a reset in seconds from now
+    f.seek(3 * BLOCK)
+    f.read(10)
+    assert io.fetch(server.url("/d.bin")).read_bytes() == DATA
+    assert sleeps[2:] == [12] or (len(sleeps) == 3 and 11 < sleeps[2] <= 12)
+
+
+def test_a_small_zip_member_is_one_request_header_and_data_together(server, make_io):
+    stored, deflated = os.urandom(5000), b"hello " * 10000
+    long_extra = zipfile.ZipInfo("x.bin")
+    long_extra.extra = b"\xfe\xca" + (3000).to_bytes(2, "little") + bytes(3000)   # a local header longer than guessed
+    buf = stdio.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("s.bin", stored, compress_type=zipfile.ZIP_STORED)
+        z.writestr("d.bin", deflated, compress_type=zipfile.ZIP_DEFLATED)
+        z.writestr(long_extra, stored, compress_type=zipfile.ZIP_DEFLATED)
+        z.writestr("last.bin", deflated, compress_type=zipfile.ZIP_DEFLATED)       # ends near the zip's end
+    server.files["/z.zip"] = buf.getvalue()
+    z, io = server.url("/z.zip"), make_io()
+    io.list(z)
+    for name, data, requests in (("s.bin", stored, 1), ("d.bin", deflated, 1), ("last.bin", deflated, 1),
+                                 ("x.bin", stored, 2)):
+        gets = len(server.gets())
+        assert io.fetch(f"{z}::{name}").read_bytes() == data
+        assert len(server.gets()) - gets == requests, name
+
+
+@pytest.mark.parametrize("status", [403, 404])
+def test_a_host_that_refuses_head_is_asked_for_its_first_byte(server, make_io, tmp_path, status):
+    """figshare and Dataverse redirect a download to storage whose URL is signed for GET alone: a HEAD there is
+    answered 403, a GET is served. Seventeen datasets stopped on that 403 before a byte was read. Kaggle's
+    download API answers every HEAD 404 and serves the GET. The size and the validators come from a one-byte
+    ranged GET, and reads and whole-file fetches go on as for any host."""
+    server.files["/store/d.bin"] = DATA
+    server.redirects["/files/1"] = "/store/d.bin"
+    server.refuse_head = status
+    io = make_io()
+    url = server.url("/files/1")
+    with io.open(url) as fh:
+        fh.seek(BLOCK + 5)
+        assert fh.read(100) == DATA[BLOCK + 5:BLOCK + 105]
+    assert io.validators[url]["size"] == len(DATA) and io.validators[url]["etag"]
+    assert server.requests[:4] == [("HEAD", "/files/1"), ("HEAD", "/store/d.bin"), ("GET", "/files/1"),
+                                   ("GET", "/store/d.bin")]
+    assert io.bytes_fetched == BLOCK   # the first byte asked for the size is not read, so it is not charged
+    assert totals(io, tmp_path)["127.0.0.1"]["recovered"] == {str(status): 1}   # the refused HEAD, then served
+    assert io.fetch(server.url("/store/d.bin")).read_bytes() == DATA
+
+
+def test_a_host_that_answers_head_400_and_names_no_range_unit_is_read_by_range(server, make_io):
+    """The GDC's data API: a HEAD is `400 BAD REQUEST`, a ranged GET is served with `Content-Range: 0-0/<size>`."""
+    server.files["/data/slide"] = DATA
+    server.refuse_head, server.range_unit = 400, ""
+    io = make_io()
+    url = server.url("/data/slide")
+    with io.open(url) as fh:
+        fh.seek(BLOCK + 5)
+        assert fh.read(100) == DATA[BLOCK + 5:BLOCK + 105]
+    assert io.validators[url]["size"] == len(DATA)
+    assert io.fetch(url).read_bytes() == DATA
+
+
+def test_a_host_that_refuses_head_and_ignores_range_still_says_its_size(server, make_io):
+    server.files["/d.bin"] = DATA
+    server.refuse_head, server.ignore_range = 405, True
+    io = make_io()
+    assert io._size(server.url("/d.bin")) == len(DATA) and io.bytes_fetched == 0
+
+
+def test_a_host_that_refuses_the_get_too_is_an_error(server, make_io, sleeps, tmp_path):
+    server.files["/d.bin"] = DATA
+    server.refuse_head = server.refuse_get = 403
+    io = make_io()
+    with pytest.raises(httpx.HTTPStatusError) as refused:
+        io.open(server.url("/d.bin"))
+    assert refused.value.response.status_code == 403 and server.gets() == ["/d.bin"] * 2
+    assert sleeps == [16.0] and totals(io, tmp_path)["127.0.0.1"]["final"] == {"403": 4}   # two HEADs, two GETs
+
+
+def test_requests_bytes_and_answers_are_counted_per_host(server, make_io, tmp_path):
+    server.files["/d.bin"] = DATA
+    io = make_io()
+    io.open(server.url("/d.bin")).read(BLOCK)
+    host = totals(io, tmp_path)["127.0.0.1"]
+    assert host["requests"] == len(server.requests) == 2 and host["bytes"] == BLOCK
+    assert host["answers"] == {"200": 1, "206": 1} and host["peak"] == 1 and host["connection_seconds"] > 0
+
+
+def test_a_body_cut_short_is_truncated_and_no_206(server, make_io, tmp_path, monkeypatch):
+    monkeypatch.setattr(io_module, "RETRY_WAIT", (0, 0))
+    server.files["/d.bin"], server.fail = DATA, 1
+    io = make_io()
+    io.open(server.url("/d.bin")).read(BLOCK)
+    host = totals(io, tmp_path)["127.0.0.1"]
+    assert host["answers"] == {"200": 1, "truncated": 1, "206": 1}
+    assert BLOCK < host["bytes"] <= BLOCK + BLOCK // 2 and io.bytes_fetched == BLOCK   # delivered, not kept
+
+
+def test_a_redirect_hop_is_an_attempt_at_the_host_that_answered_it(server, make_io, tmp_path):
+    server.files["/d.bin"] = DATA
+    server.redirects["/r.bin"] = f"http://localhost:{server.port}/d.bin"
+    io = make_io(hosts=("127.0.0.1", "localhost"))
+    assert io.fetch(server.url("/r.bin")).read_bytes() == DATA
+    by = totals(io, tmp_path)
+    assert set(by["127.0.0.1"]["answers"]) == {"302"} and by["127.0.0.1"]["bytes"] == 0
+    assert by["localhost"]["bytes"] == len(DATA)
+
+
+def test_counts_are_exact_with_four_requests_at_once(server, make_io, small_pieces, tmp_path):
+    names = [f"/{i}.bin" for i in range(6)]
+    server.files.update(dict.fromkeys(names, DATA))
+    server.delay = 0.02
+    io = make_io(cap=100 * BLOCK)
+    io.fetch_all([server.url(name) for name in names])
+    host = totals(io, tmp_path)["127.0.0.1"]
+    assert host["requests"] == len(server.requests) == sum(host["answers"].values())
+    assert host["bytes"] == 6 * len(DATA) and 1 < host["peak"] <= 4
+
+
+def test_a_refused_connection_is_counted_as_connect(make_io, tmp_path, monkeypatch):
+    monkeypatch.setattr(io_module, "RETRY_WAIT", (0, 0))
+    with RangeServer() as quiet:
+        url = quiet.url("/d.bin")             # the port is free again once the server is gone
+    io = make_io()
+    with pytest.raises(httpx.ConnectError):
+        io.open(url)
+    assert totals(io, tmp_path)["127.0.0.1"]["answers"] == {"connect": 3}
+
+
+def test_the_pause_for_a_nearly_used_window_is_an_asked_wait(server, make_io, sleeps, tmp_path):
+    server.files["/d.bin"] = DATA
+    server.extra_headers = {"X-RateLimit-Remaining": "3", "X-RateLimit-Reset": str(int(time.time()) + 30)}
+    io = make_io()
+    io.open(server.url("/d.bin")).read(10)
+    host = totals(io, tmp_path)["127.0.0.1"]
+    assert 25 < host["asked_wait_seconds"] <= 30 and host["backoff_seconds"] == 0
+
+
+def opened(server, make_io, path="/d.bin"):
+    """An io and a file of it whose validators are known: what fails from here on is a GET."""
+    server.files[path] = DATA
+    io = make_io()
+    return io, io.open(server.url(path))
+
+
+def test_a_403_is_asked_once_more_and_counted_as_recovered(server, make_io, sleeps, tmp_path):
+    io, f = opened(server, make_io)
+    server.fail, server.fail_mode = 1, "403"
+    assert f.read(10) == DATA[:10]
+    host = totals(io, tmp_path)["127.0.0.1"]
+    assert sleeps == [16.0] and host["recovered"] == {"403": 1} and host["final"] == {}
+    assert host["backoff_seconds"] == 16.0 and host["asked_wait_seconds"] == 0
+
+
+def test_a_403_twice_is_final(server, make_io, sleeps, tmp_path):
+    io, f = opened(server, make_io)
+    server.fail, server.fail_mode = 2, "403"
+    with pytest.raises(httpx.HTTPStatusError):
+        f.read(10)
+    assert server.gets() == ["/d.bin"] * 2 and totals(io, tmp_path)["127.0.0.1"]["final"] == {"403": 2}
+
+
+def test_the_one_repeat_is_not_renewed_by_another_failure_between(server, make_io, sleeps, tmp_path):
+    io, f = opened(server, make_io)
+    server.fail_modes = ["403", "503", "403"]
+    with pytest.raises(httpx.HTTPStatusError) as refused:
+        f.read(10)
+    assert refused.value.response.status_code == 403 and sleeps == [16.0, 1.0] and len(server.gets()) == 3
+    assert totals(io, tmp_path)["127.0.0.1"]["final"] == {"403": 2, "503": 1}
+
+
+@pytest.mark.parametrize("status", ["404", "410"])
+@pytest.mark.parametrize("headers", [{}, {"Retry-After": "5"}])
+def test_a_404_or_410_is_final_at_once_whatever_it_carries(server, make_io, sleeps, tmp_path, status, headers):
+    io, f = opened(server, make_io)
+    server.fail, server.fail_mode, server.extra_headers = 3, status, headers
+    with pytest.raises(httpx.HTTPStatusError):
+        f.read(10)
+    assert sleeps == [] and len(server.gets()) == 1
+    assert totals(io, tmp_path)["127.0.0.1"]["final"] == {status: 1}
+
+
+@pytest.mark.parametrize("status", ["403", "503"])
+def test_any_status_that_names_a_wait_is_waited_for_like_a_429(server, make_io, sleeps, tmp_path, monkeypatch, status):
+    io, f = opened(server, make_io)
+    server.fail, server.fail_mode, server.extra_headers = 5, status, {"Retry-After": "7"}
+    assert f.read(10) == DATA[:10]                                   # five waits: more than either other rule gives
+    host = totals(io, tmp_path)["127.0.0.1"]
+    assert sleeps == [7] * 5 and host["asked_wait_seconds"] == 35 and host["recovered"] == {status: 5}
+    monkeypatch.setattr(io_module, "RATE_PATIENCE", 20)
+    _, g = opened(server, make_io, "/e.bin")
+    server.fail = 5
+    with pytest.raises(httpx.HTTPStatusError):                       # a third wait would pass 20 s
+        g.read(10)
+    assert server.gets().count("/e.bin") == 3
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [{"Retry-After": "0"}, {"Retry-After": "soon"}, {"Retry-After": "nan"}, {"X-RateLimit-Reset": "7"}],
+)
+def test_a_403_that_names_no_usable_wait_is_asked_once_more(server, make_io, sleeps, tmp_path, headers):
+    io, f = opened(server, make_io)
+    server.fail, server.fail_mode, server.extra_headers = 1, "403", headers
+    assert f.read(10) == DATA[:10]
+    host = totals(io, tmp_path)["127.0.0.1"]
+    assert sleeps == [16.0] and len(server.gets()) == 2 and host["asked_wait_seconds"] == 0
+
+
+def test_a_named_wait_under_a_second_is_a_second(server, make_io, sleeps, tmp_path):
+    io, f = opened(server, make_io)
+    server.fail, server.fail_mode, server.extra_headers = 2, "403", {"Retry-After": "0.01"}
+    assert f.read(10) == DATA[:10]
+    host = totals(io, tmp_path)["127.0.0.1"]
+    assert sleeps == [1.0, 1.0] and host["asked_wait_seconds"] == 2.0 and host["backoff_seconds"] == 0
+
+
+@pytest.mark.parametrize("headers", [{}, {"Retry-After": "5"}])
+def test_a_3xx_that_reaches_retry_is_final_at_once(make_io, sleeps, headers):
+    """`_send` follows every 3xx as a redirect, so none reaches `_retry` from a server: the rule is tested on it."""
+    request, tried = httpx.Request("GET", "http://127.0.0.1/d.bin"), []
+
+    def attempt():
+        tried.append(1)
+        response = httpx.Response(304, headers=headers, request=request)
+        raise httpx.HTTPStatusError("304", request=request, response=response)
+
+    with pytest.raises(httpx.HTTPStatusError):
+        make_io()._retry(attempt)
+    assert tried == [1] and sleeps == []
+
+
+@pytest.mark.parametrize("refuse_head", [0, 405])
+def test_an_empty_file_is_fetched_and_read_as_nothing(server, make_io, sleeps, refuse_head):
+    """An empty file has no first byte: a server answers 416 to a range of it, naming its length of 0. That is
+    its size where the size is asked for by range, the HEAD being refused."""
+    server.files["/empty.bin"] = b""
+    server.refuse_head = refuse_head
+    io = make_io()
+    url = server.url("/empty.bin")
+    assert io.validators.get(url) is None and io.fetch(url).read_bytes() == b"" and io.validators[url]["size"] == 0
+    with io.open(url) as fh:
+        assert fh.read() == b""
+    assert not sleeps
+
+
+def test_a_416_that_names_no_empty_file_is_an_error(server, make_io, sleeps):
+    """Only a 416 whose Content-Range says the file has no bytes is a size: any other is the host's refusal."""
+    server.files["/d.bin"] = DATA
+    server.refuse_head, server.refuse_range = 405, 416
+    with pytest.raises(httpx.HTTPStatusError) as refused:
+        make_io().fetch(server.url("/d.bin"))
+    assert refused.value.response.status_code == 416
+
+
+def test_a_host_that_rejects_range_is_the_snippets_to_read_whole(server, make_io, sleeps):
+    """A host that answers a request carrying Range with a 4xx and serves a plain GET is not among the hosts the
+    transport reads by range (SPEC §0). A ranged read raises the host's answer, which a snippet written for such a
+    host catches, and `io.fetch` gets it a file of one piece whose size a HEAD gave."""
+    server.files["/d.bin"] = DATA[:1000]
+    server.refuse_range = 400
+    io = make_io()
+    url = server.url("/d.bin")
+    with pytest.raises(httpx.HTTPStatusError) as refused:
+        with io.open(url) as fh:
+            fh.read(10)
+    assert refused.value.response.status_code == 400
+    assert io.fetch(url).read_bytes() == DATA[:1000]

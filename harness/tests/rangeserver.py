@@ -18,10 +18,19 @@ class RangeServer:
         self.files: dict[str, bytes] = {}        # path -> body
         self.redirects: dict[str, str] = {}      # path -> Location (302)
         self.ignore_range = False                # answer 200 with the whole body
+        self.refuse_head = 0                     # answer a HEAD for a file with this status (403: signed for GET)
+        self.refuse_get = 0                      # ... and a GET for one with this
+        self.refuse_range = 0                    # ... and a GET that carries Range with this; a plain GET is served
+        self.range_unit = "bytes "               # what a Content-Range starts with ("": the GDC's, no unit)
         self.range_shift = 0                     # answer a Range request this many bytes later than asked
         self.gzip = False                        # serve a gzip variant (own ETag) to clients that accept it
+        self.stored_coding = ""                  # a file's bytes are stored coded (S3's gzip objects): name the coding
+        #                                          in Content-Encoding whatever the request accepts
         self.fail = 0                            # answer this many more requests badly, as `fail_mode` says
-        self.fail_mode = "truncate"              # "truncate": half the body, then close; "503": a 503
+        self.fail_mode = "truncate"              # "truncate": half the body, then close; "503", "429": that status
+        self.fail_modes: list[str] = []          # while not empty, each request for a file takes its first item as its
+        #                                          fail_mode ("ok": answered normally), before `fail` is looked at
+        self.extra_headers: dict[str, str] = {}  # sent with every answer to a file's path (rate limit headers)
         self.requests: list[tuple[str, str]] = []  # (method, path), every request in order
         self.delay = 0.0                         # seconds each request takes before it is answered
         self.peak = 0                            # the most requests ever in flight at once
@@ -91,6 +100,20 @@ class _Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
+        if refused := s.refuse_head if self.command == "HEAD" else s.refuse_get:
+            self.send_response(refused)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        asked = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range") or "")
+        unsatisfiable = asked and not s.ignore_range and int(asked[1]) >= len(data)   # any range of an empty file
+        if asked and (s.refuse_range or unsatisfiable):
+            self.send_response(s.refuse_range or 416)
+            if not s.refuse_range:
+                self.send_header("Content-Range", f"bytes */{len(data)}")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         etag = hashlib.sha1(data).hexdigest()
         gz = s.gzip and "gzip" in (self.headers.get("Accept-Encoding") or "")
         if gz:
@@ -100,28 +123,37 @@ class _Handler(BaseHTTPRequestHandler):
         if m and not s.ignore_range:
             start, end, status = int(m[1]), min(len(data), int(m[2]) + 1 if m[2] else len(data)), 206
             start, end = start + s.range_shift, min(len(data), end + s.range_shift)
-        if s.fail > 0 and (body or s.fail_mode == "503"):   # a truncated HEAD is no failure: it has no body
+        mode, failing = s.fail_mode, s.fail > 0 and (body or s.fail_mode != "truncate")   # a truncated HEAD has no body
+        if s.fail_modes:
+            mode = s.fail_modes.pop(0)
+            failing = mode != "ok"
+        elif failing:
             s.fail -= 1
-            if s.fail_mode == "503":
-                status, start, end = 503, 0, 0
+        if failing:
+            if mode != "truncate":
+                status, start, end = int(mode), 0, 0
             self.send_response(status)
+            for name, value in s.extra_headers.items():
+                self.send_header(name, value)
             self.send_header("Content-Length", str(end - start))
             if status == 206:
-                self.send_header("Content-Range", f"bytes {start}-{end - 1}/{len(data)}")
+                self.send_header("Content-Range", f"{s.range_unit}{start}-{end - 1}/{len(data)}")
             self.end_headers()
-            if body and status != 503:
+            if body and status < 400:
                 self.wfile.write(data[start:start + (end - start) // 2])
             return                                  # the connection closes: a body shorter than promised
         self.send_response(status)
         self.send_header("Content-Length", str(end - start))
         self.send_header("Accept-Ranges", "bytes")
+        for name, value in s.extra_headers.items():
+            self.send_header(name, value)
         self.send_header("ETag", f'"{etag}"')
         self.send_header("Vary", "Accept-Encoding")
-        if gz:
-            self.send_header("Content-Encoding", "gzip")
+        if gz or s.stored_coding:
+            self.send_header("Content-Encoding", s.stored_coding or "gzip")
         self.send_header("Last-Modified", formatdate(0, usegmt=True))
         if status == 206:
-            self.send_header("Content-Range", f"bytes {start}-{end - 1}/{len(data)}")
+            self.send_header("Content-Range", f"{s.range_unit}{start}-{end - 1}/{len(data)}")
         self.end_headers()
         if body:
             try:
