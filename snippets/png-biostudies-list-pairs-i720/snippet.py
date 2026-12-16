@@ -16,12 +16,17 @@ What a plane is, by the params:
   `grid` column names in the same row as the 1-based position of each point's class in `classes` (zyx uint8).
 
 `open_array` reads the list and the first row's files; `read` fetches the files of the planes it is asked for.
+Every fetch is tried again when it fails in transit (a timeout, a dropped or cut connection, a proxy or gateway
+error, a 5xx or 429 answer), 8 times over more than three minutes; one that still fails raises an error that
+names its url.
 """
 import csv
 import json
 import math
 import struct
+import time
 from fnmatch import fnmatchcase
+from pathlib import Path
 from typing import NamedTuple
 
 import imagecodecs
@@ -38,6 +43,7 @@ TIFF = (b"II*\x00", b"MM\x00*", b"II+\x00", b"MM\x00+")
 DTYPES = ("int8", "uint8", "int16", "uint16", "int32", "uint32", "int64", "uint64")
 POINT_COLUMNS = ("x", "y", "class")
 NAMED = 3           # values an error shows of a column, names of a file
+WAITS = (2, 4, 8, 16, 32, 64, 64)       # seconds before each further try of a fetch that failed in transit
 UNRESERVED = frozenset(b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~/")
 FORMS = ("an image (PNG, or single-page TIFF) is read as it is; a table of points needs params.grid and "
          "params.classes; an instance-id mask read as classes needs params.class_map and params.classes")
@@ -54,6 +60,41 @@ class _Layout(NamedTuple):
     dtype: np.dtype
 
 
+class TransitFailure(RuntimeError):
+    """A fetch that still failed in transit after its last try; the message names the url and the last error."""
+
+
+def _transient(e: Exception) -> bool:
+    """A failure worth asking again for: the HTTP client's transport errors (timeouts, a connection dropped or
+    cut inside a body, a proxy that answers 502 for the host), 5xx/429/408 answers, and the plain OSError `io`
+    raises for a body of the wrong length. Told by class name: a snippet may not import the client."""
+    names = {c.__name__ for c in type(e).__mro__}
+    if "TransportError" in names or "ProxyError" in names:
+        return True
+    if "HTTPStatusError" in names:
+        status = getattr(getattr(e, "response", None), "status_code", None)
+        return isinstance(status, int) and (status >= 500 or status in (408, 429))
+    return type(e) is OSError and e.errno is None       # not FileNotFoundError and the like: those are final
+
+
+def _fetch(io: IO, url: str) -> Path:
+    """`io.fetch(url)`, tried again after each of WAITS while it fails in transit; any other error (a 404, the
+    byte cap, a host that is not allowed) is raised at once. `io` tries a request four times in 21 s itself;
+    ftp.ebi.ac.uk, through a proxy, has answered 502 for longer than that."""
+    started = time.monotonic()
+    for attempt in range(len(WAITS) + 1):
+        try:
+            return io.fetch(url)
+        except Exception as e:
+            if not _transient(e):
+                raise
+            if attempt == len(WAITS):
+                raise TransitFailure(f"{url}: {type(e).__name__}: {e} (still failing on try {attempt + 1}, "
+                                     f"{time.monotonic() - started:.0f} s after the first)") from e
+        time.sleep(WAITS[attempt])
+    raise AssertionError("unreachable")
+
+
 def _few(values: list[str]) -> str:
     return ", ".join(repr(v) for v in values[:NAMED]) + (", ..." if len(values) > NAMED else "")
 
@@ -63,7 +104,7 @@ def _table(io: IO, url: str) -> _Table:
     if "::" in url[url.find("://") + 3:] or url.endswith("/"):
         raise ValueError(f"{url}: this snippet takes the url of one tab-separated BioStudies file list (a plain "
                          "file), not a glob, a zip member or a folder")
-    data = io.fetch(url).read_bytes()
+    data = _fetch(io, url).read_bytes()
     try:
         if b"\0" in data:
             raise ValueError("it holds NUL bytes")
@@ -153,7 +194,7 @@ def _file(root: str, cell: str, t: _Table, column: str) -> str:
 
 def _image(io: IO, url: str, pixels: bool) -> tuple[_Layout, np.ndarray | None]:
     """The layout of an image file and, when asked for, its pixels as (Y, X) or (S, Y, X), values as stored."""
-    path = io.fetch(url)
+    path = _fetch(io, url)
     with open(path, "rb") as fh:
         head = fh.read(33)
     if head[:8] == PNG:
@@ -192,7 +233,7 @@ def _image(io: IO, url: str, pixels: bool) -> tuple[_Layout, np.ndarray | None]:
 def _class_ids(io: IO, url: str, classes: list[str]) -> dict[int, int]:
     """Instance id -> class id (1-based position in `classes`) from a JSON class map {class name: [ids]}."""
     try:
-        doc = json.loads(io.fetch(url).read_bytes())
+        doc = json.loads(_fetch(io, url).read_bytes())
     except ValueError as e:
         raise ValueError(f"{url} is not JSON ({e}); params.class_map must lead from a mask to its class map") from None
     if not isinstance(doc, dict) or not all(
@@ -215,7 +256,7 @@ def _class_ids(io: IO, url: str, classes: list[str]) -> dict[int, int]:
 
 def _points(io: IO, url: str, classes: list[str], shape: tuple[int, int]) -> list[tuple[int, int, int]]:
     """The points of a CSV table as (row, column, class id), in the file's order."""
-    data = io.fetch(url).read_bytes()
+    data = _fetch(io, url).read_bytes()
     try:
         if b"\0" in data:
             raise ValueError("it holds NUL bytes")

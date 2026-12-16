@@ -91,6 +91,17 @@ mask'); 'Cohort' (2 distinct in 134 rows: 'NU (Test)', 'MDA (Discovery)')
 - `radius` (points): 0 by default, a point marks exactly its pixel. With `r`, every pixel within `r` of a
   point's pixel is marked, the nearest point winning. The tables state no size: a disc is a drawing aid.
 
+## Failures in transit
+
+Every fetch (the list; an image, a mask, a class map, a table) is tried again after 2, 4, 8, 16, 32, 64 and 64 s,
+8 tries in all, when it fails with one of the client's transport errors (a timeout, a connection dropped or cut,
+the `ProxyError` of a proxy that answers `502 Bad Gateway`), an HTTP 5xx, 429 or 408, or a body of the wrong
+length. This is on top of the four tries in 21 s that `io` gives each request: the crop job of this snippet's
+first head ended on `ProxyError: 502 Bad Gateway` from `ftp.ebi.ac.uk` after the arrays had opened, with no crop
+written. Anything else (a 404, the byte cap, a host that is not allowed, a `ValueError` above) is raised at once.
+A fetch that still fails raises `TransitFailure` with the url, the last error and the time spent. A file already
+fetched is in the job's cache and is not asked for again.
+
 ## Known limits
 
 - **The list is trusted.** No folder is listed and no file is asked for before its plane is read; `count` pins
@@ -150,8 +161,19 @@ How it was tested (the tests are not part of the pull request, which may add one
   discs, two points in one pixel; and each error named above (a missing or wrong column, rows named twice, a
   pattern that matches nothing, a later file of another shape or dtype, a missing or short `classes`, an id
   under two classes or under none, a point outside its image, a palette PNG, the `.json` list, a glob url).
+- **The retry**, on a stand-in `io` that raises before it serves: each transient kind (`ProxyError`, a read
+  timeout, a cut connection, 502, 503, 429, 408, a body of the wrong length) is asked again at open and at a
+  read with the waits above and the plane then equals the file; eight failures in a row raise `TransitFailure`
+  naming the url, and the next read of that plane serves it; a 404, 403, 410, the byte cap, a host not allowed,
+  a missing local file and a `ValueError` are raised at once, without a wait.
 - `harness smoke` on the example, from an empty cache: ok, no errors, 2,106,298 bytes, with the one warning
   on the `uint16` label (`label 1: dtype uint16 is not the record's ['uint8', 'unknown']`).
+- `harness crop` on the example (`--n 8`, and `--n 12` with another seed), then `harness verify`: 8 and 12 crops
+  made, no errors, 2,866,096 and 5,739,314 bytes; verify passes all 12 (the issue's Record block carries no
+  licence and verify asks for one, so the record of the verified runs had a `license.spdx` added). Every crop of
+  both runs came from raw 0 and its tissue label, which the sampler draws most often. So the same was run on two
+  copies of the example cut down to raws 1 and 2 with their four labels and to raw 3 with its points (`--n 8`
+  each): 8 crops made and 8 verified in both, with both nucleus labels beside each nucleus crop.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
 that adds it); a binding written by the worker names a commit that contains the snippet.
