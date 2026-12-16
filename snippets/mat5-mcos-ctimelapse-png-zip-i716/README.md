@@ -64,7 +64,8 @@ curated (BF1 position 006: 15 of 133 time points, all 11 traps of each).
   carry outlines; a list (`[1, 85, 169]`, from 1) keeps those. Give the raw and the label entry the same value.
   Any other value (`timepoints: '?'`) raises with the number of time points and the ones that carry outlines.
 - `position` (required with a curation object): which of the object's positions the cTimelapse is, from 1, in the
-  order of the experiment's position folders (sorted by name: `str515_GFP_006` is 1, `..._007` is 2, ...). The
+  order of the experiment's position folders (the `dirs` of the `cExperiment.mat` beside the cTimelapse; in BF1
+  `str515_GFP_006` .. `str515_GFP_010`, so `str515_GFP_006` is 1). The
   error for a missing or wrong value lists each position's (time points, traps), and a matrix that does not fit
   the cTimelapse's time points and traps is refused.
 
