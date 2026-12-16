@@ -157,6 +157,11 @@ request in five:
     and `RemoteProtocolError: Server disconnected without sending a response` while the 320.9 MB mask was.
     Those two masks were asked for whole again and cost 458.5 MB and 633.5 MB: the nine masks are
     1,606,694,357 bytes and cost 2,219,327,635 (see Retries).
+- `harness crop --n 4` on the example binding, as the mia-data worker runs it: 4 crops made, none rejected,
+  1,161,277,141 bytes in 3 minutes, two of them placed on an annotation found on a whole label plane.
+  `harness verify` finds each crop's PNGs, box and labels in order; its one error is `crop.json has no
+  licence`, which the record block of the issue does not carry. In `harness preview`'s overlay the villi
+  outline follows the tissue boundary of the crop it is drawn on.
 - On local files written by tifffile, behind an `io` that fails every second to fourth call: raw stacks
   (classic, BigTIFF, big-endian, 5 rows a strip, pages written one by one), deflate masks (int64, uint32), a
   single page, a host without Range; boxes, single rows and columns, stepped and reversed selections all equal
