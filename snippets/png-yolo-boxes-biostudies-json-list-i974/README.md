@@ -165,6 +165,9 @@ How it was tested (the tests are not part of the pull request, which may add one
   asked again with the waits above, eight failures raising `TransitFailure`, a 404 raised at once).
 - `harness smoke` on the example, from an empty cache: ok, no errors, 105,862,472 bytes, with the warning
   `dtype uint16 is not the record's ['unknown']` on each label (the record gives a box table no dtype).
+- `harness crop` on the example (`--n 4`): 4 crops made, no errors, each with both labels and 445 nm per pixel.
+  All four came from one plane of a 10x raw (z 74), two placed on a box and two where the sampler drew them.
+  `harness verify` was not run: the issue's Record block carries no licence, which verify asks for.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
 that adds it); a binding written by the worker names a commit that contains the snippet.
