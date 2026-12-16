@@ -264,7 +264,7 @@ def _metadata(f: _File, rows: list[list[str]], grid: _Grid) -> dict[str, float]:
         try:
             said = float(values[key])
         except (KeyError, ValueError):
-            continue                # Cell-ACDC writes SizeZ always, SizeY and SizeX in some versions
+            continue                # most tables have SizeZ, a few SizeY and SizeX, some none of them
         if said != n:
             raise ValueError(f"{f.url}: the metadata table says {key} {values[key]}, but the stack {grid.f.url} "
                              f"has {n} there: the table is another position's")
@@ -341,7 +341,8 @@ def _spots(f: _File, header: list[str], rows: list[list[str]], grid: _Grid, ids:
         twice = sorted({a[0] for a, b in zip(spots, spots[1:]) if a[0] == b[0]})
         if twice:
             raise ValueError(f"{url}: the {ids!r} column gives {len(twice)} ids to more than one row (the first: "
-                             f"{twice[:5]}), so it does not number the spots; {choices}")
+                             f"{twice[:5]}), so it does not number the spots: set params.ids to 'row' to number "
+                             f"them by row; {choices}")
     return spots
 
 

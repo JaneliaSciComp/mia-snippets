@@ -69,7 +69,9 @@ readers hand a 2-D mask on as `yx`, which cannot pair with a `zyx` raw.
   third header) mark the **nearest** voxel, `floor(v + 0.5)`. Nothing is scaled, mirrored or shifted.
 - **Ids** (`params.ids`): the table's `id` column when it has one, else its `spot_id` column, else the row's
   1-based number among the data rows. A column used for ids must hold a different whole number from 1 in every
-  row, or open raises. `uint16`; `uint32` when an id exceeds 65,535.
+  row, or open raises and says to set `ids: row`. Three tables of the deposit repeat ids in their `id` column
+  (`JF669HaloCOSA1_pachy_04_timon`, `COSA1mNG_pachy_02_timon`, `COSA1mNG_pachy_03_timon`) and need that.
+  `uint16`; `uint32` when an id exceeds 65,535.
 - **`frame_i`**, when the table has it, must be 0 in every row (a single z-stack; time-lapse positions are not
   read). **`Cell_ID`** (the cell of the segmentation a spot lies in; 0 for none) and every other column are not
   used.
@@ -173,6 +175,19 @@ Position_1, C. elegans mNeonGreen Position_1):
 - the refusals: a 0-byte `.tif`, a text file named `.tif`, the `segm.npz` url that is a directory, a glob over
   every channel, two tables, another position's table, mask and metadata table, and params that do not fit, each
   with the message described above.
+
+Across the deposit (every `*_gt_manual.csv`, `*_metadata.csv` and `*_segm.npz` read, without their stacks):
+
+- the 287 spot tables have one of the three headers above: `frame_i,Cell_ID,z,y,x,id` in 79 (MDN1 11, SUT509
+  30, C. elegans 38), `frame_i,Cell_ID,z,y,x` in 19 (C. elegans, one annotator) and the `spot_id` header in the
+  189 mtDNA tables. `frame_i` is 0 in every row of every table. `z` is whole everywhere but in 185 mtDNA tables;
+  `y` and `x` are fractional in 209 tables. No coordinate is below -0.5, and no `z` reaches the `SizeZ` of its
+  position's metadata table (five mtDNA tables state no `SizeZ`). Ids are a different whole number from 1 in
+  every row, except in the three tables named under *Ids*;
+- the 248 `segm.npz` that are files each hold one deflated C-ordered `arr_0`: 3-D uint16 in the 19 C. elegans
+  positions, with as many planes as `SizeZ`, and 2-D in the 229 yeast ones (uint16, uint32, and int32 in mtDNA).
+  The 249th is the directory named under *URLs*;
+- every metadata table states `PhysicalSizeZ/Y/X`.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
 that adds it); a binding written by the worker names a commit that contains the snippet.
