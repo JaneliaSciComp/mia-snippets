@@ -122,7 +122,8 @@ mask'); 'Cohort' (2 distinct in 134 rows: 'NU (Test)', 'MDA (Discovery)')
 
 What the files hold, checked on every file of the three sets while this was written (the record probed a few):
 
-- All 560 + 560 tissue PNGs and all 71 classification PNGs are 512x512 (RGB, grey masks). Of the 67
+- All 560 + 560 tissue PNGs and all 71 classification PNGs are 512x512 (RGB, grey masks), by their headers.
+  The tissue masks hold the values 0 to 3 and no other; 3 (squamous epithelium) is in 40 of them. Of the 67
   cell-segmentation tiles 66 are 257x257 and `D0994` is 256x256, image and mask alike, so it is an array of its
   own.
 - 65 of the 67 nucleus masks are `uint8` palette TIFFs; `D1198` and `D1497` are `uint16` greyscale with ids up to
@@ -136,16 +137,21 @@ What the files hold, checked on every file of the three sets while this was writ
 How it was tested (the tests are not part of the pull request, which may add one snippet directory only):
 
 - **On the host**, through the loader and the harness's `IO`, with the example binding: every plane of both
-  cell-segmentation arrays (67 tiles: the image, the instance plane and the class plane) and of the
-  classification label (71 tables), and all 560 tissue masks, compared with the same files downloaded by `curl`
-  and decoded apart from the snippet (tifffile, the class maps and tables parsed by the test). The first tile
-  of each raw equals imagecodecs' decoding of the downloaded PNG, whole and as a region of one sample.
+  cell-segmentation arrays (67 tiles: the image, the instance plane and the class plane; 10,021 nuclei), of the
+  classification label (71 tables; 25,453 pixels marked, the 25,518 points less the 65 that share a pixel) and
+  the first 216 planes of the tissue label, compared with the same files downloaded by `curl` and decoded apart
+  from the snippet (tifffile, imagecodecs, the class maps and tables parsed by the test): all equal. The other
+  344 tissue masks were not read through the snippet (a file took about 12 s through the job's proxy); all 560
+  were decoded from the `curl` downloads and are 512x512 `uint8` with the values 0 to 3 only. The first tile of
+  the tissue, nucleus and classification raws equals imagecodecs' decoding of the downloaded PNG, whole and as
+  a region.
 - **Synthetic files** served by a stand-in `io`: the three forms, regions and z slices, `rows`, `drop`, `count`,
   `root` and its two defaults, a path that needs percent-encoding, `dtype` over `uint8` and `uint16` masks,
   discs, two points in one pixel; and each error named above (a missing or wrong column, rows named twice, a
   pattern that matches nothing, a later file of another shape or dtype, a missing or short `classes`, an id
   under two classes or under none, a point outside its image, a palette PNG, the `.json` list, a glob url).
-- `harness smoke` on the example: ok, with the one warning on the `uint16` label.
+- `harness smoke` on the example, from an empty cache: ok, no errors, 2,106,298 bytes, with the one warning
+  on the `uint16` label (`label 1: dtype uint16 is not the record's ['uint8', 'unknown']`).
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
 that adds it); a binding written by the worker names a commit that contains the snippet.
