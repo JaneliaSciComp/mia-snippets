@@ -134,7 +134,7 @@ What was looked at while the snippet was written is in the binding's `reasons`; 
   and neutrophil appended, and the MoNuSAC files have nothing in channels 2 and 3, classes MoNuSAC does not
   annotate. The binding names its seven labels by this table.
 - **Ids, not 0/1.** The README calls the values binary; the files hold ids, up to 3,517, and up to 218 in one
-  plane. Ids repeat between the channels of a file, so a label is one channel and channels are not merged.
+  plane. On every 10th plane of each channel, 25,983 of 26,084 ids are one 4-connected component. Ids repeat between the channels of a file, so a label is one channel and channels are not merged.
 - **Pairing.** The two zips hold the same 10,724 stems, so the sorted masks and the sorted images agree plane
   for plane.
 - **Over the network.** Through the harness's `io`, by range: the int32 plane of `masks/2582_pk_f1.npy`, then
