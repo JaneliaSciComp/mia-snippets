@@ -489,7 +489,8 @@ def _natural(name: str) -> tuple[list[list[tuple[int, int, str]]], str]:
 
 def open_array(src: Source, io: IO) -> Array:
     p = src.params
-    glob, exclude, canvas, fill, count = p.get("glob"), p.get("exclude"), p.get("canvas"), p.get("fill", 0), p.get("count")
+    glob, exclude, canvas = p.get("glob"), p.get("exclude"), p.get("canvas")
+    fill, count = p.get("fill", 0), p.get("count")
     skip_larger, skip_fitting, staged = p.get("skip_larger", False), p.get("skip_fitting"), p.get("staged", False)
     alpha = p.get("alpha")
     for key, value in (("glob", glob), ("exclude", exclude)):

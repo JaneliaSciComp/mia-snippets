@@ -131,8 +131,8 @@ Pictures of 3 samples are read the same either way.
   whole). A TIFF's tags may follow its pixels (they do in 1,679 of the example's 1,736), and a deflated member
   cannot be read from its end, so every TIFF member is read and inflated whole at open. Read by range, members
   closer together than 1 MiB are read in one request of up to 64 MiB, and `io` keeps what was read for the job.
-  For the example either way is the whole zip, 416,037,513 bytes once per job: 40 s by range; staged, the download took 8 s. A zip in
-  the raw cache is read in place and costs nothing.
+  For the example either way is the whole zip, 416,037,513 bytes once per job: 40 s by range; staged, the
+  download took 8 s. A zip in the raw cache is read in place and costs nothing.
 - Each array of a binding reads the headers again (from the job's cache or the local file): 3 s per array for
   the example.
 - Each file is inflated and decoded whole when a region meets it; the last one decoded is kept, so the three
