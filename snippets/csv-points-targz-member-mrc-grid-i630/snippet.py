@@ -3,7 +3,9 @@
 picked on: zyx (1, ny, nx) uint16, 0 for background and the particle's 1-based row number at its centre pixel (or,
 with `radius`, in a disc around it). The label is what csv-points-mrc-grid makes of a table that is a plain file.
 
-Two urls: the archive, then the micrograph. The table is named by `member`, its full name in the tar. A tar.gz has
+The archive and the micrograph: either the micrograph as the one url and the archive's url in `archive` (for a record
+whose hosts do not include the archive's: a binding's urls are on the record's hosts), or two urls, the archive and
+then the micrograph. The table is named by `member`, its full name in the tar. A tar.gz has
 no index and inflates only from its first byte, so the archive is staged whole with `io.fetch` and walked once per
 job: that one pass keeps the bytes of every small member, and every later label of the job that names the same
 archive takes its table from them, with no further request and no further inflation. Only the micrograph's
@@ -58,7 +60,8 @@ class _Archive:
             magic = fh.read(2)
         if magic != b"\x1f\x8b":
             raise ValueError(f"{url}: not a gzip file (its first bytes are {magic.hex() or 'none'}, a gzip file "
-                             "starts 1f8b); the first url must be the tar.gz archive that holds the table")
+                             "starts 1f8b); params.archive (or the first of two urls) must be the tar.gz archive that "
+                             "holds the table")
         self._walk(None)
 
     def _walk(self, only: str | None) -> bytes | None:
@@ -145,7 +148,7 @@ def _archive(io: IO, url: str) -> _Archive:
     """The archive at url, staged whole and walked once for all the arrays of a job that name it. An `io` that
     cannot be a weak key has it walked for each array (io.fetch still stages it once)."""
     if "::" in url[url.find("/", url.find("://") + 3):]:
-        raise ValueError(f"{url}: the first url is the archive's own, without `::` (io reads that as a zip "
+        raise ValueError(f"{url}: the archive's url is its own, without `::` (io reads that as a zip "
                          "member); name the table with params.member")
     try:
         known = _ARCHIVES.setdefault(io, {})
@@ -176,7 +179,7 @@ def _grid(io: IO, url: str) -> tuple[int, int, int]:
     maps = struct.unpack_from(order + "3i", h, 64)
     if mode not in MRC_MODES or min(nx, ny, nz) < 1:
         raise ValueError(f"{url}: not an MRC header this snippet reads (n = {nx, ny, nz}, mode {mode}; its first "
-                         f"bytes are {h[:16].hex()}); the second url must be the micrograph the table's "
+                         f"bytes are {h[:16].hex()}); the last url must be the micrograph the table's "
                          "coordinates are on")
     if maps != (1, 2, 3):
         raise ValueError(f"{url}: unsupported axis order mapc/mapr/maps = {maps}, only 1 2 3")
@@ -273,16 +276,33 @@ class _Points:
         return part
 
 
+def _sources(src: Source) -> tuple[str, str]:
+    """(archive url, micrograph url) of a binding: the micrograph as the one url with the archive in
+    params.archive, or the two as urls, archive first."""
+    urls, named = list(src.urls), src.params.get("archive")
+    forms = ("csv-points-targz-member-mrc-grid-i630 reads a tar.gz archive that holds the coordinate table and the "
+             "micrograph the table is on: either urls [micrograph] with params.archive the archive's url, or "
+             "urls [archive, micrograph] without params.archive")
+    if named is None:
+        if len(urls) != 2:
+            raise ValueError(f"{forms}; got {len(urls)} url{'s' * (len(urls) != 1)} and no params.archive")
+        return urls[0], urls[1]
+    if not (isinstance(named, str) and "://" in named and named == named.strip()):
+        raise ValueError(f"params.archive must be the url of the tar.gz archive (https://.../<name>.tar.gz), got "
+                         f"{named!r}")
+    if len(urls) != 1:
+        raise ValueError(f"{forms}; got {len(urls)} urls with params.archive {named!r}: the archive is named "
+                         "twice or the micrograph is missing")
+    return named, urls[0]
+
+
 def open_array(src: Source, io: IO) -> Array:
     y_axis, radius = src.params.get("y_axis"), src.params.get("radius", 0)
     if y_axis not in Y_AXES:
         raise ValueError(f"params.y_axis must be one of {Y_AXES}, got {y_axis!r}")
     if isinstance(radius, bool) or not isinstance(radius, int) or not 0 <= radius <= RADIUS_MAX:
         raise ValueError(f"params.radius must be a whole number of pixels, 0..{RADIUS_MAX}, got {radius!r}")
-    if len(src.urls) != 2:
-        raise ValueError("csv-points-targz-member-mrc-grid-i630 reads two urls, the tar.gz archive that holds the "
-                         f"coordinate table and then the micrograph the table is on, got {len(src.urls)}")
-    archive, micrograph = src.urls
+    archive, micrograph = _sources(src)
     table = _archive(io, archive).table(src.params.get("member"))
     where = f"{archive} member {src.params['member']}"
     return _Points(table, where, _grid(io, micrograph), micrograph, y_axis, radius)

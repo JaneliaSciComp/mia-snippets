@@ -11,8 +11,23 @@ and refusals; on synthetic tables the two return equal planes). What is new is w
 coordinate CSVs are left only inside Zenodo's `<EMPIAR id>.tar.gz`, and `io` reads `<url>::<member>` as a zip
 member, so a tar member cannot be a url.
 
-- **URLs: two, in this order.** The archive's plain url (`.../10033.tar.gz`, never `<url>::<member>`), then the
-  micrograph (`.mrc`) the table belongs to, normally the url of the raw the label pairs with. No globs.
+- **URLs and `archive`: one of two forms.** No globs in either, and the archive's url is always its plain url
+  (`.../10033.tar.gz`, never `<url>::<member>`). Both give the same label.
+  - `urls: [<micrograph>]` with `archive: <the archive's url>` in the params. The one url is the micrograph
+    (`.mrc`) the table belongs to, normally the url of the raw the label pairs with.
+  - `urls: [<archive>, <micrograph>]`, in this order, without `archive`.
+
+  **Which of the two to bind:** a binding's urls must be on the record's hosts, and the worker refuses one that
+  is not (`host 'zenodo.org' is not one of the record's hosts ['calla.rnet.missouri.edu', 'ftp.ebi.ac.uk']`).
+  Where the archive's host is one of the record's, bind the two urls. Where it is not, and the record names the
+  deposit all the same (CryoVirusDB's does, in `technical.inspected_urls` and its layout) and the job is granted
+  its host, bind the micrograph alone and name the archive in `archive`, with the reason. The snippet reads it
+  through `io` either way, so the job's host allowlist and byte cap hold for it: a job that is not granted the
+  host fails with `host_not_allowed` naming it (tested: `zenodo.org`).
+- **`archive` (optional).** The archive's url, for the first form. Anything that is not a url, a url with `::`,
+  `archive` together with two urls, or one url without it is refused, the error saying which forms there are.
+  **How it is chosen:** it is the url the record or the issue gives for the archive; nothing in a file chooses
+  it.
 - **`member` (needed).** The table's full name in the tar, e.g.
   `10033/particle_coordinates/FoilHole_10675815_Data_10669764_10669765_20140411_224301_SumCorr.csv`. `./a/t.csv`
   and `a/t.csv` are one name. No pattern: one table is one micrograph's. It is not marked `required` in
@@ -63,8 +78,10 @@ member, so a tar member cannot be a url.
   dark inside r 80 px, a bright fringe at r 120-160 px). It is a picking parameter in an unstated unit, not a
   per-particle size in pixels.
 - **Refused, at open**, naming the archive, the member and the row:
-  - the archive: a first url with `::`; a file that does not start with the gzip magic (a plain `.tar`, a zip, a
-    bare CSV: the error gives its first bytes); a gzip stream that holds no tar, ends early or fails its CRC;
+  - the urls: neither of the two forms above (one url without `archive`, two with it, none, three);
+  - the archive: a url with `::`, or an `archive` that is no url; a file that does not start with the gzip magic (a
+    plain `.tar`, a zip, a bare CSV: the error gives its first bytes); a gzip stream that holds no tar, ends early
+    or fails its CRC;
   - the member: missing or not in the archive (with the names, as above); a link, a sparse file or a directory;
     a name the tar holds more than once; a member over 16 MiB;
   - the table: a centre outside the micrograph; two rows on the same pixel (one particle would be lost); a row
@@ -82,12 +99,17 @@ member, so a tar member cannot be a url.
 ## Binding it
 
 One label per micrograph, `pairs_with` its raw, `segmentation_type: instance` (each particle its own id; the
-binding schema has no points type). Every label names the same archive url, so the job fetches and walks it
-once. With `radius` 0 a 256x256 crop holds at most a few marked pixels; the harness finds them for its
-annotation-aimed crops, but an overlay shows single pixels.
+binding schema has no points type). Every label names the same archive url (as `archive` or as its first url), so
+the job fetches and walks it once. With `radius` 0 a 256x256 crop holds at most a few marked pixels; the harness
+finds them for its annotation-aimed crops, but an overlay shows single pixels.
 
 ## Known limits
 
+- **With `archive`, the archive is not one of the binding's urls.** What the harness does with a binding's urls
+  alone leaves it out: `harness fetch` stages the micrographs and not the archive, so a job without the
+  archive's host cannot read the labels from the cache; and the worker's check of a binding's hosts sees the
+  micrograph's only. The form is for a record that names the deposit but does not list its host; correcting the
+  record and binding the two urls is the other way.
 - **The whole archive is fetched**, whatever the member: its size is what one label costs, once per job. That
   is right for an archive of coordinate tables (Zenodo 10397742's nine are 22 MB together); an archive of GBs
   that happens to hold a table is not what this is for (`mrc-targz-member-krokicki-161` shows how a large
@@ -115,7 +137,10 @@ annotation-aimed crops, but an overlay shows single pixels.
 `sample_data/` (4096x4096 float32 MRC, read from EMPIAR with `mrc-http-3`; the authors' server answers 404) and
 their 22 coordinate tables, members `10033/particle_coordinates/<stem>.csv` of
 `https://zenodo.org/records/10397742/files/10033.tar.gz` (4,390,042 bytes; 1159 files, 997 of them in
-`particle_coordinates/`), `y_axis: up`. All 22 members are in the archive: 5 to 134 particles each, 1721 in all.
+`particle_coordinates/`), `y_axis: up`. Each label's url is its micrograph and the archive is its `archive`: the
+record's hosts are `calla.rnet.missouri.edu` and `ftp.ebi.ac.uk`, and the test crops refused the binding that had
+the Zenodo url first (`host 'zenodo.org' is not one of the record's hosts`). All 22 members are in the archive: 5
+to 134 particles each, 1721 in all.
 
 How `up` was decided, on the Zenodo tables against the EMPIAR micrographs: the raw was binned 8x, z-scored and
 averaged in a window around every centre, with the label read both ways through this snippet.
@@ -132,17 +157,21 @@ averaged in a window around every centre, with the label read both ways through 
 `up` shows a dark particle inside a bright fringe on all three micrographs; `down` has no such profile (flat).
 This repeats what `csv-points-mrc-grid` measured on the authors' copies of `..._224220` and `..._234508`.
 
-Tested while it was written:
+Tested while it was written (the first three again with the example as it is now, urls `[micrograph]` and
+`archive`):
 
-- `harness smoke` of raw 0 (`..._224301`, read first) and its label, the read the stage failed on: ok, both
-  `(1, 4096, 4096)`, 9,632,922 bytes.
-- `harness smoke` of the example (22 raws, 22 labels): ok, every array `(1, 4096, 4096)`, no errors, 31,653,018
-  bytes; the only warnings are the label dtype, which the record gives as `unknown`.
-- `harness crop --n 4`: 4 crops made, none rejected, 44,040,192 bytes; the label PNGs are 16-bit with one or two
-  particle ids in each crop. `harness verify` found nothing wrong with them but the licence, which the test's
-  record file lacked.
+- `harness smoke` of the example (22 raws, 22 labels), the job granted `ftp.ebi.ac.uk` and `zenodo.org`: ok,
+  every array `(1, 4096, 4096)`, no errors, 31,653,018 bytes; the only warnings are the label dtype, which the
+  record gives as `unknown`. Granted the record's two hosts only, it fails with `host_not_allowed: zenodo.org`.
+- `harness crop --n 4`: 4 crops made, none rejected, no errors, 48,430,234 bytes.
 - All 22 labels read whole through the snippet equal a direct parse of their members (`tarfile` + `csv`, id k
-  at row `4095 - Y`, column `X`), with as many ids and marked pixels as the table has rows.
+  at row `4095 - Y`, column `X`), with as many ids and marked pixels as the table has rows (1721 in all; label
+  0, `..._224301`, the read the stage failed on: `(1, 4096, 4096)`, 69 ids). Label 0 bound the other way, urls
+  `[archive, micrograph]`, is the same plane. The refusals of the url forms were raised on the real files.
+- With the two urls (the first version of the example): `harness smoke` of raw 0 and its label ok, both
+  `(1, 4096, 4096)`, 9,632,922 bytes; `harness crop --n 4` gave 16-bit label PNGs with one or two particle ids
+  in each crop, and `harness verify` found nothing wrong with them but the licence, which the test's record
+  file lacked.
 - Over a local range server, on synthetic archives, tables and MRC headers: both `y_axis` values and `radius`;
   equal planes to `csv-points-mrc-grid` on the same table as a plain file; four labels of one archive cost one
   GET of it and one inflation; one request for the micrograph; a table over 1 MiB read by its own pass; long
