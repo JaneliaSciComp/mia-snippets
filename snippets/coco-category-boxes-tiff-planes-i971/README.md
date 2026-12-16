@@ -110,9 +110,12 @@ Drawn on `SNAP-003217-0030.tif`, the turned rectangle of annotation 3 frames a l
 and its bbox is nearly three times as large.
 
 Every plane of the label, and of five other param combinations (`rotated: bbox`; `semantic` and `instance` of
-all categories; one category alone, with either `rotated`), was read through the snippet from the real
+all categories; `Dinobryon` alone; `Non-phytoplankton` alone as `semantic`), was read through the snippet from the real
 `annotations.json` and the zip's member list and compared with a separate rasterisation (a per-pixel test of
 every box against pixel centres, and of every turned rectangle by the sign of cross products): all 293 planes
-are equal in each. `harness smoke` ran against zenodo.org. The example binding's `snippets_commit` is the commit
+are equal in each. `harness smoke` and `harness crop --n 4` (seed 1: 4 crops of 4, none rejected for content
+or for lacking a label) ran against zenodo.org. In the crop of plane 22 (`SNAP-052731-0016.tif`) at x 1529 the
+label begins at column 1535, the left edge of annotation 206 (Dinobryon, bbox [1535, 412, 508, 424]), with id
+11, its number among that image's phytoplankton annotations, over a colony of Dinobryon cells. The example binding's `snippets_commit` is the commit
 before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names
 a commit that contains the snippet.
