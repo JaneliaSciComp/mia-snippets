@@ -14,6 +14,12 @@ asked for.
 
 The 348-byte NIfTI-1 header is parsed here (no nibabel). The header's unit for pixdim is not taken on trust: the
 voxel size is reported only in the unit the binding gives (`pixdim_unit`).
+
+A figshare file may be bound by its address on figshare's web host, `https://figshare.com/ndownloader/files/<id>`
+(a binding's urls are on the record's hosts, and a figshare record's is `figshare.com`). That host answers a
+client that runs no JavaScript with its firewall's challenge, an empty 202, and not the file: the address is
+asked once, and where it does not give a gzip file the same file id is read from figshare's download host,
+`https://ndownloader.figshare.com/files/<id>`.
 """
 import bisect
 import math
@@ -29,7 +35,7 @@ from typing import Any, BinaryIO, NamedTuple, Protocol
 
 import numpy as np
 
-from mia_harness.api import IO, Array, BudgetExceeded, NeedsFetch, Source
+from mia_harness.api import IO, Array, BudgetExceeded, HostNotAllowed, NeedsFetch, Source
 
 SPEC_VERSION = 1
 NAME = "nifti-targz-member-i641"
@@ -51,6 +57,12 @@ BLOCK = 1 << 20                 # compressed reads end on a multiple of this: th
 MAX_READ = 32 << 20             # the most compressed bytes asked for at once: four 8 MiB range requests side by side
 NAMES_MAX = 40                  # member names an error lists
 
+# A figshare file on figshare's web host, and the same file (the id is figshare's own, one per file) on its download
+# host: the address figshare's API gives as the file's download_url
+FIGSHARE_FILE = re.compile(r"https://(?:www\.)?figshare\.com/ndownloader/files/(\d+)")
+FIGSHARE_WEB = re.compile(r"https?://(?:www\.)?figshare\.com(?:[/?#]|$)")        # anything else there: refused
+FIGSHARE_DOWNLOAD = "https://ndownloader.figshare.com/files/{}"
+
 
 class _Bytes(Protocol):
     """Bytes by offset: the archive as its server stores it, what it inflates to, a member of it, or what a
@@ -69,13 +81,13 @@ class _Stored:
             self._fh: BinaryIO = io.open(url)
         except NeedsFetch:      # a server without Content-Length: the archive has to be staged whole
             self._fh = self._whole()
-        self._size = self._fh.seek(0, 2)
+        self.size = self._fh.seek(0, 2)
 
     def _whole(self) -> BinaryIO:
         return open(self._io.fetch(self._url), "rb")
 
     def read(self, start: int, stop: int) -> bytes:
-        stop = min(stop, self._size)
+        stop = min(stop, self.size)
         if stop <= start:
             return b""
         self._fh.seek(start)
@@ -224,14 +236,9 @@ class _Archive:
     built once: a second member costs the walk from the furthest header seen, not from the archive's start."""
 
     def __init__(self, io: IO, url: str) -> None:
-        stored = _Stored(io, url)
-        head = stored.read(0, 8)
-        if head[:3] != MAGIC:
-            raise ValueError(f"{url}: not a gzip file: it starts with {head.hex()}, a gzip stream with "
-                             f"{MAGIC.hex()}. This snippet reads a tar inside gzip (.tar.gz), not a plain .tar, a "
-                             "bare .nii.gz or another compression")
-        self.url = url
-        self.gz = _Inflated(stored, f"{url} (the archive's gzip stream)")
+        stored = _start(io, url)
+        self.url = url                          # the bound url, as errors name the archive
+        self.gz = _Inflated(stored, f"{stored.what} (the archive's gzip stream)")
         self.walk = threading.Lock()            # one walk of the tar at a time
         self._tar: tarfile.TarFile | None = None
 
@@ -240,6 +247,44 @@ class _Archive:
         if self._tar is None:
             self._tar = tarfile.open(fileobj=_Seekable(self.gz), mode="r:")
         return self._tar
+
+
+def _start(io: IO, url: str) -> _Stored:
+    """The archive's bytes, which start a gzip stream. The bound `url` is the archive's own address, or a figshare
+    file's address on figshare's web host. That one is asked first, as it is given: it is the url the harness
+    records as the array's source, and it is read where it gives the archive. Where it gives no gzip file
+    (figshare's firewall answers a client that runs no JavaScript with a challenge: an empty 202), the same file
+    id is read from figshare's download host. An error of the job's own limits is not caught."""
+    file = FIGSHARE_FILE.fullmatch(url)
+    if file is None and FIGSHARE_WEB.match(url):
+        raise ValueError(f"{url}: on figshare's web host only a file's address is taken, "
+                         "https://figshare.com/ndownloader/files/<file id>: an article's page lists its files to "
+                         "a browser only. The file id is the number at the end of the file's download address "
+                         "(https://ndownloader.figshare.com/files/<file id>, taken too where the record's hosts "
+                         "include it)")
+    not_gzip = (f"a gzip stream starts with {MAGIC.hex()}. This snippet reads a tar inside gzip (.tar.gz), not a "
+                "plain .tar, a bare .nii.gz or another compression")
+    try:
+        stored = _Stored(io, url)
+        head = stored.read(0, 8)
+        if head[:3] == MAGIC:
+            return stored
+        answer = f"{stored.size} bytes that start with {head.hex() or 'nothing'}"
+    except (HostNotAllowed, BudgetExceeded):
+        raise
+    except Exception as e:
+        if file is None:
+            raise
+        answer = f"{type(e).__name__}: {e}"     # the web host refused: the download host is asked
+    if file is None:
+        raise ValueError(f"{url}: not a gzip file: {answer}; {not_gzip}")
+    download = FIGSHARE_DOWNLOAD.format(file[1])
+    stored = _Stored(io, download)
+    head = stored.read(0, 8)
+    if head[:3] != MAGIC:
+        raise ValueError(f"{url}: not a gzip file: figshare's web host answered {answer}, and its download host "
+                         f"({download}) {stored.size} bytes that start with {head.hex() or 'nothing'}; {not_gzip}")
+    return stored
 
 
 _ARCHIVES: "weakref.WeakKeyDictionary[IO, dict[str, _Archive]]" = weakref.WeakKeyDictionary()   # per job's io

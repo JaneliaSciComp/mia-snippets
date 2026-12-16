@@ -9,6 +9,27 @@ It was written for archives of one volume per time point (`<name>_t<NNN>.nii.gz`
 are too large to fetch whole and whose members are in no order: neither the archive nor a member is held in
 memory or written anywhere by the snippet.
 
+- **The url.** The archive's own address, read as it is given, or a figshare file's address on figshare's web
+  host, `https://figshare.com/ndownloader/files/<file id>`. **Which to bind:** a binding's urls must be on the
+  record's hosts, and the worker refuses one that is not (`host 'ndownloader.figshare.com' is not one of the
+  record's hosts ['figshare.com']`). A figshare record that gives the article's page as its `download_url` has
+  `figshare.com` alone, so its files are bound by that address, with the file id that ends the file's download
+  address (`https://ndownloader.figshare.com/files/<file id>`, which is taken as well where the record's hosts
+  include it). What the snippet does with it:
+  - it asks the bound address first, once per archive and job, and reads the archive from there when the answer
+    starts as a gzip file does;
+  - `figshare.com` does not give it the file: the host's firewall answers a client that runs no JavaScript with
+    a challenge (`202`, `x-amzn-waf-action: challenge`, no bytes), which `io` sees as an empty file. The snippet
+    then reads the same file id from figshare's download host, `https://ndownloader.figshare.com/files/<file
+    id>`, which redirects to the object storage. The rule is figshare's and is written into the snippet: a file
+    id names one file on both hosts, and the download host's address is the one figshare's API gives as the
+    file's `download_url`. An answer of the web host that is an error (a 403) is treated like the empty one;
+    `HostNotAllowed` and `BudgetExceeded` are not.
+
+  The job needs the hosts of all three: `figshare.com`, `ndownloader.figshare.com` and the storage the download
+  redirects to (`44c1cec316ec56bca76dfd65d2882b20.r2.cloudflarestorage.com` for the example). Any other address
+  on `figshare.com` (an article's page, the zip of a whole article) is refused before it is asked, with the form
+  that is taken: the page lists its files to a browser only, so the snippet cannot choose a file from it.
 - **Reaching the rows.** A gzip stream has no index and can be inflated only from its first byte. There are two
   here, the archive's and the member's, and each is inflated with `zlib` and builds the missing index as it goes:
   every 8 MiB of inflated bytes it keeps the inflater's state (zlib's `copy()`: the 32 kB window and the bit
@@ -107,6 +128,12 @@ memory or written anywhere by the snippet.
 - The gzip CRCs are checked only by a read that reaches the end of a stream. Bytes damaged in the middle
   inflate to wrong values, or fail as `not a gzip stream at byte ...`. A gzip member shorter than its header
   says is noticed by the read that reaches its end (`ends inside the voxel data`); a plain `.nii` at open.
+- A figshare file bound by its web address has the web host's answer as its validators in the harness's
+  provenance (`etag` and `last_modified` null, `size` 0 while the firewall challenges), not the archive's: the
+  harness records the validators of the bound url, and the archive's (its ETag and size, from the download host)
+  are in `io` under the address the bytes came from. A changed file is still noticed by `io`, which keys its
+  cached blocks by those. `harness fetch` of such a binding reports ok with 0 bytes a url: it stores the web
+  host's empty answer, not the archive, which reaches the cache only block by block as arrays are read.
 - Refused at open, with a message naming the cause: a url with `::`, a file that is not gzip (a plain `.tar`,
   `.tar.zst`), a gzip that holds no tar (a bare `.nii.gz`: `nifti-http` reads that), a member that is a link, a
   sparse file or a directory.
@@ -119,15 +146,25 @@ mammillata* embryo with ASTEC whole-cell segmentations (Figshare 8235482), 63 ti
 (156 MB) the segmentations, one `.nii.gz` per time point in a shuffled order that differs between the two
 (fuse starts with t032; post with t003, 62, 11, ... and has t032 as its 60th member), each beside an AppleDouble
 `._` file. The binding reads time point 32 from both: `zyx` 603 x 623 x 592, uint16, access `plane`, no voxel
-size (the header's 0.3 mm is not reported), the label with `background: 1`.
+size (the header's 0.3 mm is not reported), the label with `background: 1`. The urls are the two archives'
+addresses on `figshare.com`, the record's only host (its `download_url` is the article's page); the bytes come
+from `ndownloader.figshare.com` and the storage behind it.
 
 Tested while it was written:
 
-- `harness smoke`: ok, no warnings, 148,897,792 bytes in 31 s: 2 MiB of the raw archive (t032 is its first
-  member) and the label archive up to its 60th member.
-- `harness crop --n 4`: 4 crops on planes 45 and 518, 254,803,968 bytes in 38 s; `harness verify` found nothing
-  wrong with them but the licence the test's record file lacked. In the overlays the cell outlines lie on the
-  bright membranes, and the space around the embryo is unlabelled.
+- `harness smoke`, with the job's three hosts: ok, no warnings, 148,897,792 bytes in 33 s: 2 MiB of the raw
+  archive (t032 is its first member) and the label archive up to its 60th member.
+- `harness crop --n 4`: 4 crops, 250,609,664 bytes in 37 s; `harness verify` found nothing wrong with them but
+  the licence the test's record file lacked. In the overlays of the crops cut while the snippet was written (the
+  same members, bound by the download host's address) the cell outlines lie on the bright membranes, and the
+  space around the embryo is unlabelled.
+- The address: a patch of the raw (z 40-42) read through `https://figshare.com/ndownloader/files/53427491` and
+  through `https://ndownloader.figshare.com/files/53427491` is the same, for the same 10 MiB; `io` holds
+  `size: 0` and no ETag for the first address and the archive's 6,298,342,140 bytes and ETag for the second.
+  With an `io` made for the purpose: a web host that answers nothing, an HTML page or an error (the download
+  host is read), one that serves the archive (read there, the download host not asked), a host that is not
+  allowed or a cap (raised as they are), an article's page, both hosts without a gzip file, and two arrays on
+  one archive (asked once).
 - Both members against a reading that shares no code with the snippet. The label archive fetched whole and read
   with `tarfile` and `gzip` of the standard library; the raw archive's first 104 MiB inflated in one piece with
   `zlib`, its first tar headers read by hand and the member inflated with `gzip`. Patches on five planes in
