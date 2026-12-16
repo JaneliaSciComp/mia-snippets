@@ -82,6 +82,13 @@ directory order (a fall is a wrap). It accepts the result only if the unwrapped 
 directory's real position, and checks every member it reads: local header signature, size and CRC-32. A zip with
 zip64 records, or whose stated directory offset is right, is read through `io` as usual.
 
+What it asks of the host, all through `io.open` of the zip: the end record and the directory (two requests,
+about 6 MB for this deposit, in every job: `io` keeps range reads for the job only), then one request per member,
+its local header and data in one read as `io`'s own member reads are (the local header's extra field is not the
+directory's, so the read allows 1 KiB for it and reads again only if the header is longer still). A crop job of
+8 crops over both example entries is 14 requests and 20.7 MB. The retry of a request the host drops or does not
+answer is `io`'s; the snippet adds none.
+
 ## Limits
 
 - Only the cells of the traps the software tracked are outlined; a bright-field frame shows more traps than

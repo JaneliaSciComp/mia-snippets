@@ -17,7 +17,8 @@ An optional second url is the deposit's curation object (class `experimentCompar
 `curatedtimepointTraps{position}` marks the (time point, trap) pairs a person curated; only those are painted.
 
 The zip is read through `io.open` of the zip itself: a zip over 4 GiB written without zip64 records keeps member
-offsets modulo 2**32, which are unwrapped here in directory order and checked against the local headers.
+offsets modulo 2**32, which are unwrapped here in directory order and checked against the local headers. A member
+is one read, its local header and data together, so it costs the host one request.
 """
 import struct
 import zlib
@@ -35,6 +36,7 @@ MATRIX, COMPRESSED = 14, 15
 CELL, STRUCT, OBJECT, CHAR, SPARSE, OPAQUE = 1, 2, 3, 4, 5, 17
 ID_STEP = 10000                                     # id = trap * ID_STEP + cellLabel
 PNG = b"\x89PNG\r\n\x1a\n"
+HEADER_SLACK = 1024                                 # bytes read past a local header as guessed, for a longer extra field
 
 
 # ---------------------------------------------------------------------------------------------- MAT v5 and MCOS
@@ -261,7 +263,8 @@ class _Zip:
 
     def __init__(self, io: IO, url: str):
         self.io, self.url = io, url
-        self.own: dict[str, tuple[int, int, int, int, int]] | None = None   # offset, method, stored, size, CRC
+        # offset, method, stored size, size, CRC and the length of the local header as the directory has it
+        self.own: dict[str, tuple[int, int, int, int, int, int]] | None = None
         self.fh = io.open(url)
         size = self.fh.seek(0, 2)
         at = max(0, size - 65557)
@@ -278,7 +281,7 @@ class _Zip:
             return
         self.fh.seek(start)
         cd, p, prev, wraps = self.fh.read(cd_size), 0, -1, 0
-        own: dict[str, tuple[int, int, int, int, int]] = {}
+        own: dict[str, tuple[int, int, int, int, int, int]] = {}
         while p + 46 <= len(cd) and cd[p:p + 4] == b"PK\x01\x02":
             flags, method = struct.unpack("<HH", cd[p + 8:p + 12])
             crc, stored, length, nl, el, cl = struct.unpack("<IIIHHH", cd[p + 16:p + 34])
@@ -286,7 +289,7 @@ class _Zip:
             wraps += off < prev                     # offsets rise through the directory: a fall is a wrap
             prev = off
             own[cd[p + 46:p + 46 + nl].decode("utf-8" if flags & 0x800 else "cp437")] = \
-                (off + (wraps << 32), method, stored, length, crc)
+                (off + (wraps << 32), method, stored, length, crc, 30 + nl + el)
             p += 46 + nl + el + cl
         wraps += cd_off < prev
         if len(own) != count or cd_off + (wraps << 32) != start:
@@ -304,18 +307,22 @@ class _Zip:
                 return fh.read() if first is None else fh.read(first)
         if member not in self.own:
             raise KeyError(f"no member {member!r} in {self.url}")
-        off, method, stored, length, crc = self.own[member]
+        off, method, stored, length, crc, header = self.own[member]
+        want = stored if first is None else min(stored, first + 1024)
+        # the local header and the data in one read, so one request: the header's extra field is not the
+        # directory's, hence the slack; a header longer still costs a second read for what is missing
         self.fh.seek(off)
-        head = self.fh.read(30)
-        if len(head) != 30 or head[:4] != b"PK\x03\x04" or method not in (0, 8):
-            raise ValueError(f"{self.url}: no local header of {member!r} at byte {off} (found {head[:4]!r}, "
+        got = self.fh.read(header + HEADER_SLACK + want)
+        if len(got) < 30 or got[:4] != b"PK\x03\x04" or method not in (0, 8):
+            raise ValueError(f"{self.url}: no local header of {member!r} at byte {off} (found {got[:4]!r}, "
                              f"compression method {method})")
-        nl, el = struct.unpack("<HH", head[26:30])
-        self.fh.seek(off + 30 + nl + el)
+        nl, el = struct.unpack("<HH", got[26:30])
+        data = got[30 + nl + el:30 + nl + el + want]
+        if len(data) < want:
+            self.fh.seek(off + 30 + nl + el + len(data))
+            data += self.fh.read(want - len(data))
         if first is not None:
-            data = self.fh.read(min(stored, first + 1024))
             return zlib.decompressobj(-15).decompress(data, first) if method == 8 else data[:first]
-        data = self.fh.read(stored)
         if method == 8:
             data = zlib.decompress(data, -15)
         if len(data) != length or zlib.crc32(data) != crc:
