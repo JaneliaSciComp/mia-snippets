@@ -69,7 +69,7 @@ None of these occurs in the 39 tables read whole (all 30 of 20151204 and 9 of fi
   `width` columns about its centre column (MoMA cuts a lane's images with the lane in the middle). The mark is a
   rectangle of the cell's rows, not its outline.
 
-Measured on the pixels of pos0_GL01 (80 phase-contrast frames between t0001 and t0505; in phase contrast the
+Measured on the pixels of pos0_GL01 (64 phase-contrast frames between t0001 and t0505, 437 septa; in phase contrast the
 septa between neighbouring cells are bright). Mean phase at the one row between two neighbours minus at the
 cells' middle rows, the label moved by some rows or frames:
 
