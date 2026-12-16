@@ -95,6 +95,11 @@ every chunk another. The other samples are bound the same way, a raw entry and a
 What was checked on the data:
 
 - `harness smoke` on the binding: ok, no warning; the three labels open as `zyx` with their raw's shape.
+- `harness crop --n 4` on the binding was stopped after an hour, at the host's four requests a minute, with two
+  crops written, both of `partly/test/R54A09-20181019_64_H4`, channel 2: one placed on an annotation (plane 301,
+  144 pixels of id 1, a thin oblique fragment of a neurite) and one where it was drawn (plane 202, no label
+  in the box). The other two were not reached. A crop is one channel, and a neuron shows in the channels of
+  its MCFO colour only, so a label can lie over a dark patch of the channel that was drawn.
 - **The headers of all 60 arrays of `fisbe_v1.0_completely.zip`** (30 samples): raw is always 3 channels,
   `<u2`; `gt_instances` is `|u1` with 1 to 12 masks and its raw's z, y, x in every sample; chunks are
   `(N, 64, 64, 64)` in 26 samples and one mask or channel per chunk (e.g. `(1, 54, 171, 172)`) in four. The
