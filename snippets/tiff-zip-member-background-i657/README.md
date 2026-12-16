@@ -103,6 +103,15 @@ entries, 450 of them `.tif`, all deflated. The example binds three of the 225 pa
   with `tiff-zip-member-i566` the match measured 1.0 on all five. An id has several 4-connected pieces on a
   plane (median 6 at plane 200, 12 of 73 ids in one piece): a wall id is the thresholded wall voxels of one
   cell, which a section cuts into pieces. That is the file's content, not this reader's.
+- The labels lie on their raws, measured on `Ctrl_1_0h` and `Hydr_15FPU_2_12h` read whole: the raw's mean inside
+  the labels over its mean outside is 2.784 and 2.712 as read; 1.270 and 0.899 with the label's planes reversed,
+  1.763 and 1.364 with its rows reversed, 1.702 and 1.369 with its columns reversed; and it falls with every
+  shift of the label by 1, 2 or 4 planes and by 1 or 2 rows or columns. The labelled planes are 44..327 and
+  210..328, where the raw is brightest (the 40 um section); the planes outside it are id 1 alone in the file.
+- `harness crop --n 4`: 4 crops made, none rejected for content, 5 draws rejected as unlabelled, 2 placed on an
+  annotation; all four fell in `Hydr_15FPU_2_12h` (planes 199, 229, 307, 321) with 0, 1814, 573 and 29 labelled
+  pixels. `harness preview` draws them on the walls. `harness verify` finds one thing on each crop, `crop.json
+  has no licence`: the record block of the issue carries no licence, which is not this snippet's to give.
 - An url that names `Ctrl_1_99h.tif` raises with the 25 files of its `Intensity_images/` folder.
 
 Not from real data, on zips written for the purpose and served by the harness's range server, through the
