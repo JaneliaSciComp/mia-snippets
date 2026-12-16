@@ -127,8 +127,8 @@ reads the folder by the glob `hdf5/::*.ch5` three times, at `t` 0, 46 and 92: th
 
 What was checked, through the snippet:
 
-- `harness smoke` on the binding: ok, three raws `[380, 1024, 1344]`, no warning, 2,097,152 bytes fetched (two
-  blocks of the first file; the folder's index was already cached). `harness describe --binding`: ok, `uint8`, access `chunk`;
+- `harness smoke` on the binding: ok, three raws `[380, 1024, 1344]`, no warning, 2,176,106 bytes fetched (the
+  folder's index, 78,954 bytes, and two blocks of the first file). `harness describe --binding`: ok, `uint8`, access `chunk`;
   on plane 190 the values run 13 to 105 at `t` 0, 14 to 166 at `t` 46 and 14 to 228 at `t` 92, median 16 to 18.
 - `harness crop --n 4`: four crops made, none rejected, 11.5 MB fetched; one shows nuclei, three show
   background (the fields are sparse, see below).
