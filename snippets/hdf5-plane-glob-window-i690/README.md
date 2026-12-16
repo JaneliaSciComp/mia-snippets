@@ -50,6 +50,9 @@ label that is not on its raw's grid. This snippet cuts the raw's grid out of the
   minutes, on top of `io`'s own. The file is opened afresh for each try. An error that stays is a
   `TransitFailure` naming the url; a 404, `BudgetExceeded` and `HostNotAllowed` are raised at once, as `io`
   raised them. A host that does not serve ranges (`NeedsFetch`) has its files staged whole with `io.fetch`.
+  Nothing of a failed try is kept but its error, without its traceback: a traceback through h5py's open holds
+  h5py's file-access property list, and HDF5 2.2 ends the process with a segmentation fault (exit 139) when
+  the interpreter exits with one alive, after the job has read and written everything (see the tests below).
 - **Access.** `chunk` when the first file is read by range and its dataset is chunked; `plane` when the file
   had to be staged whole or the dataset is stored in one piece.
 - **Voxel size.** `None`: the files carry no attributes.

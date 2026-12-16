@@ -50,7 +50,8 @@ def _transient(e: BaseException) -> bool:
 
 class _Handle:
     """`io`'s range-backed file as h5py's file-object driver uses it. h5py reports a read that raised as an
-    HDF5 error of its own, so the error `io` raised is kept here, where the retry looks for it."""
+    HDF5 error of its own, so the error `io` raised is kept here until the h5py call it failed in has returned,
+    when `take` hands it to the retry."""
 
     def __init__(self, fh: BinaryIO) -> None:
         self._fh = fh
@@ -75,6 +76,11 @@ class _Handle:
         m[:len(data)] = data
         return len(data)
 
+    def take(self) -> Exception | None:
+        """The error kept, which is kept no longer."""
+        error, self.error = self.error, None
+        return error
+
     def close(self) -> None:
         self._fh.close()
 
@@ -88,6 +94,33 @@ class _Refused(Exception):
         self.cause, self.transit = cause, transit
 
 
+def _bare(error: BaseException | None) -> None:
+    """Drop the traceback of an error that is kept for a later try, and of the errors it was raised from or in
+    the handling of: a traceback keeps every frame it passed through alive, with what the frames hold."""
+    errors, seen = [error], set()
+    while errors:
+        error = errors.pop()
+        if error is not None and id(error) not in seen:
+            seen.add(id(error))
+            error.__traceback__ = None
+            errors += [error.__cause__, error.__context__]
+
+
+def _refused(e: Exception, handle: _Handle | None) -> _Refused:
+    """The `_Refused` for `e`, raised while h5py had `handle`'s file open (or the staged file, no handle).
+
+    The errors are kept without their tracebacks, and the handle gives up the one it kept. A traceback through
+    h5py's open holds h5py's frames, and they the file's access property list, which holds the handle by a
+    reference the garbage collector cannot see: kept on the handle, the error of a read that failed inside an
+    open was never freed, and HDF5 (2.2, h5py 3.16) ends the process with a segmentation fault when the
+    interpreter exits with such a list alive - after a job that had read everything it was asked for."""
+    kept = handle.take() if handle is not None else None
+    transit = e if isinstance(e, NeedsFetch) else kept
+    _bare(e)
+    _bare(transit)
+    return _Refused(e, transit)
+
+
 def _retry(step: Callable[[], T], url: str) -> T:
     """`step()`, tried again after each of WAITS while it fails in transit; any other error is raised at once.
     What still fails names `url`."""
@@ -96,15 +129,18 @@ def _retry(step: Callable[[], T], url: str) -> T:
         try:
             return step()
         except _Refused as r:
-            if r.transit is None:               # the bytes came: the file, the key or the index is at fault
-                raise r.cause from None
-            if not _transient(r.transit):       # BudgetExceeded, HostNotAllowed, a 404: as io raised it
-                raise r.transit from None
-            e: Exception = r.transit
+            cause, transit = r.cause, r.transit
         except Exception as e_:     # raised by io itself; BudgetExceeded, HostNotAllowed, a 404: not transient
             if not _transient(e_):
                 raise
-            e = e_
+            _bare(e_)               # kept over the next try: with its traceback it would keep this frame, and
+            cause = transit = e_    # the frame the step and the array, past the array's last use
+        # raised from here and not inside the clause, where the error would keep the _Refused that keeps it
+        if transit is None:                 # the bytes came: the file, the key or the index is at fault
+            raise cause
+        if not _transient(transit):         # BudgetExceeded, HostNotAllowed, a 404: as io raised it
+            raise transit
+        e: Exception = transit
         if attempt == len(WAITS):
             raise TransitFailure(f"{url}: {type(e).__name__}: {e} (still failing on try {attempt + 1}, "
                                  f"{time.monotonic() - started:.0f} s after the first)") from e
@@ -148,9 +184,9 @@ class _File:
                 raise OSError(f"{url} is not an HDF5 file that h5py can open: {e}") from e
             self.ds: h5py.Dataset = self._dataset(self._f, key)
         except Exception as e:
-            transit = e if isinstance(e, NeedsFetch) else self._handle.error if self._handle is not None else None
             self.close()
-            raise _Refused(e, transit) from e
+            raise _refused(e, self._handle) from None
+        self._forget()
         self.stored: tuple[int, int] = (int(self.ds.shape[0]), int(self.ds.shape[1]))
         self.dtype: np.dtype = np.dtype(self.ds.dtype).newbyteorder("=")    # big-endian values come out native
         self.chunks: tuple[int, ...] | None = self.ds.chunks
@@ -184,10 +220,16 @@ class _File:
         """The stored dataset at `index` (ints and slices of a positive step), as h5py reads it: the chunks the
         index covers and no others."""
         try:
-            return np.asarray(self.ds[index])
+            block = np.asarray(self.ds[index])
         except Exception as e:
-            transit = e if isinstance(e, NeedsFetch) else self._handle.error if self._handle is not None else None
-            raise _Refused(e, transit) from e
+            raise _refused(e, self._handle) from None
+        self._forget()
+        return block
+
+    def _forget(self) -> None:
+        """After an h5py call that returned: an error of a read that h5py went on from is not kept either."""
+        if self._handle is not None:
+            self._handle.take()
 
     def close(self) -> None:
         for handle in (self._f, self._handle):
