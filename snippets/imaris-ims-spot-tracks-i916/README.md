@@ -59,6 +59,11 @@ values at all 19 spots in all 3 channels (57 of 57; e.g. spot 0 at time point 0,
 1980, 3360). With the voxel rounded to the nearest instead of floored 2 of 19 agree, with the CSV's `Time` taken as
 the time point 0 of 19, with y mirrored 0 of 19.
 
+On the crops: `harness crop --n 4` of the example binding placed one crop on an annotation, plane z 0 of time point
+26, where the label's one voxel (value 13, y 98, x 164) is on the brightest cell of the crop (the raw there is at
+the top of the crop's stretch, 63535 of 65535, and the crop's mean is 1389). The other three crops were placed at
+random and hold no spot: an object marks one voxel per cell and time point, on one of the 8 planes.
+
 - **Output.** `uint16`, or `uint32` when the object's largest value passes 65535; the dtype is the object's, the
   same for every time point. One voxel per spot: these are points, the centres the annotators set. Where two spots
   of a time point share a voxel, the lower value keeps it. A spot whose position is outside the image (below
