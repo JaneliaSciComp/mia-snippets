@@ -94,9 +94,10 @@ None needs `harness describe`: bind without a param and the error says what ther
 - **Every paired picture is fetched at open**, for its header: the size of a picture is nowhere else. A file
   costs files.osf.io two requests (the HEAD and the GET of `io.fetch`; the GET is redirected to the object
   storage), one after another, and the host allows a number of requests in a time (other OSF snippets met its
-  429 after about 190). The first open of the example's 77 pictures (39.7 MB) took 2 minutes; later arrays and
-  jobs find the files in the dataset cache, and a job with the hosts then asks one HEAD a picture. This suits
-  folders of tens or hundreds of pictures, not of tens of thousands.
+  429 after about 190). The first smoke of the example's 77 pictures (39.7 MB) took 2 min 9 s. Later arrays and
+  jobs find the files in the dataset cache, but a job with the hosts still asks one HEAD a picture: a second
+  smoke on the same cache fetched 4 kB and took 1 min 37 s. This suits folders of tens or hundreds of pictures,
+  not of tens of thousands.
 - **Masks are checked plane by plane.** No mask is fetched at open (but the first, for a binding without
   `colours`). A mask whose size does not fit its picture, or with a colour the table lacks, a pixel that is not
   opaque, or a picture that turns out to be colour, raises when its plane is read.
