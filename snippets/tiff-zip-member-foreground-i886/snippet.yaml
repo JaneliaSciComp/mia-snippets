@@ -1,0 +1,10 @@
+name: tiff-zip-member-foreground-i886
+spec_version: 1
+summary: One TIFF stack (multi-page or single; ImageJ, OME or tifffile 'shaped', pages are z) from a zip member or a plain URL, fetching only that member - a stored member or plain file by range, a deflated member staged whole with io.fetch of the member, never the zip. With `above` (a number, e.g. 0) the array is a uint8 mask in the file's own shape, 1 where the stored value is greater than it and 0 elsewhere - for an annotation kept as a copy of the image with everything outside the target set to 0 (hundreds of intensities, no label ids), and for a 0/255 mask of any type (uint8, uint32, float32). Without `above` the array is as stored (the raw image). A read takes the rows it is asked for - by offset from an uncompressed page, from the strips that hold them of a compressed one. A member the zip does not have raises with the TIFFs of its folder.
+formats: [tiff, ome-tiff]
+containers: [zip, http]
+params:
+  above: {type: float, required: false, doc: "a number: the array is a uint8 mask, 1 where the stored value is greater than it and 0 everywhere else (0 for a file whose foreground is every value above 0: an image copy zeroed outside the annotated tissue, or a 0/255 mask). No other value is returned; NaN is 0. Raises, naming the file's axes, shape and dtype, when it is not a finite number, when the file's integer type holds no value above it or none at or below it (the mask would be all 0 or all 1), or when the array has a channel axis. Without it the file's values are returned as stored. For labels only; reason required in binding"}
+requires: [numpy, tifffile, imagecodecs]
+tested_on: [zenodo-7246415-deepprojection-tissue-masks]
+supersedes: null
