@@ -138,7 +138,7 @@ background as well.
 
 ## The other brains of the deposit
 
-Only YX001's TIFF was read. The two tables of **all 34 folders** (306 MB) were fetched and opened through this
+Only YX001's TIFF was read. The two tables of **all 34 folders** (401 MB) were fetched and opened through this
 snippet with `voxel_um` 20, each on an empty stack of the size `samples.csv` gives for it
 (`registration_volume_size_yxz`, which equals `regvolsize` in every folder's `transform_params.mat`): all 34 are
 MATLAB v7.3 files with the same four variables and `pixel_size_um` 1.44, 1.44, 5; every one opens, with no row
