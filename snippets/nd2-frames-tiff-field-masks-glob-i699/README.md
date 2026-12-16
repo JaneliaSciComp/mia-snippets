@@ -63,6 +63,18 @@ numpy; TIFFs are parsed by tifffile.
   map and attributes; one HEAD and one GET per file); of the first file its calibration. With `masks`, the
   index of each file's mask folder, and for a masks array the first mask. No pixels. A smoke of one
   folder of 8 files here (both arrays opened, one 256 x 256 patch of each read) fetched 9.3 MB.
+- **A transfer that fails.** Opening one folder is some four requests per ND2 file (the file's HEAD and last
+  block, its mask folder's HEAD and index), about a hundred for the example's three folders before the first
+  pixel. The harness asks four times, 1, 4 and 16 s apart, for a request that fails. When a
+  step (a listing, opening an ND2 file, reading a plane's rows or its mask) still fails **in transit** after
+  that, the snippet makes it again after 2 s, then 10, 30 and 60 s, and raises the fifth failure. In transit
+  means the HTTP client's transport errors (a proxy's `502 Bad Gateway` for the tunnel, a connection refused,
+  dropped or cut, a timeout) and a 5xx answer, told by class name since a snippet may not import the client.
+  A 4xx, the byte cap, a host that is not allowed and every error about a file's content are raised at once.
+  What the harness cached of the step (listings, validators, 1 MiB blocks) is not asked for again, and bytes of
+  a failed body are not counted by the harness. The retry of a transfer is the harness's (SPEC §0); it is
+  repeated here because the crop job of this dataset ended on a request that failed four times in 21 s, see
+  **Tested on**, and a snippet PR may not change the harness.
 
 ## Params
 
@@ -152,3 +164,28 @@ and 113 mask ids. The phase channel is darker inside each mask than outside (381
 `0X`) and not under the mask rotated or transposed (5178, 5187). The three `names` pairings show the same
 difference, and the crossed pairs `DAS` with `no/` and `DASnoO1V1` with `B/` do not (the binding's reasons give
 the numbers).
+
+The transfers (second round). The first crop job on this binding ended in `ProxyError: 502 Bad Gateway` after
+8.0 MB, inside `open_array`. It is the link and not the files: from the job's sandbox the proxy answered the
+`CONNECT` to `ftp.ebi.ac.uk:443` with `502 Bad Gateway` at once (0.09 s) for 22 of 60 and 41 of 150 one-request
+probes, up to five in a row and for 2 s at most; the others were served. The harness's transfer log of three
+jobs counts 97 of 367 attempts as dropped. A request therefore fails all four of the harness's attempts about
+once in a hundred, and a job that makes more than a hundred does not get through: `harness smoke` of the example
+with the snippet as it was ended in the same error after 4.0 MB. With the step made again by the snippet
+(**A transfer that fails**):
+
+- `harness smoke` of the example: ok, the six shapes above, no warnings, 20.2 MB; 158 attempts, 43 failed, one
+  request failed for the harness (four attempts) and was read at the snippet's second try.
+- `harness crop --n 8`: 8 crops from raws 0 and 1, no errors, 68.7 MB; 177 attempts, 46 failed, one request
+  failed for the harness and was read at the snippet's second try. `harness verify` finds only `crop.json has no
+  licence` on each (the issue's record block carries no `license`). The four crops that hold cells have mask
+  ids on the bright cells of their channel (stretched values 23054 to 53957 inside the masks against 13590 to
+  16359 outside); the other four lie on empty background and have empty masks.
+- `_transient` on the client's own classes: `ProxyError`, `ConnectError`, `ReadTimeout`, `RemoteProtocolError`,
+  `ReadError` and `HTTPStatusError` of 500, 502 and 503 are made again; `HTTPStatusError` of 403, 404 and 429,
+  `BudgetExceeded`, `HostNotAllowed`, `NeedsFetch`, `ValueError`, `OSError`, `KeyError` and `IndexError` are
+  not. `_again` returns after 0, 3 and 4 failures (waits 2, 10, 30, 60 s), raises the fifth, and raises a
+  `ValueError` at once.
+
+What makes the proxy refuse a tunnel was not found, and whether the worker's job sees the same rate is not
+known. A link that fails more often than this, or for minutes, still ends the job.

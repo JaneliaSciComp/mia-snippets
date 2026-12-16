@@ -17,10 +17,15 @@ The two `LV` chunks are in Nikon's "lite variant" encoding, decoded by `_lite_va
 directory listings and, of every ND2 file, the chunk map and the attributes (its frame count is the number of
 planes it adds); pixels, the masks' pages and the pixel size of every file but the first are read when a plane
 is. `read` asks for the rows of its region as one byte range.
+
+That is some four requests per ND2 file before the first pixel, each on a connection of its own. A step that
+still fails in transit after the harness's own attempts (a proxy's 502 for the tunnel, a dropped connection, a
+timeout, a 5xx) is made again here, a few times (`_again`); nothing else is.
 """
 import math
 import re
 import struct
+import time
 from typing import BinaryIO, Callable, TypeVar
 
 import numpy as np
@@ -43,7 +48,38 @@ COMPRESSION = {0: "lossless (zlib)", 1: "lossy"}                    # eCompressi
 PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
 EXAMPLE = "'{name}/{name}-{field}-Mask.tif'"
 LISTED = 60                 # the most files an error describes one by one
+WAITS = (2.0, 10.0, 30.0, 60.0)     # seconds before each further try of a step that failed in transit
 T = TypeVar("T")
+
+
+# -- transport
+
+def _transient(e: BaseException) -> bool:
+    """A failure of the transfer and not of the file: the HTTP client's transport errors (a proxy that answers
+    502 for the tunnel, a connection refused, dropped or cut inside a body, a timeout) and a 5xx answer. Told by
+    class name, since a snippet may not import the client. A 4xx (a 404, a 429 the harness has waited on), the
+    byte cap, a host that is not allowed and everything a file says are not."""
+    names = {c.__name__ for c in type(e).__mro__}
+    status = getattr(getattr(e, "response", None), "status_code", None)
+    return "TransportError" in names or ("HTTPStatusError" in names and isinstance(status, int) and status >= 500)
+
+
+def _again(step: Callable[[], T]) -> T:
+    """`step()`, made again after each of WAITS while it fails in transit; the failure of the last try is
+    raised, and any other error at once. The harness has by then asked four times within 21 s for the request
+    that failed; what it cached of the step is not asked for again."""
+    for wait in WAITS:
+        try:
+            return step()
+        except Exception as e:
+            if not _transient(e):
+                raise
+            time.sleep(wait)
+    return step()
+
+
+def _list(io: IO, url: str) -> list[str]:
+    return _again(lambda: io.list(url))
 
 
 # -- urls and listings
@@ -99,9 +135,9 @@ def _nd2_urls(io: IO, urls: tuple[str, ...]) -> list[tuple[str, str, str]]:
             raise ValueError(f"{url!r}: {NAME} reads the files of an HTTP directory index, `<dir url>/::<glob>` "
                              "(e.g. 'https://host/run/::*.nd2') or plain file urls, not zip members")
         try:
-            files = io.expand(url)
+            files = _again(lambda: io.expand(url))
         except ValueError as e:     # a glob that matches nothing: say what is there
-            raise ValueError(f"{e}. {container} holds: {_offers(io.list(container))}") from None
+            raise ValueError(f"{e}. {container} holds: {_offers(_list(io, container))}") from None
         for u in files:
             folder, _, base = u.rpartition("/")
             out.append((u, folder + "/", base[:base.rfind(".")] if "." in base else base))
@@ -416,9 +452,9 @@ class _Files:
             name = names.get(name, name)                # what the masks call this file
             where = "/".join(template.folder(name))
             url = self._folder(folder, template.folder(name))
-            found, other = template.fields(name, io.list(url)) if url is not None else ({}, [])
+            found, other = template.fields(name, _list(io, url)) if url is not None else ({}, [])
             if url is None:
-                free = [n for n in io.list(folder) if n.endswith("/") and folder + n not in claimed]
+                free = [n for n in _list(io, folder) if n.endswith("/") and folder + n not in claimed]
                 has = f"no folder {where + '/'!r}" + (
                     f" (subfolders there that no ND2 file is named after: {_some(free)}; params.names says which "
                     f"name the masks use for a file)" if free else "")
@@ -450,24 +486,28 @@ class _Files:
     def _folder(self, base: str, parts: list[str]) -> str | None:
         """The url of the folder `parts` below `base`, or None when a listing on the way does not have it."""
         for part in parts:
-            if part + "/" not in self._io.list(base):
+            if part + "/" not in _list(self._io, base):
                 return None
             base += part + "/"
         return base
 
     def _needs_template(self, named: list[tuple[str, str, str]]) -> str:
         url, folder, name = named[0]
-        listing = self._io.list(folder)
+        listing = _list(self._io, folder)
         inside = ""
         if name + "/" in listing:
-            inside = f"; its subfolder {name + '/'!r} holds: {_offers(self._io.list(folder + name + '/'))}"
+            inside = f"; its subfolder {name + '/'!r} holds: {_offers(_list(self._io, folder + name + '/'))}"
         return (f"`read: masks` needs params.masks, the name of a frame's mask relative to the folder of its ND2 "
                 f"file, with {{name}} for the ND2 file's name without '.nd2' and {{field}} for the frame's number "
                 f"from 1 (any zero padding), e.g. {EXAMPLE}. The folder of {url} holds: {_offers(listing)}{inside}")
 
     def use(self, url: str, work: Callable[[BinaryIO], T]) -> T:
         """`work` on a file opened by range; a file that cannot be (a server without Range or Content-Length:
-        NeedsFetch at open or at the first read) is staged whole."""
+        NeedsFetch at open or at the first read) is staged whole. Made again, from opening the file, when it
+        fails in transit."""
+        return _again(lambda: self._use(url, work))
+
+    def _use(self, url: str, work: Callable[[BinaryIO], T]) -> T:
         if url not in self._staged:
             try:
                 with self._io.open(url) as fh:
