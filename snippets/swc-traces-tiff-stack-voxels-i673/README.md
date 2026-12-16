@@ -184,8 +184,15 @@ Blocks 12 and 13 (raw, mask and SWC) and the SWC files of all 18 blocks were fet
   off like every `corner` reading of this deposit (raw mean under the label 194 instead of 295), which is why
   the binding uses `centre` and no tolerance. With `tolerance: 0.004` the error says that 2 of the 4 are still
   beyond it.
-- **Harness.** `smoke` of the example binding (18 raws, 18 labels; the zip's 18 raw members, 2.1 GB, fetched
-  whole): its summary is in the pull request.
+- **Harness.** `smoke` of the example binding: ok, no errors; 18 raws and 18 labels, each zyx (512, 512, 512).
+  The 18 raw members and 18 SWC members are fetched whole (the zip deflates them): 1,840,754,167 bytes in 32 min
+  for 16 raws, with blocks 12 and 13 and the SWC files already in the cache from the measurements above (2.1 GB
+  from an empty cache; the labels add nothing to what the raws fetch but the 25.7 MB of SWC). The 18 warnings
+  are the label dtype, which the record gives as `uint8` (the mask) or `unknown` (the SWC). `crop --n 4`
+  (seed 1) made 4 crops without errors, all from block 9: two placed on annotation (planes 235 and 301, 9
+  marked pixels each) and two at random that hold none (planes 81 and 506; the block's 16 trees cover a small
+  part of it and none of its pages above 345). `verify` reports only `crop.json has no licence`: the Record
+  block of the issue has no licence field.
 - **Synthetic files** over the harness's local range server (27 tests, not part of this directory since a
   snippet PR adds nothing outside it): `corner` on `floor` and `centre` on `floor(x + 0.5)` with the first and
   last position of each axis; the default equal to 402's array on the same files, with and without `edges`, and
