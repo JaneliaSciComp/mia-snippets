@@ -139,9 +139,19 @@ Checked on real data, through this snippet, the harness's loader and `io`:
   (236,717,056 B, the directory's CRC). Values 37..1973, mean 111.0; the three phases have means 111.07, 110.99,
   110.94. The pass to the last plane cost the member's packed bytes once and every read after it none: the 40
   boxes and the deep box take 0.5 s as `zyx` and 2.2 s as `czyx` (where the deep box is 96 sections).
+- `cell24_20210610_213743/Illum488_Cyc1_Ch1_St5-wiener0.02-fixk0-Fd.mrc` (a reconstruction, float32): opens as
+  `zyx [301, 768, 384]` with 61.73334 x 61.73334 x 180.8 nm, and its first 6 planes and a 256 x 256 box of plane
+  3 equal the member's bytes inflated by `zlib` (values -2664.9..17782.5). The other reconstructions and the
+  rest of this one were not read: 331 MB each through a host that was refusing most requests.
 - The headers of all 13 MRC members (table above), each inflated from the first bytes of its member.
+- The errors: without `member`, the twelve MRC files of `Demo_Data_for_VSI_SR.zip` with their sizes and
+  `README.md` as the other member; with the draft binding's `data/F-actin/rLLSM_488_Cyc1_Ch1_St5.mrc`, the one
+  MRC of `Demo_Data_for_3D_IsoRecon.zip` under its real name; with an inner zip the outer one does not hold, the
+  four it holds.
 
-SMOKE
+`harness smoke` on the example binding passes with no warning: raw shapes `[3, 301, 512, 256]` (three),
+`[3, 151, 512, 256]` (three) and `[301, 512, 512]`, no labels, 14,746,507 B fetched for the two inner zips'
+directories, the seven members' first blocks and the patch of raw 0 (34 requests, Zenodo's refusals included).
 
 Not from real data, on files written for the purpose and served by the harness's range server: stored and
 deflated inner zips with stored and deflated MRC members (all four combinations, `chunk` access for stored in
