@@ -7,13 +7,17 @@ url order, then name order. The 348-byte header is parsed here (no nibabel). `op
 indexes and the first file's header only. A gzip file cannot be read by range: the first read that touches its
 tile stages it whole with `io.fetch` and inflates it as a stream up to the planes asked for; an uncompressed
 .nii is read by row range. A read opens only the files whose tiles its region touches.
+
+Every step that makes requests (a list or an index, the first file's header, one tile's staging and read) is tried
+again when it fails in transit, on top of `io`'s own tries of each request: see WAITS.
 """
 import gzip
 import math
 import struct
+import time
 import zlib
 from fnmatch import fnmatchcase
-from typing import BinaryIO
+from typing import BinaryIO, Callable, TypeVar
 
 import numpy as np
 
@@ -29,6 +33,46 @@ UNIT_NM = {1: 1e9, 2: 1e6, 3: 1e3}      # xyzt_units & 7: m, mm, um; 0 is "unkno
 OPEN_FILES = 8                          # files kept open, the last ones read
 KEEP = 32 << 20                         # bytes of inflated planes kept per open gzip file
 UNRESERVED = frozenset(b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~/")
+WAITS = (2, 4, 8, 16, 32, 64, 64)       # seconds before each further try of a step that failed in transit
+T = TypeVar("T")
+
+
+class TransitFailure(RuntimeError):
+    """A step that still failed in transit after its last try; the message names the url and the last error."""
+
+
+def _transient(e: Exception) -> bool:
+    """A failure worth asking again for: the HTTP client's transport errors (a timeout, a connection dropped or
+    cut inside a body, a proxy that answers 502 for the host), 5xx, 429 and 408 answers, and the plain OSError
+    `io` raises for a body of the wrong length. Told by class name: a snippet may not import the client."""
+    names = {c.__name__ for c in type(e).__mro__}
+    status = getattr(getattr(e, "response", None), "status_code", None)
+    if "TransportError" in names:
+        return True
+    if "HTTPStatusError" in names:
+        return isinstance(status, int) and (status >= 500 or status in (408, 429))
+    return type(e) is OSError and e.errno is None       # not FileNotFoundError and the like: those are final
+
+
+def _retry(step: Callable[[], T], url: str) -> T:
+    """`step()`, tried again after each of WAITS while it fails in transit. Any other error (the byte cap, a host
+    that is not allowed, a 404, a file that is not what the array expects) is raised at once. What still fails
+    names `url`."""
+    started = time.monotonic()
+    for wait in WAITS:
+        try:
+            return step()
+        except Exception as e:
+            if not _transient(e):
+                raise
+        time.sleep(wait)
+    try:
+        return step()
+    except Exception as e:
+        if not _transient(e):
+            raise
+        raise TransitFailure(f"{url}: {type(e).__name__}: {e} (still failing on try {len(WAITS) + 1}, "
+                             f"{time.monotonic() - started:.0f} s after the first)") from e
 
 
 class _Header:
@@ -200,7 +244,7 @@ class _File:
 class _Grid:
     def __init__(self, io: IO, urls: list[str], columns: int | None, stored_values: bool):
         self._io, self._urls, self._stored_values = io, urls, stored_values
-        header, self._gz, ranged = _peek(io, urls[0])
+        header, self._gz, ranged = _retry(lambda: _peek(io, urls[0]), urls[0])
         self._first = h = _Header(urls[0], header, stored_values)
         n = len(urls)
         self._columns = min(columns or math.isqrt(n - 1) + 1, n)    # default: the smallest square that holds n
@@ -251,7 +295,9 @@ class _Grid:
                     k = r * self._columns + c
                     if k < len(self._urls):
                         ix = np.flatnonzero(column_of == c)
-                        out[:, iy[:, None], ix] = self._file(k).read(zs, ys[iy] - r * ny, xs[ix] - c * nx)
+                        ty, tx = ys[iy] - r * ny, xs[ix] - c * nx
+                        # one step: the tile's staging or open, the check of its header, and the read
+                        out[:, iy[:, None], ix] = _retry(lambda: self._file(k).read(zs, ty, tx), self._urls[k])
         return out.reshape(kept)
 
 
@@ -267,12 +313,12 @@ def _by_suffix(names: list[str]) -> str:
 def _expand(io: IO, url: str) -> list[str]:
     """The files a url stands for. A glob that matches nothing raises with what its folder holds."""
     try:
-        return io.expand(url)
+        return _retry(lambda: io.expand(url), url)
     except ValueError as e:
         folder, sep, pattern = url.partition("/::")
         if not sep:
             raise
-        names = io.list(folder + "/")
+        names = _retry(lambda: io.list(folder + "/"), folder + "/")
         folders = [n for n in names if n.endswith("/")]
         files = [n for n in names if not n.endswith("/")]
         holds = []
@@ -289,7 +335,7 @@ def _listed(io: IO, url: str, pattern: str) -> list[str]:
     """The files of a text file list that `pattern` matches, as urls, sorted by path. The list names one file a
     line, in its first tab-separated cell, as a path below the list's own folder (a BioStudies file list). A
     pattern that matches nothing raises with the folders the list names."""
-    text = io.fetch(url).read_bytes()
+    text = _retry(lambda: io.fetch(url).read_bytes(), url)
     if text[:2] == GZIP or b"\0" in text[:4096]:
         raise ValueError(f"{url}: params.glob is set, so every url is a text file list (one path a line, relative "
                          "to the list's folder), and this file is not text. Leave glob out to bind NIfTI files or "
