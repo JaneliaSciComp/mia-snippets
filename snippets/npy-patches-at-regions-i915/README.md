@@ -103,8 +103,8 @@ Nothing here needs `harness describe`.
   ```
 
   A shape too small for a patch raises the same account; a shape that holds the patches but is not the raw's is
-  smoke's error for the pair. Rows that were read in another order (a placing array kept as x, y, z) show there
-  too, as a volume that the raw's shape does not hold.
+  smoke's error for the pair. Rows kept in another order (x, y, z) can show there
+  too, as a volume that the raw's shape does not hold; the files cannot say more (see Limits).
 
 ## Limits
 
@@ -117,3 +117,15 @@ Nothing here needs `harness describe`.
   hold no patch. A crop drawn at random is unlabelled; crops aimed at annotation (the harness's plane search, a
   stage rule's `labelled` filter) find the patches.
 - Classes above 254 are not read (uint8 ids).
+
+## Tested on
+
+`zenodo-4317170-polymer-film-fib-sem` (`examples/`): three raw volumes of 200 x 2247 x 3372 with the 100 patches
+of each as its label. `harness smoke` is ok and fetched 46.3 MB, nearly all of it the first slice of each raw; the
+six `.npy` members are 0.45 MB of the zip. Read through the snippet plane by plane, the label volumes hold
+1,423,601 / 5,129,999 (HPC22), 1,935,918 / 4,617,682 (HPC30) and 2,940,209 / 3,613,391 (HPC45) voxels of id 1 /
+id 2, the counts of 0 / 1 in the patch files, and patch 0 reads back at plane 31, rows 873..1128, columns
+256..511. `harness crop --n 4` placed two of four crops on a patch (`placement: annotation`), where the overlay
+shows the patch's edge and the pore outlines on the dark regions of the slice; with a seed whose first ten planes
+hold no patch the harness's skips ran out and the four crops were unlabelled, which is the label's sparseness
+and not a failed read.
