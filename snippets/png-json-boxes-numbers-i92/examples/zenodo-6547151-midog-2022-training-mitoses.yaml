@@ -2,7 +2,7 @@ record: zenodo-6547151-midog-2022-training-mitoses
 record_commit: 9fa0b1b286a46aa3b28a8eef1e86f75eab101c87
 snippets_commit: db126cbac2759c1c1ff1a605229c7523bd800546
 raw:
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/151.png/content', 'https://zenodo.org/api/records/6547151/files/152.png/content',
     'https://zenodo.org/api/records/6547151/files/153.png/content', 'https://zenodo.org/api/records/6547151/files/154.png/content',
     'https://zenodo.org/api/records/6547151/files/155.png/content', 'https://zenodo.org/api/records/6547151/files/156.png/content',
@@ -56,7 +56,7 @@ raw:
   params:
     samples: [0, 1, 2]
     count: 99
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/250.png/content', 'https://zenodo.org/api/records/6547151/files/251.png/content',
     'https://zenodo.org/api/records/6547151/files/252.png/content', 'https://zenodo.org/api/records/6547151/files/253.png/content',
     'https://zenodo.org/api/records/6547151/files/254.png/content', 'https://zenodo.org/api/records/6547151/files/255.png/content',
@@ -85,7 +85,7 @@ raw:
   params:
     samples: [0, 1, 2]
     count: 49
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/003.png/content', 'https://zenodo.org/api/records/6547151/files/004.png/content',
     'https://zenodo.org/api/records/6547151/files/006.png/content', 'https://zenodo.org/api/records/6547151/files/009.png/content',
     'https://zenodo.org/api/records/6547151/files/010.png/content', 'https://zenodo.org/api/records/6547151/files/011.png/content',
@@ -112,7 +112,7 @@ raw:
   params:
     samples: [0, 1, 2]
     count: 45
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/001.png/content', 'https://zenodo.org/api/records/6547151/files/005.png/content',
     'https://zenodo.org/api/records/6547151/files/012.png/content', 'https://zenodo.org/api/records/6547151/files/014.png/content',
     'https://zenodo.org/api/records/6547151/files/024.png/content', 'https://zenodo.org/api/records/6547151/files/029.png/content',
@@ -128,7 +128,7 @@ raw:
   params:
     samples: [0, 1, 2]
     count: 24
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/008.png/content', 'https://zenodo.org/api/records/6547151/files/026.png/content',
     'https://zenodo.org/api/records/6547151/files/034.png/content', 'https://zenodo.org/api/records/6547151/files/039.png/content',
     'https://zenodo.org/api/records/6547151/files/050.png/content', 'https://zenodo.org/api/records/6547151/files/306.png/content',
@@ -139,47 +139,47 @@ raw:
   params:
     samples: [0, 1, 2]
     count: 13
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/002.png/content', 'https://zenodo.org/api/records/6547151/files/007.png/content',
     'https://zenodo.org/api/records/6547151/files/018.png/content', 'https://zenodo.org/api/records/6547151/files/035.png/content',
     'https://zenodo.org/api/records/6547151/files/315.png/content']
   params:
     samples: [0, 1, 2]
     count: 5
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/321.png/content', 'https://zenodo.org/api/records/6547151/files/323.png/content',
     'https://zenodo.org/api/records/6547151/files/335.png/content', 'https://zenodo.org/api/records/6547151/files/344.png/content',
     'https://zenodo.org/api/records/6547151/files/354.png/content']
   params:
     samples: [0, 1, 2]
     count: 5
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/330.png/content', 'https://zenodo.org/api/records/6547151/files/339.png/content',
     'https://zenodo.org/api/records/6547151/files/340.png/content']
   params:
     samples: [0, 1, 2]
     count: 3
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/121.png/content', 'https://zenodo.org/api/records/6547151/files/129.png/content']
   params:
     samples: [0, 1, 2]
     count: 2
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/020.png/content', 'https://zenodo.org/api/records/6547151/files/312.png/content']
   params:
     samples: [0, 1, 2]
     count: 2
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/042.png/content', 'https://zenodo.org/api/records/6547151/files/300.png/content']
   params:
     samples: [0, 1, 2]
     count: 2
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/325.png/content', 'https://zenodo.org/api/records/6547151/files/328.png/content']
   params:
     samples: [0, 1, 2]
     count: 2
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/358.png/content', 'https://zenodo.org/api/records/6547151/files/363.png/content',
     'https://zenodo.org/api/records/6547151/files/365.png/content', 'https://zenodo.org/api/records/6547151/files/367.png/content',
     'https://zenodo.org/api/records/6547151/files/372.png/content', 'https://zenodo.org/api/records/6547151/files/374.png/content',
@@ -190,7 +190,7 @@ raw:
   params:
     samples: [0, 1, 2]
     count: 14
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/355.png/content', 'https://zenodo.org/api/records/6547151/files/356.png/content',
     'https://zenodo.org/api/records/6547151/files/357.png/content', 'https://zenodo.org/api/records/6547151/files/364.png/content',
     'https://zenodo.org/api/records/6547151/files/369.png/content', 'https://zenodo.org/api/records/6547151/files/370.png/content',
@@ -200,7 +200,7 @@ raw:
   params:
     samples: [0, 1, 2]
     count: 12
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/366.png/content', 'https://zenodo.org/api/records/6547151/files/371.png/content',
     'https://zenodo.org/api/records/6547151/files/373.png/content', 'https://zenodo.org/api/records/6547151/files/393.png/content',
     'https://zenodo.org/api/records/6547151/files/395.png/content', 'https://zenodo.org/api/records/6547151/files/396.png/content',
@@ -208,32 +208,32 @@ raw:
   params:
     samples: [0, 1, 2]
     count: 8
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/359.png/content', 'https://zenodo.org/api/records/6547151/files/360.png/content',
     'https://zenodo.org/api/records/6547151/files/361.png/content', 'https://zenodo.org/api/records/6547151/files/362.png/content',
     'https://zenodo.org/api/records/6547151/files/375.png/content', 'https://zenodo.org/api/records/6547151/files/376.png/content']
   params:
     samples: [0, 1, 2]
     count: 6
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/380.png/content', 'https://zenodo.org/api/records/6547151/files/381.png/content',
     'https://zenodo.org/api/records/6547151/files/390.png/content', 'https://zenodo.org/api/records/6547151/files/391.png/content']
   params:
     samples: [0, 1, 2]
     count: 4
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/383.png/content', 'https://zenodo.org/api/records/6547151/files/384.png/content',
     'https://zenodo.org/api/records/6547151/files/386.png/content', 'https://zenodo.org/api/records/6547151/files/387.png/content']
   params:
     samples: [0, 1, 2]
     count: 4
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/388.png/content', 'https://zenodo.org/api/records/6547151/files/389.png/content']
   params:
     samples: [0, 1, 2]
     count: 2
 labels:
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [151-249]
@@ -244,7 +244,7 @@ labels:
   pairs_with: 0
   label_key: manual_gt-mitotic_figure-instance
   segmentation_type: instance
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [151-249]
@@ -255,7 +255,7 @@ labels:
   pairs_with: 0
   label_key: manual_gt-mitotic_figure-semantic
   segmentation_type: semantic
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [250-268, 270-299]
@@ -266,7 +266,7 @@ labels:
   pairs_with: 1
   label_key: manual_gt-mitotic_figure-instance
   segmentation_type: instance
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [250-268, 270-299]
@@ -277,7 +277,7 @@ labels:
   pairs_with: 1
   label_key: manual_gt-mitotic_figure-semantic
   segmentation_type: semantic
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [3-4, 6, 9-11, 13, 15-17, 19, 21-23, 25, 27-28, 31, 37-38, 40, 43-45, 47, 302, 307-309, 314, 317-318, 324,
@@ -289,7 +289,7 @@ labels:
   pairs_with: 2
   label_key: manual_gt-mitotic_figure-instance
   segmentation_type: instance
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [3-4, 6, 9-11, 13, 15-17, 19, 21-23, 25, 27-28, 31, 37-38, 40, 43-45, 47, 302, 307-309, 314, 317-318, 324,
@@ -301,7 +301,7 @@ labels:
   pairs_with: 2
   label_key: manual_gt-mitotic_figure-semantic
   segmentation_type: semantic
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [1, 5, 12, 14, 24, 29-30, 32-33, 36, 41, 46, 48-49, 301, 303-305, 311, 313, 316, 319-320, 347]
@@ -312,7 +312,7 @@ labels:
   pairs_with: 3
   label_key: manual_gt-mitotic_figure-instance
   segmentation_type: instance
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [1, 5, 12, 14, 24, 29-30, 32-33, 36, 41, 46, 48-49, 301, 303-305, 311, 313, 316, 319-320, 347]
@@ -323,7 +323,7 @@ labels:
   pairs_with: 3
   label_key: manual_gt-mitotic_figure-semantic
   segmentation_type: semantic
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [8, 26, 34, 39, 50, 306, 310, 322, 326, 345, 349-350, 352]
@@ -334,7 +334,7 @@ labels:
   pairs_with: 4
   label_key: manual_gt-mitotic_figure-instance
   segmentation_type: instance
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [8, 26, 34, 39, 50, 306, 310, 322, 326, 345, 349-350, 352]
@@ -345,7 +345,7 @@ labels:
   pairs_with: 4
   label_key: manual_gt-mitotic_figure-semantic
   segmentation_type: semantic
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [2, 7, 18, 35, 315]
@@ -356,7 +356,7 @@ labels:
   pairs_with: 5
   label_key: manual_gt-mitotic_figure-instance
   segmentation_type: instance
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [2, 7, 18, 35, 315]
@@ -367,7 +367,7 @@ labels:
   pairs_with: 5
   label_key: manual_gt-mitotic_figure-semantic
   segmentation_type: semantic
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [321, 323, 335, 344, 354]
@@ -378,7 +378,7 @@ labels:
   pairs_with: 6
   label_key: manual_gt-mitotic_figure-instance
   segmentation_type: instance
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [321, 323, 335, 344, 354]
@@ -389,7 +389,7 @@ labels:
   pairs_with: 6
   label_key: manual_gt-mitotic_figure-semantic
   segmentation_type: semantic
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [330, 339-340]
@@ -400,7 +400,7 @@ labels:
   pairs_with: 7
   label_key: manual_gt-mitotic_figure-instance
   segmentation_type: instance
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [330, 339-340]
@@ -411,7 +411,7 @@ labels:
   pairs_with: 7
   label_key: manual_gt-mitotic_figure-semantic
   segmentation_type: semantic
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [121, 129]
@@ -422,7 +422,7 @@ labels:
   pairs_with: 8
   label_key: manual_gt-mitotic_figure-instance
   segmentation_type: instance
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [121, 129]
@@ -433,7 +433,7 @@ labels:
   pairs_with: 8
   label_key: manual_gt-mitotic_figure-semantic
   segmentation_type: semantic
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [20, 312]
@@ -444,7 +444,7 @@ labels:
   pairs_with: 9
   label_key: manual_gt-mitotic_figure-instance
   segmentation_type: instance
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [20, 312]
@@ -455,7 +455,7 @@ labels:
   pairs_with: 9
   label_key: manual_gt-mitotic_figure-semantic
   segmentation_type: semantic
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [42, 300]
@@ -466,7 +466,7 @@ labels:
   pairs_with: 10
   label_key: manual_gt-mitotic_figure-instance
   segmentation_type: instance
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [42, 300]
@@ -477,7 +477,7 @@ labels:
   pairs_with: 10
   label_key: manual_gt-mitotic_figure-semantic
   segmentation_type: semantic
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [325, 328]
@@ -488,7 +488,7 @@ labels:
   pairs_with: 11
   label_key: manual_gt-mitotic_figure-instance
   segmentation_type: instance
-- snippet: png-json-boxes-numbers
+- snippet: png-json-boxes-numbers-i92
   urls: ['https://zenodo.org/api/records/6547151/files/MIDOG2022_training_png.json/content']
   params:
     numbers: [325, 328]
@@ -499,7 +499,7 @@ labels:
   pairs_with: 11
   label_key: manual_gt-mitotic_figure-semantic
   segmentation_type: semantic
-reasons: ['png-json-boxes-numbers instead of the draft''s image-tiles-glob and jpeg-xml-boxes-numbers: the only annotation
+reasons: ['png-json-boxes-numbers-i92 instead of the draft''s image-tiles-glob and jpeg-xml-boxes-numbers: the only annotation
     file is one COCO-style JSON for all 405 PNGs (record technical.arrays, encoding boxes-table), which no catalog snippet
     parses; this snippet reads the PNGs and rasterises the JSON''s boxes on each image''s grid, and orders both by file
     number', 'one raw per image size and pHYs, each listing its files as explicit urls: an array has one shape and one voxel

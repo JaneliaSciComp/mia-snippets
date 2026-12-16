@@ -1,4 +1,4 @@
-# png-json-boxes-numbers
+# png-json-boxes-numbers-i92
 
 Reads a set of numbered 2D images as one array, one image per z plane in **ascending file number** (`z` is kept
 for a single image too). The array is either

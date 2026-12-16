@@ -1,4 +1,4 @@
-name: png-json-boxes-numbers
+name: png-json-boxes-numbers-i92
 spec_version: 1
 summary: A set of numbered 8- or 16-bit PNG images (samples kept as c, or the ones `samples` names, e.g. RGB without alpha), or the boxes of the one COCO-style JSON that annotates them (images[], categories[], annotations[].bbox as corners or xywh) rasterised on each image's grid, one image per z plane in ascending file number. `numbers` chooses the images of one array by file number in both kinds, so a set whose images come in several shapes is bound as one array per shape. An image without annotations is an all-background plane. Voxel size from the PNG pHYs chunk.
 formats: [png, json]
