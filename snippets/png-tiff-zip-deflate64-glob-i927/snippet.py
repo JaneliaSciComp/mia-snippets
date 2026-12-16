@@ -37,7 +37,8 @@ LEN_BASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51,
 LEN_EXTRA = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0]
 DIST_BASE = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073,
              4097, 6145, 8193, 12289, 16385, 24577, 32769, 49153]
-DIST_EXTRA = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14]
+DIST_EXTRA = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13,
+              14, 14]
 ORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]   # of the code length code's lengths
 NO_CODE = 511 << 4      # table entry of bits that start no code: a symbol no alphabet has, of length 0
 FILL = 24               # compressed bytes put into the bit buffer at a time
@@ -73,9 +74,8 @@ def _inflate(data: bytes, wide: bool, size: int, name: str) -> bytes:
     last_dist = 31 if wide else 29
     final = False
     while not final:
-        if bn < 96:         # a block's header before its code lengths: 3 + 14 + 19 * 3 bits
-            if pos >= end:
-                raise ValueError(f"{name}: its compressed data ends within a block")
+        if bn < 96:         # a block's header before its code lengths: 3 + 14 + 19 * 3 bits. Past the end of
+            #                 `data` this fills in zeros, which the block's own reads and the last check refuse
             bb |= int.from_bytes(data[pos:pos + FILL], "little") << bn
             bn += 8 * FILL
             pos += FILL
@@ -307,6 +307,8 @@ def _tiff(data: bytes, name: str) -> Image:
 
     def pixels() -> np.ndarray:
         img = np.asarray(tifffile.imread(BytesIO(data), key=0))
+        if not img.dtype.isnative:
+            img = img.astype(img.dtype.newbyteorder("="))
         return np.moveaxis(img, 0, 2) if planar == 2 and img.ndim == 3 else img     # 2: one plane per sample
 
     return (kind[0], kind[1], depth, colour), "TIFF", pixels

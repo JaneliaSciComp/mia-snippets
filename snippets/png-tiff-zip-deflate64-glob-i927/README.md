@@ -48,7 +48,8 @@ second plane it tries; this snippet reads both.
 ## What is read, and when
 
 `open_array` reads each zip's directory through `zipfile` (which parses it whatever the methods, Zip64 too) and
-the first image's member, inflated for its header (a PNG's IHDR chunk, a TIFF's first page's tags); its bytes are kept for the first read, and no pixels are
+the first image's member, inflated for its header (a PNG's IHDR chunk, a TIFF's first page's tags); its bytes are
+kept for the first read, and no pixels are
 decoded. `read` takes a member's local header and its compressed bytes from the zip by range (`io.open`, in
 `io`'s 1 MiB blocks), inflates them and decodes the image. A server that ignores Range, or an inner zip that is
 Deflate in its outer zip, gets the zip staged whole with `io.fetch`.
@@ -72,7 +73,8 @@ of them ['1_Metadata.csv', 'ID0.png', 'ID1.png', 'ID10.png', 'ID100.png']
 ```
 
 Choose a pattern that takes the images and leaves out everything else (tables, sidecars such as
-`__MACOSX/._x.png`): a match that is neither format raises, `<zip url>::<member> is neither a PNG nor a TIFF (starts b'...')`.
+`__MACOSX/._x.png`): a match that is neither format raises, `<zip url>::<member> is neither a PNG nor a TIFF (starts
+b'...')`.
 The other errors state what the file is:
 
 ```
@@ -98,7 +100,8 @@ The other errors state what the file is:
 - Image-level annotations (the example's classification tables, keyed by the number in the file name) have no
   representation here: the snippet gives pixels only.
 - 16-bit and grey files, compressed, tiled, planar, big-endian and BigTIFF members, Deflate and stored
-  members, several urls, nested zips and a server without Range were exercised on synthetic zips only (their Deflate64 members written by a test encoder: stored, fixed and
+  members, several urls, nested zips and a server without Range were exercised on synthetic zips only (their
+  Deflate64 members written by a test encoder: stored, fixed and
   dynamic blocks, matches longer than 258 and further back than 32,768). The example is 8-bit RGB PNGs and
   uncompressed 8-bit RGB TIFFs, all Deflate64, in one plain zip URL.
 
