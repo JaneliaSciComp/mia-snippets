@@ -25,11 +25,14 @@ reads them the same way and adds `tile_width`.
 - **`tile_id_step`**. The step between neighbouring tiles' ids, 1000 when not given. It must be above the
   largest id of any tile: a tile with an id of the step or more raises with its largest id, and an id that
   passes the dtype raises with the id (give `uint32`, or a smaller step).
-- **`dtype: uint8 | uint16 | uint32`**. For files that hold whole, non-negative numbers in another dtype, e.g.
-  label ids written as float64: the values are returned in the named dtype and checked to be the same numbers. A
-  value that is not whole, is negative, NaN or infinite, or does not fit raises; nothing is rounded or clipped.
-  The harness refuses a label array that is not an integer type, so a float mask needs this. Without the param
-  the array has the first file's dtype.
+- **`dtype: uint8 | uint16 | uint32 | float32 | float64`**. The array's dtype. An unsigned type is for files
+  that hold whole, non-negative numbers in another dtype, e.g. label ids written as float64: the values are
+  returned in the named dtype and checked to be the same numbers. A value that is not whole, is negative, NaN
+  or infinite, or does not fit raises; nothing is rounded or clipped. The harness refuses a label array that is
+  not an integer type, so a float mask needs this. A float type is for stating the dtype the files have
+  (`float64` for float64 raws), so that open need not read a file to learn it. A file already in the named
+  dtype is returned as it is; a file in another dtype raises unless the named dtype holds each of its values
+  exactly. Without the param the array has the first file's dtype, and open reads that file.
 - **`count`**. The number of planes. Open fails on another number, so a listing that changed is noticed instead
   of shifting z.
 - **`canvas: [height, width]`**. Only for files that differ in size. Every plane is then the canvas: a file of
@@ -43,7 +46,9 @@ reads them the same way and adds `tile_width`.
   `io.open` (a deflated zip member or a server without Range is staged with `io.fetch`). The last file read is
   kept.
 - **Open reads at most the first file**: for the dtype when `dtype` is not given, and for the plane size when
-  `canvas` is not given. A label array with both is opened from the listing alone. The other files are fetched
+  `canvas` is not given. An array with both, raw or label, is opened from the listing alone. That matters where
+  a binding has many arrays and a job has a byte cap: the 12 raw arrays of the example cost 17.5 MB at open
+  without `dtype` (one deflated member of 1.0 to 2.1 MB each) and nothing with it. The other files are fetched
   when `read` asks for them, so their size, dtype and ids are checked there, file by file.
 
 ## Choosing params
@@ -60,13 +65,17 @@ None of these needs `harness describe` of a file.
   component (a stray pixel of a cell is a second one). In the raw the seams between tiles show as steps in the
   background.
 - `tile_id_step`: leave it out unless open or a read raises with a tile's largest id.
-- `dtype`: the smallest unsigned type that holds `(tiles - 1) * tile_id_step + largest id`; `uint16` holds 65
-  tiles of the default step.
+- `dtype`, labels: the smallest unsigned type that holds `(tiles - 1) * tile_id_step + largest id`; `uint16`
+  holds 65 tiles of the default step. Raw: the dtype the files have, where the binding has several
+  arrays, so that opening them reads no file (the cost is under "Open reads at most the first file" above).
+  It is the record's dtype for the array; to check it, run `harness smoke` once without the param, which opens the array with the first
+  file's dtype and warns when that is not the record's. A file of another dtype raises at `read` unless the
+  named dtype keeps its values exactly, so a wrong name is noticed and does not change pixels.
 - `count`: the number of files the glob stands for (`harness list <glob url>`), whenever a raw and its labels
   are bound to two globs.
 - `canvas`: leave it out and open the array; where the files differ, the read that meets another size raises
   with it. Where all files of an array have one size, giving that size (with `dtype`) saves the read of the
-  first file at open.
+  first file at open, for a raw as for a label array.
 
 ## Known limits
 
@@ -83,8 +92,9 @@ None of these needs `harness describe` of a file.
 - No `c` axis: a TIFF with samples (RGB) or several pages raises. TIFF only.
 - Each file is read whole into memory and costs one request (a zip member) or a HEAD and a GET; reading every
   plane of a large set is many requests. No pyramid levels.
-- Stored (uncompressed) zip members, HTTP directory globs, plain urls, `canvas` with files of differing size
-  and integer files were exercised on synthetic data only; the real data is deflated zip members of one size per array.
+- Stored (uncompressed) zip members, HTTP directory globs, plain urls, `canvas` with files of differing size,
+  integer files and a float `dtype` other than the files' own were exercised on synthetic data only; the real
+  data is float64 deflated zip members of one size per array.
 
 ## Example
 
@@ -105,6 +115,14 @@ directory). What was looked at:
   the file's pixels, the label is 0 where the file is 0, `value % 1000` is the file's id and `value // 1000` its
   column's tile. The files hold 36 to 82 ids of median 2 to 4 pieces; the snippet returns 70 to 289 ids, each of
   one piece.
+
+The crop job (`harness crop`, then `harness verify`): the first test of this snippet on the worker stopped after
+4 crops, when 21.6 MB were fetched, because the raw arrays had no `dtype` and opening the 12 of them read one
+member each (17.5 MB). The raws now name `dtype: float64`, and open costs the zip directory alone (1.2 MB). With
+the job's byte cap set to those 21.6 MB, `crop --n 8` made 8 crops for 5.1 MB and `crop --n 16` 16 crops for 8.5
+and 8.7 MB (two seeds), without an error; the version before stopped at 6 of 8 with `BudgetExceeded` under the
+same cap and seed, and its 6 crops are the same PNGs, byte for byte. `verify` reports only `crop.json has no
+licence` (the issue's Record block has no licence field).
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
 that adds it); a binding written by the worker names a commit that contains the snippet.

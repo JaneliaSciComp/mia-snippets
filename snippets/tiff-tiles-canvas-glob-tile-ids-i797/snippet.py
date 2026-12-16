@@ -9,11 +9,11 @@ merged.
 
 An array has one shape, so every plane is `params.canvas` (height, width): a file's pixels sit unchanged in the
 centre of its plane and the rest of the plane is 0. A file larger than the canvas raises. `count` pins the number
-of planes, and `dtype` returns whole numbers stored as floats (label ids in a float64 mask) as unsigned integers,
-checked to be the same numbers.
+of planes, and `dtype` names the array's dtype: whole numbers stored as floats (label ids in a float64 mask) are
+returned as unsigned integers, checked to be the same numbers, and a raw's own dtype can be stated.
 
-Files are opened lazily: `open_array` lists the files and reads at most the first one; `read` fetches the files
-it needs.
+Files are opened lazily: `open_array` lists the files and reads the first one only for what the binding does not
+say (the plane size without `canvas`, the dtype without `dtype`); `read` fetches the files it needs.
 """
 from io import BytesIO
 
@@ -25,7 +25,8 @@ from mia_harness.api import IO, Array, NeedsFetch, Source
 SPEC_VERSION = 1
 
 TIFF = (b"II*\x00", b"MM\x00*", b"II+\x00", b"MM\x00+")
-DTYPES = ("uint8", "uint16", "uint32")
+UINTS = ("uint8", "uint16", "uint32")       # what params.dtype may name for ids
+DTYPES = UINTS + ("float32", "float64")
 STEP = 1000         # params.tile_id_step when the binding gives none
 
 
@@ -60,7 +61,7 @@ class _Tiles:
         self.shape = (len(urls), *self._canvas)
         if tile_width is not None and self.dtype.kind not in "ui":
             raise ValueError(f"params.tile_width renumbers label ids, and the files are {self.dtype}: give "
-                             f"params.dtype, one of {DTYPES}, for whole-number ids stored as floats")
+                             f"params.dtype, one of {UINTS}, for whole-number ids stored as floats")
 
     def read(self, region: dict[str, int | slice]) -> np.ndarray:
         idx = (region.get("y", slice(None)), region.get("x", slice(None)))
@@ -110,12 +111,13 @@ class _Tiles:
                 raise ValueError(f"{url}: tifffile axes {s.axes!r} {tuple(s.shape)} in {len(tif.series)} series; "
                                  "this snippet reads single-page YX images only")
             a = np.asarray(s.asarray())
-        if self._dtype is not None:
-            with np.errstate(invalid="ignore"):     # a NaN or a number outside the dtype fails the comparison
+        if self._dtype is not None and a.dtype != self._dtype:      # a file in the dtype named is returned as it is
+            with np.errstate(invalid="ignore", over="ignore"):      # a number outside the dtype fails the comparison
                 b = a.astype(self._dtype)
-            if not np.array_equal(b, a):
-                raise ValueError(f"{url}: {a.dtype} values from {a.min()} to {a.max()} are not all whole numbers "
-                                 f"that {self._dtype} holds, so params.dtype {self._dtype} would change them")
+            if not np.array_equal(b, a, equal_nan=a.dtype.kind == "f" and b.dtype.kind == "f"):
+                raise ValueError(f"{url}: {a.dtype} values from {a.min()} to {a.max()} are not all numbers that "
+                                 f"{self._dtype} holds exactly (whole and in range, for an integer dtype), so "
+                                 f"params.dtype {self._dtype} would change them")
             a = b
         if self._tile_width is not None and a.dtype.kind in "ui":   # another kind raises at open
             a = self._unique(a, url)
@@ -139,7 +141,7 @@ class _Tiles:
                                  "largest id")
             if t * step + high > top:
                 raise ValueError(f"{url}: id {high} of tile {t} becomes {t * step + high} with params.tile_id_step "
-                                 f"{step}, beyond {a.dtype} ({top}); give a wider params.dtype {DTYPES} or a "
+                                 f"{step}, beyond {a.dtype} ({top}); give a wider params.dtype {UINTS} or a "
                                  "smaller tile_id_step")
             if t and high:
                 tile[tile != 0] += a.dtype.type(t * step)
