@@ -6,15 +6,23 @@ The url is `<zip url>::<array dir>` or `<zip url>::<array dir>/.zarray`, e.g. FI
 `…/volumes/gt_instances/.zarray` (one binary uint8 mask per neuron along the first axis). The array's chunks are
 zip members `<array dir>/<i>.<j>.<k>` (or `<i>/<j>/<k>`); a chunk the zip has no member for was never written and
 reads as `fill_value`. Nothing in such a store names its axes: they are czyx / zyx / yx by rank, or `params.axes`.
+
+A request is what a host that limits them counts (Zenodo, per address), so a chunk is not always a request of its
+own. A short member (SHORT) is cut out of a range read of the zip, which `io` keeps in blocks: the members beside
+it come with it, and FISBe's whole `gt_instances` array (tens of KB of masks) is one or two requests. A longer
+member (a raw chunk) is fetched alone, as its own bytes and no more, the members of one read side by side.
 """
 import json
+import struct
+import zipfile
 import zlib
-from typing import Callable
+from concurrent.futures import ThreadPoolExecutor
+from typing import BinaryIO, Callable
 
 import imagecodecs
 import numpy as np
 
-from mia_harness.api import IO, Array, NeedsFetch, Source
+from mia_harness.api import IO, Array, Source
 
 SPEC_VERSION = 1
 
@@ -23,6 +31,14 @@ AXES = "czyx"                                    # the axis names the harness kn
 BY_RANK = {2: "yx", 3: "zyx", 4: "czyx"}         # the axes of an array that names none, in storage order
 CACHE_BYTES = 256 << 20                          # decoded chunks kept, over every array this process has open
 LISTED = 40                                      # arrays of the zip named in an error
+SHORT = 128 << 10                                # a member of at most this many bytes is read from the zip by range
+NEAR = 1 << 20                                   # short members this close in the zip are read in one request: the
+                                                 # blocks `io` reads a range in, so nothing unneeded lies between
+RUN = 64 << 20                                   # the longest such read, held in memory once
+PARALLEL = 4                                     # long members fetched side by side: what `io` has in flight at once
+BATCH = 16                                       # chunks of a read whose long members are held, stored, at once
+SLACK = 256                                      # bytes allowed for a local header's extra field, not in the directory
+Entry = tuple[int, int, int, int, int, int]      # header offset, stored size, size, CRC-32, method, flags of a member
 DECODERS: dict[str, Callable[[bytes], bytes]] = {
     "zlib": zlib.decompress,
     "gzip": lambda b: zlib.decompress(b, 31),
@@ -31,6 +47,7 @@ DECODERS: dict[str, Callable[[bytes], bytes]] = {
 }
 
 _chunks: dict[tuple[str, str], np.ndarray] = {}  # (array url, chunk key) -> decoded chunk, least recently used first
+_zips: dict[tuple[str, int], dict[str, Entry]] = {}     # (zip url, its size) -> its directory, read once a process
 
 
 class _Meta:
@@ -43,9 +60,10 @@ class _Meta:
         if not sep or not self.prefix:
             raise ValueError(f"{url}: the url must be <zip url>::<array dir> or <zip url>::<array dir>/.zarray, a "
                              "Zarr v2 array that is a directory of the zip")
-        if f"{self.prefix}/.zarray" not in io.list(self.zip_url):
+        self.fh, self.directory = _directory(io, self.zip_url)
+        if f"{self.prefix}/.zarray" not in self.directory:
             raise FileNotFoundError(f"{self.url}/.zarray is not a member of the zip: the url must name a Zarr v2 "
-                                    f"array, not a group. {_offered(io.list(self.zip_url), self.prefix)}")
+                                    f"array, not a group. {_offered(list(self.directory), self.prefix)}")
         meta = _json(io, f"{self.url}/.zarray")
         if meta.get("zarr_format") != 2:
             raise ValueError(f"{self.url}: zarr_format {meta.get('zarr_format')!r}, this snippet reads Zarr v2")
@@ -92,39 +110,100 @@ class _Stored:
 
     def __init__(self, io: IO, meta: _Meta):
         self._io, self._m = io, meta
-        self._members: set[str] | None = None       # the array's members in the zip, read at the first chunk
+        self._members: dict[str, Entry] | None = None    # the array's members in the zip, taken at the first chunk
 
-    def box(self, lo: list[int], hi: list[int]) -> np.ndarray:
+    def _cells(self, lo: list[int], hi: list[int]) -> list[list[int]]:
+        """The chunks under the voxels [lo, hi), as grid indexes."""
+        spans = [range(l // c, (h - 1) // c + 1) for l, h, c in zip(lo, hi, self._m.chunks)]
+        return [[s[i] for s, i in zip(spans, idx)] for idx in np.ndindex(*[len(s) for s in spans])]
+
+    def _entry(self, cidx: list[int]) -> tuple[str, Entry | None]:
+        """A chunk's key and its member of the zip, None when the zip has none."""
+        if self._members is None:
+            start = self._m.prefix + "/"
+            self._members = {n[len(start):]: e for n, e in self._m.directory.items() if n.startswith(start)}
+        key = self._m.separator.join(str(k) for k in cidx)
+        return key, self._members.get(key)
+
+    def _extent(self, key: str, entry: Entry) -> int:
+        """Bytes from a member's local header that hold all of it, its extra field allowed for."""
+        return 30 + len(f"{self._m.prefix}/{key}".encode()) + SLACK + entry[1]
+
+    def gather(self, lo: list[int], hi: list[int]) -> None:
+        """Have the short members under [lo, hi) that are not decoded yet read from the zip, those that lie within
+        NEAR of each other in one read: `io` keeps what a range read brought, so each is then cut out of it with
+        no request of its own. Nothing depends on this but the number of requests."""
+        m, spans = self._m, []
+        for cidx in self._cells(lo, hi):
+            key, entry = self._entry(cidx)
+            if entry is not None and _short(entry) and (m.url, key) not in _chunks:
+                spans.append((entry[0], entry[0] + self._extent(key, entry)))
+        spans.sort()
+        run: list[tuple[int, int]] = []
+        for span in spans + [None]:
+            if run and (span is None or span[0] - run[-1][1] > NEAR or span[1] - run[0][0] > RUN):
+                if len(run) > 1:                        # a member alone is read where it is decoded
+                    m.fh.seek(run[0][0])
+                    m.fh.read(max(end for _, end in run) - run[0][0])
+                run = []
+            if span is not None:
+                run.append(span)
+
+    def box(self, lo: list[int], hi: list[int], gather: bool = True) -> np.ndarray:
         """Voxels [lo, hi) of the array; chunks that were never written are fill_value."""
         m = self._m
         out = np.full([h - l for l, h in zip(lo, hi)], m.fill, m.stored.newbyteorder("="))
-        spans = [range(l // c, (h - 1) // c + 1) for l, h, c in zip(lo, hi, m.chunks)]
-        for idx in np.ndindex(*[len(s) for s in spans]):
-            cidx = [s[i] for s, i in zip(spans, idx)]
-            chunk = self._chunk(cidx)
-            if chunk is None:
-                continue
-            src, dst = [], []
-            for k, c, l, h in zip(cidx, m.chunks, lo, hi):
-                start, stop = max(l, k * c), min(h, (k + 1) * c)
-                src.append(slice(start - k * c, stop - k * c))
-                dst.append(slice(start - l, stop - l))
-            out[tuple(dst)] = chunk[tuple(src)]
+        if gather:
+            self.gather(lo, hi)
+        cells = self._cells(lo, hi)
+        for at in range(0, len(cells), BATCH):
+            staged = self._staged(cells[at:at + BATCH])
+            for cidx in cells[at:at + BATCH]:
+                self._place(out, cidx, self._chunk(cidx, staged), lo, hi)
         return out
 
-    def _chunk(self, cidx: list[int]) -> np.ndarray | None:
-        """One decoded chunk (always the full chunk shape, as Zarr v2 stores it), or None when it was never written."""
+    def _staged(self, cells: list[list[int]]) -> dict[str, bytes]:
+        """The long members of `cells` that are not decoded yet, as the zip holds their bytes inflated: each a
+        request of its own, PARALLEL of them at once."""
+        keys = []
+        for cidx in cells:
+            key, entry = self._entry(cidx)
+            if entry is not None and not _short(entry) and (self._m.url, key) not in _chunks:
+                keys.append(key)
+        if len(keys) < 2:
+            return {}
+
+        def member(key: str) -> bytes:
+            return _member(self._io, f"{self._m.url}/{key}")
+
+        with ThreadPoolExecutor(PARALLEL) as pool:
+            return dict(zip(keys, pool.map(member, keys)))
+
+    def _place(self, out: np.ndarray, cidx: list[int], chunk: np.ndarray | None, lo: list[int], hi: list[int]) -> None:
+        """The part of a chunk that lies in [lo, hi), into `out`."""
+        if chunk is None:
+            return
+        src, dst = [], []
+        for k, c, l, h in zip(cidx, self._m.chunks, lo, hi):
+            start, stop = max(l, k * c), min(h, (k + 1) * c)
+            src.append(slice(start - k * c, stop - k * c))
+            dst.append(slice(start - l, stop - l))
+        out[tuple(dst)] = chunk[tuple(src)]
+
+    def _chunk(self, cidx: list[int], staged: dict[str, bytes]) -> np.ndarray | None:
+        """One decoded chunk (always the full chunk shape, as Zarr v2 stores it), or None when it was never written.
+        `staged` holds the bytes of members fetched ahead."""
         m = self._m
-        key = m.separator.join(str(k) for k in cidx)
-        if self._members is None:
-            start = m.prefix + "/"
-            self._members = {n[len(start):] for n in self._io.list(m.zip_url) if n.startswith(start)}
-        if key not in self._members:
+        key, entry = self._entry(cidx)
+        if entry is None:
             return None
         if (m.url, key) in _chunks:
             _chunks[m.url, key] = _chunks.pop((m.url, key))     # most recently used last
             return _chunks[m.url, key]
-        data = _member(self._io, f"{m.url}/{key}")
+        if _short(entry):
+            data = _cut(m.fh, f"{m.url}/{key}", entry, self._extent(key, entry))
+        else:
+            data = staged.pop(key) if key in staged else _member(self._io, f"{m.url}/{key}")
         if m.decode is not None:
             data = m.decode(data)
         if len(data) != int(np.prod(m.chunks)) * m.stored.itemsize:
@@ -174,22 +253,64 @@ class _ZipZarrArray:
         c, n = self._c, self._m.shape[self._c]
         out = np.zeros([h - l for l, h in zip(lo, hi)], self.dtype)
         spans = [range(l // g, (h - 1) // g + 1) for l, h, g in zip(lo, hi, self._grid)]
+        if n:                                           # the masks' short members, with as few requests as they take
+            self._stored.gather(lo[:c] + [0] + lo[c:], hi[:c] + [n] + hi[c:])
         for idx in np.ndindex(*[len(s) for s in spans]) if n else ():     # a store without a mask is all 0
             b_lo = [max(l, s[i] * g) for s, i, g, l in zip(spans, idx, self._grid, lo)]
             b_hi = [min(h, (s[i] + 1) * g) for s, i, g, h in zip(spans, idx, self._grid, hi)]
-            masks = self._stored.box(b_lo[:c] + [0] + b_lo[c:], b_hi[:c] + [n] + b_hi[c:]) != 0
+            masks = self._stored.box(b_lo[:c] + [0] + b_lo[c:], b_hi[:c] + [n] + b_hi[c:], gather=False) != 0
             ids = np.where(masks.any(axis=c), masks.argmax(axis=c) + 1, 0)   # argmax: the first mask that is set
             out[tuple(slice(a - l, b - l) for a, b, l in zip(b_lo, b_hi, lo))] = ids
         return out
 
 
 def _member(io: IO, url: str) -> bytes:
-    """The whole member: by range when the zip stores it, staged when it is deflated."""
-    try:
-        with io.open(url) as fh:
-            return fh.read()
-    except NeedsFetch:
-        return io.fetch(url).read_bytes()
+    """The whole member, staged by `io`: one request for its header and its bytes, stored or deflated, and none
+    when the dataset cache holds it."""
+    return io.fetch(url).read_bytes()
+
+
+def _directory(io: IO, zip_url: str) -> tuple[BinaryIO, dict[str, Entry]]:
+    """The zip as a file read by range, and its members by name with where each lies. `io.list` gives the names
+    alone; the offsets are what lets members that lie together be read together. Read once a process."""
+    fh = io.open(zip_url)
+    size = fh.seek(0, 2)
+    if (zip_url, size) not in _zips:
+        try:
+            with zipfile.ZipFile(fh) as z:              # closing it leaves `fh` open
+                _zips[zip_url, size] = {i.filename: (i.header_offset, i.compress_size, i.file_size, i.CRC,
+                                                     i.compress_type, i.flag_bits) for i in z.infolist()}
+        except zipfile.BadZipFile as e:
+            raise ValueError(f"{zip_url} is not read as a zip: {e}") from e
+        fh.seek(0)
+    return fh, _zips[zip_url, size]
+
+
+def _short(entry: Entry) -> bool:
+    """Whether a member is cut out of a range read of the zip: a short one, stored or deflated, not encrypted.
+    Any other is `io.fetch`'s, which reads it alone or says why it cannot."""
+    return entry[1] <= SHORT and entry[4] in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED) and not entry[5] & 1
+
+
+def _cut(fh: BinaryIO, url: str, entry: Entry, extent: int) -> bytes:
+    """A short member's bytes, inflated, from a range read of the zip at its local header; its size and CRC-32
+    are checked against the directory's, as `io.fetch` checks a member it stages."""
+    offset, stored, size, crc, method, _ = entry
+    fh.seek(offset)
+    head = fh.read(extent)
+    if len(head) < 30 or head[:4] != b"PK\x03\x04":
+        raise ValueError(f"{url}: no local file header at byte {offset} of the zip")
+    start = 30 + sum(struct.unpack_from("<HH", head, 26))     # past the name and the extra field
+    data = head[start:start + stored]
+    if len(data) < stored:                              # an extra field longer than SLACK
+        fh.seek(offset + start)
+        data = fh.read(stored)
+    if method == zipfile.ZIP_DEFLATED:
+        data = zlib.decompressobj(-15).decompress(data, size + 1)
+    if len(data) != size or zlib.crc32(data) != crc:
+        raise ValueError(f"{url}: the member does not give the {size} bytes and the CRC-32 that the zip's "
+                         "directory states for it")
+    return data
 
 
 def _json(io: IO, url: str) -> dict:

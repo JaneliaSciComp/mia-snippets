@@ -44,8 +44,8 @@ reasons:
   chunks (1, 54, 171, 172)), JRC_SS04989-20160318_24_A2 (3 neurons, chunks (3, 64, 64, 64)) and
   partly/test/R54A09-20181019_64_H4 from the second zip (raw in (3, 64, 64, 64) chunks, its masks in
   (1, 51, 171, 172)), so that both zips and both chunk layouts are read. One array per entry: the samples differ
-  in shape, so no glob can stand for them; the others are bound the same way. Zenodo answered about four member
-  requests a minute while this was tested, and every open and every chunk is a request'
+  in shape, so no glob can stand for them; the others are bound the same way. Zenodo limits requests to an
+  address (about three in four were answered 429 while this was tested), and every raw chunk is a request'
 - 'urls are the arrays'' .zarray members, as in the draft: a member of the zip that harness fetch can fetch'
 - 'raw axes czyx, the snippet''s default for four dimensions and what the record and the dataset''s description
   give (c, z, y, x; three MCFO colour channels, which the dataset''s view_data.py shows as red, green and blue);
