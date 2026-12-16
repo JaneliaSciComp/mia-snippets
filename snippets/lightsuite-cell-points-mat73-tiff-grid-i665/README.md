@@ -136,6 +136,17 @@ Background 0 means "no detection centred here", not "no cell": the label is a se
 median plane of YX001, 0.16% of it), and a rejected candidate, or with `igood` 1 a cell the detector missed, is
 background as well.
 
+## The other brains of the deposit
+
+Only YX001's TIFF was read. The two tables of **all 34 folders** (306 MB) were fetched and opened through this
+snippet with `voxel_um` 20, each on an empty stack of the size `samples.csv` gives for it
+(`registration_volume_size_yxz`, which equals `regvolsize` in every folder's `transform_params.mat`): all 34 are
+MATLAB v7.3 files with the same four variables and `pixel_size_um` 1.44, 1.44, 5; every one opens, with no row
+outside its grid; the row counts and the `igood` 1 counts equal `n_candidates` and `n_cells_cnn` of `samples.csv`
+in all 34 (20,271,445 rows, 15,444,088 cells); the least `voxel_um` the open error reports is 19.975 to 19.996;
+and the cells hidden behind a lower row in the same voxel are 0.03% to 0.38% of a brain's (17,591 in all, 0.11%).
+That the other 33 TIFFs have those sizes is `samples.csv`'s word, not something read here.
+
 ## Known limits
 
 - MATLAB v7.3 (HDF5) files only. A v5 to v7 file (the data set's README allows both) is refused with a message; it
