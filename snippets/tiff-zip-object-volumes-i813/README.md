@@ -18,7 +18,8 @@ single-member TIFF snippets read one object's file.
   `io.open`, in `io`'s 1 MiB blocks: the directory and all the members that lie in one block are one request.
   A glob url is fetched one member a request, and the tested host limits requests: of the 95 members, 44 came in
   12 minutes, the other requests being answered 429. A `harness fetch` of the binding caches the zip whole, and
-  the snippet then reads it from the cache. A url with `::` raises and says so.
+  the snippet then reads it from the cache (checked: after it, smoke with no host allowed passed with 0 bytes
+  fetched). A url with `::` raises and says so.
 - **`members`** (needed): an `fnmatch` pattern over the zip's member names (`*`, `?`, `[..]`; `*` also crosses
   `/`) that fits the object volumes of one image and nothing else, e.g. `labels/Labels*.tif`. A pattern that is
   a member's exact name is that member, so a name with `[` in it (`labels/Labels [1].tif`) can be given as it
