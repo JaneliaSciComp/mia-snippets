@@ -122,8 +122,10 @@ What was tested:
   file, named, with its 1307 coloured pixels, and after `omit` 0, 120, 240 only (59.09 %, 20.50 %, 20.41 %);
   no `size` lists the 21 sizes; the `_cropp` plane, not left out, raises at read.
 - From web.corral.tacc.utexas.edu through the harness's `io`, in an empty workspace: `harness smoke` of the
-  example binding (see the pull request for its summary). The host gave about 60 kB/s a connection: the whole
-  zip took 13 minutes, a label map a few seconds.
+  example binding: ok, the 21 shapes above for raw and label alike, no warning, 5,556,113 bytes fetched (the
+  48 label maps at open, one 943x1024 image at read) in 8 minutes 41 seconds; 71 requests, of which the host
+  dropped 20 that the harness asked again. The host gave about 60 kB/s a connection: the whole zip took 13
+  minutes.
 - Synthetic zips over the harness's range server cover the rest: deflated and stored members, regions, sizes
   and their errors, keys and their errors, `values` and its report, `omit`, RGB label maps with equal and with
   differing samples, images of other kinds (16-bit, RGB, two pages, inverted grey, not a TIFF, smaller than
