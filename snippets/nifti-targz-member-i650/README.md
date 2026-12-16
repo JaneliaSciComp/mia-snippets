@@ -5,6 +5,20 @@ plain tar) at a plain URL, as `zyx` in the file's own voxel order (`yx` for a tw
 URL per array: the archive's own. The member is named by a param, not by `<url>::<member>`, because `io` reads
 `::` as a zip member. `nifti-http` reads a NIfTI at its own URL; `image-targz-member` reads PNG and TIFF members.
 
+**A Figshare file** is given as `https://figshare.com/ndownloader/files/<id>`, `<id>` being the file's number in
+the article's file listing (the number its download link ends in), and is read from Figshare's download host,
+`https://ndownloader.figshare.com/files/<id>`, which redirects to the storage. The reason: a binding's urls are
+on the record's hosts, a Figshare record's `download_url` is the article's page on `figshare.com`, and
+`figshare.com` does not serve the file to `io`. It answers `/ndownloader/files/<id>` with `202`,
+`x-amzn-waf-action: challenge` and no body (an AWS WAF challenge that a browser solves; seen 2026-12-16 with curl
+and through the harness), which `io` takes for a file of 0 bytes. So the snippet does not ask `figshare.com` at
+all: the url names the file, and the rule from it to the download host's address is Figshare's and is written
+into `snippet.py`. The job needs the download host and the storage's (`ndownloader.figshare.com` and here
+`44c1cec316ec56bca76dfd65d2882b20.r2.cloudflarestorage.com`); one that is not granted is `io`'s
+`HostNotAllowed`, which names it. Any other url on `figshare.com` (an article's page) raises and says what a
+file's address is. Every other url, `https://ndownloader.figshare.com/files/<id>` included, is read as it is
+given; one that gives 0 bytes raises and says so.
+
 Neither the archive nor the member is fetched whole, held in memory or written anywhere by the snippet. The
 volumes it was written for are 557 MB of uint16 each (83 to 120 MB as `.nii.gz`) in a 16.3 GB archive.
 
@@ -96,8 +110,9 @@ volumes it was written for are 557 MB of uint16 each (83 to 120 MB as `.nii.gz`)
 - Up to 32 MiB of compressed bytes last taken are held per stream of an open array.
 - The gzip CRC is checked only by a read that reaches the end of a stream. Bytes damaged in the middle of the
   archive inflate to wrong values, or fail as `not a gzip stream at byte ...`.
-- Refused at open, with a message naming the cause: a url with `::`, a file that is neither gzip nor tar (a
-  bare `.nii.gz`: `nifti-http`), a member that is a link, a sparse file or a directory, NIfTI-2, the header of
+- Refused at open, with a message naming the cause: a url with `::`, a url on `figshare.com` that is not
+  `/ndownloader/files/<id>`, an empty file, a file that is neither gzip nor tar (a bare `.nii.gz`:
+  `nifti-http`), a member that is a link, a sparse file or a directory, NIfTI-2, the header of
   a `.hdr`/`.img` pair, a time or vector dimension longer than 1, RGB, complex, binary and float128 datatypes.
 - No orientation: the qform and sform are not read, the axes are the stored ones.
 - Reads are not thread-safe: one array is read by one thread.
@@ -107,8 +122,10 @@ volumes it was written for are 557 MB of uint16 each (83 to 120 MB as `.nii.gz`)
 `examples/figshare-23992869-phmamm-16-ascidian-embryo-spim.yaml`: Phmamm-16 (Figshare 23992869), live SPIM
 imaging of a *Phallusia mammillata* embryo with its ASTEC whole-cell segmentation, one `.nii.gz` volume per time
 point in two tar.gz archives written by macOS `tar` (pax headers, an AppleDouble `._` record beside every
-volume): `Phmamm-16-v2_intrareg_fuse.tar.gz` (16,284,061,832 B, the fused images, 83 to 120 MB a member) and
-`Phmamm-16-v2_intrareg_post.tar.gz` (387,953,197 B, the segmentations, about 3 MB a member). Every volume is
+volume): `Phmamm-16-v2_intrareg_fuse.tar.gz` (16,284,061,832 B, the fused images, 83 to 120 MB a member,
+Figshare file 58493164) and `Phmamm-16-v2_intrareg_post.tar.gz` (387,953,197 B, the segmentations, about 3 MB a
+member, file 58493155). The binding's urls are `https://figshare.com/ndownloader/files/<id>`, on the record's
+host; the bytes come from `ndownloader.figshare.com`. Every volume is
 NIfTI-1 `n+1`, little-endian, dim 585 x 678 x 702, uint16, `scl_slope` 1, pixdim 0.3 with `xyzt_units` 2 (mm),
 no qform or sform. The binding reads time point t015 from both, `zyx` 702x678x585 uint16, access `plane`
 (a plane is 793 kB), with `pixdim_unit: unknown`: 0.3 mm is implausible for a ~150 µm embryo and no source states
@@ -124,6 +141,13 @@ Tested while it was written:
   plane read, 84 MB, and the label); `harness verify` found nothing wrong with them but the licence the test's
   record file lacked. In the overlays the cell outlines lie on the membranes of the fused image, and the
   background outside the embryo is unlabelled.
+- With the urls on `figshare.com` (2026-12-16, a job granted `figshare.com`, `ndownloader.figshare.com` and the
+  storage's host): `harness smoke` ok, no warnings, 365,953,024 bytes in 1 min 36 s; `harness crop --n 4` made 4
+  crops with no warning or error, 442,499,072 bytes. Before the rule was written the same binding failed at
+  open, with 0 bytes fetched, on the empty file `figshare.com` gives. Without `ndownloader.figshare.com` among
+  the job's hosts the smoke reports `host_not_allowed` naming it, and the article's page as the url raises and
+  says what a file's address is. The earlier results in this list were measured with the urls on
+  `ndownloader.figshare.com`, which is where the bytes come from either way.
 - Against a reading that shares no code with the snippet (the same bytes fetched with curl, walked with
   `tarfile` in stream mode and inflated with `gzip.decompress`): the whole of `fuse_t015`, `post_t015` and
   `post_t080`, all 702 planes each, read through the snippet in boxes of 64 planes from the last to the first
