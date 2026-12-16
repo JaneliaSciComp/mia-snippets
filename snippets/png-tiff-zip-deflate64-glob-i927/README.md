@@ -113,10 +113,11 @@ Deflate64 (629,296,804 B in the zip, 7,638,459,802 B inflated). 37,987 of them a
 tifffile's uncompressed 256 x 256 x 3 TIFF (272 bytes of header and tags, then 196,608 of pixels); the other
 11,074 are 2,244 bytes and up. The array is `zcyx` 49061 x 3 x 256 x 256 `uint8`: the files say 256 x 256 8-bit
 RGB, where the record (from the dataset's README) says 64 x 64. `harness smoke` reads
-it (`ok`, 3,849,580 bytes) and `harness crop --n 4` wrote four crops (12,238,188 bytes). Besides, 11 planes
-spread evenly through the name order were read through the snippet from zenodo.org, each member's size and
-CRC-32 as the directory states: 2 PNGs and 9 TIFFs, every 196,880-byte member a TIFF and every other a PNG,
-all 256 x 256 8-bit RGB. R and G hold signal in each of them and B is 0 everywhere (the record names two
+it (`ok`, 3,849,580 bytes) and `harness crop --n 4` wrote four crops (12,238,188 bytes). Besides, 63 planes
+spread evenly through the name order (about every 831st, from `ID0.png` to `ID9999.png`, and the smallest
+and the largest members in the zip) were read through the snippet from zenodo.org, each member's size
+and CRC-32 as the directory states: 14 PNGs and 49 TIFFs, every 196,880-byte member a TIFF and every other
+a PNG, all 256 x 256 8-bit RGB. R and G hold signal in each of them and B is 0 everywhere (the record names two
 stains and not their channels). The members were not all read, so a file of another kind among the 49,061
 would show as an error of the read that meets it. The example binding's `snippets_commit` is the commit before
 this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a
