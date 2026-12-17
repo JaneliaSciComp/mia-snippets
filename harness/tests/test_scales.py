@@ -215,6 +215,31 @@ def test_an_odd_edge_and_scales_along_z_serve_a_deep_crop(tmp_path, io, server):
                 assert np.array_equal(levels[factor].reshape(4, 64, 64), arrays[name][z:z + 4, y:y + 64, x:x + 64])
 
 
+def test_a_series_takes_a_level_of_each_frame_from_its_scale(tmp_path, io, server):  # noqa: F811
+    shape = (3, 16, 150, 150)      # t, z, y, x: no level scales time, and neither does a scale
+    fine = np.random.default_rng(1).integers(0, 60000, shape).astype(np.uint16)
+    halved = np.stack([reduced(frame, 2, 2) for frame in fine]) + MARK
+    for name, values in (("raw", fine), ("raw-half", halved)):
+        np.save(tmp_path / f"{name}.npy", values)
+    scale = {"factors": {"z": 2, "y": 2, "x": 2}, "params": {"path": str(tmp_path / "raw-half.npy")}}
+    binding, record = tmp_path / "binding.yaml", tmp_path / "record.yaml"
+    binding.write_text(yaml.safe_dump({
+        "record": "r", "record_commit": "0" * 40, "snippets_commit": "1" * 40, "labels": [], "reasons": [],
+        "raw": [{"snippet": "npy-local", "urls": [],
+                 "params": {"path": str(tmp_path / "raw.npy"), "axes": "tzyx", "scales": [scale]}}]}))
+    record.write_text(yaml.safe_dump({"technical": {"arrays": [{"role": "raw", "dtype": "uint16"}]}}))
+    served(server, binding)
+    out = tmp_path / "out"
+    report = stage(binding, record, io, out, (1, 2), size={"t": 2, "z": 4}, patch=64,
+                   counts={"train": 3, "val": 1, "test": 1})
+    assert report["ok"], report["errors"]
+    assert "scales_dropped" not in report and check_stage(out)["ok"]
+    assert report["volumes"][0]["levels"][1]["read_from"]["factors"] == {"z": 2, "y": 2, "x": 2}
+    for sample, levels in staged_levels(out, report):
+        t, z, y, x = sample["starts"]["2"]
+        assert np.array_equal(levels[2].reshape(2, 4, 64, 64), halved[t:t + 2, z:z + 4, y:y + 64, x:x + 64])
+
+
 def test_a_scale_that_keeps_z_is_no_level_of_a_deep_crop(tmp_path, io, server):  # noqa: F811
     binding, record, arrays = write_scaled(tmp_path, (64, 300, 300), [(1, 2)])   # an anisotropic source
     served(server, binding)

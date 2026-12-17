@@ -9,15 +9,21 @@ SPEC_VERSION = 1
 class _Npy:
     voxel_size_nm = None
 
-    def __init__(self, data: np.ndarray, axes: str, access: str, boxes_only: bool = False, scales: list | None = None):
+    def __init__(self, data: np.ndarray, axes: str, access: str, boxes_only: bool = False, log: str | None = None,
+                 scales: list | None = None):
         self.data, self.axes, self.shape, self.dtype, self.access = data, axes, data.shape, data.dtype, access
-        self.boxes_only = boxes_only
+        self.boxes_only, self.log = boxes_only, log
         if scales:
             self.scales = scales
 
     def read(self, region):
         if self.boxes_only and all(region.get(a, slice(None)) == slice(None) for a in "yx"):
             raise ValueError("this reader serves boxes, not whole planes")
+        if "t" in self.axes and not isinstance(region.get("t"), int):
+            raise ValueError(f"a reader is asked for one frame a read, not {region.get('t')!r}")
+        if self.log:   # the frame of every read, a line each
+            with open(self.log, "a") as lines:
+                lines.write(f"{region.get('t')}\n")
         return np.asarray(self.data[tuple(region.get(a, slice(None)) for a in self.axes)])
 
 
@@ -63,4 +69,5 @@ def open_array(src: Source, io: IO) -> Array:
                 data = np.load(fh)
         except NeedsFetch:                     # a server that ignores Range: the file whole, as real readers do
             data = np.load(io.fetch(src.urls[0]), mmap_mode="r")
-    return _Npy(data, axes or {2: "yx", 3: "zyx"}[data.ndim], access, bool(src.params.get("boxes_only")), scales)
+    return _Npy(data, axes or {2: "yx", 3: "zyx"}[data.ndim], access, bool(src.params.get("boxes_only")),
+                src.params.get("log"), scales)

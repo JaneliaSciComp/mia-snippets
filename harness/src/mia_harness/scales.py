@@ -70,7 +70,7 @@ class Scales:
     def check(self, box: dict[str, tuple[int, int]], where: str, levels: tuple[int, ...] | None = None,
               scaled: str = "zyx") -> bool:
         """Check every kept scale against the bound array on `box` (half-open, in the bound array's indices, along
-        each of its axes but c) and drop one that the array matches better a voxel away from the index it
+        each of its axes but c; of a series the box's first frame) and drop one that the array matches better a voxel away from the index it
         declares, and one the box holds too few voxels of to tell (`_compared`): no level is read from a scale
         that was not checked. True when one was dropped. With `levels`, only the scales that are a level of those
         factors on the axes `scaled`."""
@@ -80,7 +80,7 @@ class Scales:
             if levels is not None and not any(self._fits(scale, factor, scaled) for factor in levels):
                 continue
             inner = _compared(self.array, scale, box)
-            shift = _better(self.array, scale, self.kind, inner) if inner else None
+            shift = _better(self.array, scale, self.kind, inner, box.get("t", (None,))[0]) if inner else None
             if inner and shift is None:
                 continue
             self.kept.remove(scale)
@@ -124,7 +124,7 @@ def open_scales(array: Array, bound: ArrayBinding, kind: str, name: str, snapsho
             opened = load_snippet(snapshot, bound.snippet, withdrawn, params).open_array(
                 Source(tuple(bound.urls), params), io)
             check_array(opened)
-            want = tuple(n if axis == "c" else -(-n // factors[axis]) for axis, n in zip(array.axes, array.shape))
+            want = tuple(-(-n // factors.get(axis, 1)) for axis, n in zip(array.axes, array.shape))   # c and t whole
             found = (opened.axes, tuple(opened.shape), np.dtype(opened.dtype))
             if found != (array.axes, want, np.dtype(array.dtype)):
                 raise ValueError(f"opens as {found[0]} {list(found[1])} {found[2].name}, where its factors on "
@@ -140,9 +140,9 @@ def open_scales(array: Array, bound: ArrayBinding, kind: str, name: str, snapsho
     return scales
 
 
-def _read_box(array: Array, box: dict[str, tuple[int, int]]) -> np.ndarray:
-    """Channel 0 of `array` over `box` as (z, y, x), one plane deep for an array without z."""
-    outer = {"c": 0} if "c" in array.axes else {}
+def _read_box(array: Array, box: dict[str, tuple[int, int]], frame: int | None = None) -> np.ndarray:
+    """Channel 0 of `array` over `box` as (z, y, x), one plane deep for an array without z; of a series, `frame`."""
+    outer = ({"t": frame} if "t" in array.axes else {}) | ({"c": 0} if "c" in array.axes else {})
     rows, cols = slice(*box["y"]), slice(*box["x"])
     if "z" not in array.axes:
         return _read_yx(array, outer, rows, cols)[None]
@@ -169,17 +169,18 @@ def _compared(finest: Array, scale: LevelSource, box: dict[str, tuple[int, int]]
     return inner
 
 
-def _better(finest: Array, scale: LevelSource, kind: str, inner: dict[str, tuple[int, int]]) -> dict[str, int] | None:
+def _better(finest: Array, scale: LevelSource, kind: str, inner: dict[str, tuple[int, int]],
+            frame: int | None = None) -> dict[str, int] | None:
     """Where `finest` matches `scale` better than at the index the scale declares: {axis: -1 or 1}, one voxel of
     the scale away, or None when the declared index matches at least as well as every such neighbour.
 
-    `inner` (`_compared`) is read from `finest` and cut into the scale's blocks, and the scale is read at the same
+    `inner` (`_compared`) is read from `finest` (of a series, at `frame`) and cut into the scale's blocks, and the scale is read at the same
     index and one voxel off along each axis it scales. A raw is compared by the summed absolute difference from
     the block's mean. A label is compared by the count of voxels whose id its block holds: a source may take a
     block's first voxel, its middle one or its most frequent id, and each is in the block."""
     coarse = dict(zip(scale.array.axes, scale.array.shape))
     per = {axis: scale.z if axis == "z" else scale.yx for axis in inner}
-    fine = _read_box(finest, inner)
+    fine = _read_box(finest, inner, frame)
     steps = [per.get(axis, 1) for axis in "zyx"]
     blocks = fine.reshape([n for extent, step in zip(fine.shape, steps) for n in (extent // step, step)])
     counts = blocks.shape[0::2]
@@ -189,7 +190,7 @@ def _better(finest: Array, scale: LevelSource, kind: str, inner: dict[str, tuple
     margin = {axis: (max(first[axis] - (per[axis] > 1), 0),
                      min(first[axis] + count + (per[axis] > 1), coarse[axis]))
               for axis, count in zip([axis for axis in "zyx" if axis in per], counts[-len(per):])}
-    got = _read_box(scale.array, margin)
+    got = _read_box(scale.array, margin, frame)
 
     def score(shift: dict[str, int]) -> float | None:
         """How far the scale, read `shift` voxels off, is from the array (less is closer); None where the scale

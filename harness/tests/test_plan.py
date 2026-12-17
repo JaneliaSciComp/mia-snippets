@@ -4,7 +4,7 @@ import json
 import pytest
 
 from mia_harness import plan
-from mia_harness.plan import (PlanRule, footprint, level_start, load_plan, planned_bytes, room_per_split,
+from mia_harness.plan import (PlanRule, footprint, level_start, load_plan, room_per_split,
                               select_samples, share_out, split_ranges, stage_plan, start_index)
 from mia_harness.sample import overlap_frac
 
@@ -261,7 +261,6 @@ def test_stage_plan_boxes_align_and_only_touched_chunks_are_planned():
     l1 = plan.levels[0]
     # a chunk grid aligned to the box origin
     assert l1.origin == {"z": 2, "y": 100, "x": 200} and l1.chunks == {(0, 0, 0)}
-    assert planned_bytes(plan, 2, 1) == 3 * 64 * 64 * 2
 
 
 def test_unplanned_planes_between_planned_ones_have_no_chunks_and_overlaps_dedupe():

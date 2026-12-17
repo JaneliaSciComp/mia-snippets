@@ -17,8 +17,8 @@ from .binding import ArrayBinding, Binding, LabelBinding, binding_hash, load_bin
 from .filters import ordered
 from .io import IO, BudgetExceeded, HostNotAllowed, _split
 from .boxes import write_crop_boxes
-from .plan import (BYTE_CAP, DrawsEnded, LevelPlan, PlanInput, PlanRule, StagePlan, planned_bytes, room_per_split,
-                   scaled_axes, select_samples, share_out, stage_plan)
+from .plan import (BYTE_CAP, DrawsEnded, LevelPlan, PlanInput, PlanRule, StagePlan, room_per_split, scaled_axes,
+                   select_samples, share_out, stage_plan)
 from .provenance import (VOXEL_AXIS, Artifact, Geometry, Plan, Provenance, SourceFile, Verification,
                          convention_attributes, stage_step,
                          VolumeSummary, VoxelAxis, merge_geometry, stage_json, summary)
@@ -62,7 +62,7 @@ class _Group:
         out = {}
         for i, source in enumerate(self.sources()):
             if source.array is not self.array:
-                factors = {axis: source.z if axis == "z" else source.yx for axis in self.axes if axis != "c"}
+                factors = {axis: source.z if axis == "z" else source.yx for axis in self.axes if axis in "zyx"}
                 out[f"s{i}"] = {"factors": factors, "params": source.params}
         return out
 
@@ -91,7 +91,7 @@ def intensity_sample(p: Pyramid, level_plan: LevelPlan, patch: int, rng: np.rand
         values = []
         for k in rng.choice(len(chunks), min(SAMPLE_CHUNKS, len(chunks)), replace=False):
             at = dict(zip(p.axes, chunks[k]))
-            plane = ({"z": at["z"]} if "z" in at else {}) | ({"c": channel} if "c" in at else {})
+            plane = {axis: at[axis] for axis in "tz" if axis in at} | ({"c": channel} if "c" in at else {})
             for top, bottom, left, right in sorted(level_plan.covered[chunks[k]]):
                 region = {"y": slice(top, bottom), "x": slice(left, right)} | plane
                 values.append(np.asarray(p.read(0, region)).ravel())
@@ -104,11 +104,11 @@ def intensity_sample(p: Pyramid, level_plan: LevelPlan, patch: int, rng: np.rand
 
 
 def _voxel_size(array: Array, voxel: dict[str, VoxelAxis]) -> tuple[dict[str, VoxelAxis], list[str]]:
-    """Per spatial axis: what the file says (recorded as `source: file`), else the caller's value; and the axes
-    that have neither, for the caller to refuse rather than guess."""
+    """Per axis of space: what the file says (recorded as `source: file`), else the caller's value; and the axes
+    that have neither, for the caller to refuse rather than guess. Time has no entry: along t a voxel is a frame."""
     found = {a: VoxelAxis(float(nm), "file") for a, nm in (array.voxel_size_nm or {}).items() if nm is not None}
     merged = {**voxel, **found}
-    spatial = [a for a in _canonical(array.axes) if a != "c"]
+    spatial = [a for a in _canonical(array.axes) if a not in "tc"]
     return {a: merged[a] for a in spatial if a in merged}, [a for a in spatial if a not in merged]
 
 
@@ -125,37 +125,45 @@ def _channels(array: Array) -> int:
 
 def _planes(array: Array, sample: dict, patch: int, last: dict, factor: int = 1, ramp: bool = False):
     """The raw pixels of `array` under the sample's box at level `factor`, one (C, rows, cols) block per raw plane
-    the box covers, in order: its full-resolution box at 1, its whole footprint at the coarsest. A plane crop has
-    one plane, and of an array read by whole planes (`reads_whole_planes`) keeps the last plane read in `last` (per
-    array and channel), for the next draw on it. A deep crop is read as boxes of planes (`read_run`), each when its
-    first plane is wanted, and with `ramp` as boxes that start one plane deep: a test that is satisfied early reads
-    little past the plane that settles it."""
+    the box covers, in order, a frame at a time: its full-resolution box at 1, its whole footprint at the coarsest.
+    A plane crop has one plane a frame, and of an array read by whole planes (`reads_whole_planes`) keeps the last
+    plane read in `last` (per array and channel), for the next draw on it. A deep crop is read as boxes of planes
+    (`read_run`), each when its first plane is wanted, and with `ramp` as boxes that start one plane deep: a test
+    that is satisfied early reads little past the plane that settles it. A crop's frames are the same at every
+    level."""
     deep = sample.get("size") or {}
-    starts = dict(zip(["z"] * ("z" in deep) + ["y", "x"], sample["starts"][str(factor)]))
+    starts = dict(zip([a for a in "tzyx" if a in "yx" or a in deep], sample["starts"][str(factor)]))
     rows = slice(starts["y"] * factor, (starts["y"] + patch) * factor)
     cols = slice(starts["x"] * factor, (starts["x"] + patch) * factor)
     channels = [{"c": channel} if "c" in array.axes else {} for channel in range(_channels(array))]
-    if "z" in deep:
-        along = range(starts["z"] * factor, (starts["z"] + deep["z"]) * factor)
-        for blocks in zip(*(read_run(array, channel, along, rows, cols, ramp=ramp) for channel in channels)):
-            yield np.stack(blocks)
-        return
-    plane = {"z": sample["plane"]["z"]} if "z" in sample["plane"] else {}
-    blocks = []
-    for number, channel in enumerate(channels):
-        outer = plane | channel
-        if not reads_whole_planes(array):
-            blocks.append(_read_yx(array, outer, rows, cols))
+    if "t" in deep:
+        frames = [{"t": frame} for frame in range(starts["t"], starts["t"] + deep["t"])]
+    else:
+        frames = [{"t": sample["plane"]["t"]}] if "t" in sample["plane"] else [{}]
+    for frame in frames:
+        if "z" in deep:
+            along = range(starts["z"] * factor, (starts["z"] + deep["z"]) * factor)
+            for blocks in zip(*(read_run(array, frame | channel, along, rows, cols, ramp=ramp)
+                                for channel in channels)):
+                yield np.stack(blocks)
             continue
-        kept = (id(array), number)
-        if last.get(kept, (None,))[0] != outer:
-            last[kept] = (outer, _read_yx(array, outer, slice(None), slice(None)))
-        blocks.append(last[kept][1][rows, cols])
-    yield np.stack(blocks)
+        plane = frame | ({"z": sample["plane"]["z"]} if "z" in sample["plane"] else {})
+        blocks = []
+        for number, channel in enumerate(channels):
+            outer = plane | channel
+            if not reads_whole_planes(array):
+                blocks.append(_read_yx(array, outer, rows, cols))
+                continue
+            kept = (id(array), number)
+            if last.get(kept, (None,))[0] != outer:
+                last[kept] = (outer, _read_yx(array, outer, slice(None), slice(None)))
+            blocks.append(last[kept][1][rows, cols])
+        yield np.stack(blocks)
 
 
 def _box(array: Array, sample: dict, patch: int, last: dict) -> np.ndarray:
-    """The sample's full-resolution box of `array`: (C, P, P) for a plane crop, (C, D, P, P) for a deep one."""
+    """The sample's full-resolution box of `array`: (C, P, P) for a plane crop of one frame, (C, N, P, P) for a
+    crop with a size, N its planes over all its frames."""
     planes = list(_planes(array, sample, patch, last))
     return np.stack(planes, axis=1) if sample.get("size") else planes[0]
 
@@ -197,30 +205,38 @@ def keeper(rule: PlanRule, raw: Array, labels: list[Array]) -> Callable[[dict], 
     return keep
 
 
-def _planned(array: Array, samples: dict[str, list[dict]], rule: PlanRule) -> tuple[str, StagePlan, int]:
-    """An array's canonical axes, the plan of `samples` on it and the bytes that plan's chunks hold once written."""
+def _planned(array: Array, samples: dict[str, list[dict]], rule: PlanRule) -> tuple[str, StagePlan]:
+    """An array's canonical axes and the plan of `samples` on it."""
     axes = _canonical(array.axes)
-    plan = stage_plan(samples, axes, _shape(array), rule.levels, rule.patch)
-    return axes, plan, planned_bytes(plan, np.dtype(array.dtype).itemsize, _channels(array))
+    return axes, stage_plan(samples, axes, _shape(array), rule.levels, rule.patch)
 
 
-def _raw_planes(plan: StagePlan, axes: str, level: int, chunk: tuple[int, ...], kind: str) -> frozenset[int | None]:
-    """The raw z planes a chunk of `level` is made from (`stored_parts`; None for an array without z)."""
-    if "z" not in axes:
-        return frozenset([None])
-    origin, thick = plan.levels[level].origin["z"], plan.levels[level].factor if "z" in plan.scaled else 1
-    at = dict(zip(axes, chunk))["z"]
-    return frozenset(origin + at * thick + part for part in stored_parts(thick, kind))
+def _raw_planes(plan: StagePlan, axes: str, level: int, chunk: tuple[int, ...],
+                kind: str) -> frozenset[tuple[int | None, int | None]]:
+    """The raw (frame, z plane) pairs a chunk of `level` is made from (`stored_parts`), None for an axis the array
+    lacks: what `chunk_blocks` takes as `only`."""
+    origin, at = plan.levels[level].origin, dict(zip(axes, chunk))
+    frame = origin["t"] + at["t"] if "t" in at else None
+    if "z" not in at:
+        return frozenset([(frame, None)])
+    thick = plan.levels[level].factor if "z" in plan.scaled else 1
+    return frozenset((frame, origin["z"] + at["z"] * thick + part) for part in stored_parts(thick, kind))
 
 
 def _finest_box(array: Array, sample: dict, rule: PlanRule) -> dict[str, tuple[int, int]]:
-    """The raw voxels of `array` under the sample's box at the rule's finest level, half-open per axis but c."""
-    factor, deep = min(rule.levels), sample.get("size") or {}
-    starts = dict(zip(["z"] * ("z" in deep) + ["y", "x"], sample["starts"][str(factor)]))
-    box = {axis: (start * factor, (start + (rule.patch if axis in "yx" else deep[axis])) * factor)
-           for axis, start in starts.items()}
-    if "z" in array.axes and "z" not in box:
-        box["z"] = (sample["plane"]["z"], sample["plane"]["z"] + 1)
+    """The raw voxels of `array` under the sample's box at the rule's finest level, half-open per axis but c: along
+    t its frames, which no level scales."""
+    axes, factor, deep = _canonical(array.axes), min(rule.levels), sample.get("size") or {}
+    placed = [axis for axis in axes if axis in "yx" or axis in deep]      # the axes of a sample's `starts`
+    starts = dict(zip(placed, sample["starts"][str(factor)]))
+    scaled = scaled_axes(rule, axes)
+    box = {}
+    for axis in (axis for axis in axes if axis != "c"):
+        if axis not in placed:
+            box[axis] = (sample["plane"][axis], sample["plane"][axis] + 1)
+            continue
+        step = factor if axis in scaled else 1
+        box[axis] = (starts[axis] * step, (starts[axis] + (rule.patch if axis in "yx" else deep[axis])) * step)
     return box
 
 
@@ -250,7 +266,7 @@ def _ahead(arrays: list[Array], rule: PlanRule, scales: list[Scales]) -> Callabl
             dropped = len(kept) <= CHECKED and scales[n].check(_finest_box(array, sample, rule),
                                                                f"sample {len(kept) - 1}", rule.levels, scaled)
             for one in kept if dropped else [sample]:
-                axes, plan, _ = _planned(array, {"": [one]}, rule)
+                axes, plan = _planned(array, {"": [one]}, rule)
                 touched = None
                 if reads_whole_planes(array):
                     touched = frozenset().union(*(_raw_planes(plan, axes, i, chunk, kind)
@@ -275,38 +291,15 @@ def _ends_at_cap(read: Callable[[dict], T]) -> Callable[[dict], T]:
     return guarded
 
 
-def _within(fetch: Callable[[dict], None], arrays: list[Array], rule: PlanRule, used: int, cap: int,
-            volume: int) -> Callable[[dict], None]:
-    """`fetch`, after a count of the crops kept so far: BudgetExceeded once they, planned on `arrays` (a raw and its
-    labels), hold more than `cap` bytes with the `used` ones of the volumes before. A plan's chunks are counted
-    again as it grows, so a record over the cap stops there, before the crop's footprint is read, and not at its
-    last draw."""
-    kept: list[dict] = []
-
-    def fetch_within(sample: dict) -> None:
-        kept.append(sample)
-        # ponytail: counted when the crops kept have doubled, so a stop can come at twice the crops it needed
-        if len(kept) & (len(kept) - 1) == 0:
-            needed = used + sum(_planned(array, {"": kept}, rule)[2] for array in arrays)
-            if needed > cap:
-                raise BudgetExceeded(f"plan exceeds stage cap: {needed} > {cap} bytes after {len(kept)} "
-                                     f"crop{'s' if len(kept) > 1 else ''} of v{volume}")
-        fetch(sample)
-
-    return fetch_within
-
-
 def _plan_volume(i: int, raw: Array, binding: Binding, labels: list[Array], rule_input: PlanInput,
-                 voxel: dict[str, VoxelAxis], errors: list[str], counts: dict[str, int], offers: dict[int, Scales],
-                 used: int = 0, cap: int | None = None) -> _Volume | None:
+                 voxel: dict[str, VoxelAxis], errors: list[str], counts: dict[str, int],
+                 offers: dict[int, Scales]) -> _Volume | None:
     """Raw `i`'s samples (`counts` per split, its share of the record's) and its groups' plans, or None after an
     error line. Under filters each draw's boxes are read and tested (`keeper`); what writing a kept draw reads is
     read from every array (`_ahead`), so a volume whose draws the job's byte cap ends keeps what it had and its
     selection says `ended`. The selection is kept where the rule has filters, where a split kept fewer crops than
-    it owed and where the raw's crops were gathered. A raw none of whose draws was kept comes back without groups,
-    and with `cap` (the stage
-    cap, `used` bytes of it planned by the volumes before) the draws end with BudgetExceeded once what they kept is
-    over it (`_within`). `offers` holds the scales each opened array's reader offers, by the array's `id`."""
+    it owed and where the raw's crops were gathered. A raw none of whose draws was kept comes back without groups.
+    `offers` holds the scales each opened array's reader offers, by the array's `id`."""
     rule = rule_input.rule
     vox, missing = _voxel_size(raw, voxel)
     if missing:
@@ -323,8 +316,6 @@ def _plan_volume(i: int, raw: Array, binding: Binding, labels: list[Array], rule
     arrays = [raw] + [arr for _, arr in mine]
     keep = keeper(rule, raw, arrays[1:])
     fetch = _ends_at_cap(_ahead(arrays, rule, [offers[id(array)] for array in arrays]))
-    if cap is not None:
-        fetch = _within(fetch, arrays, rule, used, cap, i)
     samples, selection = select_samples(rule, binding.record, i, axes, _shape(raw), {a: v.nm for a, v in vox.items()},
                                         counts, _ends_at_cap(keep) if keep else None, fetch)
     told = any(counts["staged"] < counts["wanted"] or "units" in counts for counts in selection.values())
@@ -334,7 +325,7 @@ def _plan_volume(i: int, raw: Array, binding: Binding, labels: list[Array], rule
         return _Volume(i, vox, samples, [], selection)
 
     def group(kind: Literal["raw", "label"], array: Array, b: ArrayBinding, path: str, name: str) -> _Group:
-        axes, plan, _ = _planned(array, samples, rule)   # same boxes for every group; a label's chunks lack c
+        axes, plan = _planned(array, samples, rule)   # same boxes for every group; a label's chunks lack c
         return _Group(kind, array, b, axes, plan, path, name, offers[id(array)])
 
     groups = [group("raw", raw, binding.raw[i], "raw", f"v{i}")]
@@ -349,10 +340,11 @@ def _plan_volume(i: int, raw: Array, binding: Binding, labels: list[Array], rule
 
 def geometry_check(group: _Group, p: Pyramid, samples: dict[str, list[dict]], patch: int,
                    errors: list[str]) -> dict:
-    """The first GEOMETRY_SAMPLES planned samples (train, val, test), every level and every plane of each, read
-    through the reader against a fresh snippet read of their raw_index_box (a deep one as boxes of planes,
-    `read_run`), block-meaned or strided afresh (staging spec §6). A level is read afresh from what it was built
-    from: the scale of the source the group names for it (`_Group.sources`) as it is, else the array, reduced."""
+    """The first GEOMETRY_SAMPLES planned samples (train, val, test), every level, every frame and every plane of
+    each, read through the reader against a fresh snippet read of their raw_index_box (a frame at a time, a deep
+    one as boxes of planes, `read_run`), block-meaned or strided afresh (staging spec §6). A level is read afresh
+    from what it was built from: the scale of the source the group names for it (`_Group.sources`) as it is, else
+    the array, reduced."""
     down = block_mean if group.kind == "raw" else stride
     drawn = [s for split in ("train", "val", "test") for s in samples.get(split, [])][:GEOMETRY_SAMPLES]
     channels = _channels(group.array)
@@ -367,12 +359,13 @@ def geometry_check(group: _Group, p: Pyramid, samples: dict[str, list[dict]], pa
             deep = isinstance(region.get("z"), slice)
             thick = (p.step(level, "z") if deep else 1) // source.z   # source planes per staged plane
             depth = (region["z"].stop - region["z"].start) if deep else 1
-            staged = np.asarray(p.read(level, region)).reshape(channels, depth, patch, patch)
+            frames = range(*box["t"]) if "t" in box else [None]
+            staged = np.asarray(p.read(level, region)).reshape(len(frames), channels, depth, patch, patch)
 
-            def fresh_planes(channel: int) -> list[np.ndarray]:
-                """The sample's staged planes of one channel, from the source planes they cover: the mean of
-                `thick` planes, or of a label the middle one."""
-                outer = {"c": channel} if "c" in group.axes else {}
+            def fresh_planes(frame: int | None, channel: int) -> list[np.ndarray]:
+                """The sample's staged planes of one frame and channel, from the source planes they cover: the
+                mean of `thick` planes, or of a label the middle one."""
+                outer = ({"t": frame} if frame is not None else {}) | ({"c": channel} if "c" in group.axes else {})
                 rows, cols = (slice(low // source.yx, high // source.yx) for low, high in (box["y"], box["x"]))
                 if "z" not in box:
                     return [down(_read_yx(source.array, outer, rows, cols), factor)]
@@ -384,7 +377,8 @@ def geometry_check(group: _Group, p: Pyramid, samples: dict[str, list[dict]], pa
                 planes = read_run(source.array, outer, range(first, stop), rows, cols)
                 return [down_planes(list(itertools.islice(planes, thick)), factor, "raw") for _ in range(depth)]
 
-            fresh = np.stack([np.stack(fresh_planes(c)) for c in range(channels)]).astype(staged.dtype, copy=False)
+            fresh = np.stack([np.stack([np.stack(fresh_planes(frame, c)) for c in range(channels)])
+                              for frame in frames]).astype(staged.dtype, copy=False)
             if not np.array_equal(staged, fresh, equal_nan=True):   # a NaN pixel staged as NaN is the same pixel
                 ours, theirs = staged.astype(np.float64), fresh.astype(np.float64)
                 diff = float(np.where(np.isnan(ours) & np.isnan(theirs), 0, np.abs(ours - theirs)).max())
@@ -492,10 +486,9 @@ def _nothing_passed(rule: PlanRule, unstaged: list[dict]) -> str:
 
 
 def stage(binding_path: Path, snapshot: Path, record_path: Path, io: IO, *, plan: PlanInput,
-          voxel: dict[str, VoxelAxis], out: Path, seed: int = 0, stage_bytes: int | None = None) -> dict:
-    """Open the arrays, share the record's crops among its raws, plan each raw that drew one and refuse a plan over
-    `stage_bytes` before any voxel is written (as soon as the crops kept are over it); then write v<i>.zarr per
-    planned raw with its labels and v<i>-crops, its crop boxes for a viewer, check the geometry, write provenance
+          voxel: dict[str, VoxelAxis], out: Path, seed: int = 0) -> dict:
+    """Open the arrays, share the record's crops among its raws and plan each raw that drew one; then write
+    v<i>.zarr per planned raw with its labels and v<i>-crops, its crop boxes for a viewer, check the geometry, write provenance
     and stage.json. Nothing is fetched ahead of its draw: what writing a kept draw reads is read from every array
     then, so each read goes where its reader sends it, `io.open` by range into the job's blocks, `io.fetch` whole
     into the dataset cache, both within the job's byte cap, and the draws end at the cap with the crops kept
@@ -505,8 +498,6 @@ def stage(binding_path: Path, snapshot: Path, record_path: Path, io: IO, *, plan
     and its level is reduced from the array as any other. Under any other rule no scale is opened."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    if stage_bytes is None:
-        stage_bytes = int(os.environ.get("MIA_HARNESS_STAGE_BYTES", io.byte_cap))
     errors: list[str] = []
     unstaged: list[dict] = []    # the raws none of whose draws passed the rule's filters, with their selection
     volumes: list[VolumeSummary] = []
@@ -533,32 +524,25 @@ def stage(binding_path: Path, snapshot: Path, record_path: Path, io: IO, *, plan
         shares = share_out(plan.rule, binding.record,
                            [room_per_split(plan.rule, binding.record, i, _canonical(raw.axes), _shape(raw))
                             for i, raw in enumerate(raws)])
-        drew: list[_Volume] = []
-        budget = 0
-        for i, raw in enumerate(raws):
-            if any(shares[i].values()) and (v := _plan_volume(i, raw, binding, labels, plan, voxel, errors, shares[i],
-                                                              offers, budget, stage_bytes)) is not None:
-                drew.append(v)
-                budget += sum(planned_bytes(g.plan, np.dtype(g.array.dtype).itemsize, _channels(g.array))
-                              for g in v.groups)
+        drew = [v for i, raw in enumerate(raws) if any(shares[i].values())
+                and (v := _plan_volume(i, raw, binding, labels, plan, voxel, errors, shares[i], offers)) is not None]
         planned = [v for v in drew if v.groups]
-        # with its planes: registration shares the record's weight by planes, the unwritten volumes' included
+        # with its planes, those of every frame: registration shares the record's weight by planes, the unwritten
+        # volumes' included
         unstaged = [{"volume": f"v{v.index}.zarr", "selection": v.selection,
-                     "planes": dict(zip(_canonical(raws[v.index].axes), _shape(raws[v.index]))).get("z", 1)}
-                    for v in drew if not v.groups]
+                     "planes": extents.get("t", 1) * extents.get("z", 1)}
+                    for v in drew if not v.groups
+                    for extents in [dict(zip(_canonical(raws[v.index].axes), _shape(raws[v.index])))]]
         if not planned and not errors:
             if any(_ended(v.selection) for v in drew):
                 errors.append(f"the job's byte cap ended the draws before a crop was kept ({io.bytes_fetched} of "
                               f"{io.byte_cap} bytes fetched)")
             else:
                 errors.append(_nothing_passed(plan.rule, unstaged) if unstaged else "no samples planned")
-        if budget > stage_bytes:
-            errors.insert(0, f"plan exceeds stage cap: {budget} > {stage_bytes} bytes")
-        else:
-            for volume in planned:
-                summary_, volume_checks = _write_volume(volume, out, binding, artifact, plan, io, rng, errors, started)
-                volumes.append(summary_)
-                checks += volume_checks
+        for volume in planned:
+            summary_, volume_checks = _write_volume(volume, out, binding, artifact, plan, io, rng, errors, started)
+            volumes.append(summary_)
+            checks += volume_checks
     except HostNotAllowed as e:
         errors.append(str(e))
         blocked = {"host_not_allowed": {"host": e.host, "chain": e.chain}}

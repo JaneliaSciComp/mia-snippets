@@ -45,8 +45,8 @@ def _edge(a: Array, size: int) -> int:
 
 
 def _patch(a: Array, edge: int) -> np.ndarray:
-    """An edge×edge patch at the origin of plane 0."""
-    region = {"z": 0, "c": 0, "y": slice(0, edge), "x": slice(0, edge)}
+    """An edge×edge patch at the origin of plane 0 of frame 0."""
+    region = {"t": 0, "z": 0, "c": 0, "y": slice(0, edge), "x": slice(0, edge)}
     return a.read({k: v for k, v in region.items() if k in a.axes})
 
 
@@ -79,8 +79,8 @@ def check_binding(binding: Binding, record: dict, raws: list[Array], labels: lis
 def _plane_box(a: Array, plane: dict, y: int, x: int, edge: int) -> dict[str, tuple[int, int]]:
     """An edge×edge box of `a` at (y, x) on a plane, half-open per axis but c: what a scale is checked on."""
     box = {"y": (y, y + edge), "x": (x, x + edge)}
-    if "z" in a.axes:
-        box["z"] = (plane.get("z", 0), plane.get("z", 0) + 1)
+    for axis in (axis for axis in "tz" if axis in a.axes):
+        box[axis] = (plane.get(axis, 0), plane.get(axis, 0) + 1)
     return box
 
 
@@ -213,7 +213,9 @@ def crop(binding_path: Path, snapshot: Path, record_path: Path, io: IO, *, n: in
                 "source": {"raw_index": c.raw, "urls": rb.urls,
                            "validators": {u: io.validators[_split(u)[0]] for u in rb.urls
                                           if _split(u)[0] in io.validators}},
-                "plane": {"z": c.plane.get("z"), "c": c.plane.get("c")},
+                # the frame of a series beside the plane: a saved crop is a 2D picture of one frame
+                "plane": {**({"t": c.plane["t"]} if "t" in c.plane else {}), "z": c.plane.get("z"),
+                          "c": c.plane.get("c")},
                 "box": {"y": c.y, "x": c.x, "h": c.size, "w": c.size},
                 "placement": placing["how"],   # "annotation": it had to hold one; "random": where it was drawn
                 "voxel_size_nm": vs,
