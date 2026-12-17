@@ -14,7 +14,31 @@ allowlist reads RAR and a snippet may not run `unrar`, so it carries its own RAR
 decompression (the one of `png-rar5-paired-value-masks-i422`, with one addition: a PNG header is read from the
 start of a compressed member's first block, without unpacking the rest of it).
 
-- **URL.** One url: the archive's plain URL. A `<url>::<member>` url is refused (a zip member's address).
+- **URL.** One url: the archive's plain URL, read as it is given, or a figshare file's address on figshare's
+  web host, `https://figshare.com/ndownloader/files/<file id>`. A `<url>::<member>` url is refused (a zip
+  member's address). **Which to bind:** a binding's urls must be on the record's hosts, and the worker refuses
+  one that is not (`host 'ndownloader.figshare.com' is not one of the record's hosts ['figshare.com']`). A
+  figshare record whose `download_url` is the article's page has `figshare.com` alone, so its archives are
+  bound by that address, with the file id that ends the file's download address
+  (`https://ndownloader.figshare.com/files/<file id>`, which is read as it is given where the record's hosts
+  include it). What the snippet does with it:
+  - it asks the bound address first, in every job (`io` records the validators of the urls it is asked, and a
+    crop's provenance is those of its binding's urls), and reads the archive there when the answer starts as a
+    RAR archive does;
+  - `figshare.com` does not give the file to `io`: its firewall answers a client that runs no JavaScript with
+    a challenge (`202`, `x-amzn-waf-action: challenge`, no body; seen 2026-12-16 with curl and through the
+    harness), which `io` takes for a file of 0 bytes. The snippet then reads the same file id from figshare's
+    download host, `https://ndownloader.figshare.com/files/<file id>`, which redirects to the object storage.
+    The rule is figshare's and is written into `snippet.py`: a file id names one file on both hosts. An error
+    of the web host (a 403) and an answer that is not a RAR archive are treated like the empty one;
+    `HostNotAllowed` and `BudgetExceeded` are raised as they are. Errors then name both addresses.
+
+  The job needs the hosts of all three: `figshare.com`, `ndownloader.figshare.com` and the storage the download
+  redirects to (`44c1cec316ec56bca76dfd65d2882b20.r2.cloudflarestorage.com` for the example). Any other
+  address on `figshare.com` (an article's page) is refused before it is asked, with the form that is taken:
+  the page lists its files to a browser only. The validators recorded for such a url are what `figshare.com`
+  answered (no `ETag`, size 0): they say the url was asked, nothing of the archive, whose own validators `io`
+  holds under the download host's address.
 - **`members`** (needed by every array): a glob over the full member names (`fnmatch` syntax, case-sensitive,
   `*` also crosses `/`, names may hold spaces), e.g. `WBC/Original/*.png` for the images of every class folder,
   or one member's full name. macOS sidecars (`__MACOSX/...`, `._name`) are left out. Every match must be a PNG.
@@ -172,23 +196,33 @@ the canvas arrays hold image and label at the top left and 0 beyond. Every one o
 unpacked to the CRC-32 of its RAR header. The errors quoted above are the snippet's own on this archive. Not
 exercised: 16-bit files.
 
-`harness smoke` from ndownloader.figshare.com (which redirects to Cloudflare R2), at the byte cap of this
-repository's test command (`MIA_HARNESS_JOB_BYTES=5000000000`):
+`harness smoke` with the example binding's urls, `https://figshare.com/ndownloader/files/<id>` (2026-12-16; the
+job's hosts `figshare.com`, `ndownloader.figshare.com` and `44c1cec316ec56bca76dfd65d2882b20.r2.cloudflarestorage.com`),
+at the byte cap of this repository's test command (`MIA_HARNESS_JOB_BYTES=5000000000`). `figshare.com` answered
+each url with its empty 202 and the archives came from the download host, as *URL* above says:
 
 - **The example binding as a whole does not fit that cap and has not passed a smoke here.** It stages the three
-  archives, 11,179,473,585 bytes, and stops at the third: `BudgetExceeded: .../files/68248537: 7628229954 more
-  bytes would pass the cap (3551243631 of 5000000000 used)`. No binding reads all WBC images for less: their
-  sizes are in their PNG headers, and the images fill every 1 MiB block of the archive. A job that reads this
-  binding needs a byte cap above 11.2 GB, or the archives in its cache.
-- Its Platelet and RBC arrays alone (7 raws, 7 labels, the same params): ok, raw shapes `[3531, 3, 368, 368]`,
-  `[2103, 3, 363, 360]`, `[240790, 3, 80, 80]`, `[1422, 3, 363, 360]`, `[231, 3, 368, 368]`,
-  `[39, 3, 360, 360]`, `[1, 3, 360, 362]` and the labels' `[3531, 368, 368]` and so on; 3,551,243,631 bytes.
-- WBC arrays by range (`staged` left out), with the globs narrowed to class folders so that they fit the cap:
-  `Basophil/*.png` at `size: [575, 575]` with `rescale` (295 planes) and at `[368, 368]` (479),
-  `Basophil/Baso_*.png` on a canvas with `rescale` (24 planes of [192, 191]), `Eosinophil/*.png` at
-  `[368, 368]` with `mismatched: 1` (1,442), each with its cell, nucleus and cytoplasm labels, and
-  `Blast/*.png` with `without_members` (3 planes) and its cell label: ok, 5 raws and 13 labels of their raws'
-  shapes, 1,345,162,562 bytes.
+  archives, 11,179,473,585 bytes, and stops at the third: `BudgetExceeded:
+  https://ndownloader.figshare.com/files/68248537: 7628229954 more bytes would pass the cap`. No binding reads
+  all WBC images for less: their sizes are in their PNG headers, and the images fill every 1 MiB block of the
+  archive. A job that reads this binding needs a byte cap above 11.2 GB, or the archives in its cache.
+- Its Platelet and RBC arrays alone (7 raws, 7 labels, the same params and urls): ok, raw shapes
+  `[3531, 3, 368, 368]`, `[2103, 3, 363, 360]`, `[240790, 3, 80, 80]`, `[1422, 3, 363, 360]`,
+  `[231, 3, 368, 368]`, `[39, 3, 360, 360]`, `[1, 3, 360, 362]` and the labels' `[3531, 368, 368]` and so on;
+  3,551,243,631 bytes, and 0 bytes when run again on the same cache. Its only warnings: `dtype uint8 is not the
+  record's ['unknown']`.
+- WBC arrays by range (`staged` left out) with the same url, the globs narrowed to the class folder
+  `Basophil` so that they fit the cap: `size: [368, 368]` (479 planes) and `size: [575, 575]` with `rescale`
+  (295 planes), each with its cell, nucleus and cytoplasm labels: ok, raw shapes `[479, 3, 368, 368]` and
+  `[295, 3, 575, 575]`, 6 labels of their raws' shapes, 702,385,474 bytes.
+- Before the urls were on `figshare.com` (from `https://ndownloader.figshare.com/files/68248537`, by range):
+  the same two Basophil sets, `Basophil/Baso_*.png` on a canvas with `rescale` (24 planes of [192, 191]),
+  `Eosinophil/*.png` at `[368, 368]` with `mismatched: 1` (1,442), each with its cell, nucleus and cytoplasm
+  labels, and `Blast/*.png` with `without_members` (3 planes) and its cell label: ok, 5 raws and 13 labels of
+  their raws' shapes, 1,345,162,562 bytes.
+- The choice of the address, through a stand-in `io`: a `figshare.com` file address that gives 0 bytes, a page,
+  a 403 or no length is read from the download host; one that gives a RAR archive is read where it is;
+  `HostNotAllowed` and `BudgetExceeded` are raised as they are; an article's page raises before it is asked.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
 that adds it); a binding written by the worker names a commit that contains the snippet.

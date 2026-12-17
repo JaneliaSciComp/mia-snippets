@@ -17,6 +17,12 @@ Huffman codes and the delta, x86 and ARM filters), checked against the CRC-32 th
 A PNG header is read from the start of a compressed member's first block, without unpacking the rest, and the
 headers of an archive are kept for the arrays opened after the first. The archive is read by range, or, with
 `staged`, taken whole once. A solid, encrypted or multi-volume archive is refused.
+
+A figshare file may be bound by its address on figshare's web host, `https://figshare.com/ndownloader/files/<id>`
+(a binding's urls are on the record's hosts, and a figshare record that gives the article's page has
+`figshare.com` alone). That host answers a client that runs no JavaScript with its firewall's challenge, an empty
+202, and not the file: the address is asked first, and where it does not give a RAR archive the same file id is
+read from figshare's download host, `https://ndownloader.figshare.com/files/<id>`.
 """
 import re
 import zlib
@@ -26,7 +32,7 @@ from typing import BinaryIO, Callable, NamedTuple
 import imagecodecs
 import numpy as np
 
-from mia_harness.api import IO, Array, NeedsFetch, Source
+from mia_harness.api import IO, Array, BudgetExceeded, HostNotAllowed, NeedsFetch, Source
 
 SPEC_VERSION = 1
 
@@ -50,6 +56,13 @@ NC, DC, LDC, RC, BC = 306, 64, 16, 44, 20      # symbols of the literal/length, 
 BAD = 0xFFF1                # table entry of a bit pattern no code has: a symbol out of every alphabet, 1 bit
 FILTER_MAX = 0x400000       # a longer filter block is ignored, as unrar ignores it
 DELTA, E8, E8E9, ARM = 0, 1, 2, 3
+
+# A figshare file on figshare's web host, the host of a figshare record whose download_url is the article's page
+# (and so of its binding's urls), and the same file on figshare's download host: the id is figshare's own, one per
+# file, and the download host's address is the one figshare's API gives as the file's download_url
+FIGSHARE_FILE = re.compile(r"https://(?:www\.)?figshare\.com/ndownloader/files/([0-9]+)")
+FIGSHARE_WEB = re.compile(r"https?://(?:www\.)?figshare\.com(?::[0-9]+)?(?:[/?#]|$)", re.IGNORECASE)
+FIGSHARE_DOWNLOAD = "https://ndownloader.figshare.com/files/{}"
 
 Get = Callable[[int, int], bytes]               # (offset, length) -> the archive's bytes there
 
@@ -967,6 +980,38 @@ def _archive(f: BinaryIO, url: str) -> _Archive:
     return _ARCHIVES[key]
 
 
+def _address(io: IO, url: str) -> tuple[str, str]:
+    """Where the archive of the bound `url` is read, and how errors name it. Every url is read as it is given but
+    a figshare file's address on figshare's web host. That one is asked first, as it is given (io records a
+    url's validators when it is asked, and a crop's provenance is the validators of its binding's urls), and it
+    is read there where its bytes start as a RAR archive's do. Where they do not (figshare's firewall answers a
+    client that runs no JavaScript with a challenge: a 202 without a body, which io takes for a file of 0 bytes),
+    the same file id is read from figshare's download host. An error of the job's own limits is not caught."""
+    file = FIGSHARE_FILE.fullmatch(url)
+    if file is None:
+        if FIGSHARE_WEB.match(url):
+            raise ValueError(f"{url}: on figshare's web host only a file's address is taken, "
+                             "https://figshare.com/ndownloader/files/<file id>: an article's page lists its files "
+                             "to a browser only, so no archive can be chosen from it. The file id is the number "
+                             "at the end of the file's download address (https://ndownloader.figshare.com/files/"
+                             "<file id>, taken as well where the record's hosts include it)")
+        return url, url
+    try:
+        with io.open(url) as f:
+            head = f.read(len(RAR5))
+        if head == RAR5 or head.startswith(RAR4):       # an archive (RAR 4 is refused below, as what it is)
+            return url, url
+        answer = f"{len(head)} bytes" if len(head) < len(RAR5) else f"a file that starts with {head!r}"
+    except (HostNotAllowed, BudgetExceeded):
+        raise
+    except NeedsFetch:                  # no length: a page, not a file by range
+        answer = "an answer without a length"
+    except Exception as e:              # the host's own refusal (a 403): not the file either
+        answer = f"{type(e).__name__}: {e}"
+    download = FIGSHARE_DOWNLOAD.format(file[1])
+    return download, f"{url} (figshare.com gave {answer} there, so read from {download})"
+
+
 def _globs(url: str, value: object) -> list[str]:
     """params.pair_members as a list of globs."""
     globs = [value] if isinstance(value, str) else value
@@ -982,15 +1027,15 @@ def open_array(src: Source, io: IO) -> Array:
         raise ValueError("urls: the plain url of one RAR 5 archive; the images inside it are chosen by "
                          "params.members ('<url>::<member>' is a zip member's address, which the harness expands "
                          f"through a zip directory). Got {urls}")
-    url = urls[0]
     staged = params.get("staged", False)
     if not isinstance(staged, bool):
-        raise ValueError(f"{url}: params.staged must be true or false, got {staged!r}")
+        raise ValueError(f"{urls[0]}: params.staged must be true or false, got {staged!r}")
+    address, url = _address(io, urls[0])    # `url` from here on: the archive as errors name it
     try:
-        f = open(io.fetch(url), "rb") if staged else io.open(url)
+        f = open(io.fetch(address), "rb") if staged else io.open(address)
         archive = _archive(f, url)
     except NeedsFetch:              # a host that serves no ranges says so at the first read: the archive whole,
-        f = open(io.fetch(url), "rb")       # staged once
+        f = open(io.fetch(address), "rb")   # staged once
         archive = _archive(f, url)
     entries = archive.entries
     levels, keep = params.get("levels"), params.get("keep")
