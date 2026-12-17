@@ -103,12 +103,14 @@ What was checked on the data:
   frames no zero run touches read and the 117 it touches each raise. A check of every member's zip header and
   every shard index's `crc32c` (not of the chunk bytes) fails in 0001, 0002 (`c/0/0/74`, 75), 0003 (70, 71) and
   0005 (65 to 67), and passes in 0004, 0006 to 0010, 0050, 0100 and 0136; the other 123 experiments were not
-  checked. **Passing that check does not mean the chunk bytes are whole**: sampling 4 KiB at every MiB of
-  `0004_masks.zarr.zip` found the same zero runs between 676 MB and 717 MB of it (and in one sample at 554 MB),
-  inside shard bodies, where they miss every zip header and shard index. So no experiment looked at closely was
-  free of damage. The example binds 0004 because every shard of it opens (four of 0001's, the draft's, do not);
-  most of its frames read, and a frame under a zero run raises as above, which a crop job that draws it reports
-  as its error. Whether the files were uploaded like this or the server serves them wrongly was not established.
+  checked. **Passing that check does not mean the chunk bytes are whole.** All 79 shards of `0004_masks.zarr.zip`
+  were then read whole: 4 fail the zip's CRC-32 (`c/0/0/46`, 54, 55, 56, with the same zero runs in their
+  bodies), and of the 20000 frames 418 fail to decode (12 in frames 11776 to 12031, 406 in frames 13824 to
+  14591) while 19582 decode; no frame that a zero run touches decoded. So no experiment looked at closely was
+  free of damage. The example binds 0004 because every shard of it opens (four of 0001's, the draft's, do not):
+  98% of its frames read, and a damaged frame raises as above, which a crop job that draws it reports as its
+  error. The zeros were still served an hour later under the same ETag; whether the files were uploaded like this
+  or the server stores them wrongly was not established.
 
 Other layouts and the errors were checked against arrays written by zarr-python 3.4, zipped, over a local range
 server (36 cases): the Remoscope layout at the zip's root under all four url forms; arrays in a directory;

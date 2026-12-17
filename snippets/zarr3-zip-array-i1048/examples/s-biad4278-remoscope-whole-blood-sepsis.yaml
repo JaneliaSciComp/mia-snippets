@@ -40,10 +40,11 @@ reasons:
   frames no zero run touches still read; each of the 117 it touches raises). The same check (every member''s zip
   header and every shard index''s crc32c) fails in 0002 (c/0/0/74, 75), 0003 (c/0/0/70, 71) and 0005 (c/0/0/65 to
   67) and passes in 0004, 0006 to 0010, 0050, 0100 and 0136; the other 123 were not checked. That check
-  does not cover the chunk bytes: sampling 4 KiB at every MiB of 0004_masks.zarr.zip found the same zero runs between
-  676 MB and 717 MB of it, inside shard bodies, so 0004 is damaged too, only less: all of its shards open, most
-  frames read, and a frame under a zero run raises (harness smoke and harness crop --n 4 passed on it; a crop drawn
-  on a damaged frame would fail with that error). The snippet raises on such a shard or frame and
+  does not cover the chunk bytes: read whole, 4 of the 79 shards of 0004_masks.zarr.zip fail the zip CRC-32
+  (c/0/0/46, 54, 55, 56) and 418 of its 20000 frames fail to decode (12 in frames 11776 to 12031, 406 in frames
+  13824 to 14591), so 0004 is damaged too, only less: all of its shards open and 19582 frames read (harness smoke
+  and harness crop --n 4 passed on it; a crop drawn on one of the 418 would fail with the error that names it).
+  The snippet raises on such a shard or frame and
   names it; it never reads it as empty. Which experiments to bind is therefore a question for each file, and the
   damaged ones are a finding for the archive, not something a binding can repair.'
 - 'the masks restart their ids in every frame (1..n, increasing integers per frame, as the study says), so an id
