@@ -63,7 +63,8 @@ not know, is refused as `variable 'x' is a MATLAB object that cannot be read as 
   Each block read is checked: a value that is not a whole number of that type (0.5, NaN, inf) raises, with the
   number of such values and the first few of them. Nothing else is cast and nothing is thresholded.
 - **Reads.** The region becomes one h5py hyperslab in storage order (a backward slice is read forward and
-  reversed in memory), then transposed. Only the chunks under the region are fetched and inflated.
+  reversed in memory), then transposed. Only the chunks under the region are inflated. Of a file read by range,
+  the bytes that hold those chunks are read ahead of h5py in few, long requests (Planned reads, below).
 - **Access.** `chunk` for a chunked dataset, `plane` for a contiguous one, `file` when the file had to be
   fetched whole (a deflated zip member, a server without Range).
 - **Voxel size.** `None`: a MAT-file has no place for one. These files state `dx`, "object space sample size in
@@ -124,12 +125,20 @@ shapes.labels: 6 x [802, 802, 802], 6 x [736, 736, 736], 6 x [654, 654, 654], 2 
 errors: []
 warnings: label 0..7, 9..11, 13..17: dtype uint8 is not the record's ['float64']
           label 8, 12, 18, 19: dtype int64 is not the record's ['float64']
-bytes_fetched: 176669962
+bytes_fetched: 290964746
 ```
 
 The warnings are the point of `ids`: the record gives the label's dtype as it is stored in the sample file
-(float64), a label has to be of an integer type, and the logical masks are uint8. The run took 14 minutes,
-nearly all of it waiting on 429s (Limits).
+(float64), a label has to be of an integer type, and the logical masks are uint8. The run took 9 minutes
+and 58 answered requests (289 more were refused with 429 and repeated, Limits); before reads were planned it
+took 14 minutes for 176,669,962 bytes. It fetches more now because a request is 8 MiB where it was 1 MiB.
+
+**The crop job.** `harness crop --n 8` on the same binding, from an empty cache: 8 crops made (4 placed on an
+annotation, 4 at random, in files 2 and 4; 6 and 2 labels each), no error. `harness verify` finds one fault in
+each, `crop.json has no licence`: the record block of the issue, which this run was given, has none. It took
+23 minutes and 1,037,550,858 bytes in 201 answered requests; zenodo.org refused another 938 with 429, which `io`
+repeats (Limits). The first head of this snippet read the same kind of job in 1 MiB requests, one at a time: its
+crop job fetched 828,884,234 bytes in more than 800 answered requests and ran into the job's run limit.
 
 **Axis order.** The record states none and the volumes are cubes, so shapes say nothing. Three whole masks of
 `REC_SH-SY5Y_3.mat` were read through this snippet (`read({})`, about 22 MB of the file for all three) and
@@ -165,17 +174,50 @@ Read logic (regions against numpy, both directions and steps of slices, `ids` on
 floats, a table of two rows, a numeric and a text column, every refusal above) was also run on a small file
 built with h5py in the layout of these files (object table included); that file is not part of the snippet.
 
+## Planned reads
+
+MATLAB chunked `RECON` of `REC_SH-SY5Y_3.mat` as `[654, 24, 1]` in storage order: a chunk is every z of 24
+columns of one row, 31 kB deflated. A 256 x 256 patch of one plane therefore needs 256 chunks from each of 11
+or 12 chunk columns: runs of 8 MB that lie 12 MB apart in the file. h5py asks for one chunk at a time, and
+finds each through the leaves of the dataset's chunk index, which lie among the chunks; `io` serves each such
+read with the 1 MiB block around it, a request a block. That made about 130 requests of 1 MiB for a patch.
+
+Before h5py reads a region the snippet now works out where its chunks lie and reads those byte ranges through
+`io` itself, each range as one read, four reads at once. `io` asks for a range in requests of up to 8 MiB, so a
+run of `RECON` is 2 requests and a patch 22 to 26. h5py then reads the region as before, from `io`'s cache.
+
+- Where the chunks lie comes from the chunk index, a B-tree whose address is in the dataset's object header.
+  Only its nodes above the leaves are read (7 small reads for `RECON` of file 3, once per array): they give each leaf's
+  first chunk and the leaf's address. HDF5 writes a leaf into the file after the first few of the chunks it
+  names, so the chunks of a leaf lie between the leaf before it and the leaf after it, and a run's range is
+  taken from the leaf before its first chunk's to the leaf after its last chunk's. On the leaves of `RECON`
+  that were looked at (the first 12) every chunk lies where this says.
+- The plan decides only which bytes are in the cache before h5py asks. Values come from h5py, as before; a
+  chunk that a plan missed is fetched when h5py asks for it.
+- Ranges that touch, or that one read takes in no more requests than two, are read as one: the six masks and
+  all headers of `REC_SH-SY5Y_3.mat` lie in its last 10 MB, and a mask's chunks under a patch are one request.
+- What h5py reads outside a plan (opening the file, the object table of a table) is fetched 8 MiB at a time
+  from the first block it misses, one request: opening the 24 arrays of the binding took about 20 requests.
+
 ## Limits
 
-- **zenodo.org limits requests, not bytes.** From the cluster it answered two to four of every five range requests
-  with 429 while this was tested; `io` waits as the server asks and repeats them, so nothing failed, but a read
-  takes minutes. A 256 x 256 patch of `RECON` is the expensive one, and that is the file's layout: MATLAB
-  chunked `RECON` as `[654, 24, 1]` in storage order, a chunk being every z of 24 columns of one row, so a patch
-  of one plane touches 256 x 11 chunks. h5py asks for them one at a time and their index lies among them, so
-  `io` fetches one 1 MiB block per request: the window above cost 130 MB in about 130 requests and a quarter
-  of an hour, the smoke 177 MB, nearly all of it for the four `RECON` patches. A whole mask is a few MB.
-  Reading the chunks' byte runs ahead of h5py was tried and not kept: on this host the requests stayed one
-  block each. The snippet does not fetch the files whole to avoid this either: the four are 3.3 GB.
+- **zenodo.org limits requests, not bytes, and a read of `RECON` is long.** While this was tested the host
+  answered about four of every five of `io`'s requests with 429 (`x-ratelimit-remaining: 0` of 133 a minute),
+  hour after hour, whatever this snippet asked for; `io` waits as the server says and repeats them, so nothing
+  fails, but a request that is answered costs 5 to 20 seconds of waiting. (At the same minutes and from the same
+  address, `curl` with its own User-Agent was answered every time with 120 to 132 of the 133 left: the limit
+  that is used up is counted for the User-Agent `io` sends, `python-httpx/0.28.1`. That is the harness's
+  transport and not this snippet's to change; it is reported in the pull request.) So the snippet asks for as
+  few requests as the file allows, see Planned reads. What is left is the file's layout: a 256 x 256 patch of
+  one plane of `RECON` is about 90 MB of chunks in 11 or 12 places (file 3; more in the larger files), 22 to 26
+  requests and 160 to 180 MB fetched, two to four minutes where none of it is in the cache yet.
+- The snippet does not fetch the files whole: the four are 3.3 GB, 400 requests of 8 MiB, more than the crop
+  job's 200. A job that reads many more patches than a crop job does would be better off with them whole.
+- **Planned reads know one layout of the chunk index**: the version 1 B-tree that MATLAB writes (and h5py by
+  default), in a dataset written from its start to its end, with no more than 64 nodes above its leaves (about
+  100,000 chunks). An array indexed otherwise is read correctly, by h5py alone, in requests of 8 MiB from each
+  block it touches first. The plan fetches more than the chunks: up to two leaves' worth of chunks beside each
+  run (1.8 MB a leaf in `RECON`), and whole 1 MiB blocks.
 - One array per binding entry; a table's columns are bound one by one.
 - Table columns that are not cells of arrays, object arrays, and objects of other classes (`string`,
   `datetime`, `categorical`) are not read. Complex and sparse variables are not arrays of numbers in the file

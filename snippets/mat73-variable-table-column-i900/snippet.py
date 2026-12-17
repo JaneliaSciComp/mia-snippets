@@ -21,10 +21,25 @@ Written for the ODT reconstructions of Zenodo 8188948 (`REC_SH-SY5Y_1.mat` ... `
 Nothing is walked to open an array: the root's members, and for a table the object table and the cells of its
 columns. A param that is missing or does not fit raises with what the file offers: its variables, each array with
 MATLAB class, dtype and stored shape, each table with its columns and what their cells hold.
+
+A read of a chunked array by range is planned (`_Chunks`, `_Ahead`). MATLAB cut `RECON` into chunks of every z of
+24 columns of one row, so a 256 x 256 patch of one plane lies in 11 runs of 256 chunks, 8 MB each and 12 MB apart.
+h5py asks for a chunk at a time, and `io` then fetches one 1 MiB block per request from a host that limits
+requests. So before h5py reads, the byte ranges that hold the region's chunks are taken from the nodes above the
+leaves of the dataset's chunk index and read through `io`, each as one read (a request per 8 MiB) and several at
+once. The plan only brings bytes into `io`'s cache: h5py then reads the region as it always did, and fetches for
+itself whatever a plan missed. What h5py reads outside a plan (the file's headers when it is opened, the object
+table, a chunk a plan missed) comes a request of 8 MiB at a time instead of 1 MiB (`_Wide`): the headers of
+these files lie in their last 10 MB, after `RECON`, which is then 2 requests and not 10.
 """
 import struct
+from bisect import bisect_right
+from concurrent.futures import ThreadPoolExecutor
+from io import RawIOBase
+from itertools import product
 from pathlib import Path
-from typing import BinaryIO
+from queue import Empty, SimpleQueue
+from typing import BinaryIO, Callable, Iterator, TypeVar
 
 import h5py
 import numpy as np
@@ -39,7 +54,15 @@ MATLAB_AXES = {2: "xy", 3: "zxy"}   # storage order of a MATLAB (row, column[, s
 NUMERIC = ("double", "single", "logical", "int8", "uint8", "int16", "uint16", "int32", "uint32", "int64", "uint64")
 OBJECT = 0xDD000000                 # the first word of a class object's reference array
 LISTED = 40                         # variables, columns or rows named in an error
+BLOCK = 1 << 20                     # `io` keeps a file read by range in blocks of this size ...
+PIECE = 8 * BLOCK                   # ... and asks for a run of missing ones in requests of up to this
+AHEAD = 4                           # reads in flight at once, as many as `io` has requests
+LONGEST = 4 * PIECE                 # one read ahead: a longer range is several
+ROWS = 4096                         # runs of chunks planned one by one; a region of more is one range
+NODES = 64                          # nodes of a chunk index read for a plan; an index of more is not planned
+UNDEFINED = 0xFFFFFFFFFFFFFFFF      # the address of what a file has not allocated
 Index = int | slice
+T = TypeVar("T")
 
 
 def _class(obj: h5py.Dataset | h5py.Group) -> str:
@@ -262,12 +285,216 @@ def _offers(f: h5py.File) -> str:
             f"{'; '.join(shown[:LISTED]) or 'none'}{more}")
 
 
+class _Ahead:
+    """Byte ranges of a file read by range, brought into `io`'s cache ahead of h5py: each range one read, which
+    `io` makes one request per PIECE of the blocks it does not hold, and AHEAD reads at once."""
+
+    def __init__(self, io: IO, url: str) -> None:
+        self._io, self._url = io, url
+        self._free: SimpleQueue[BinaryIO] = SimpleQueue()    # handles not in use: each read has one to itself
+        self._held: set[int] = set()                         # blocks read ahead before
+
+    def at(self, start: int, count: int) -> bytes:
+        """`count` bytes of the file from `start` (fewer at its end)."""
+        try:
+            fh = self._free.get_nowait()
+        except Empty:
+            fh = self._io.open(self._url)
+        try:
+            fh.seek(start)
+            return fh.read(count)
+        finally:
+            self._free.put(fh)
+
+    def cover(self, start: int, end: int) -> None:
+        """Before a read of [start, end): if it needs a block not read ahead before, read ahead from that block
+        to the end of the read, and no less than a PIECE."""
+        missing = [b for b in range(start // BLOCK, (end - 1) // BLOCK + 1) if b not in self._held]
+        if missing:
+            self.fetch([(missing[0] * BLOCK, max(end, missing[0] * BLOCK + PIECE))])
+
+    def together(self, work: Callable[[int], T], items: list[int]) -> list[T]:
+        """`work` on each item, AHEAD at once; the results in the items' order."""
+        if len(items) < 2:
+            return [work(item) for item in items]
+        with ThreadPoolExecutor(min(AHEAD, len(items))) as pool:
+            return list(pool.map(work, items))
+
+    def fetch(self, spans: list[tuple[int, int]]) -> None:
+        """Bring the byte ranges [start, end) into the cache. Ranges that touch or share a block are one read,
+        and so are two that one read takes in no more requests than two would; the bytes are not kept here."""
+        blocks = sorted({b for start, end in spans for b in range(start // BLOCK, (end - 1) // BLOCK + 1)}
+                        - self._held)
+        runs: list[list[int]] = []                           # [first block, block after the last]
+        for b in blocks:
+            if runs and b == runs[-1][1]:
+                runs[-1][1] = b + 1
+            else:
+                runs.append([b, b + 1])
+        k = 1
+        while k < len(runs):                                 # two runs as one, the blocks between them with them
+            (first, mid), (start, last) = runs[k - 1], runs[k]
+            if _requests(last - first) <= _requests(mid - first) + _requests(last - start):
+                runs[k - 1:k + 1] = [[first, last]]
+            else:
+                k += 1
+        step = LONGEST // BLOCK
+        reads = [(b, min(last, b + step)) for first, last in runs for b in range(first, last, step)]
+        self.together(lambda k: len(self.at(reads[k][0] * BLOCK, (reads[k][1] - reads[k][0]) * BLOCK)),
+                      list(range(len(reads))))
+        self._held.update(b for first, last in reads for b in range(first, last))
+
+
+class _Wide(RawIOBase):
+    """The file as h5py reads it. A read that needs a block not read before brings the PIECE from that block
+    on with it, in one request: what h5py asks for next is mostly beside what it asked for last."""
+
+    def __init__(self, fh: BinaryIO, ahead: _Ahead) -> None:
+        self._fh, self._ahead = fh, ahead
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def tell(self) -> int:
+        return self._fh.tell()
+
+    def seek(self, pos: int, whence: int = 0) -> int:
+        return self._fh.seek(pos, whence)
+
+    def readinto(self, b: bytearray | memoryview) -> int:
+        start, count = self._fh.tell(), memoryview(b).nbytes
+        if count:
+            self._ahead.cover(start, start + count)
+        return self._fh.readinto(b)
+
+    def read(self, n: int | None = -1) -> bytes:
+        start = self._fh.tell()
+        if n is not None and n > 0:
+            self._ahead.cover(start, start + n)
+        return self._fh.read(n)
+
+
+def _requests(blocks: int) -> int:
+    """The requests `io` makes for a run of that many missing blocks."""
+    return -(-blocks * BLOCK // PIECE)
+
+
+class _Chunks:
+    """Where the chunks of one dataset lie in the file, as near as its chunk index says above its leaves.
+
+    The index is a version 1 B-tree (what MATLAB and h5py write by default): its leaves name each chunk's
+    address, and lie in the file among the chunks they name, a leaf after the first few of its own chunks.
+    Reading the leaves a region needs would cost a request each, so only the nodes above them are read, once
+    per array: they give every leaf's first chunk and address, and the chunks of a leaf are taken to lie
+    between the leaf before it and the leaf after it. That is how HDF5 lays out a dataset written from its
+    start to its end; where a file is laid out otherwise a range misses chunks, and h5py fetches those itself.
+    Raises ValueError for an index that is not of this kind, or has more than NODES nodes above its leaves."""
+
+    def __init__(self, f: h5py.File, ds: h5py.Dataset, ahead: _Ahead) -> None:
+        self._at, self._base = ahead.at, int(f.userblock_size)     # the file's addresses count from its superblock
+        self._chunks: tuple[int, ...] = tuple(int(c) for c in ds.chunks)
+        rank = len(self._chunks)
+        stat = h5py.h5g.get_objinfo(ds.id)                   # the address of the dataset's object header
+        if tuple(f.id.get_create_plist().get_sizes()) != (8, 8) or stat.objno[1]:
+            raise ValueError("addresses in the file are not 8 bytes")
+        layout = next((body for kind, body in self._messages(int(stat.objno[0])) if kind == 0x0008), b"")
+        if len(layout) < 11 + 4 * (rank + 1) or layout[:3] != bytes([3, 2, rank + 1]):
+            raise ValueError("no version 3 layout message of a chunked dataset")
+        self._root, = struct.unpack_from("<Q", layout, 3)
+        if self._root == UNDEFINED or struct.unpack_from(f"<{rank}I", layout, 11) != self._chunks:
+            raise ValueError("the layout message is not this dataset's, or no chunk is written")
+        self._entry = np.dtype([("size", "<u4"), ("mask", "<u4"), ("at", "<u8", (rank + 1,)), ("child", "<u8")])
+        self._node_bytes: int = 24 + 2 * 32 * 8 + (2 * 32 + 1) * (8 + 8 * (rank + 1))    # a node of the default width
+        level, entries = self._node(self._root)
+        count = 1
+        while level > 1:        # down to the nodes whose children are the leaves
+            children = [int(c) for c in entries["child"]]
+            count += len(children)
+            if count > NODES:
+                raise ValueError(f"the chunk index has more than {NODES} nodes above its leaves")
+            # the nodes of a small dataset lie side by side and come in one request, those of a large one apart
+            ahead.fetch([(self._base + c, self._base + c + self._node_bytes) for c in children])
+            below = [self._node(c) for c in children]
+            if {lv for lv, _ in below} != {level - 1}:
+                raise ValueError("the chunk index is not a tree of one depth")
+            level, entries = level - 1, np.concatenate([e for _, e in below])
+        self._leaves: bool = level == 1                      # the entries are leaves, or (a tree of one node) chunks
+        self._first: list[tuple[int, ...]] = [tuple(int(v) for v in row[:rank]) for row in entries["at"]]
+        self._where: list[int] = [int(v) for v in entries["child"]]
+        self._bytes: list[int] = [int(v) for v in entries["size"]]
+        steps = [abs(b - a) for a, b in zip(self._where, self._where[1:])]
+        self._reach: int = max(steps, default=0)             # how far the chunks of the last leaf may lie past it
+
+    def _messages(self, address: int) -> Iterator[tuple[int, bytes]]:
+        """(type, body) of each message of a version 1 object header, through its continuation blocks."""
+        version, _, count, _, size = struct.unpack("<BBHII", self._at(self._base + address, 12))
+        if version != 1 or size > BLOCK:
+            raise ValueError("not a version 1 object header")
+        blocks = [(self._base + address + 16, size)]
+        for start, length in blocks:                         # a continuation message adds a block
+            data, p = self._at(start, length), 0
+            while p + 8 <= len(data) and count > 0:
+                kind, n = struct.unpack_from("<HH", data, p)
+                body = data[p + 8:p + 8 + n]
+                if kind == 0x0010 and len(body) >= 16 and len(blocks) < 64:
+                    offset, length = struct.unpack_from("<QQ", body)
+                    blocks.append((self._base + offset, min(length, BLOCK)))
+                yield kind, body
+                p, count = p + 8 + n, count - 1
+
+    def _node(self, address: int) -> tuple[int, np.ndarray]:
+        """(level, entries) of one node of the index: per entry the first chunk under it (its size in the file
+        and its offsets in the array) and the address of the child, a node or at level 0 the chunk."""
+        signature, kind, level, used = struct.unpack("<4sBBH", self._at(self._base + address, 8))
+        if signature != b"TREE" or kind != 1 or not used:
+            raise ValueError("not a node of a chunk index")
+        body = self._at(self._base + address + 24, used * self._entry.itemsize)
+        if len(body) != used * self._entry.itemsize:
+            raise ValueError("a node of the chunk index is cut short")
+        return level, np.frombuffer(body, self._entry)
+
+    def _span(self, low: tuple[int, ...], high: tuple[int, ...]) -> tuple[int, int]:
+        """A byte range for the chunks from `low` to `high` (their offsets in the array, in index order)."""
+        a = max(bisect_right(self._first, low) - 1, 0)
+        b = max(bisect_right(self._first, high) - 1, a)
+        if not self._leaves:                                 # the chunks themselves
+            start = min(self._where[a:b + 1])
+            end = max(at + n for at, n in zip(self._where[a:b + 1], self._bytes[a:b + 1]))
+        else:
+            # the first two leaves were made when the first one filled, after its chunks and some of the second's
+            start = self._root if a < 2 else min(self._where[a - 1], self._where[a])
+            after = self._where[b + 1] if b + 1 < len(self._where) else self._where[b] + self._reach
+            end = max(self._where[b], after) + self._node_bytes
+        return self._base + start, self._base + end
+
+    def spans(self, index: list[Index]) -> list[tuple[int, int]]:
+        """Byte ranges for the chunks under a hyperslab (per axis a number, or a slice with a positive step)."""
+        axes: list[range] = []
+        for sel, c in zip(index, self._chunks):
+            first, last = (sel.start, sel.stop - 1) if isinstance(sel, slice) else (sel, sel)
+            if last < first:
+                return []
+            axes.append(range(first // c * c, last // c * c + 1, c))
+        ends = (axes[-1][0],), (axes[-1][-1],)
+        if int(np.prod([len(a) for a in axes[:-1]])) > ROWS:
+            rows = [(tuple(a[0] for a in axes[:-1]), tuple(a[-1] for a in axes[:-1]))]
+        else:               # along the last axis the chunks follow one another in the index: a run per row of it
+            rows = [(row, row) for row in product(*axes[:-1])]
+        return [self._span(low + ends[0], high + ends[1]) for low, high in rows]
+
+
 class _Variable:
     """One array of numbers of the file, presented in czyx order."""
     voxel_size_nm: dict[str, float] | None = None       # a MAT-file has no place for one
 
-    def __init__(self, f: h5py.File, ds: h5py.Dataset, where: str, access: str, axes: object, ids: bool) -> None:
+    def __init__(self, f: h5py.File, ds: h5py.Dataset, where: str, access: str, axes: object, ids: bool,
+                 ahead: _Ahead | None) -> None:
         self._f, self._ds, self._where = f, ds, where
+        self._ahead: _Ahead | None = ahead if ds.chunks else None    # a file read by range, and chunks to plan
+        self._chunks: _Chunks | None = None
         stored = [int(n) for n in ds.shape]
         if axes is None:
             if not _class(ds):
@@ -307,10 +534,24 @@ class _Variable:
             if isinstance(sel, slice):
                 kept.append(a)
                 undo.append(slice(None, None, -1) if backwards else slice(None))
+        self._plan(index)
         block = np.asarray(self._ds[tuple(index)])      # one hyperslab: only the chunks under the region
         if self._ids:
             block = self._whole(block)
         return np.array(block[tuple(undo)].transpose([kept.index(a) for a in CANONICAL if a in kept]), order="C")
+
+    def _plan(self, index: list[Index]) -> None:
+        """Read ahead the byte ranges that hold the region's chunks, where the array's chunk index is one
+        `_Chunks` knows; an array whose index is of another kind is read by h5py alone."""
+        if self._ahead is None:
+            return
+        if self._chunks is None:
+            try:
+                self._chunks = _Chunks(self._f, self._ds, self._ahead)
+            except (ValueError, struct.error):
+                self._ahead = None
+                return
+        self._ahead.fetch(self._chunks.spans(index))
 
     def _whole(self, block: np.ndarray) -> np.ndarray:
         """Float values as integers; a value that is not a whole number of the integer type is not an id."""
@@ -349,7 +590,7 @@ def _hdf5(file: BinaryIO | Path, url: str) -> h5py.File:
                       "not HDF5 and is not read here") from e
 
 
-def _array(f: h5py.File, access: str, params: dict) -> _Variable:
+def _array(f: h5py.File, access: str, params: dict, ahead: _Ahead | None) -> _Variable:
     key, column, row, ids = params.get("key"), params.get("column"), params.get("row"), params.get("ids", False)
     if not isinstance(ids, bool):
         raise ValueError(f"params.ids must be true or false, got {ids!r}")
@@ -370,7 +611,7 @@ def _array(f: h5py.File, access: str, params: dict) -> _Variable:
         raise ValueError(f"variable {key!r} is {_what(obj)}, not an array of numbers; {_offers(f)}")
     else:
         ds, where = obj, f"variable {key!r}"
-    return _Variable(f, ds, where, access, params.get("axes"), ids)
+    return _Variable(f, ds, where, access, params.get("axes"), ids, ahead)
 
 
 def open_array(src: Source, io: IO) -> Array:
@@ -378,14 +619,20 @@ def open_array(src: Source, io: IO) -> Array:
         raise ValueError(f"{NAME} reads one array of one MAT-file, got {len(src.urls)} urls; bind each file's "
                          "arrays as arrays of their own")
     url = src.urls[0]
+    ahead: _Ahead | None = None
     try:
         fh: BinaryIO = io.open(url)
+        try:
+            fh.fileno()     # a whole file in the cache, read in place: nothing to read ahead
+        except OSError:
+            ahead = _Ahead(io, url)
+            fh = _Wide(fh, ahead)
         f, access = _hdf5(fh, url), "chunk"
     except NeedsFetch:      # a deflated zip member, or a server without Range: stage the whole file
         path: Path = io.fetch(url)
         f, access = _hdf5(path, url), "file"
     try:
-        return _array(f, access, src.params)
+        return _array(f, access, src.params, ahead)
     except BaseException:
         f.close()
         raise
