@@ -176,8 +176,8 @@ def test_a_scale_a_crop_holds_too_few_voxels_of_is_not_used(tmp_path, io, server
     report = stage(binding, record, io, tmp_path / "out", patch=32)   # 16 voxels of the first scale, 8 of the second
     assert report["ok"], report["errors"]
     assert len(report["scales_dropped"]) == 1 and report["scales_dropped"][0].startswith(
-        "raw 0: not used, because sample 0 holds fewer than 16 of its voxels along y or x, too few to check it "
-        "against the array: scale z 1, y 4, x 4 (")
+        "raw 0: not checked and not used, sample 0 holds fewer than 16 voxels of each along y or x: "
+        "scale z 1, y 4, x 4 (")
     levels = report["volumes"][0]["levels"]
     assert levels[1]["read_from"]["remainder"] == {"z": 1, "y": 1, "x": 1}
     assert levels[2]["read_from"]["factors"] == {"z": 1, "y": 2, "x": 2}   # the scale that could be checked

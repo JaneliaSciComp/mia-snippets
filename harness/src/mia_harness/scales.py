@@ -94,8 +94,8 @@ class Scales:
             self.notes.append(f"{self.name}: scale {_words(scale)} dropped: at {where} it matches the array "
                               f"better {by:+d} voxel along {axis} than at the index it declares")
         if untold:
-            self.notes.append(f"{self.name}: not used, because {where} holds fewer than {CHECK_EDGE} of its voxels "
-                              f"along y or x, too few to check it against the array: scale {'; scale '.join(untold)}")
+            self.notes.append(f"{self.name}: not checked and not used, {where} holds fewer than {CHECK_EDGE} voxels "
+                              f"of each along y or x: scale {'; scale '.join(untold)}")
         return dropped
 
 
