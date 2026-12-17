@@ -54,8 +54,10 @@ would take hours, and the whole archive, for all of them. Here the full glob ope
 
 ## The TIFF files of the SEANOE archive
 
-Each `.tiff` looked at (23 files of 17 folders, 55 KB to 8.8 MB) has 15 pages of one size, all JPEG-compressed
-YCbCr in one strip, with the IFD of the first page at byte 8:
+Each `.tiff` looked at (25 files of 13 folders, 99 KB to 8.8 MB) has 15 pages of one size, all JPEG-compressed
+YCbCr, with the IFD of the first page at byte 8. What the pages show was looked at in one file
+(`Turborotalita quinqueloba/G_11493_MD98-2165_0-1_(MD98-2165)_rz23HCOPDoEmJ84FLfFam1w.tiff`); the mean values of
+the pages follow the same pattern in the 7 files where they were compared:
 
 | page | what it shows |
 |---|---|
@@ -93,7 +95,7 @@ No param needs `harness describe`: each error lists what the archive offers.
 - Open lists every header of the archive: 6.9 s and 27 MB for 185,222 members here, for the raw and again
   (from the block cache) for the label.
 - A random plane costs one or more 1 MiB blocks of the archive (about 0.7 s from www.seanoe.org); the
-  unpacking is pure Python, about 0.03 s for a 250 KB member and 2.5 s for the largest (8.8 MB).
+  unpacking is pure Python, about 0.03 s for a 250 KB member; the largest (8.8 MB) took 2.5 s with its fetch.
 - The label is the class over the whole picture, not the outline of the specimen.
 - Solid, encrypted and multi-volume archives, RAR 4 and RAR 7 compression are refused.
 
