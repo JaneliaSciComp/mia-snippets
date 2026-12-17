@@ -103,17 +103,20 @@ reasons:
   the record''s classes that the other 1,107 labels hold (5 of them 0 and 128 only); as a plane it would add
   ids that mean something else'
 - 'skip Case42-1 and Case42-2: their images are uint8 where every other paired image is uint16 (the byte size
-  of each image in Images.json is its label''s height x width x 2 plus a header of 248 to 3,398 bytes for
+  of each image in Images.json is its label''s height x width x 2 plus a header of 246 to 3,398 bytes for
   1,085 pairs, and height x width plus a header for these two; their headers say uint8). An array has one
   dtype and the snippet raises on reading them'
-- 'canvas [3276, 3056] and the other 166 stems of skip: the snippet measured the label headers of the 1,085
-  planes then left (params.canvas absent): 412 to 11712 pixels high and 372 to 16980 wide, in 1,078 different
-  sizes. The canvas that holds them all is [11712, 16980], of which a file fills 2% on average; [3276, 3056],
-  the 90th percentile of the heights and of the widths, holds 919 planes that fill 22% of it on average and
-  leaves out the 166 stems the snippet listed, which are the skip list here after the first four. A file sits
-  unchanged in the centre of its plane with 0 around it, its label at the same place; the fill is not data.
-  The 166 larger pairs (up to 7056x16980 and 11712x7808, montages) are not bound here: they can be bound as a
-  further raw and label with params.only and a canvas of their own'
+- 'canvas [3276, 3056] and the other 166 stems of skip: the headers of all 1,108 label files were read through
+  io (tifffile), and the snippet''s canvas rule applied to the 1,085 planes then left: they are 412 to 11712
+  pixels high and 372 to 16980 wide, in 1,078 different sizes. The canvas that holds them all is [11712,
+  16980], of which a file fills 2% on average; [3276, 3056], the 90th percentile of the heights and of the
+  widths, holds 919 planes that fill 22% of it on average and leaves out 166 stems, which are the skip list
+  here after the first four. The snippet''s own measuring open (params.canvas absent), which states the same,
+  was run on the host three times and ended each time on a 502 Bad Gateway of the proxy after some hundreds of
+  the 1,085 files, so the list comes from the same rule run on the headers read apart, not from its error
+  text. A file sits unchanged in the centre of its plane with 0 around it, its label at the same place; the
+  fill is not data. The 166 larger pairs (up to 7056x16980 and 11712x7808, montages) are not bound here: they
+  can be bound as a further raw and label with params.only and a canvas of their own'
 - 'count 917 on both arrays: 1,087 paired stems minus the 170 of skip (Case36-6 is paired only when the index
   lists its image as a file; skip removes it either way). A listing that changes or comes back incomplete then
   fails the open instead of shifting z'

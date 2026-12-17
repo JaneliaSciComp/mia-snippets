@@ -12,8 +12,8 @@ Files/Labels/Case<donor>-<n>_labeled.tif   1,108 labels, uint8, packbits, values
 ```
 
 1,087 stems are in both folders, 36 images have no label and 21 labels no image. Nearly every pair has its own
-size: 1,079 different ones, from 412x516 to 7056x16980 and 11712x7808 (height x width), half of them under
-1320x1330.
+size: 1,079 different ones, 412 to 11712 pixels high and 372 to 16980 wide (the largest are 7056x16980 and
+11712x7808, height x width), with a median height of 1452 and a median width of 1440.
 
 The other snippets could not bind it: `tiff-tiles-canvas-glob` pairs files of the same name in two folders,
 `tiff-single-plane-glob-i540` pairs by suffix within one folder and takes one size per array, and the deposit's
@@ -127,6 +127,10 @@ above.
   index of `Images/` listed `Case36-6.tif` as a file in one request and as an empty folder `Case36-6.tif/` in
   those of the following hour (the file's url then redirects to the folder), so one glob stood for 1,123 files
   and then for 1,122. `count` then fails the open, which is the wanted outcome, and `skip` takes such a stem out for good.
+- The measuring open (no `canvas`) is some 2,000 requests, and one request that the transport gives up on ends
+  it: on this deposit it was run three times and ended each time on a `502 Bad Gateway` of the job's proxy after
+  some hundreds of files. The snippet retries nothing (retries are the transport's); run again, the blocks
+  already read are in the job's cache. The rule itself was tested on synthetic files.
 - Stems are ordered as strings, so `Case1-10` comes before `Case1-2`, and the files of `Case1` before those of
   `Case10`.
 - Grey single-page TIFF only, no `c` axis, no pyramid levels. Two folders (or two sets of urls) with distinct
@@ -141,7 +145,8 @@ above.
 3276x3056, the 90th percentile of the heights and widths, which the files fill 22% of on average. `skip` names 170
 stems: `Case36-6` (listed as a file at one time and as a folder at another), `Case10-7` (its label holds 0, 85,
 170, 255 where the other 1,107 hold 0, 128, 255), `Case42-1` and `Case42-2` (uint8 images among uint16 ones) and
-the 166 pairs larger than the canvas, which the snippet's canvas error listed.
+the 166 pairs larger than the canvas, by the snippet's canvas rule applied to the sizes in all label headers,
+which were read apart (see *Known limits* for why not by the measuring open itself).
 
 Checked on the data: the snippet's count error names the record's 36 images without a label and 21 labels without
 an image; `Case1-0` (2232x1524), `Case1-1` (1338x1038) and `Case1-10` (1668x1944) are planes 0, 1 and 2 of both
