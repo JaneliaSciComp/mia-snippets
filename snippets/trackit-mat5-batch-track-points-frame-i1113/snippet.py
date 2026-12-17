@@ -11,9 +11,14 @@ one element per movie:
                              column 2  x, in pixels along the columns, the centre of the first column being 1
                              column 3  y, in pixels along the rows, the centre of the first row being 1
                              columns 4 on: the fit's amplitude, background, width and flags, not read
+                         subRegionResults: a struct array, one element per region, whose `name` is read: the
+                             first is the tracking region ('Region 1 (tracking-region)'), the others the
+                             sub-regions drawn in it ('Region 2': in the tested files the nuclei)
+                         tracksSubRoi: one number per track, its region: 0 the tracking region outside every
+                             sub-region, 1 the first sub-region, ... (the region's place in subRegionResults - 1)
                          and spotsAll, nonLinkedSpots, trackLengths, ... (not read)
     batch(i).params      the detection and tracking settings (not read)
-    batch(i).ROI, batch(i).subROI   the regions that were tracked (not read)
+    batch(i).ROI, batch(i).subROI   the polygons of the tracking region and of its sub-regions (not read)
 
 A detection at frame f of track k (k from 1, its place in `tracks`) marks, on frame t = f - 1 of the movie,
 
@@ -21,6 +26,11 @@ A detection at frame f of track k (k from 1, its place in `tracks`) marks, on fr
 
 with k. A track has no row on a frame it was not detected in (a gap), and marks nothing there. Of two tracks on
 one pixel the lower number is painted. Every other pixel is 0.
+
+`params.region` names the region (subRegionResults(i).name) whose tracks are marked, and a movie with sub-regions
+needs it: TrackIt tracks the whole tracking region, and in the tested files the tracks outside the sub-regions
+are mostly noise that the detector finds along the frame's border and in its corners, which the authors' own
+track table leaves out. A track keeps its number (its place in `tracks`) whichever region is marked.
 
 `urls` is the one MAT-file. The grid is the movie's as the file states it (movieInfo.height, movieInfo.width), so
 the movie itself is not read. `params.movie` names the movie (movieInfo.fileName): it chooses the element of a
@@ -42,6 +52,7 @@ SPEC_VERSION = 1
 
 NAME = "trackit-mat5-batch-track-points-frame-i1113"
 BATCH, RESULTS, MOVIE, TRACKS = "batch", "results", "movieInfo", "tracks"
+REGIONS, TRACK_REGION = "subRegionResults", "tracksSubRoi"
 MAGIC = b"MATLAB 5.0 MAT-file"
 HEADER = 128                        # descriptive text, subsystem offset, version, then the endian indicator
 MI_INT8, MI_INT32, MI_UINT32, MI_UTF8, MI_MATRIX, MI_COMPRESSED = 1, 5, 6, 16, 14, 15
@@ -235,6 +246,8 @@ class _Movie(NamedTuple):
     width: int | None
     frames: int | None
     tracks: list[int] | None    # offsets of the cells of results.tracks; None where the element has none
+    regions: list[str | None] | None    # results.subRegionResults(i).name in order; None where results has none
+    region_of: np.ndarray | None        # results.tracksSubRoi as whole numbers; None where it is not such
     why: str                    # what is missing, for an error
 
     def describe(self) -> str:
@@ -252,7 +265,7 @@ def _whole(value: float | None) -> int | None:
 
 def _movie(buf: Buffer, number: int, fields: dict[str, int]) -> _Movie:
     """What one element of the batch says; nothing raises here, so that an error can list every movie."""
-    name = height = width = frames = tracks = None
+    name = height = width = frames = tracks = regions = region_of = None
     why = []
     info = _el(buf, fields[MOVIE]) if MOVIE in fields else None
     if info is None or info.mclass != STRUCT or info.count != 1:
@@ -278,7 +291,53 @@ def _movie(buf: Buffer, number: int, fields: dict[str, int]) -> _Movie:
             tracks = []                                     # MATLAB's [] where no track was found
         else:
             why.append(f"its {RESULTS} has no cell array {TRACKS!r}; {RESULTS} has {_offers(buf, inner)}")
-    return _Movie(number, name, height, width, frames, tracks, "; ".join(why))
+        sub = _el(buf, inner[REGIONS]) if REGIONS in inner else None
+        if sub is not None and sub.mclass == STRUCT and sub.count:
+            regions = [_text(buf, _el(buf, one["name"])) if "name" in one else None for one in _fields(buf, sub)]
+        try:
+            of = _numbers(buf, _el(buf, inner[TRACK_REGION])) if TRACK_REGION in inner else None
+        except ValueError:
+            of = None                                       # _chosen says what is missing, with the regions
+        if of is not None and np.isfinite(of).all() and (of == np.floor(of)).all():
+            region_of = of.reshape(-1).astype(np.int64)
+    return _Movie(number, name, height, width, frames, tracks, regions, region_of, "; ".join(why))
+
+
+def _tracks(n: int) -> str:
+    return f"{n} track{'' if n == 1 else 's'}"
+
+
+def _chosen(movie: _Movie, region: str | None, url: str) -> np.ndarray:
+    """Which of the movie's tracks are marked, one bool per track: those of the region named. A movie without
+    sub-regions has one region, the tracking region, and all its tracks are in it."""
+    n, names, of = len(movie.tracks or []), movie.regions, movie.region_of
+    if names is None:
+        if region is not None:
+            raise ValueError(f"params.region {region!r}: {url} names no regions for {movie.name!r} (its {RESULTS} "
+                             f"have no struct array {REGIONS!r}), so every track is marked: leave region out")
+        return np.ones(n, bool)
+    sound = of is not None and of.size == n and (not n or (of.min() >= 0 and of.max() < len(names)))
+    listed = _listed([f"{name!r} ({_tracks(int((of == i).sum()))})" if sound else repr(name)
+                      for i, name in enumerate(names)])
+    offers = (f"{movie.name!r} in {url} has {_tracks(n)} in {len(names)} "
+              f"region{'s' if len(names) > 1 else ''} ({RESULTS}.{REGIONS}(i).name): {listed}. The first is the "
+              "tracking region, with the tracks that begin outside every sub-region drawn in it; the others are "
+              f"the sub-regions (batch.subROI), each with the tracks that begin in it ({RESULTS}.{TRACK_REGION})")
+    if len(names) > 1 and not sound:
+        raise ValueError(f"{RESULTS}.{TRACK_REGION} does not give a region (0..{len(names) - 1}, its place in "
+                         f"{REGIONS} less 1) for each track, so a region's tracks cannot be told apart. {offers}")
+    if region is None:
+        if len(names) == 1:
+            return np.ones(n, bool)
+        raise ValueError("params.region is not set, and the movie has sub-regions: set it to the name of the "
+                         f"region whose tracks are the molecules to mark. {offers}")
+    at = [i for i, name in enumerate(names) if name == region]
+    if len(at) != 1:
+        found = "is not a region"
+        if at:
+            found = f"is the name of {len(at)} regions, which this snippet cannot tell apart"
+        raise ValueError(f"params.region {region!r} {found}. {offers}")
+    return of == at[0] if len(names) > 1 else np.ones(n, bool)
 
 
 def _batch(data: bytes, url: str) -> tuple[Buffer, list[dict[str, int]]]:
@@ -391,11 +450,14 @@ def _read(io: IO, url: str) -> bytes:
 
 
 def open_array(src: Source, io: IO) -> Array:
-    t, wanted = src.params.get("t"), src.params.get("movie")
+    t, wanted, region = src.params.get("t"), src.params.get("movie"), src.params.get("region")
     if t is not None and (isinstance(t, bool) or not isinstance(t, int)):
         raise ValueError(f"params.t must be a whole number (a 0-based frame of the movie), got {t!r}")
     if wanted is not None and not isinstance(wanted, str):
         raise ValueError(f"params.movie must be text (a movie's file name, movieInfo.fileName), got {wanted!r}")
+    if region is not None and not isinstance(region, str):
+        raise ValueError(f"params.region must be text (a region's name, {RESULTS}.{REGIONS}(i).name), got "
+                         f"{region!r}")
     if len(src.urls) != 1:
         raise ValueError(f"{NAME}: urls is one TrackIt result file (.mat; the movie is not read: its size is "
                          f"taken from the file's movieInfo); got {', '.join(src.urls) or 'no urls'}")
@@ -431,12 +493,15 @@ def open_array(src: Source, io: IO) -> Array:
         raise ValueError(f"{url}: {MOVIE} of {movie.name!r} gives height {h}, width {w} and frames {frames}, "
                          "which is not a movie's size")
 
+    keep = _chosen(movie, region, url)
+    whose = _tracks(int(keep.sum())) + (f" of region {region!r}" if region is not None else "")
     try:
         ids, det = _detections(buf, movie, url)
     except (struct.error, IndexError) as e:
         raise ValueError(f"{url}: {RESULTS}.{TRACKS} of {movie.name!r} is damaged: {e}") from None
+    ids, det = ids[keep[ids - 1]], det[keep[ids - 1]]       # the region's tracks, under their own numbers
     if not ids.size:
-        raise ValueError(f"{url}: {movie.name!r} has no detection in a track ({RESULTS}.{TRACKS} holds "
+        raise ValueError(f"{url}: the {whose} of {movie.name!r} have no detection ({RESULTS}.{TRACKS} holds "
                          f"{len(movie.tracks)} tracks), so no frame of it has a label")
     if not np.isfinite(det).all() or (det[:, FRAME] != np.floor(det[:, FRAME])).any():
         bad = int(np.flatnonzero(~np.isfinite(det).all(axis=1) | (det[:, FRAME] != np.floor(det[:, FRAME])))[0])
@@ -449,15 +514,16 @@ def open_array(src: Source, io: IO) -> Array:
     if outside.size:
         i = int(outside[0])
         lo, hi = det.min(axis=0), det.max(axis=0)
-        raise ValueError(f"{outside.size} of the {ids.size} detections of {movie.name!r} in {url} lie outside "
-                         f"the movie, which has {frames} frames of {h} rows and {w} columns ({MOVIE}): the first "
+        raise ValueError(f"{outside.size} of the {ids.size} detections of the {whose} of {movie.name!r} in {url} "
+                         f"lie outside the movie, which has {frames} frames of {h} rows and {w} columns ({MOVIE}): "
+                         f"the first "
                          f"is of track {int(ids[i])} at frame {det[i, FRAME]:g}, x {det[i, X]:.2f}, y "
                          f"{det[i, Y]:.2f}. The detections span frames {lo[FRAME]:g} to {hi[FRAME]:g}, x "
                          f"{lo[X]:.2f} to {hi[X]:.2f} and y {lo[Y]:.2f} to {hi[Y]:.2f}, counted from 1 (a pixel "
                          "spans its number - 0.5 to + 0.5). A detection outside the movie is refused, not dropped")
 
-    have = (f"The {len(movie.tracks)} tracks of {movie.name!r} have detections on {np.unique(frame).size} of its "
-            f"{frames} frames, counted from 0 as t is: {_runs(frame)}")
+    have = (f"The {whose} of {movie.name!r} have detections on {np.unique(frame).size} of its {frames} frames, "
+            f"counted from 0 as t is: {_runs(frame)}")
     if t is None and frames > 1:
         raise ValueError(f"params.t is not set: {movie.name!r} has {frames} frames (t 0..{frames - 1}) and a "
                          f"label is one frame, the t of the raw it pairs with. {have}")
@@ -467,8 +533,8 @@ def open_array(src: Source, io: IO) -> Array:
                          f"{have}")
     here = np.flatnonzero(frame == t)
     if not here.size:
-        raise ValueError(f"{url}: no track of {movie.name!r} has a detection on frame {t} (params.t; TrackIt's "
-                         f"frame {t + 1}), so the label would be empty. {have}")
+        raise ValueError(f"{url}: none of the {whose} of {movie.name!r} has a detection on frame {t} (params.t; "
+                         f"TrackIt's frame {t + 1}), so the label would be empty. {have}")
     here = here[np.argsort(ids[here], kind="stable")]       # of two tracks on one pixel the lower number stays
     _, kept = np.unique(row[here] * w + col[here], return_index=True)
     here = here[kept]
