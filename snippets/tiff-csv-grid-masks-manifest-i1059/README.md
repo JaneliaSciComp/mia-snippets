@@ -46,6 +46,10 @@ names `Mask/test_mask_147.csv`).
   is its file**; nothing is added, cropped or resampled. Left out, the array holds all rows where they measure
   one size and raises where they differ. That error, like the one for a size no file has, lists every measured
   size with its file count. One array per size.
+- **`exclude`**. A list of ids, as text (`['0248', '0797']`): rows that are left out before anything is
+  measured. It is for rows whose image and grid do not have one size, so that the grid is not a mask of that
+  image: a read of such an image raises, names the two sizes and the id to exclude. An id the manifest does not
+  have raises. A raw and its label take the same list.
 - **`count`**. The number of planes. Open fails on another number, so a manifest that changed, or a file that
   changed its size, is noticed instead of shifting z.
 - **`dtype`**. For an array of grids, its whole-number dtype (`uint16`, `int32`); by default `uint8`. A value
@@ -53,7 +57,7 @@ names `Mask/test_mask_147.csv`).
   dtype, and `dtype` on it raises.
 - **Order.** The rows are sorted by name as strings, whatever the manifest's row order. z index k is the k-th
   name among the rows of the array's size. A raw and its label take the same `column`, `pattern`, `sizes`,
-  `size` and `count` and differ in `files` only.
+  `size`, `exclude` and `count` and differ in `files` only.
 - **TIFF files.** One series, one page, axes `YX`, stored in strips: any dtype tifffile reads, any compression
   imagecodecs decodes. A colour, multi-page or tiled file raises and says what it is.
 - **Grid files.** Whole numbers (digits, an optional sign, spaces or tabs around them) separated by commas. A
@@ -91,6 +95,9 @@ Nothing has to be known about the files beforehand; the snippet's errors say wha
 - `size`: bind with `column`, `pattern`, `files` and `sizes` and run `harness smoke`. If the files differ in
   size, the error lists every size with its file count: one raw and one label for each.
 - `count`: the file count the same error gives for the size.
+- `exclude`: when a read says an image is not the size of the file measured for its row. Only a read finds such
+  a row (the images are not measured at open), so read every plane of a new binding once before trusting it;
+  then lower `count` by the rows excluded.
 - `dtype`: when a read says a grid's values do not fit uint8.
 
 ## Known limits
@@ -99,9 +106,12 @@ Nothing has to be known about the files beforehand; the snippet's errors say wha
   example: 164 grids, 59 MB, for the test manifest and 2,001 grids, 764 MB, for the train manifest). The grids
   then stay in the dataset cache, where a later job finds them for a HEAD each.
 - HuggingFace answers every request with a redirect first and limits the requests of an address (3,000 file
-  requests in five minutes; a 429 that names a wait, which the harness waits). Measuring the train manifest
-  passes that limit, so the first job that opens it waits for the next window at least once, and a job that
-  reads every file waits several times.
+  requests in five minutes; a 429 that names a wait, which the harness waits). A job that opens the example
+  comes close to that limit or passes it and then waits for the next window: with the grids already in the
+  cache, `harness smoke` of the example took half a minute in a fresh window and 4.5 minutes in a used one, and
+  reading every image and mask 10 to 13 minutes.
+- An image that is not the size of its grid is found when it is read, not at open: the images are not measured.
+  `exclude` leaves such rows out once they are known.
 - One array per size, no canvas: a manifest whose files have many sizes needs as many raw and label arrays (the
   example has 36 of each), and a size that one file has is an array of one plane.
 - The file urls are not binding urls: they are made from the manifest. `crop.json` and the stage's provenance
@@ -133,9 +143,12 @@ train/Image/train_image_NNNN.tiff  train/Levelled/train_levelled_NNNN.tiff train
 ```
 
 The two tables name the source of each image and so serve as manifests. The images measure 128x128 to
-1024x1024, 15 sizes in the test folder and 21 in the train folder, some one pixel narrower than a power of two
+1024x1024, 15 mask sizes in the test folder and 21 in the train folder, some one pixel narrower than a power of two
 (512x511, 1024x1023). The masks are grids of `0` and `1`, 1,088 of them with LF and 1,077 with CRLF line ends.
 
-The binding reads all 2,165 image and mask pairs as 36 raw arrays (the images) with one label each (the masks),
-one pair of arrays per manifest and size. The levelled images are not bound; `files:
+The binding reads 2,149 image and mask pairs as 36 raw arrays (the images) with one label each (the masks),
+one pair of arrays per manifest and size. 16 rows of the train table are excluded: their mask is not the size of
+their image (`train_image_0248.tiff` is 512x512 and its mask 256x256; `train_image_0797` to `0811` are 400x400
+and their masks 250x250 or 512x1024), so those images have no mask in this dataset. Every bound image and mask
+was read whole once: each image has its mask's size, and the masks hold 0 and 1 only. The levelled images are not bound; `files:
 'Levelled/test_levelled_{id}.tiff'` reads them the same way.

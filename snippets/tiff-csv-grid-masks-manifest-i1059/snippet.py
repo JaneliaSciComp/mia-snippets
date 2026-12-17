@@ -13,7 +13,8 @@ needed. The rows are ordered by name.
 
 `open_array` measures: it takes the height and width of one file per row (`params.sizes`, by default `files`; a
 raw and its label name the same files, the grids) and `params.size` [height, width] makes the array the rows of
-that size, each plane its file and nothing added. A TIFF is measured by its header and a grid by its line ends
+that size, each plane its file and nothing added. `params.exclude` leaves rows out by id: those whose image and
+grid turn out not to have one size, which a read refuses. A TIFF is measured by its header and a grid by its line ends
 and the commas of its first line: no value is decoded at open.
 
 `read` decodes the rows it is asked for. A file of at most 8 MiB is staged whole (one request, and it stays in the
@@ -202,8 +203,8 @@ class _Planes:
     axes = "zyx"
     voxel_size_nm = None        # neither the manifest nor a grid has one; these TIFFs carry no resolution tags
 
-    def __init__(self, io: IO, urls: list[str], size: tuple[int, int], dtype: np.dtype | None):
-        self._io, self._urls, self._size = io, urls, size
+    def __init__(self, io: IO, urls: list[str], ids: list[str], size: tuple[int, int], dtype: np.dtype | None):
+        self._io, self._urls, self._ids, self._size = io, urls, ids, size
         self.shape = (len(urls), *size)
         self._grid, found, in_pieces, ranged = _use(io, urls[0], lambda fh, ranged: self._first(fh, urls[0], ranged))
         if self._grid:
@@ -225,13 +226,15 @@ class _Planes:
         fh.seek(0)
         with tifffile.TiffFile(fh) as tif:
             page = _page(tif, url)
-            self._same(url, int(page.imagelength), int(page.imagewidth))
+            self._same(0, int(page.imagelength), int(page.imagewidth))
             return False, np.dtype(page.dtype).newbyteorder("="), _plain(page) or len(page.dataoffsets) > 1, ranged
 
-    def _same(self, url: str, height: int, width: int) -> None:
+    def _same(self, k: int, height: int, width: int) -> None:
         if (height, width) != self._size:
-            raise ValueError(f"{url}: the file is {height}x{width} (height x width), but the file measured for its "
-                             f"row (params.sizes) is {self._size[0]}x{self._size[1]}: the two are not on one grid")
+            raise ValueError(f"{self._urls[k]}: the file is {height}x{width} (height x width), but the file measured "
+                             f"for its row (params.sizes) is {self._size[0]}x{self._size[1]}: the two are not on one "
+                             f"grid. Such a row is left out with params.exclude: [{self._ids[k]!r}] on the raw and "
+                             "on its label")
 
     def read(self, region: dict[str, int | slice]) -> np.ndarray:
         ysel, xsel = region.get("y", slice(None)), region.get("x", slice(None))
@@ -250,23 +253,24 @@ class _Planes:
             return np.empty(self._size, self.dtype)[ysel][..., xsel]
         lo, hi = int(ys.min()), int(ys.max()) + 1
         url = self._urls[k]
-        rows = _use(self._io, url, lambda fh, _: self._file_rows(fh, url, lo, hi))
+        rows = _use(self._io, url, lambda fh, _: self._file_rows(fh, k, lo, hi))
         return rows[ys - lo][..., xsel]
 
-    def _file_rows(self, fh: BinaryIO, url: str, lo: int, hi: int) -> np.ndarray:
-        """Rows [lo, hi) of the file at `url`, which must be what the array's first file is and of its size."""
+    def _file_rows(self, fh: BinaryIO, k: int, lo: int, hi: int) -> np.ndarray:
+        """Rows [lo, hi) of file k, which must be what the array's first file is and of its size."""
+        url = self._urls[k]
         if _is_tiff(fh) == self._grid:
             raise ValueError(f"{url}: {'a TIFF' if self._grid else 'not a TIFF'}, while the array's first file "
                              f"{self._urls[0]} is {'a CSV grid' if self._grid else 'a TIFF'}")
         fh.seek(0)
         if self._grid:
             lines = _lines(fh.read(), url)
-            self._same(url, len(lines), lines[0].count(b",") + 1)
+            self._same(k, len(lines), lines[0].count(b",") + 1)
             return _grid_rows(lines, lo, hi, self._size[1], self.dtype, url)
         with tifffile.TiffFile(fh) as tif:
             page = _page(tif, url)
             h, w = int(page.imagelength), int(page.imagewidth)
-            self._same(url, h, w)
+            self._same(k, h, w)
             if np.dtype(page.dtype).newbyteorder("=") != self.dtype:
                 raise ValueError(f"{url}: dtype {page.dtype}, the array's first file {self._urls[0]} has {self.dtype}")
             per = min(int(page.rowsperstrip), h)
@@ -340,7 +344,18 @@ def open_array(src: Source, io: IO) -> Array:
         if dtype is None or dtype.kind not in "iu":
             raise ValueError(f"params.dtype must name a whole-number dtype, e.g. 'uint16', got {p['dtype']!r}")
 
+    exclude = p.get("exclude")
+    if exclude is not None and not (isinstance(exclude, list) and exclude and all(isinstance(e, str) for e in exclude)):
+        raise ValueError(f"params.exclude must be a list of ids as text (quote numbers: ['0248']), got {exclude!r}")
+
     ids = _ids(_rows(io.fetch(url).read_bytes(), url), url, p.get("column"), p.get("pattern"))
+    if exclude:
+        if absent := [e for e in exclude if e not in ids]:
+            raise ValueError(f"{url}: params.exclude names {absent[:SHOWN]}, which are not ids of the manifest; its "
+                             f"{len(ids)} ids start {ids[:SHOWN]}")
+        ids = [i for i in ids if i not in exclude]
+        if not ids:
+            raise ValueError(f"{url}: params.exclude leaves no row")
     folder = url[:url.rindex("/") + 1]
 
     def at(template: str, i: str) -> str:
@@ -361,4 +376,4 @@ def open_array(src: Source, io: IO) -> Array:
         raise ValueError(f"{url}: {len(chosen)} files measure {wanted[0]}x{wanted[1]}, not params.count {count}: "
                          f"the manifest or the files changed, or the binding is wrong. The files measure "
                          f"{_offered(sizes)}")
-    return _Planes(io, [at(files, i) for i in chosen], wanted, dtype)
+    return _Planes(io, [at(files, i) for i in chosen], chosen, wanted, dtype)
