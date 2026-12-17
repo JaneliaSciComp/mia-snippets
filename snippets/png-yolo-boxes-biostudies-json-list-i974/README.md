@@ -4,12 +4,22 @@ Grey PNG frames that a BioStudies JSON file list names, one per z plane, or the 
 frames painted as a label array, for a deposit whose only index is its file lists.
 
 Written for `s-biad3980-celfdrive-mitotic-stages` (issue #974): 33,543 PNG frames of time-lapses and 16,469
-box tables in 22 acquisition folders. The files answer as plain urls below
-`https://www.ebi.ac.uk/biostudies/files/S-BIAD3980/`, which has no directory index, and the indexes of the
-record's download folder list nothing, so no glob url can stand for them. The submission's own file lists
+box tables in 22 acquisition folders. The folders of the record's download url
+(`https://ftp.ebi.ac.uk/pub/databases/biostudies/S-BIAD/980/S-BIAD3980/Files/`) list nothing and its files
+answer 404, and the files service (`https://www.ebi.ac.uk/biostudies/files/S-BIAD3980/<path>`) has no directory
+index, so no glob url there can stand for them. The submission's own file lists
 (`bia_submission/file_lists/filelist_*.json`) name every file. About half the frames have no table (a frame
 without a mitotic cell), which `png-yolo-boxes-http-dirs-i793` refuses, and
 `jpeg-yolo-boxes-optional-tables-i564` reads such a set only from urls it can list.
+
+**Which address to bind.** A binding's urls must be on the record's hosts, here `ftp.ebi.ac.uk` only, and the
+worker refuses one that is not (`host 'www.ebi.ac.uk' is not one of the record's hosts ['ftp.ebi.ac.uk']`: the
+test crops of this snippet's first example, which named the lists at the files service). The files service
+redirects every file to `https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/980/S-BIAD3980/Files/<path>`, on the
+record's host, so the lists are bound there:
+`https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/980/S-BIAD3980/Files/bia_submission/file_lists/filelist_<…>.json`.
+The frames and tables are then fetched below the same `Files/` folder (the default `root`), and the job reaches
+no other host.
 
 A file list is one JSON array, a file per entry:
 
@@ -121,9 +131,10 @@ fails raises `TransitFailure` with the url, the last error and the time spent.
   example's 34,535).
 - **Provenance.** The harness records the validators of the bound urls, the lists, not those of the files read
   through them.
-- The redirect target of the files service, `https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/980/S-BIAD3980/Files/`,
-  did serve directory indexes while this was written. The snippet does not use them: that address is where the
-  service happens to keep the files, and only the annotation list says which frames have a table.
+- The address the example binds, `https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/980/S-BIAD3980/Files/` (the
+  redirect target of the files service), did serve directory indexes while this was written, so a snippet that
+  globs folders may read the files there too. This snippet does not use the indexes: the lists say which frames
+  there are, their sizes and pixel sizes, and which of them have a table.
 
 ## Example
 
@@ -153,20 +164,28 @@ What the files hold, checked while this was written:
 
 How it was tested (the tests are not part of the pull request, which may add one snippet directory only):
 
-- **On the host**, through the loader and the harness's `IO`, with the example binding: 17 planes of raws 0, 7,
+- **On the host**, through the loader and the harness's `IO`, with the lists at the files service
+  (`www.ebi.ac.uk`, the example's first address, which redirects to the files now bound): 17 planes of raws 0, 7,
   10, 12, 18, 19, 20 and 21 and of their labels, compared with the same files downloaded by `curl` and decoded
   apart from the snippet (imagecodecs; the independent painter): all equal, whole and as a region. Among them
   `20231110_P01_t030.png` with its table, then `20231110_P01_t031.png` and `_t032.png`, which have none and read
   as background; a frame with a space in its name; and the frame with the overhanging box.
+- **At the address now bound** (`ftp.ebi.ac.uk/biostudies/fire/…/Files/`), with `ftp.ebi.ac.uk` the only host
+  allowed: raw 0 and its two labels opened as the example binds them; `20231110_P01_t030.png` (plane 29) and then
+  `20231110_P01_t031.png` (plane 30) equal their `curl` copies, whole and as a region; the labels of plane 29
+  hold the one box of `20231110_P01_t030.txt` (class 5: instance 1, semantic 6; 28 x 58 pixels) and those of
+  plane 30, whose frame has no table, are all background.
 - **Synthetic files** over the harness's range server (27 tests): natural order, regions and z slices, 16-bit
   frames, both modes, overlapping boxes, an edge on a pixel boundary, a frame without a table, an empty table,
   `count`, `images_without_table`, `overhang`, `root` and its two defaults, a path with a space, pixel sizes
   that differ or are missing; each error named above; and the retry on a stand-in `io` (each transient kind
   asked again with the waits above, eight failures raising `TransitFailure`, a 404 raised at once).
-- `harness smoke` on the example, from an empty cache: ok, no errors, 105,862,472 bytes, with the warning
-  `dtype uint16 is not the record's ['unknown']` on each label (the record gives a box table no dtype).
-- `harness crop` on the example (`--n 4`): 4 crops made, no errors, each with both labels and 445 nm per pixel.
-  All four came from one plane of a 10x raw (z 74), two placed on a box and two where the sampler drew them.
+- `harness smoke` on the example, from an empty cache and with `MIA_HARNESS_ALLOWED_HOSTS=ftp.ebi.ac.uk`: ok, no
+  errors, 105,862,472 bytes, with the warning `dtype uint16 is not the record's ['unknown']` on each label (the
+  record gives a box table no dtype).
+- `harness crop` on the example (`--n 4`), same host only: 4 crops made, no errors, 110,474,708 bytes, each
+  with both labels and 445 nm per pixel. They came from one plane each of raws 0 (z 226) and 3 (z 590): per
+  plane one crop placed on a box (instance 1, semantic 5) and one where the sampler drew it (background only).
   `harness verify` was not run: the issue's Record block carries no licence, which verify asks for.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
