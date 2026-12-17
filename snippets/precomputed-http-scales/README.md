@@ -6,8 +6,9 @@ included). It never lists the store: everything is found from the layer's `info`
 
 It is `precomputed-http-brotli-krokicki-71` with two things added, and supersedes it:
 
-- **The opened array offers the layer's coarser scales** (`scales`, SPEC §2), so that the harness reads a coarse
-  level of a stage from the source's own pyramid and not from the finest scale.
+- **The opened array offers the layer's coarser scales** (`scales`, SPEC §2), so that a stage whose rule asks
+  for the source's levels takes a coarse level from the source's own pyramid, where the layer stores a scale of
+  exactly the level's factors, and not from the finest scale.
 - **The chunks under a box are fetched together** (`io.read_many`): the shard indexes of the box, then its
   minishard indexes, then its chunks, each as one batch over the job's connections.
 
@@ -61,8 +62,8 @@ is read the same, voxel for voxel.
      is presented on;
   4. this snippet reads it (its encoding and sharding).
 
-  A scale that fails one of these is left out and nothing is said: the harness then reads that level from the
-  next scale down. The harness opens an offered scale through this snippet with `scale` set (and the binding's
+  A scale that fails one of these is left out and nothing is said: the harness then reduces that level from the
+  opened array. The harness opens an offered scale through this snippet with `scale` set (and the binding's
   `grid`), and checks it against the opened array on real data before it reads a level from it (SPEC §2).
 - **Reads together.** `read` gathers the chunks under its box that are not held decoded and fetches their bytes
   in three batches (one for an unsharded scale). On a harness without `io.read_many` it asks for one at a
@@ -80,7 +81,7 @@ says, the errors below list what the layer offers.
   which is normally the finest. Choose it by the record's voxel size: a value that names no scale raises an
   error that lists every scale as `index: key, resolution in nm, size (x, y, z), encoding`, so `scale: -1`
   shows the choices. Give the reason in the binding.
-  Bind the finest scale the record describes: the harness takes the coarser ones from `scales` by itself.
+  Bind the finest scale the record describes: the harness takes the coarser ones from `scales` where a rule asks for them.
 - `grid` (optional): URL of another precomputed layer, in either URL form; normally the raw a label pairs
   with. The opened array then has the shape of **the grid layer's scale of the same resolution** (found by
   resolution, since the two layers' keys and scale order can differ). Its voxel 0 sits at index
@@ -115,7 +116,7 @@ There is no param for the content coding: it is read from each chunk's bytes.
   `compresso`, `crackle`, `fpzip`, `kempressed` and `zfpc`, and meshes, skeletons and annotations.
 - Only the first of a scale's `chunk_sizes` is used (every chunking listed holds the whole scale).
 - One array is one scale. A scale with unequal factors along x and y, or of a resolution that is no whole
-  multiple, is never offered; the harness reads those levels from a finer scale.
+  multiple, is never offered; the harness reduces those levels from the opened array.
 - The harness checks a scale on a crop's box and needs 16 of the scale's voxels along y and x to judge it, so a
   crop of 256 uses the scales up to 8 times coarser, whatever the layer stores beyond.
 
@@ -134,14 +135,18 @@ Tested on that data, against `precomputed-http-brotli-krokicki-71` with the same
   beyond, which the patch is too small to check.
 - `harness crop --n 4`: 4 crops made, 164 MB fetched; `source_scales` holds the factors 2, 4 and 8, each
   checked on every crop, and the coarser scales are named as not used for a crop of 256.
-- `harness stage`, one crop of 256³ at levels 1, 2 and 4 with the `content` filter, then `check-stage`: ok with
-  both readers, geometry check without a mismatch. Levels 2 and 4 are read from the scales 2 and 4 with nothing
-  left to reduce (stage.json `read_from`).
+- `harness stage`, one crop of 256³ at levels 1, 2 and 4 with the `content` filter, then `check-stage`: ok in
+  each of the three runs below, geometry check without a mismatch. Under a rule without `source_levels` this
+  reader writes the same voxels as the other at every level, raw and label. Under a rule with it, levels 2 and 4
+  are the layer's scales 2 and 4 as stored (stage.json `read_from`): the raw differs from the harness's block
+  mean by 6.3 grey levels a voxel at level 2 and 7.1 at level 4 (mean absolute difference, of 255), and the
+  label ids are equal at level 2 and at 97.9 % of the voxels at level 4.
 
-  | reader | bytes fetched | requests | most in flight | seconds |
+  | reader, rule | bytes fetched | requests | most in flight | seconds |
   |---|---|---|---|---|
   | `precomputed-http-brotli-krokicki-71` | 727 MB | 699 | 1 | 162 |
-  | `precomputed-http-scales` | 148 MB | 90 | 4 | 13 |
+  | `precomputed-http-scales` | 727 MB | 291 | 4 | 110 |
+  | `precomputed-http-scales`, `source_levels` | 148 MB | 90 | 4 | 13 |
 
 - `harness stage`, five crops of 64³ at levels 1, 2 and 4 with the `labelled` filter: the same draws kept and
   rejected by both readers, 242 MB against 232 MB. At that size the 1 MiB blocks and the shard indexes are the
