@@ -121,10 +121,11 @@ raws, no labels (the record has none).
 | 14-16 | Maitre_mouse blastocyst | `[10, 15, 729, 729]` | grey uint8 | `tzyx`, t 0, 5, 9 | zyx |
 | 17-20 | Cognet_1-100fps, -200fps, -400fps, Cognet_r03 | `[8000, 320, 320]`, `[20000, 80, 80]` | grey uint16 | `tyx`, t 0 | yx |
 
-Tested against `zenodo.org` when this was written (2026-12-16). Zenodo answered `429` to about nine in ten
-requests of the harness's client all day (its rate limit window for that client name was used up; the same
-requests from `curl` were answered at once), so the times below are those of 2 to 4 answered requests a
-minute, and the requests a read makes are what decides them.
+Tested against `zenodo.org` when this was written (2026-12-16). During the smoke Zenodo answered `429` to
+nine in ten requests of the harness's client (329 of 363: `x-ratelimit-remaining: 0` for that client name,
+while the same request from `curl` was answered at once with 132 of 133 left), so its time is that of 2 to
+4 answered requests a minute; the later jobs got 7 to 15 a minute. The requests a read makes are what
+decides its time on this host.
 
 - `harness smoke` on the example binding: ok, the 21 raws with the shapes above (`[164, 128, 128]` …
   `[75, 3, 444, 331]`, `[46, 2, 1024, 1024]`, `[294, 3, 768, 768]`, `[47, 320, 320]` ×3, `[15, 729, 729]` ×3,
