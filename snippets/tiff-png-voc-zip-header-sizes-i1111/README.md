@@ -135,16 +135,55 @@ and eight of Stepanyan) have no image. The images are of 8 kinds (2 to 5 channel
 of 2 pages, RGB pages of 8 and 16 bits (uncompressed, LZW, deflate, chunky and planar), RGB pages with a fourth
 sample (Stepanyan) and 8-bit RGB PNGs (Liberman/Rat and Primate).
 
-Bound as 31 raws, one per folder and kind (Liberman/Rat as one per size, the others whole or on a canvas), each
-with an `instance` and a `semantic` label: 635 of the 636 images (all but Stepanyan/031).
+The example binds 12 of the 21 folders as 20 raws (340 images), each with an `instance` and a `semantic` label:
+the three the issue names (Liberman/Rat as one raw per size, Liberman/Human, Bird) and nine small ones that
+between them hold every form above. Opening an array costs a request per image header, and Zenodo limits
+requests (about 8 a minute when this was tested), so the other nine folders are left to a production binding.
+The whole set is 31 raws, one per folder and kind, 635 of the 636 images (all but Stepanyan/031); under
+`{zip}::to_zip/hcat-data/` they are:
 
-Tested on all of them, from a downloaded copy of the zip read through `io`: every plane of the 93 arrays (635
+| urls | params | planes |
+|---|---|---|
+31 raws
+| `Confocal/Liberman/Rat/*.png` | `{size: [512, 1024]}` | 6 |
+| `Confocal/Liberman/Rat/*.png` | `{size: [600, 1024]}` | 18 |
+| `Confocal/Liberman/Rat/*.png` | `{size: [640, 1024]}` | 15 |
+| `Confocal/Liberman/Rat/*.png` | `{size: [768, 1024]}` | 1 |
+| `Confocal/Liberman/Rat/*.png` | `{size: [1024, 1024]}` | 1 |
+| `Confocal/Liberman/Human/*.tif` | `{dtype: "uint8", size: "canvas"}` | 99 |
+| `Confocal/Liberman/Human/*.tif` | `{dtype: "uint16", size: "canvas"}` | 41 |
+| `Confocal/Bird/*.tif` | `{channels: 4}` | 34 |
+| `Confocal/Bird/*.tif` | `{channels: 3}` | 1 |
+| `Confocal/Ballesteros/*.tif` | `{size: "canvas"}` | 7 |
+| `Confocal/Cunningham/*.tif` | `{}` | 116 |
+| `Confocal/Edge/*.tif` | `{size: "canvas"}` | 5 |
+| `Confocal/Genedeva/*.tif` | `{}` | 2 |
+| `Confocal/Indzhykulian/whole_cochlea/*.tif` | `{size: "canvas"}` | 17 |
+| `Confocal/Landegger/*.tif` | `{}` | 4 |
+| `Confocal/Liberman/Primate/*.png` | `{size: "canvas"}` | 24 |
+| `Confocal/Manor/Airyscan/*.tif` | `{channels: 4}` | 9 |
+| `Confocal/Manor/Airyscan/*.tif` | `{channels: 3, size: "canvas"}` | 4 |
+| `Confocal/Manor/Spinning Disk/*.tif` | `{}` | 1 |
+| `Confocal/Ricci/*.tif` | `{channels: 3}` | 3 |
+| `Confocal/Ricci/*.tif` | `{channels: 2}` | 3 |
+| `Confocal/Rutherford/*.tif` | `{size: "canvas"}` | 6 |
+| `Confocal/Shrestha/*.tif` | `{}` | 5 |
+| `Confocal/Stepanyan/*.tif` | `{channels: 4}` | 29 |
+| `Confocal/Tarchini/base/*.tif` | `{channels: 2}` | 7 |
+| `Confocal/Tarchini/base/*.tif` | `{channels: 3}` | 1 |
+| `Confocal/Velez/*.tif` | `{}` | 9 |
+| `Confocal/Walters/*.tif` | `{}` | 40 |
+| `Confocal/Zhao/*.tif` | `{}` | 89 |
+| `Epifluorescence/Richardson-and-Kros/*.tif` | `{channels: 3}` | 30 |
+| `Epifluorescence/Richardson-and-Kros/*.tif` | `{channels: 2, size: "canvas"}` | 8 |
+
+Tested on all 31, from a downloaded copy of the zip read through `io`: every plane of the 93 arrays (635
 images, and the `instance` and `semantic` box planes of each: 106,210 boxes) equals a separate reading of the zip
 (plain `zipfile`, `tifffile.asarray` and `imagecodecs`, `ElementTree` and a separate rasterisation), whole and
-on a random part of the plane read first, with the fill of a canvas checked to be 0. The files the issue names
-were read by range over the network: `Liberman/Rat/001_liberman_rat_rat_confocal.png` (plane 0 of raw 0, with
-its one `IHC` box), `Liberman/Rat/034` (its 12 kB XML), `Liberman/Human/000_liberman_human_confocal` and
-`Bird/000_bird_mouse_confocal.tif` (4 channels of 918x682, `uint16`).
+on a random part of the plane read first, with the fill of a canvas checked to be 0. `harness smoke` passes on
+the example binding and on the binding of all 31, and `harness crop --n 4` on the latter gave crops whose box
+overlays lie on the hair cells. Over the network, by range, the snippet opened Liberman/Rat (41 headers, 22 MB:
+the whole folder) and Bird (35 headers, 41 MB of the folder's 132 MB) and listed their kinds and sizes.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the
 commit that adds it); a binding written by the worker names a commit that contains the snippet.
