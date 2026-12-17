@@ -119,6 +119,20 @@ def test_a_series_is_cut_along_t_and_no_split_shares_a_frame_with_another(tmp_pa
         assert frames[split] and all(low <= frame < high for frame in frames[split])
 
 
+def test_the_cut_of_a_series_golden():   # tests/test_buffers_register.py of mia-workflows asserts the same numbers
+    """A series of 450 volumes under a crop of one frame is cut into runs of 360, 45 and 45 frames, and every
+    split draws from the whole depth; under a crop of eight frames the tail joins the last range."""
+    eighty = {"policy": "fractions", "fractions": {"train": 0.8, "val": 0.1, "test": 0.1}, "seed": 0}
+    volumes = split_ranges("r/v0.zarr", {"t": 450, "z": 100, "y": 2048, "x": 2048},
+                           {"t": 1, "z": 64, "y": 512, "x": 512}, eighty)
+    assert volumes == ("t", {"test": (360, 405), "train": (0, 360), "val": (405, 450)})
+    movie = split_ranges("r/v0.zarr", {"t": 450, "y": 2048, "x": 2048}, {"t": 8, "y": 512, "x": 512}, eighty)
+    assert movie == ("t", {"test": (360, 408), "train": (0, 360), "val": (408, 450)})   # 56 footprints: 45, 6, 5
+    short = split_ranges("r/v0.zarr", {"t": 4, "z": 100, "y": 2048, "x": 2048},
+                         {"t": 1, "z": 64, "y": 512, "x": 512}, eighty)
+    assert short == ("t", {"test": (2, 3), "train": (0, 2), "val": (3, 4)})   # of equal axes the first: t before y
+
+
 def test_a_crop_of_several_frames_holds_the_same_frames_at_every_level(tmp_path, io, server):  # noqa: F811
     out, report, source = staged_series(tmp_path, io, server, {"t": 3, "z": DEPTH})
     assert check_stage(out)["ok"]
