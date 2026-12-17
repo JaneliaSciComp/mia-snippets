@@ -314,6 +314,18 @@ def test_smoke_and_crop_say_which_scale_is_not_what_it_declares(tmp_path, io):  
     assert json.loads((tmp_path / "crops" / "report.json").read_text())["source_scales"] == report["source_scales"]
 
 
+def test_crop_reports_the_scales_that_hold_for_a_raw_and_its_labels(tmp_path, io):  # noqa: F811
+    def raw_only(fine, z, yx, kind):
+        shifted = kind == "label" and yx == 4      # the label's second scale is one voxel off, the raw's is right
+        return np.roll(reduced(fine, z, yx, kind), 1, axis=2) if shifted else reduced(fine, z, yx, kind)
+
+    binding, record, _ = write_scaled(tmp_path, (6, 600, 700), [(1, 2), (1, 4)], label=True, make=raw_only)
+    report = crop(binding, SNAP, record, io, n=2, seed="s", round_id="i1-e3", batch=0, out=tmp_path / "crops")
+    assert report["made"] == 2 and not report["errors"]
+    assert [line for line in report["warnings"] if line.startswith("label gt: scale z 1, y 4, x 4")]
+    assert report["source_scales"] == {"0": [{"z": 1, "y": 2, "x": 2}]}
+
+
 def test_describe_reports_the_scales_an_array_offers(tmp_path, io):  # noqa: F811
     binding, record, _ = write_scaled(tmp_path, SHAPE, [(1, 2)])
     described = describe_arrays(binding, SNAP, record, io)

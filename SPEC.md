@@ -331,7 +331,8 @@ harness crop    <binding.yaml> --snippets <dir> --record <record.yaml> --n N --s
                                                                        # on the first 8 crops: a dropped one is a
                                                                        # warning, and report.json's
                                                                        # `source_scales` gives per raw the
-                                                                       # factors of those that held
+                                                                       # factors of those that held for it and
+                                                                       # for each of its labels
 harness verify  DIR --binding <binding.yaml> [--existing MANIFEST] [--size 256]   # output checks; no snippet code
 harness preview DIR --out PREVIEW                                      # label overlay PNG per crop
 harness stage   <binding.yaml> --snippets <dir> --record <record.yaml> --plan plan-rule.json

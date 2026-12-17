@@ -136,7 +136,8 @@ def crop(binding_path: Path, snapshot: Path, record_path: Path, io: IO, *, n: in
 
     The scales the arrays offer (SPEC §2) are opened and, on each of the first CHECKED crops, those of its raw and
     labels are checked against them (`scales.py`): one that is not what it declares is a warning, and the report's
-    `source_scales` names per raw the factors of those that held, where a raw has some."""
+    `source_scales` names per raw the factors of those that held for it and for each of its labels, where a raw
+    has some: what a stage of that raw reads at most, whichever array a level is of."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     rep = {"requested_n": n, "n": 0, "capacity": 0, "made": 0, "rejected_content": 0, "rejected_overlap": 0,
@@ -315,7 +316,11 @@ def crop(binding_path: Path, snapshot: Path, record_path: Path, io: IO, *, n: in
         rep["errors"].append(f"{type(e).__name__}: {e}")
     rep.update(rejected_content=rej["content"], rejected_overlap=rej["overlap"], rejected_unlabeled=rej["unlabeled"],
                bytes_fetched=io.bytes_fetched)
-    if any(offers.kept for offers in raw_scales):
-        rep["source_scales"] = {str(i): offers.factors() for i, offers in enumerate(raw_scales)}
+    held = {str(i): [factors for factors in offers.factors()
+                     if all(factors in label_scales[j].factors()
+                            for j, lb in enumerate(binding.labels) if lb.pairs_with == i)]
+            for i, offers in enumerate(raw_scales)}
+    if any(held.values()):
+        rep["source_scales"] = held
     (out / "report.json").write_text(json.dumps(rep, indent=2) + "\n")
     return rep

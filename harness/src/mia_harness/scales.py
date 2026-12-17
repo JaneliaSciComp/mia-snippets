@@ -45,6 +45,7 @@ class Scales:
     def __init__(self, array: Array, kind: str, name: str, notes: list[str]):
         self.array, self.kind, self.name, self.notes = array, kind, name, notes
         self.kept: list[LevelSource] = []
+        self.checked = False    # whether `check` has looked at a box: what a report says held was checked
 
     def _fits(self, scale: LevelSource, factor: int, scaled: str) -> bool:
         """Whether a level of `factor` on the axes `scaled` can be read from `scale`: its factors divide the
@@ -65,9 +66,10 @@ class Scales:
         return [self.source(level.factor, plan.scaled) for level in plan.levels]
 
     def factors(self) -> list[dict[str, int]]:
-        """The kept scales' factors per spatial axis of the array, for a report."""
+        """The factors per spatial axis of the array of the scales that held a check, for a report: none before
+        the first check."""
         return [{axis: scale.z if axis == "z" else scale.yx for axis in "zyx" if axis in self.array.axes}
-                for scale in self.kept]
+                for scale in self.kept if self.checked]
 
     def check(self, box: dict[str, tuple[int, int]], where: str, levels: tuple[int, ...] | None = None,
               scaled: str = "zyx") -> bool:
@@ -77,7 +79,7 @@ class Scales:
         that was not checked. True when one was dropped. With `levels`, only the scales some level of those
         factors on the axes `scaled` would be read from."""
         untold: list[str] = []
-        dropped = False
+        dropped, self.checked = False, True
         for scale in list(self.kept):
             if levels is not None and not any(self._fits(scale, factor, scaled) for factor in levels):
                 continue
