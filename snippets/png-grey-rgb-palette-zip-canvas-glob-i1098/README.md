@@ -132,8 +132,9 @@ What was tested:
   equals a separate decoding of the file at the stated place and is 0 elsewhere. `harness describe --binding`
   read the middle plane z=35803. `harness crop --n 4` made 4 crops (33 boxes rejected for content, 1 for
   overlap; 22.7 MB, 88 s).
-- Without `canvas` the snippet measured `[1023, 1359]` from the 71,606 headers, on a local copy of the zip and
-  from zenodo.org by range (see the binding's reasons for the cost).
+- Without `canvas` the snippet measured `[1023, 1359]` from the 71,606 headers: `harness smoke` on the binding
+  without `canvas` passes from zenodo.org by range with shape `[71606, 1023, 1359]` (1,576,727,283 bytes, the
+  whole zip, 14 min 25 s), and a local copy of the zip gives the same.
 - All 71,606 planes were read through the snippet from a local copy of the zip and compared with a separate
   decoding of every member by pypng, which does not use libpng: each plane holds its file's grey values at the
   stated place and 0 elsewhere. In that decoding every pixel of the 13,362 RGB files has three equal samples, so
