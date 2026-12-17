@@ -93,10 +93,11 @@ None needs `harness describe`: bind without a param and the error says what the 
 - **What `dtype` does not find at open.** Only the first file's header is read at open, so a file of a type or
   with values the dtype cannot hold is found when its plane is read, not before.
 - **Rate limits.** A file costs files.osf.io two requests (the HEAD and the GET that `io.fetch` makes; the GET is
-  redirected to the object storage). files.osf.io answers 429 after about 190 requests and goes on doing so for
-  some minutes; the harness waits and asks again, so reading every file of an array (the measurement without
-  `canvas`) takes about 3 minutes per 100 files. A job that reads a few planes does not meet it. Files are
-  fetched one after another for this reason.
+  redirected to the object storage). While this snippet was written, files.osf.io answered 429 after 100 to 190
+  requests and went on doing so for about 5 minutes; the harness waits and asks again, so reading all 794 files
+  of the two arrays took 65 minutes, and the measurement without `canvas` (every file of one array) takes about
+  half of that. A job that reads a few planes does not meet it. Files are fetched one after another for this
+  reason.
 - **Where the files are read.** A file is read from the `links.upload` url of its listing entry (its storage
   url, `https://files.osf.io/v1/resources/<node>/providers/<provider>/<id>`), which is where `links.download`
   (`https://osf.io/download/<id>/`) redirects to; an entry without it is read from `links.download`. This spares
