@@ -131,10 +131,10 @@ def _files(urls: list[str], io: IO) -> list[_File]:
     return [_File(zip_url, members[name]) for zip_url, members in chosen.items() for name in sorted(members)]
 
 
-def _header(io: IO, file: _File, pixels: bool) -> tuple[Size, float | None, np.ndarray | None]:
-    """(height, width), the pixel size in nm that the resolution tags state (or None) and, with `pixels`, the
-    samples as (3, Y, X), of the single-page 8-bit RGB TIFF that the member is. The member is staged whole: it
-    is one plane, and a deflated member is not read from the middle."""
+def _header(io: IO, file: _File, within: Size | None) -> tuple[Size, float | None, np.ndarray | None]:
+    """(height, width), the pixel size in nm that the resolution tags state (or None) and, where the image is no
+    larger than `within`, the samples as (3, Y, X), of the single-page 8-bit RGB TIFF that the member is. The
+    member is staged whole: it is one plane, and a deflated member is not read from the middle."""
     path = io.fetch(file.url)
     try:
         with tifffile.TiffFile(path) as tif:
@@ -148,7 +148,8 @@ def _header(io: IO, file: _File, pixels: bool) -> tuple[Size, float | None, np.n
                                  "samples per pixel) only")
             size = (int(page.imagelength), int(page.imagewidth))
             nm = _pixel_nm(page)
-            a = page.asarray() if pixels else None
+            pixels = within is not None and size[0] <= within[0] and size[1] <= within[1]
+            a = page.asarray() if pixels else None      # an image larger than the canvas is not decoded
             planar = page.axes == "SYX"
     except tifffile.TiffFileError as e:
         raise ValueError(f"{file.url}: not a TIFF file ({e}); the urls must choose TIFF images only, so end the "
@@ -342,7 +343,7 @@ class _Planes:
         pixels = self._ids is None
         img = None
         if pixels or k not in self._sizes:
-            self._sizes[k], nm, img = _header(self._io, file, pixels)
+            self._sizes[k], nm, img = _header(self._io, file, self._canvas if pixels else None)
             if nm != self._nm:
                 raise ValueError(f"{file.url}: its resolution tags state a pixel size of {nm} nm where the "
                                  f"array's first image ({self._files[0].url}) states {self._nm} nm; an array has "
@@ -464,7 +465,7 @@ def open_array(src: Source, io: IO) -> Array:
         files = [files[k] for k in keep]
         ids = None if ids is None else [ids[k] for k in keep]
 
-    first, nm, _ = _header(io, files[0], pixels=False)      # one member: the kind of file, and its pixel size
+    first, nm, _ = _header(io, files[0], None)      # one member: the kind of file, and its pixel size
     if canvas is None:
         raise ValueError(f"params.canvas is needed, [height, width] of every plane: the images differ in size and "
                          f"an array has one shape. {_sizes_offered(files, first)}. An image sits unchanged in the "
