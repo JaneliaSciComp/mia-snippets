@@ -33,13 +33,17 @@ reasons:
   c z y x, so the label is zyx (20000, 772, 1032) beside the raw''s yxz (772, 1032, 20000): the same size on each of
   z, y and x. Looked at, not only compared: in the crops of harness crop (frames 5779 and 18115) the outlines of
   harness preview lie on the cells of the raw frame, so y, x and the frame number are the raw''s.'
-- 'experiment 0004 instead of the draft''s 0001: the masks zip of 0001 is damaged as ftp.ebi.ac.uk serves it. Between
+- 'experiment 0004 instead of the draft''s 0001: the masks zips are damaged as ftp.ebi.ac.uk serves them, 0001 badly. Between
   bytes 629 MB and 700 MB of 0001_masks.zarr.zip, runs of 48912 zero bytes repeat every 196608 bytes; they overwrite
   the zip headers of c/0/0/55 and c/0/0/57 and the shard indexes of c/0/0/54 and c/0/0/56 (crc32c mismatch), and
   the zip CRC-32 of c/0/0/54, 56 and 58 fails, so frames 13824 to 15103 cannot be read there (in c/0/0/58 the 139
   frames no zero run touches still read; each of the 117 it touches raises). The same check (every member''s zip
   header and every shard index''s crc32c) fails in 0002 (c/0/0/74, 75), 0003 (c/0/0/70, 71) and 0005 (c/0/0/65 to
-  67) and passes in 0004, 0006 to 0010, 0050, 0100 and 0136; the other 123 were not checked. The snippet raises on such a shard and
+  67) and passes in 0004, 0006 to 0010, 0050, 0100 and 0136; the other 123 were not checked. That check
+  does not cover the chunk bytes: sampling 4 KiB at every MiB of 0004_masks.zarr.zip found the same zero runs between
+  676 MB and 717 MB of it, inside shard bodies, so 0004 is damaged too, only less: all of its shards open, most
+  frames read, and a frame under a zero run raises (harness smoke and harness crop --n 4 passed on it; a crop drawn
+  on a damaged frame would fail with that error). The snippet raises on such a shard or frame and
   names it; it never reads it as empty. Which experiments to bind is therefore a question for each file, and the
   damaged ones are a finding for the archive, not something a binding can repair.'
 - 'the masks restart their ids in every frame (1..n, increasing integers per frame, as the study says), so an id
