@@ -103,12 +103,14 @@ four simulated widefield volumes `out_{c00,c90}_{dr10,dr90}_image.tif` (raw, rea
 `tiff-zip-member-dtype-i351`) and their `..._label.tif` (this snippet, `grid` = its image). All eight files are
 big-endian ImageJ 1.52p stacks, uncompressed, one strip a page, an IFD per plane.
 
-`harness smoke` on its first pair (`out_c00_dr10`), cold cache, from `zenodo.org` through the job's proxy,
-3 min 59 s, nearly all of it the waits Zenodo asks for with its 429 answers:
+`harness smoke` on it, cold cache, from `zenodo.org` through the job's proxy, 8 min 14 s, nearly all of it the
+waits Zenodo asks for with its 429 answers (24 requests served, 167 answered 429, 423 s of waits asked for; its
+first pair alone took 3 min 59 s and 3351567 bytes):
 
 ```
-{"ok": true, "shapes": {"raw": [[100, 258, 258]], "labels": [[100, 258, 258]]}, "warnings": [], "errors": [],
- "bytes_fetched": 3351567}
+{"ok": true, "shapes": {"raw": [[100, 258, 258], [100, 258, 258], [100, 258, 258], [100, 258, 258]],
+ "labels": [[100, 258, 258], [100, 258, 258], [100, 258, 258], [100, 258, 258]]}, "warnings": [], "errors": [],
+ "bytes_fetched": 13406268}
 ```
 
 Measured on the pair `out_c00_dr10`, downloaded once (35 MB) and served to the snippet by the harness's local
@@ -127,6 +129,13 @@ range server:
   a nucleus' label is 64 to 72, and 35 to 41 in the rest of its footprint. The widefield blur (the image is
   bright several um above and below a nucleus) does not let this measurement tell the readings of the anchoring
   apart, which differ by 38 to 67 nm.
+
+- `harness crop --n 4` on the example binding wrote four crops (plane 5 of `c00_dr90`, planes 62 and 64 of
+  `c90_dr10`, plane 96 of `c90_dr90`) after rejecting 3 boxes without a label and 9 that overlapped, in 15 min
+  30 s and 20746300 bytes, again mostly Zenodo's waits. `harness verify` reports one error per crop, `crop.json
+  has no licence`, which is the test record's (the issue's Record block carries no licence), and nothing else.
+  In the overlay of plane 64 of `c90_dr10` the label outlines run along the edges of the two nuclei that are
+  in focus there.
 
 Tested besides, through the real loader and `IO` over the harness's local range server (22 tests, not part of
 the PR, which may add one directory), on ImageJ files written with `tifffile`: 161 planes on 100 against a map
