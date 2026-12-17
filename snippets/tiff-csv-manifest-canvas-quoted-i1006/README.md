@@ -139,8 +139,12 @@ one shape, so there is no fill.
 Tested through the harness's loader and `io`: the three files the issue names, in its order, an ordinary name
 (`deepsea_phase__test-A11_z002_c001`), one with spaces and one with parentheses, image and mask each, were read
 whole and by box, channel, row and step, and compared with tifffile decodes of the same files downloaded apart:
-every value is equal, and a box of 256 rows decoded 17 of an image's 64 strips. `harness smoke` passes on the
-whole binding and `harness crop --n 4` on arrays 22 and 23, where the mask outlines lie on the cells. The fill,
+every value is equal, and a box of 256 rows decoded 17 of an image's 64 strips. All 3,153 masks of arrays 22
+and 23 were then read through the snippet (20 MB): every name resolves, every mask is uint16 with the height and
+width of its manifest row, and its ids are 1..N without gaps with N the manifest's `n_objects` (1 to 50). 137 of
+the images were read (all 59 with parentheses, 51 with spaces, 27 others; RGB uint8 with three equal samples).
+HuggingFace answered that sweep with 429 several times; `io` waits as the host asks. `harness smoke` passes on
+the whole binding and `harness crop --n 4` on arrays 22 and 23, where the mask outlines lie on the cells. The fill,
 the size classes, tiled, uncompressed, big-endian and plane-per-sample files, a 9 MB file read by range, names
 with `%`, `#`, `?`, `+`, quotes and non-ASCII letters, and every error were exercised on synthetic files over a
 local server. The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't
