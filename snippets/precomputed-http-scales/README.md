@@ -136,7 +136,7 @@ Tested on that data, against `precomputed-http-brotli-krokicki-71` with the same
 - `harness crop --n 4`: 4 crops made, 164 MB fetched; `source_scales` holds the factors 2, 4 and 8, each
   checked on every crop, and the coarser scales are named as not used for a crop of 256.
 - `harness stage`, one crop of 256³ at levels 1, 2 and 4 with the `content` filter, then `check-stage`: ok in
-  each of the three runs below, geometry check without a mismatch. Under a rule without `source_levels` this
+  each of the three runs below, geometry check without a mismatch. Under a rule without `use_source_multiscales` this
   reader writes the same voxels as the other at every level, raw and label. Under a rule with it, levels 2 and 4
   are the layer's scales 2 and 4 as stored (stage.json `read_from`): the raw differs from the harness's block
   mean by 6.3 grey levels a voxel at level 2 and 7.1 at level 4 (mean absolute difference, of 255), and the
@@ -146,7 +146,7 @@ Tested on that data, against `precomputed-http-brotli-krokicki-71` with the same
   |---|---|---|---|---|
   | `precomputed-http-brotli-krokicki-71` | 727 MB | 699 | 1 | 162 |
   | `precomputed-http-scales` | 727 MB | 291 | 4 | 110 |
-  | `precomputed-http-scales`, `source_levels` | 148 MB | 90 | 4 | 13 |
+  | `precomputed-http-scales`, `use_source_multiscales` | 148 MB | 90 | 4 | 13 |
 
 - `harness stage`, five crops of 64³ at levels 1, 2 and 4 with the `labelled` filter: the same draws kept and
   rejected by both readers, 242 MB against 232 MB. At that size the 1 MiB blocks and the shard indexes are the

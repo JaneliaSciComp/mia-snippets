@@ -500,7 +500,7 @@ def stage(binding_path: Path, snapshot: Path, record_path: Path, io: IO, *, plan
     then, so each read goes where its reader sends it, `io.open` by range into the job's blocks, `io.fetch` whole
     into the dataset cache, both within the job's byte cap, and the draws end at the cap with the crops kept
     (`selection.ended`); with no hosts every read is a cache hit, or the error names the file. Under a rule
-    with `source_levels` a level is the scale its array's reader offers at exactly the level's factors
+    with `use_source_multiscales` a level is the scale its array's reader offers at exactly the level's factors
     (`scales.py`); a scale that is not what it declares is dropped, with a line in stage.json's `scales_dropped`,
     and its level is reduced from the array as any other. Under any other rule no scale is opened."""
     out = Path(out)
@@ -525,7 +525,7 @@ def stage(binding_path: Path, snapshot: Path, record_path: Path, io: IO, *, plan
                             record=binding.record, record_commit=binding.record_commit)
         raws, labels = open_arrays(binding, Path(snapshot), io)
         offers = {id(array): (open_scales(array, bound, kind, name, Path(snapshot), io, dropped)
-                              if plan.rule.source_levels else Scales(array, kind, name, dropped))
+                              if plan.rule.use_source_multiscales else Scales(array, kind, name, dropped))
                   for kind, arrays, bounds in (("raw", raws, binding.raw), ("label", labels, binding.labels))
                   for n, (array, bound) in enumerate(zip(arrays, bounds))
                   for name in [f"raw {n}" if kind == "raw" else f"label {bound.label_key}"]}

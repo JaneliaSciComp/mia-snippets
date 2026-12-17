@@ -101,10 +101,11 @@ def test_a_level_is_the_scale_of_its_factors_and_no_scale_is_reduced_further(tmp
 
 
 def stage(binding: Path, record: Path, io, out: Path, levels=(1, 2, 4), size: dict | None = None, patch: int = 64,  # noqa: F811
-          counts: dict = COUNTS, source_levels: bool = True) -> dict:
+          counts: dict = COUNTS, use_source_multiscales: bool = True) -> dict:
     from mia_harness.stage import stage as run
     plan = plan_input(levels, patch, counts)
-    plan = dataclasses.replace(plan, rule=dataclasses.replace(plan.rule, size=size or {}, source_levels=source_levels))
+    rule = dataclasses.replace(plan.rule, size=size or {}, use_source_multiscales=use_source_multiscales)
+    plan = dataclasses.replace(plan, rule=rule)
     return run(binding, SNAP, record, io, plan=plan, voxel=VOXEL, out=out)
 
 
@@ -114,7 +115,7 @@ def test_a_rule_that_does_not_ask_reads_no_scale(tmp_path, io, server):  # noqa:
 
     binding, record, arrays = write_scaled(tmp_path, SHAPE, [(1, 2)], make=shifted)
     served(server, binding)
-    report = stage(binding, record, io, tmp_path / "out", source_levels=False)
+    report = stage(binding, record, io, tmp_path / "out", use_source_multiscales=False)
     assert report["ok"] and "scales_dropped" not in report, report      # not opened, so not checked
     attributes = zarr.open_group(tmp_path / "out" / "v0.zarr" / "raw", mode="r").attrs.asdict()
     assert "source_scales" not in attributes["mia"] and "levels" not in attributes["ome"]["multiscales"][0]["metadata"]

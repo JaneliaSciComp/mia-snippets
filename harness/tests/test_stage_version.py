@@ -116,7 +116,7 @@ def test_what_a_level_read_from_a_scale_holds(tmp_path, io, server):  # noqa: F8
     served(server, binding)
     out = tmp_path / "out"
     asked = plan_input((1, 2, 4), 64, {"train": 4, "val": 1, "test": 1})
-    asked = dataclasses.replace(asked, rule=dataclasses.replace(asked.rule, source_levels=True))
+    asked = dataclasses.replace(asked, rule=dataclasses.replace(asked.rule, use_source_multiscales=True))
     report = stage(binding, SNAP, record, io, plan=asked, voxel=VOXEL, out=out)
     assert report["ok"] and "scales_dropped" not in report, report
     read = {}       # per group and level: the factors of the scale it is (not the scale's file)
@@ -125,5 +125,5 @@ def test_what_a_level_read_from_a_scale_holds(tmp_path, io, server):  # noqa: F8
         read[group] = {level: entry["factors"] for level, entry in scales.items()}
     digest = hashlib.sha256(json.dumps([staged_digest(out), read], sort_keys=True).encode()).hexdigest()
     assert digest == SCALED, (
-        "what `harness stage` writes under a rule with `source_levels` changed. Such a volume is identified like "
-        f"any other: if this output should change, STAGE_VERSION changes with it (digest {digest}).")
+        "what `harness stage` writes under a rule with `use_source_multiscales` changed. Such a volume is identified "
+        f"like any other: if this output should change, STAGE_VERSION changes with it (digest {digest}).")

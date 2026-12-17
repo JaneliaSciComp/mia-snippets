@@ -18,7 +18,7 @@ class PlanRule:
     along the axes other than y and x (`{"z": 32}`; an axis it leaves out is one voxel), the raws whose crops
     are gathered on planes chosen at random (`gather`, their indices: the raws a read of costs its plane) and
     whether a coarse level is taken from a scale the source stores at exactly the level's factors
-    (`source_levels`; without it the harness reduces every coarse level from the bound array)."""
+    (`use_source_multiscales`; without it the harness reduces every coarse level from the bound array)."""
     seed: int
     patch: int
     levels: tuple[int, ...]
@@ -28,14 +28,14 @@ class PlanRule:
     filters: tuple[dict, ...] = ()
     size: dict[str, int] = field(default_factory=dict)
     gather: tuple[int, ...] = ()
-    source_levels: bool = False
+    use_source_multiscales: bool = False
 
     def document(self) -> dict:
-        """The rule as the worker wrote it: `filters`, `size`, `gather` and `source_levels` are there only when
+        """The rule as the worker wrote it: `filters`, `size`, `gather` and `use_source_multiscales` are there only when
         the rule has some."""
         document = dataclasses.asdict(self)
         document["filters"], document["gather"] = list(self.filters), list(self.gather)
-        for key in ("filters", "size", "gather", "source_levels"):
+        for key in ("filters", "size", "gather", "use_source_multiscales"):
             if not document[key]:
                 del document[key]
         return document
@@ -59,7 +59,7 @@ class PlanInput:
 def load_plan(path: Path) -> PlanInput:
     """Read plan-rule.json: {"artifact_id", "levels_key", "harness_commit"?, "env_digest"?,
     "rule": {seed, patch, levels, samples, split, channel_recipe, filters?, size?, gather?,
-    source_levels?}}."""
+    use_source_multiscales?}}."""
     document = json.loads(Path(path).read_text())
     rule = dict(document["rule"])
     return PlanInput(rule=PlanRule(**{**rule, "levels": tuple(rule["levels"]),

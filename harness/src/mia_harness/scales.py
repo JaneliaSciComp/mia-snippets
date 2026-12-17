@@ -1,7 +1,7 @@
-"""A source's own scales (SPEC §2, `Array.scales`): opened through the snippet that offers them, checked against
-the array the binding names, and chosen per level of a stage whose rule asks for them (`PlanRule.source_levels`).
-A level is the voxels of the scale that has exactly its factors, as the source stores them; every other level is
-reduced from the bound array, and no scale is reduced further.
+"""A source's own scales (SPEC §2, `Array.scales`): opened through the snippet that offers them, checked against the
+array the binding names, and chosen per level of a stage whose rule asks for them (`PlanRule.use_source_multiscales`). A
+level is the voxels of the scale that has exactly its factors, as the source stores them; every other level is reduced
+from the bound array, and no scale is reduced further.
 
 The worker asks a pinned harness whether it reads scales by this file's presence (`mia_buffers.jobspec`): keep
 its name."""

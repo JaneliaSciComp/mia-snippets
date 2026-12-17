@@ -147,7 +147,7 @@ class Array(Protocol):                     # defined in harness/src/mia_harness/
   ```
 
   The harness opens a scale by calling `open_array` again with the binding's `params` updated by the scale's,
-  and only for a stage whose rule asks for the source's levels (`source_levels`, §7): a level is then the
+  and only for a stage whose rule asks for the source's levels (`use_source_multiscales`, §7): a level is then the
   scale that has exactly the level's factors, with the voxels as the source stores them. The harness never
   reduces a scale further: a level no scale has is reduced from the opened array in one step, as every level
   is under a rule that does not ask. A reader offers a scale only where all of this holds, and leaves out one
@@ -373,7 +373,7 @@ harness stage   <binding.yaml> --snippets <dir> --record <record.yaml> --plan pl
                                                                        # a rule with `gather` ([0]: raw indices)
                                                                        # takes those raws' crops from as few
                                                                        # planes as hold them
-                                                                       # a rule with `source_levels` (true)
+                                                                       # a rule with `use_source_multiscales` (true)
                                                                        # takes a level from the scale the reader
                                                                        # offers (§2) at exactly the level's
                                                                        # factors, as the source stores it; any
