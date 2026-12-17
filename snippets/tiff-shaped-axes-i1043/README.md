@@ -32,16 +32,19 @@ the files here).
 
 **A read** finds its pages in one of two ways.
 
-- **By range**, when the pages lie at the start of the file: within its first eighth, or within the block the
-  open read. The IFD chain is walked from the first IFD, and what the walk needs beyond the first block is
-  asked for 8 MiB at a time, one request, not one request per IFD. Time point 0 of a movie and the first
-  planes of a stack are read so and cost their own bytes; a file of up to 1 MiB is never staged.
+- **By range**, when the pages lie at the start of the file: a page whose number is in the first eighth of
+  the stated pages and whose IFD the walk then finds in the first eighth of the file, and any page whose IFD
+  lies in the block the open read. The IFD chain is walked from the first IFD, and what the walk needs
+  beyond the first block is asked for 8 MiB at a time, one request, not one request per IFD. Time point 0
+  of a movie and the first planes of a stack are read so and cost their own bytes; a file of up to 1 MiB is
+  never staged.
 - **From the whole file**, staged with `io.fetch` (8 MiB pieces, several at once) on the first read that needs
   a page further in. The copy's pages are counted and compared with the stated shape, and every later read,
   and a later job with the same dataset cache, costs no bytes.
 
-The first eighth is where reading by range costs fewer requests than staging: 8 MiB a request either way,
-and a read that later goes further stages the file after at most an eighth of it was asked for twice.
+The first eighth is where reading by range costs fewer requests than staging: 8 MiB a request either way.
+A page further in by its number is not looked for by range at all, so a far read costs the file and nothing
+more; a job that reads near pages first and far ones later asks for at most an eighth of the file twice.
 
 Only the strips a read covers are decoded (by tifffile's decoder for the page: zstd, deflate, LZW, raw, with
 or without a predictor), and of a page with separate sample planes only the samples asked for. A page that is

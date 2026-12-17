@@ -11,10 +11,10 @@ pages, in file order, the last one fastest.
 Opening costs the first IFD and the description, whatever the file holds. No other IFD is read then. A read
 finds its pages in one of two ways:
 
-- by range, when they lie at the start of the file: within its first eighth, or within the block that the open
-  read. The IFDs of such a file lie between its compressed pages, so the chain is walked through blocks that
-  are asked for 8 MiB at a time, not one request per IFD. Time point 0 of a movie is read so, and costs its
-  pages;
+- by range, when they lie at the start of the file: pages of the first eighth of the stated pages whose IFDs
+  are then found within the first eighth of the file, and any page within the block that the open read. The
+  IFDs of such a file lie between its compressed pages, so the chain is walked through blocks that are asked
+  for 8 MiB at a time, not one request per IFD. Time point 0 of a movie is read so, and costs its pages;
 - from the whole file, staged with `io.fetch` on the first read that needs a page further in. Its pages are then
   counted and compared with what the description states.
 
@@ -237,18 +237,21 @@ class _Shaped:
         return self._staged
 
     def _near(self, last: int) -> bool:
-        """Whether the IFDs of pages 0 to `last` lie at the start of the file (below `_limit`), walking the chain
-        there. A file whose description states more pages than it has raises ValueError here."""
+        """Whether the IFDs of pages 0 to `last` lie at the start of the file, walking the chain there: below
+        `_limit` for a page that by its number is in the first 1/NEAR of the pages, and for any other page
+        within the bytes already asked for, so that a far page costs no walk before the file is staged. A file
+        whose description states more pages than it has raises ValueError here."""
         if last >= self._pages:
             return False
+        bound = self._limit if (last + 1) * NEAR <= self._pages else self._warm
         while len(self._ifds) <= last:
             offset = self._ifds[-1]
             count_size, entry, pointer = (2, 12, 4) if self._classic else (8, 20, 8)
-            if offset + count_size > self._limit:
+            if offset + count_size > bound:
                 return False
             count = int.from_bytes(self._bytes(offset, count_size), "little" if self._order == "<" else "big")
             at = offset + count_size + count * entry
-            if at + pointer > self._limit:
+            if at + pointer > bound:
                 return False
             following = int.from_bytes(self._bytes(at, pointer), "little" if self._order == "<" else "big")
             if following == 0:
