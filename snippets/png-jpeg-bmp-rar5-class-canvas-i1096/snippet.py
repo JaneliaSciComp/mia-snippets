@@ -43,6 +43,7 @@ PNG = b"\x89PNG\r\n\x1a\n"
 IHDR = 33                   # bytes of a PNG up to the end of its IHDR chunk: signature, length, type, 13, CRC
 SOI = b"\xff\xd8\xff"       # a JPEG starts with the SOI marker and the first byte of the next marker
 BMP = b"BM"
+INFO = (12, 40, 52, 56, 64, 108, 124)       # the lengths a BMP's info header has, by its version
 # PNG colour types, and the bit depths of each that are read: every one that decodes to samples of 8 bits
 COLOURS = {0: "grey", 2: "RGB", 3: "palette", 4: "grey with alpha", 6: "RGB with alpha"}
 DEPTHS = {0: (8,), 2: (8,), 3: (1, 2, 4, 8), 4: (8,), 6: (8,)}
@@ -665,7 +666,10 @@ def _bmp(head: bytes, where: str) -> _Image:
     own length. A negative height is a picture stored top row first."""
     if len(head) < 30:
         raise ValueError(f"{where}: a BMP of {len(head)} bytes, shorter than its headers (a damaged file)")
-    if int.from_bytes(head[14:18], "little") == 12:         # the OS/2 1.x header: 16-bit sizes
+    info = int.from_bytes(head[14:18], "little")
+    if info not in INFO:            # a file that only starts with the letters BM
+        raise _Unread("not a PNG, a JPEG or a BMP by its first bytes")
+    if info == 12:                  # the OS/2 1.x header: 16-bit sizes
         width, height = int.from_bytes(head[18:20], "little"), int.from_bytes(head[20:22], "little")
         bits = int.from_bytes(head[24:26], "little")
     else:
