@@ -1,0 +1,198 @@
+"""A source's own scales (SPEC §2, `Array.scales`): opened through the snippet that offers them, checked against
+the array the binding names, and chosen per level of a stage. A level is read from the coarsest scale that divides
+its factor, and the harness reduces what is left; a reader that offers nothing is read as it stands.
+
+The worker asks a pinned harness whether it reads scales by this file's presence (`mia_buffers.jobspec`): keep
+its name."""
+from pathlib import Path
+
+import numpy as np
+
+from .api import Array, BudgetExceeded, HostNotAllowed, Source, check_array
+from .binding import ArrayBinding
+from .io import IO
+from .loader import load_snippet, withdrawn_names
+from .plan import StagePlan
+from .pyramid import LevelSource, _read_yx, read_run, reads_whole_planes
+
+CHECKED = 8        # boxes per volume each scale is checked on: a stage's first kept samples, a crop job's first crops
+CHECK_EDGE = 32    # voxels of a scale, along each axis, that one check compares
+
+
+def _declared(offer: object, axes: str) -> tuple[dict[str, int], dict]:
+    """One entry of `Array.scales` as (factor per spatial axis of the array, params). ValueError for one that is
+    not `{"factors": {axis: whole number}, "params": {...}}`, scales an axis the array lacks or c, scales nothing,
+    or scales y and x unequally."""
+    factors, params = (offer.get("factors"), offer.get("params")) if isinstance(offer, dict) else (None, None)
+    if not isinstance(factors, dict) or not isinstance(params, dict):
+        raise ValueError('not {"factors": {...}, "params": {...}}')
+    spatial = [axis for axis in "zyx" if axis in axes]
+    if not set(factors) <= set(spatial) or not all(type(n) is int and n >= 1 for n in factors.values()):
+        raise ValueError(f"factors are whole numbers along {spatial}")
+    whole = {axis: factors.get(axis, 1) for axis in spatial}
+    if max(whole.values()) == 1:
+        raise ValueError("scales no axis")
+    if whole["y"] != whole["x"]:
+        # ponytail: a level scales y and x alike and so does every reduction here; a scale that does not is unused
+        raise ValueError("scales y and x by different factors")
+    return whole, params
+
+
+class Scales:
+    """The scales the reader of one bound array offers, as the harness opened them: those still in use (`kept`,
+    in the order offered), and a line in `notes` for each it dropped."""
+
+    def __init__(self, array: Array, kind: str, name: str, notes: list[str]):
+        self.array, self.kind, self.name, self.notes = array, kind, name, notes
+        self.kept: list[LevelSource] = []
+
+    def _fits(self, scale: LevelSource, factor: int, scaled: str) -> bool:
+        """Whether a level of `factor` on the axes `scaled` can be read from `scale`: its factors divide the
+        level's on every scaled axis and are 1 on every other."""
+        return factor % scale.yx == 0 and (factor % scale.z == 0 if "z" in scaled else scale.z == 1)
+
+    def source(self, factor: int, scaled: str) -> LevelSource:
+        """Where a level is read: of the kept scales that fit it, the one that covers the most voxels (the first
+        offered of equals); the bound array when none fits."""
+        best = LevelSource(self.array)
+        for scale in self.kept:
+            if self._fits(scale, factor, scaled) and scale.z * scale.yx ** 2 > best.z * best.yx ** 2:
+                best = scale
+        return best
+
+    def sources(self, plan: StagePlan) -> list[LevelSource]:
+        """`source` for each level of a plan."""
+        return [self.source(level.factor, plan.scaled) for level in plan.levels]
+
+    def factors(self) -> list[dict[str, int]]:
+        """The kept scales' factors per spatial axis of the array, for a report."""
+        return [{axis: scale.z if axis == "z" else scale.yx for axis in "zyx" if axis in self.array.axes}
+                for scale in self.kept]
+
+    def check(self, box: dict[str, tuple[int, int]], where: str, levels: tuple[int, ...] | None = None,
+              scaled: str = "zyx") -> bool:
+        """Check every kept scale against the bound array on `box` (half-open, in the bound array's indices, along
+        each of its axes but c) and drop one that the array matches better a voxel away from the index it
+        declares; True when one was dropped. With `levels`, only the scales some level of those factors on the
+        axes `scaled` would be read from."""
+        dropped = False
+        for scale in list(self.kept):
+            if levels is not None and not any(self._fits(scale, factor, scaled) for factor in levels):
+                continue
+            if (shift := _better(self.array, scale, self.kind, box)) is not None:
+                self.kept.remove(scale)
+                axis, by = next(iter(shift.items()))
+                self.notes.append(f"{self.name}: scale {_words(scale)} dropped: at {where} it matches the array "
+                                  f"better {by:+d} voxel along {axis} than at the index it declares")
+                dropped = True
+        return dropped
+
+
+def _words(scale: LevelSource) -> str:
+    return f"z {scale.z}, y {scale.yx}, x {scale.yx} ({scale.params})"
+
+
+def open_scales(array: Array, bound: ArrayBinding, kind: str, name: str, snapshot: Path, io: IO,
+                notes: list[str]) -> Scales:
+    """The scales `array` offers, each opened by its snippet's `open_array` with the binding's params updated by
+    the scale's. One is kept only when it is declared as SPEC §2 says and opens with the array's axes and data
+    type and the shape its factors give (the array's over the factor, rounded up); any other is a line in `notes`
+    and the job goes on."""
+    scales = Scales(array, kind, name, notes)
+    offered = getattr(array, "scales", None)
+    if not offered:
+        return scales
+    if reads_whole_planes(array):
+        # ponytail: an array read by whole planes shares one read of a plane among its levels (`chunk_blocks`), so
+        # every level is read from it; give each source its own planes there if such a reader ever offers scales
+        notes.append(f"{name}: read by whole planes, the scales its reader offers are not used")
+        return scales
+    withdrawn = withdrawn_names(snapshot)
+    for offer in offered if isinstance(offered, list) else [offered]:
+        try:
+            factors, params = _declared(offer, array.axes)
+            params = {**bound.params, **params}
+            opened = load_snippet(snapshot, bound.snippet, withdrawn, params).open_array(
+                Source(tuple(bound.urls), params), io)
+            check_array(opened)
+            want = tuple(n if axis == "c" else -(-n // factors[axis]) for axis, n in zip(array.axes, array.shape))
+            found = (opened.axes, tuple(opened.shape), np.dtype(opened.dtype))
+            if found != (array.axes, want, np.dtype(array.dtype)):
+                raise ValueError(f"opens as {found[0]} {list(found[1])} {found[2].name}, where its factors on "
+                                 f"{array.axes} {list(array.shape)} give {list(want)} {np.dtype(array.dtype).name}")
+            if reads_whole_planes(opened):
+                raise ValueError("is read by whole planes")
+        except (BudgetExceeded, HostNotAllowed):
+            raise
+        except Exception as error:   # snippet code can raise anything; a scale that cannot be used is not used
+            notes.append(f"{name}: scale {str(offer)[:200]} dropped: {type(error).__name__}: {error}")
+            continue
+        scales.kept.append(LevelSource(opened, factors.get("z", 1), factors["y"], dict(offer["params"])))
+    return scales
+
+
+def _read_box(array: Array, box: dict[str, tuple[int, int]]) -> np.ndarray:
+    """Channel 0 of `array` over `box` as (z, y, x), one plane deep for an array without z."""
+    outer = {"c": 0} if "c" in array.axes else {}
+    rows, cols = slice(*box["y"]), slice(*box["x"])
+    if "z" not in array.axes:
+        return _read_yx(array, outer, rows, cols)[None]
+    return np.stack(list(read_run(array, outer, range(*box["z"]), rows, cols)))
+
+
+def _better(finest: Array, scale: LevelSource, kind: str, box: dict[str, tuple[int, int]]) -> dict[str, int] | None:
+    """Where `finest` matches `scale` better than at the index the scale declares: {axis: -1 or 1}, one voxel of
+    the scale away, or None when the declared index matches at least as well as every such neighbour.
+
+    Inside `box` the whole blocks of the scale's factors are taken, CHECK_EDGE of them along an axis at most (a
+    box thinner than a block along an axis is widened to the block it lies in), read from `finest` and reduced as
+    a level is: the block mean for a raw, the nearest sample for a label. That is compared with the scale's
+    voxels at the same index and one voxel off along each axis it scales: by the summed absolute difference for
+    a raw, by the count of equal ids for a label. None also where the box holds no whole block."""
+    size = dict(zip(finest.axes, finest.shape))
+    coarse = dict(zip(scale.array.axes, scale.array.shape))
+    per = {axis: scale.z if axis == "z" else scale.yx for axis in "zyx" if axis in size}
+    inner: dict[str, tuple[int, int]] = {}
+    for axis, step in per.items():
+        low, high = -(-box[axis][0] // step) * step, box[axis][1] // step * step
+        if high <= low:
+            low = box[axis][0] // step * step
+            high = low + step
+        high = min(high, low + CHECK_EDGE * step)
+        if high > size[axis] // step * step:
+            return None
+        inner[axis] = (low, high)
+    fine = _read_box(finest, inner)
+    steps = [per.get(axis, 1) for axis in "zyx"]
+    if kind == "label":
+        want = fine[tuple(slice((step - 1) // 2, None, step) for step in steps)]
+    else:
+        shape = [n for extent, step in zip(fine.shape, steps) for n in (extent // step, step)]
+        want = fine.reshape(shape).mean(axis=(1, 3, 5), dtype=np.float64)
+    first = {axis: low // per[axis] for axis, (low, _) in inner.items()}
+    # the scale's voxels at the same index, with one more on each side along an axis it scales, where it has them
+    margin = {axis: (max(first[axis] - (per[axis] > 1), 0),
+                     min(first[axis] + count + (per[axis] > 1), coarse[axis]))
+              for axis, count in zip([axis for axis in "zyx" if axis in per], want.shape[-len(per):])}
+    got = _read_box(scale.array, margin)
+
+    def score(shift: dict[str, int]) -> float | None:
+        """How far the scale, read `shift` voxels off, is from the reduced array (less is closer); None where the
+        scale has no voxels there."""
+        cut = [slice(None)] * 3
+        for axis, count in zip("zyx", want.shape):
+            if axis not in per:
+                continue
+            start = first[axis] + shift.get(axis, 0) - margin[axis][0]
+            if start < 0 or start + count > margin[axis][1] - margin[axis][0]:
+                return None
+            cut["zyx".index(axis)] = slice(start, start + count)
+        part = got[tuple(cut)]
+        if kind == "label":
+            return -float(np.count_nonzero(part == want))
+        return float(np.nansum(np.abs(part.astype(np.float64) - want)))
+
+    shifts = [{axis: by} for axis, step in per.items() if step > 1 for by in (-1, 1)]
+    scored = [(found, n) for n, shift in enumerate(shifts) if (found := score(shift)) is not None]
+    closest, n = min(scored, default=(None, 0))
+    return shifts[n] if closest is not None and closest < score({}) else None

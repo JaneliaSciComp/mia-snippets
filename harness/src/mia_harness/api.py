@@ -53,6 +53,9 @@ class Array(Protocol):
     dtype: np.dtype
     voxel_size_nm: dict[str, float] | None
     access: Literal["chunk", "plane", "file"]
+    # optional `scales`: the coarser scales the same source stores, each the whole-number factor per axis against
+    # this array and the params that open it through the same snippet (SPEC §2):
+    # [{"factors": {"y": 2, "x": 2}, "params": {"scale": 1}}]. Plain data: a harness pinned before it ignores it.
 
     def read(self, region: dict[str, int | slice]) -> np.ndarray: ...
 

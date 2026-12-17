@@ -94,3 +94,35 @@ def test_what_stage_writes_is_what_the_staging_version_names(tmp_path, io, serve
         "what `harness stage` writes changed, or STAGE_VERSION did. If the output changed, every staged volume "
         "has to be staged again: give src/mia_harness/STAGE_VERSION a new value and record it here with the new "
         f"digest {digest}. If it should not have changed, the change is a defect.")
+
+
+# What a stage holds whose coarse levels were read from a scale the reader offers. No staging version names it: a
+# reader that offers scales reaches a dataset through a new binding, which names a new artifact by itself.
+SCALED = "b522854bf046ff6d9bd63bafd9134f7dbc0b38764d5ba8e542dc8cd7bc17448d"
+
+
+def test_what_a_level_read_from_a_scale_holds(tmp_path, io, server):  # noqa: F811
+    binding, record = write_case(tmp_path / "case", *CASES[0])
+    document = yaml.safe_load(binding.read_text())
+    for entry, kind in ((document["raw"][0], "raw"), (document["labels"][0], "label")):
+        fine = np.load(entry["params"]["path"])
+        halved = fine[:, ::2, ::2]      # the nearest sample for a label, the rounded block mean for a raw
+        if kind == "raw":
+            halved = np.rint(fine.reshape(SHAPE[0], SHAPE[1] // 2, 2, SHAPE[2] // 2, 2).mean(axis=(2, 4))).astype(fine.dtype)
+        path = Path(entry["params"]["path"]).with_name(f"{kind}-half.npy")
+        np.save(path, halved)
+        entry["params"]["scales"] = [{"factors": {"y": 2, "x": 2}, "params": {"path": str(path)}}]
+    binding.write_text(yaml.safe_dump(document))
+    served(server, binding)
+    out = tmp_path / "out"
+    report = stage(binding, SNAP, record, io, plan=plan_input((1, 2, 4), 64, {"train": 4, "val": 1, "test": 1}),
+                   voxel=VOXEL, out=out)
+    assert report["ok"] and "scales_dropped" not in report, report
+    read = {}       # per group and level: the scale it was read from and what was reduced here (not the scale's file)
+    for group in ("raw", "labels/gt"):
+        scales = zarr.open_group(out / "v0.zarr" / group, mode="r").attrs["mia"]["source_scales"]
+        read[group] = {level: [entry["factors"], entry["remainder"]] for level, entry in scales.items()}
+    digest = hashlib.sha256(json.dumps([staged_digest(out), read], sort_keys=True).encode()).hexdigest()
+    assert digest == SCALED, (
+        "what `harness stage` writes for a reader that offers scales changed. A volume staged from such a reader "
+        f"is identified like any other: if this output should change, STAGE_VERSION changes with it (digest {digest}).")

@@ -121,6 +121,7 @@ class Array(Protocol):                     # defined in harness/src/mia_harness/
     voxel_size_nm: dict[str, float] | None # per spatial axis, if the file says so, else None
     access: Literal["chunk", "plane", "file"]   # cheapest read unit for THIS file; may differ per file
     def read(self, region: dict[str, int | slice]) -> numpy.ndarray   # e.g. {"c": 0, "z": 17, "y": slice(…), "x": slice(…)}
+    # optional: scales, the coarser scales the same source stores (below)
 ```
 
 - **Type hints are required.** `open_array` is annotated exactly as above, and CI rejects it otherwise. Use
@@ -136,6 +137,33 @@ class Array(Protocol):                     # defined in harness/src/mia_harness/
   refuse a label of any other type; a snippet that reads a mask stored as floats presents it as integers.
 - **`access` is reported at runtime** by the opened `Array`, because the same snippet can meet a stored zip
   member in one dataset and a deflated one in the next. `snippet.yaml` doesn't declare it.
+- **A reader of a pyramid says which scales its source stores.** The opened `Array` may carry `scales`: a list
+  with one entry per coarser scale of the same source, each the whole-number factor per axis against the opened
+  array and the `params` that open it through this snippet:
+
+  ```python
+  array.scales = [{"factors": {"y": 2, "x": 2}, "params": {"scale": 1}},            # z as the opened array
+                  {"factors": {"z": 2, "y": 4, "x": 4}, "params": {"scale": 2}}]
+  ```
+
+  The harness opens a scale by calling `open_array` again with the binding's `params` updated by the scale's,
+  and reads each level of a stage from the coarsest scale that divides the level's factor, reducing what is
+  left itself. A reader offers a scale only where all of this holds, and leaves out one of which it does not:
+  - the factors are whole numbers, the same along y and x, and an axis left out is not scaled; c and t never are;
+  - voxel `i` of the scale covers voxels `i·f` to `(i+1)·f` of the opened array along each axis, computed from
+    what the format says (a precomputed scale's `resolution` and `voxel_offset`, an OME-Zarr
+    `coordinateTransformations`, an N5 `downsamplingFactors` and `offset`). A scale whose offset the format
+    does not state, or states as not zero on that grid, is not offered: matching shapes and voxel sizes do not
+    show a shared origin;
+  - the scale opens with the opened array's axes and data type and the shape its factors give (the array's over
+    the factor, rounded up, so a last voxel covers what remains), and a label's values are the same ids;
+  - its `params` are declared in `snippet.yaml`.
+
+  The harness checks what a reader declares before it reads a level from it: the scale's shape when it opens
+  it, and its place against the opened array on real data, in `smoke`, `crop` and `stage` (§7). A scale that
+  fails is dropped with a line in the report and its levels are read from the opened array, so a wrong
+  declaration costs the saving, never a job. `scales` is plain data: a reader that sets it runs unchanged on a
+  harness pinned before it, which reads every level from the opened array.
 - **All I/O goes through `io`**, which counts network bytes and enforces the job's byte cap:
   - `io.open(url)`: a seekable binary file backed by HTTP or S3 range requests and an on-disk cache
   - `io.fetch(url)`: a local `Path` holding the whole file, staged once
@@ -284,13 +312,21 @@ Withdrawing is human-only (§5) and never deletes the snippet. Its effects:
 
 ```
 harness smoke   <binding.yaml> --snippets <dir> --record <record.yaml> [--size 256]   # open every array, check vs
-                                                                       # record, read one patch (+ labels)
+                                                                       # record, read one patch (+ labels); a
+                                                                       # scale the reader offers (§2) is opened
+                                                                       # and checked against that patch, and one
+                                                                       # that is not what it declares is a warning
 harness crop    <binding.yaml> --snippets <dir> --record <record.yaml> --n N --seed S --round R --batch B
                 --out DIR [--existing MANIFEST] [--size 256]           # open every array, smoke's checks vs the
                                                                        # record and of labels vs raws, then sample
                                                                        # + write crops; a raw smaller than --size
                                                                        # is cropped whole (no size verdict: a
-                                                                       # buffer plan decides what fits it)
+                                                                       # buffer plan decides what fits it); the
+                                                                       # scales the readers offer (§2) are checked
+                                                                       # on the first 8 crops: a dropped one is a
+                                                                       # warning, and report.json's
+                                                                       # `source_scales` gives per raw the
+                                                                       # factors of those that held
 harness verify  DIR --binding <binding.yaml> [--existing MANIFEST] [--size 256]   # output checks; no snippet code
 harness preview DIR --out PREVIEW                                      # label overlay PNG per crop
 harness stage   <binding.yaml> --snippets <dir> --record <record.yaml> --plan plan-rule.json
@@ -328,6 +364,23 @@ harness stage   <binding.yaml> --snippets <dir> --record <record.yaml> --plan pl
                                                                        # a rule with `gather` ([0]: raw indices)
                                                                        # takes those raws' crops from as few
                                                                        # planes as hold them
+                                                                       # a level is read from the coarsest scale
+                                                                       # the reader offers (§2) that divides its
+                                                                       # factor, and what is left is reduced
+                                                                       # here; each such scale is first checked
+                                                                       # against the array on the first 8 kept
+                                                                       # samples (the array reduced to the scale
+                                                                       # must match it best at the index it
+                                                                       # declares, not a voxel off); a scale that
+                                                                       # fails is a line of stage.json's
+                                                                       # `scales_dropped` and its levels are read
+                                                                       # from the array; `attributes.mia`
+                                                                       # (`source_scales`) and stage.json's
+                                                                       # levels (`read_from`) say per level which
+                                                                       # scale it was read from and what was
+                                                                       # reduced here, and the multiscales
+                                                                       # metadata names such a level's method
+                                                                       # `source` where nothing was
                                                                        # a stage that fails says why in
                                                                        # stage.json's `errors` and on stderr
 harness check-stage DIR   # 0.6 schemas, sample coverage and zarr.json digests of a stage output, recorded in it;
@@ -367,8 +420,9 @@ the same JSON. It exits like smoke: 0 when `ok`, 1 with `errors` otherwise, and 
   `ids`, and how many 4-connected components each id has, as `one_component_ids`, `median_components` and
   `max_components`. One component per id is what instance ids look like; a few ids with many components each is what
   semantic ids look like. Each raw array, on its middle plane: `min`, `p1`, `p50`, `p99`, `max` per channel (the first
-  8). With `--record`, smoke's `warnings` and label-against-raw errors are reported too. What was measured before the
-  byte cap is kept, and the cap is then the error.
+  8). An array whose reader offers scales (§2) lists them as `scales`, as the reader declares them. With `--record`,
+  smoke's `warnings` and label-against-raw errors are reported too. What was measured before the byte cap is kept,
+  and the cap is then the error.
 
 Everything a file states is untrusted data: each string is cut to 300 characters with control characters replaced,
 each list or mapping to 100 entries and nesting to 8 levels, marked `... (cut)`.
