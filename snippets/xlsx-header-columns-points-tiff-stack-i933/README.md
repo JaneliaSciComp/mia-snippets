@@ -11,7 +11,9 @@ Reads a **grey TIFF z-stack** and the **points an Excel workbook (.xlsx) with a 
 Written for Zenodo 20391579 (Kraemer et al., SLICE-2, *Tribolium castaneum* nuclei). Each
 `Kraemer2026A-DS####-Segmentation.zip` holds `...DS####TP####DR(D1)CH0001PL(YD).TIF` (grey uint16) or
 `...CH(TM)PL(YD).TIF` (time-merged, RGB uint8), the 3D image that was segmented, and `...DS####TP####-NucleiCoordinates.xlsx`, one row per nucleus under the header `Nucleus`,
-`X`, `Y`, `Z`. `xlsx-um-points-tiff-stack-i770`, the other workbook reader, takes a sheet without a header whose
+`X`, `Y`, `Z`. Three zips (DS0003, DS0006, DS0016) also hold a `...DS####TP####DR(D1)CH0001PL(ZS)-Helper.TIF`
+(grey uint8): the same embryo at the table's time point on the same grid, not masked (see *The deposit's
+images* below). `xlsx-um-points-tiff-stack-i770`, the other workbook reader, takes a sheet without a header whose
 columns A, B, C are x, y, z in micrometres, and refuses this one at row 1.
 
 ## URLs
@@ -23,9 +25,10 @@ Each is a plain URL or a zip member `<zip url>::<member>`. No globs.
   with its first bytes.
 - A file that cannot be read by range (a deflated zip member, as every member of the tested zips is; a server
   without Range) is staged whole with `io.fetch`.
-- One workbook is one label on one stack. The binding pairs them: in this deposit a table belongs to the TIFF
-  with the same `Kraemer2026A-DS####TP####` stem (a zip can hold several of each, and a `...PL(ZS)-Helper.TIF`
-  that has no table).
+- One workbook is one label on one stack. The binding pairs them: in this deposit a table belongs to the TIFFs
+  with the same `Kraemer2026A-DS####TP####` stem (a zip can hold several tables). Those are the `...PL(YD).TIF`
+  it was segmented on and, in three zips, a `...PL(ZS)-Helper.TIF` on the same grid; a label on either takes
+  the table and that TIFF.
 
 ## The stack (one url, no params)
 
@@ -119,13 +122,11 @@ Quote a header that YAML would read as a number or a boolean. Nothing here needs
 
 - *A point is one voxel.* A nucleus is some hundred voxels; the label marks its centre only. The deposit's
   outlines are in the Arivis members (below), which this snippet does not read.
-- *The deposit's images are almost empty, and the crop job's content filter refuses them.* The stacks are masked
-  to the nuclei: 0.7% of DS0015's voxels are nonzero (1.2% of DS0001's), at most 1.25% of any plane, and the
-  fullest 256 x 256 box of a plane is 2% nonzero at the median and 6.3% at best. `harness crop` accepts a crop
-  only when no one value holds more than 95% of it, so on the example binding `harness crop --n 4` made no crop
-  (40 candidates refused for content, 12 for holding no point) although `harness smoke` passes. The reader
-  returns the file's values as they are; this is the data, for a person to decide, not something a reader
-  changes.
+- *The segmented stacks are almost empty, and the crop job's content filter drops nearly every crop of them*
+  (see *The deposit's images*). The reader returns the file's values as they are. A binding that is to yield
+  crops binds the helper stacks, where a zip has one; 13 of the 16 zips have none.
+- *On a helper stack the label lists the serosa only.* The image shows every nucleus of the embryo; the table
+  lists the about 800 that were segmented at that time point. 0 means not listed.
 - *Two columns that fit the same axes are not told apart*, and a table in micrometres read as voxels (or the
   reverse) is refused only when a point leaves the grid.
 - *Voxel centres at whole numbers, counted from 0.* A table that counts voxels from 1, or whose voxel `i` spans
@@ -142,16 +143,59 @@ Quote a header that YAML would read as a number or a boolean. Nothing here needs
   without cell references or with the header below row 1, `sheet` on a workbook with several worksheets, ids
   past 65,535, two points in one voxel, and the refusals.
 
+## The deposit's images: masked stacks and helper stacks
+
+- **`...PL(YD).TIF`, the stack that was segmented, is masked to the nuclei.** 0.7% of DS0015's voxels are
+  nonzero (1.2% of DS0001's; 0.8% of DS0016TP0022's and 4.3% of DS0006TP0036's in each of their two filled
+  samples), at most 1.25% of any plane of DS0015. Of 4000 random 256 x 256 plane boxes of DS0015, 0.4% hold more
+  than 5% nonzero and none more than 6.4%. `harness crop` accepts a crop only when no one value
+  holds more than 95% of it, so a crop job on the DS0015 pair alone made 2 crops of 8 asked for (78 of 80
+  candidates dropped for content; 1 crop in the worker's job), although `harness smoke` passes. That is the
+  data; a reader does not change it.
+- **The name does not say the pixel type.** `Kraemer2026A-DS0006TP0036DR(D1)CH0001PL(YD).TIF` is `IYXS`
+  (1000, 600, 600, 3) uint8 like the `CH(TM)` stacks, its third sample all zero. The stack form reads what the
+  file holds.
+- **`...PL(ZS)-Helper.TIF` is the image a crop can be made of.** `IYX` (1000, 600, 600) uint8, Adobe-deflate
+  strips of 16 rows, no calibration, 178 to 197 MB; at least 99.3% of its voxels are nonzero (median 10 to 12,
+  99th percentile 79 to 84). It is the embryo at the table's time point, unmasked, on the grid of the `PL(YD)`
+  stack of the same stem: the second sample of that stack correlates with the helper at 0.56 to 0.66 over all
+  voxels and 0.64 to 0.91 where it is not masked (its first sample at 0.08 to 0.15), and the table's points
+  lie on the helper's nuclei with the same columns:
+
+  | helper | rows | helper at the marked voxels | above the stack's p99 there | `X` and `Z` exchanged | moved 3 voxels along z / y / x | stack mean |
+  |---|---|---|---|---|---|---|
+  | DS0006TP0036 | 794 | mean 181 | 98.6% | mean 29, 5.3% | mean 139 to 149 | 17 |
+  | DS0016TP0022 | 826 | mean 167 | 99.8% | mean 28, 6.3% | mean 112 to 153 | 16 |
+  | DS0003TP0021 | 784 | mean 138 | 78.7% | mean 30, 4.2% | mean 118 to 123 | 17 |
+
+  The deposit's description calls them "helper" images and names no table for them; the pairing above is from
+  the pixels. In DS0003TP0021's table four pairs of rows lie within a voxel of each other (`Nucleus_0021` and
+  `_0764`, `_0102` and `_0103`, `_0112` and `_0652`, `_0147` and `_0148`): 780 marked voxels, `n_hidden` 4.
+
 ## Example
 
-`examples/zenodo-20391579-slice2-tribolium-nuclei-segmentation.yaml`: the DS0015 pair, the deposit's smallest
-zip. `Kraemer2026A-DS0015TP0009DR(D1)CH0001PL(YD).TIF` (a deflated member, 8.2 MB; `IYX` (1000, 600, 600) uint16,
-Adobe deflate, strips of 16 rows, no calibration; 0.7% of its voxels are nonzero) as the raw, and
-`Kraemer2026A-DS0015TP0009-NucleiCoordinates.xlsx` (10 parts, one worksheet `Objects`, A1:D3610, names as shared
-strings, coordinates with one decimal) as the label with `x_column: "X"`, `y_column: "Z"`, `z_column: "Y"`,
-`unit: voxel`, `id_column: Nucleus`.
+`examples/zenodo-20391579-slice2-tribolium-nuclei-segmentation.yaml` binds three raws, each with its table as a
+label under the same params (`x_column: "X"`, `y_column: "Z"`, `z_column: "Y"`, `unit: voxel`,
+`id_column: Nucleus`):
 
-Checked on these files, through the harness loader and `io`:
+- **raw 0, the DS0015 pair**, the deposit's smallest zip and the record's sample.
+  `Kraemer2026A-DS0015TP0009DR(D1)CH0001PL(YD).TIF` (a deflated member, 8.2 MB; `IYX` (1000, 600, 600) uint16,
+  Adobe deflate, strips of 16 rows, no calibration; masked, 0.7% of its voxels nonzero) and
+  `Kraemer2026A-DS0015TP0009-NucleiCoordinates.xlsx` (10 parts, one worksheet `Objects`, A1:D3610, names as
+  shared strings, coordinates with one decimal): 3609 blastoderm nuclei.
+- **raw 1 and raw 2, two helper stacks**: `Kraemer2026A-DS0006TP0036DR(D1)CH0001PL(ZS)-Helper.TIF` (183 MB) with
+  `Kraemer2026A-DS0006TP0036-NucleiCoordinates.xlsx` (794 rows) and
+  `Kraemer2026A-DS0016TP0022DR(D1)CH0001PL(ZS)-Helper.TIF` (197 MB) with
+  `Kraemer2026A-DS0016TP0022-NucleiCoordinates.xlsx` (826 rows). They are what the crop job's crops come from:
+  with the DS0015 pair alone it made 1 crop. `harness crop` on this binding made every crop asked for: 4 of 4,
+  8 of 8 and 16 of 16, over two or three seeds each (0 to 17 candidates dropped for content, all on raw 0; 62
+  of the 64 crops on raw 1 or 2, 2 on raw 0), and `harness verify` passed all 8 of a run (made with a licence added to
+  the record copy; the issue's Record block carries none). The sampler draws a
+  raw for every 8 candidates, so about a third of the candidates fall on raw 0 and nearly all of those are
+  dropped. Replaying the sampler on these files over 1500 seeds, a job asking for 8 or 16 crops made them all
+  every time (with one helper stack bound in place of two, 99.2% of the time for 8). The binding fetches 390 MB.
+
+Checked on raw 0's files, through the harness loader and `io`:
 
 - the stack form equals `tifffile.imread` voxel for voxel, whole and on 50 regions (ints, slices, steps,
   reversed, boxes several planes deep);
@@ -188,7 +232,11 @@ Checked on these files, through the harness loader and `io`:
   in its second sample at 100% of the marked voxels (84% in the first; 1.2% of the stack is nonzero), against
   13% in any sample with `X` and `Z` exchanged; as named, 364 rows leave the grid. Two nuclei there share a
   voxel (1093 marked, `n_hidden` 1);
-- `harness smoke` on the example binding: see the pull request.
+- **the helper pairs of the example binding** (raw 1 and 2), through the harness loader and `io`: the stack form
+  equals `tifffile.imread` voxel for voxel, whole and on 40 regions each; the labels equal an independent parse
+  of the sheets (794 and 826 rows, as many marked voxels, ids 1 to 794 and 1 to 826, every row inside and in a
+  voxel of its own); the raw at the marked voxels is in the table above;
+- `harness smoke` and `harness crop` on the example binding: see the pull request.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
 that adds it); a binding written by the worker names a commit that contains the snippet.
