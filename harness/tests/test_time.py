@@ -119,6 +119,14 @@ def test_a_series_is_cut_along_t_and_no_split_shares_a_frame_with_another(tmp_pa
         assert frames[split] and all(low <= frame < high for frame in frames[split])
 
 
+def test_plan_digest_with_frames_golden():   # mia-workflows pins the same hex from its own plan_digest(rule_dict)
+    split = {"policy": "fractions", "fractions": {"train": 0.8, "val": 0.1, "test": 0.1}, "seed": 0}
+    frames = PlanRule(seed=0, patch=256, levels=(1, 2, 4), samples={"train": 1000, "val": 20, "test": 20},
+                      split=split, channel_recipe=None, size={"t": 8, "z": 32}, gather_frames=(0,))
+    assert frames.digest() == "c8220f5e1ee89757997d9192c1c61e1deab19c33b57c524e199ac2d564994401"
+    assert "gather_frames" not in dataclasses.replace(frames, gather_frames=()).document()
+
+
 def test_the_cut_of_a_series_golden():   # tests/test_buffers_register.py of mia-workflows asserts the same numbers
     """A series of 450 volumes under a crop of one frame is cut into runs of 360, 45 and 45 frames, and every
     split draws from the whole depth; under a crop of eight frames the tail joins the last range."""
