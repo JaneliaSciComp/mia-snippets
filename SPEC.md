@@ -142,6 +142,19 @@ class Array(Protocol):                     # defined in harness/src/mia_harness/
   - `io.list(url)`: the entries of a zip (its members) or of an HTTP directory index (a url ending in `/`;
     subdirectories keep their trailing `/`)
   - `io.expand(url)`: a glob url as the plain or member urls it matches, sorted; any other url as itself
+  - `io.read_many(reads)`: several reads at once, answered in the order asked. A read is a url (the whole
+    file) or `(url, start, end)`, its bytes `[start, end)`; the answer is `None` for a file its host says is not
+    there (404, 410), a chunk that was never written. The reads share the job's four connections and its byte
+    cap: blocks the job already holds cost nothing, reads in one block are one request, and a batch that would
+    pass the cap raises `BudgetExceeded` with what fitted fetched and kept. A reader of a format that keeps a
+    file per chunk, or several chunks in a file, asks for every chunk under a box in one call. It takes no zip
+    member. A round may pair a reader with a harness pinned before this method, so a reader asks for it and
+    reads one at a time where it is absent:
+
+    ```python
+    many = getattr(io, "read_many", None)
+    bodies = many(reads) if many else [one(read) for read in reads]   # `one`: the reader's own single read
+    ```
 
   `io` hands on a file's bytes as its server stores them. It asks for no content coding, and a body the server
   sends coded all the same (`Content-Encoding: gzip` on an object stored that way, as cloud-volume writes

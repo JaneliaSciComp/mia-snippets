@@ -42,6 +42,9 @@ class IO(Protocol):
     def fetch(self, url: str) -> Path: ...        # the whole file, staged once
     def list(self, url: str) -> list[str]: ...    # a zip's members, or an HTTP directory index's names
     def expand(self, url: str) -> list[str]: ...  # a `<zip>::<glob>` or `<dir>/::<glob>` url as its files, sorted
+    # several reads at once, in the order asked: a url (the whole file) or (url, start, end); None for a file that
+    # is not there. A harness pinned before this method has none: ask `getattr(io, "read_many", None)` (SPEC §2)
+    def read_many(self, reads: list[str | tuple[str, int, int]]) -> list[bytes | None]: ...
 
 
 class Array(Protocol):
