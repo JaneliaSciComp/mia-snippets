@@ -160,10 +160,15 @@ class Array(Protocol):                     # defined in harness/src/mia_harness/
   - its `params` are declared in `snippet.yaml`.
 
   The harness checks what a reader declares before it reads a level from it: the scale's shape when it opens
-  it, and its place against the opened array on real data, in `smoke`, `crop` and `stage` (§7). A scale that
-  fails is dropped with a line in the report and its levels are read from the opened array, so a wrong
-  declaration costs the saving, never a job. `scales` is plain data: a reader that sets it runs unchanged on a
-  harness pinned before it, which reads every level from the opened array.
+  it, and its place against the opened array on real data, in `smoke`, `crop` and `stage` (§7): on a crop's box
+  the array must match the scale at the index it declares at least as well as one voxel of the scale off along
+  each axis it scales. A raw is compared with the mean of each block, a label by whether each block holds the
+  scale's id, so a source that keeps a block's first voxel, its middle one or its most frequent id passes
+  alike. A box that holds fewer than 16 voxels of a scale along y or x cannot tell, and no level is read from
+  a scale that was not checked: a crop of 256 uses the scales up to 8. A scale that fails or cannot be checked
+  is dropped with a line in the report and its levels are read from the next scale that divides them, at last
+  from the opened array, so a wrong declaration costs the saving, never a job. `scales` is plain data: a reader
+  that sets it runs unchanged on a harness pinned before it, which reads every level from the opened array.
 - **All I/O goes through `io`**, which counts network bytes and enforces the job's byte cap:
   - `io.open(url)`: a seekable binary file backed by HTTP or S3 range requests and an on-disk cache
   - `io.fetch(url)`: a local `Path` holding the whole file, staged once

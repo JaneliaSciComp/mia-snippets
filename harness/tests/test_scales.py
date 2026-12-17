@@ -153,12 +153,42 @@ def test_a_scale_that_is_no_block_mean_is_still_best_where_it_declares(tmp_path,
         assert np.array_equal(levels[2], arrays["raw-1-2"][plane, y:y + 64, x:x + 64])   # the source's downsampling
 
 
+def test_a_label_scale_of_another_voxel_of_each_block_is_kept(tmp_path, io, server):  # noqa: F811
+    def last(fine, z, yx, kind):
+        if kind == "raw":
+            return reduced(fine, z, yx, kind)
+        pad = [(0, -n % step) for n, step in zip(fine.shape, (z, yx, yx))]
+        return np.pad(fine, pad, mode="edge")[z - 1::z, yx - 1::yx, yx - 1::yx]   # the last voxel of each block
+
+    binding, record, arrays = write_scaled(tmp_path, (63, 301, 299), [(4, 4)], label=True, make=last)
+    served(server, binding)
+    report = stage(binding, record, io, tmp_path / "out", (1, 4), size={"z": 4}, patch=64,
+                   counts={"train": 4, "val": 2, "test": 2})
+    assert report["ok"] and "scales_dropped" not in report, report
+    for sample, levels in staged_levels(tmp_path / "out", report, "labels/gt"):
+        z, y, x = sample["starts"]["4"]
+        assert np.array_equal(levels[4].reshape(4, 64, 64), arrays["label-4-4"][z:z + 4, y:y + 64, x:x + 64])
+
+
+def test_a_scale_a_crop_holds_too_few_voxels_of_is_not_used(tmp_path, io, server):  # noqa: F811
+    binding, record, arrays = write_scaled(tmp_path, SHAPE, [(1, 2), (1, 4)])
+    served(server, binding)
+    report = stage(binding, record, io, tmp_path / "out", patch=32)   # 16 voxels of the first scale, 8 of the second
+    assert report["ok"], report["errors"]
+    assert len(report["scales_dropped"]) == 1 and report["scales_dropped"][0].startswith(
+        "raw 0: not used, because sample 0 holds fewer than 16 of its voxels along y or x, too few to check it "
+        "against the array: scale z 1, y 4, x 4 (")
+    levels = report["volumes"][0]["levels"]
+    assert levels[1]["read_from"]["remainder"] == {"z": 1, "y": 1, "x": 1}
+    assert levels[2]["read_from"]["factors"] == {"z": 1, "y": 2, "x": 2}   # the scale that could be checked
+
+
 def test_an_odd_edge_and_scales_along_z_serve_a_deep_crop(tmp_path, io, server):  # noqa: F811
     shape = (63, 301, 299)      # no whole block at any edge: a scale's shape is the array's over its factor, up
     binding, record, arrays = write_scaled(tmp_path, shape, [(1, 2), (2, 2), (4, 4)], label=True)
     served(server, binding)
     out = tmp_path / "out"
-    report = stage(binding, record, io, out, size={"z": 4}, patch=16, counts={"train": 4, "val": 2, "test": 2})
+    report = stage(binding, record, io, out, size={"z": 4}, patch=64, counts={"train": 4, "val": 2, "test": 2})
     assert report["ok"], report["errors"]
     assert "scales_dropped" not in report and check_stage(out)["ok"]
     remainders = {path: entry["remainder"] for path, entry in
@@ -168,25 +198,25 @@ def test_an_odd_edge_and_scales_along_z_serve_a_deep_crop(tmp_path, io, server):
         for sample, levels in staged_levels(out, report, group):
             for factor, name in ((2, f"{kind}-2-2"), (4, f"{kind}-4-4")):
                 z, y, x = sample["starts"][str(factor)]
-                assert np.array_equal(levels[factor].reshape(4, 16, 16), arrays[name][z:z + 4, y:y + 16, x:x + 16])
+                assert np.array_equal(levels[factor].reshape(4, 64, 64), arrays[name][z:z + 4, y:y + 64, x:x + 64])
 
 
 def test_a_scale_that_keeps_z_leaves_z_to_the_harness(tmp_path, io, server):  # noqa: F811
     binding, record, arrays = write_scaled(tmp_path, (64, 300, 300), [(1, 2)], label=True)   # an anisotropic source
     served(server, binding)
     out = tmp_path / "out"
-    report = stage(binding, record, io, out, (1, 2), size={"z": 4}, patch=16, counts={"train": 4, "val": 2, "test": 2})
+    report = stage(binding, record, io, out, (1, 2), size={"z": 4}, patch=32, counts={"train": 4, "val": 2, "test": 2})
     assert report["ok"], report["errors"]
     assert "scales_dropped" not in report and check_stage(out)["ok"]
     assert zarr.open_group(out / "v0.zarr" / "raw", mode="r").attrs["mia"]["source_scales"]["s1"]["remainder"] == {
         "z": 2, "y": 1, "x": 1}
     for sample, levels in staged_levels(out, report):
         z, y, x = sample["starts"]["2"]
-        pairs = arrays["raw-1-2"][2 * z:2 * (z + 4), y:y + 16, x:x + 16].reshape(4, 2, 16, 16)
-        assert np.array_equal(levels[2].reshape(4, 16, 16), np.rint(pairs.mean(axis=1)).astype(np.uint16))
+        pairs = arrays["raw-1-2"][2 * z:2 * (z + 4), y:y + 32, x:x + 32].reshape(4, 2, 32, 32)
+        assert np.array_equal(levels[2].reshape(4, 32, 32), np.rint(pairs.mean(axis=1)).astype(np.uint16))
     for sample, levels in staged_levels(out, report, "labels/gt"):
         z, y, x = sample["starts"]["2"]
-        assert np.array_equal(levels[2].reshape(4, 16, 16), arrays["label-1-2"][2 * z:2 * (z + 4):2, y:y + 16, x:x + 16])
+        assert np.array_equal(levels[2].reshape(4, 32, 32), arrays["label-1-2"][2 * z:2 * (z + 4):2, y:y + 32, x:x + 32])
 
 
 def test_a_scale_that_does_not_open_as_declared_is_dropped_and_the_job_goes_on(tmp_path, io, server):  # noqa: F811
@@ -230,7 +260,7 @@ def test_fewer_bytes_are_fetched_with_the_sources_scales(tmp_path, server, monke
         binding.write_text(yaml.safe_dump(document))
         job = IO(DatasetCache(directory / "shared", directory / "private", True), directory / "staging", 1 << 30,
                  {"127.0.0.1"})
-        report = stage(binding, record, job, directory / "out", size={"z": 4}, patch=16,
+        report = stage(binding, record, job, directory / "out", size={"z": 4}, patch=64,
                        counts={"train": 2, "val": 1, "test": 1})
         job.close()
         assert report["ok"] and "scales_dropped" not in report, report
