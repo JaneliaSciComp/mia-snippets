@@ -24,8 +24,8 @@ import threading
 from collections import Counter
 from fnmatch import fnmatchcase
 from io import BytesIO
-from typing import BinaryIO, NamedTuple
-from weakref import WeakKeyDictionary
+from typing import BinaryIO, Callable, NamedTuple
+from weakref import WeakKeyDictionary, ref
 from zipfile import BadZipFile, ZipFile, ZipInfo
 
 import imagecodecs
@@ -174,7 +174,12 @@ class _Zips:
     inflated again when a read comes back to one that was let go."""
 
     def __init__(self, io: IO):
-        self._io = io
+        # not the io itself: _JOBS would then keep its key, and the job's open files, alive
+        self._io: Callable[[], IO | None]
+        try:
+            self._io = ref(io)
+        except TypeError:       # an io that takes no weak reference is kept
+            self._io = lambda: io
         self._through_io: dict[Path, _Zip] = {}
         self._memory: dict[Path, _Zip] = {}
         self.frames: dict[tuple[str, str], list[Image]] = {}       # (url, glob) -> the images, in path order
@@ -211,13 +216,15 @@ class _Zips:
         """A zip `io` can address, by range when it can be (a plain URL, a stored member; `io` reads a zip that
         is in the raw cache in place) and staged whole when it cannot (a deflated member, a server without
         Range)."""
-        url = SEP.join(path)
+        url, io = SEP.join(path), self._io()
+        if io is None:
+            raise RuntimeError(f"the job's io is gone; {url} cannot be opened")
         try:
             try:                # a server that ignores Range says so at the first read, of the zip's directory
-                file = _Held(self._io.open(url))
+                file = _Held(io.open(url))
                 zf = ZipFile(file)              # zipfile needs seek, tell and read of its file, no more
             except NeedsFetch:
-                file = _Held(open(self._io.fetch(url), "rb"))
+                file = _Held(open(io.fetch(url), "rb"))
                 zf = ZipFile(file)
         except BadZipFile as e:
             raise ValueError(f"{url} is not a zip ({e}){NOT_A_ZIP * (len(path) > 1)}") from None
@@ -234,7 +241,7 @@ def _zips(io: IO) -> _Zips:
             if io not in _JOBS:
                 _JOBS[io] = _Zips(io)
             return _JOBS[io]
-        except TypeError:       # an io that cannot be a weak key: nothing is shared
+        except TypeError:       # an io that cannot be a weak key or is not hashable: nothing is shared
             return _Zips(io)
 
 
@@ -405,7 +412,8 @@ class _Planes:
     access = "plane"            # one file per z plane: a y/x region that meets the image costs decoding it whole
     voxel_size_nm = None        # a JPEG's JFIF density is a print size, not a pixel size
 
-    def __init__(self, zips: _Zips, images: list[Image], canvas: Size, fill: int):
+    def __init__(self, io: IO, zips: _Zips, images: list[Image], canvas: Size, fill: int):
+        self._io = io           # kept with the array: the zips are read through it for as long as planes are
         self._zips, self._images, self._canvas, self._fill = zips, images, canvas, fill
         self.shape = (len(images), 3, *canvas)
         self._last: tuple[int, np.ndarray] | None = None
@@ -537,4 +545,4 @@ def open_array(src: Source, io: IO) -> Array:
         raise ValueError(f"params.count is {count}, but the urls, params.glob and the size params choose "
                          f"{len(chosen)} images (of {len(found)} the glob matches; on canvas {H}x{W} "
                          f"{_fill_share(chosen, (H, W))} of the array is fill)")
-    return _Planes(zips, chosen, (H, W), fill)
+    return _Planes(io, zips, chosen, (H, W), fill)

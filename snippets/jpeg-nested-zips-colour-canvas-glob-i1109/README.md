@@ -91,8 +91,8 @@ Every choice can be made from this snippet's own errors (`harness smoke` shows t
 - **Memory.** A nested zip is held in memory inflated, with the zips between it and the one `io` reads: at most
   the largest such chain plus 1 GiB of kept zips. All six families of the example's source through one array
   peaked at 2.2 GB resident in a crop job (the largest family zip is 2.25 GB, on disk; its genus zips are in
-  memory one at a time, the largest 1.65 GiB). A nested zip of more than the job's memory (`MIA_HARNESS_MEMORY_MB`) is a
-  `MemoryError`.
+  memory one at a time, the largest 1.65 GiB). A nested zip of more than the job's memory
+  (`MIA_HARNESS_MEMORY_MB`) is a `MemoryError`.
 - **A read far from the last one inflates again.** Planes in path order cost each zip once. Planes drawn at
   random cost, for each one whose innermost zip is no longer kept, the zips down to it.
 - Every url must give at least one image; the classes a folder or a zip name stands for (`<class>.zip` here) have
@@ -142,6 +142,8 @@ Tested on the real zip, from `ndownloader.figshare.com`:
 - `harness crop --n 4` with three seeds made 4 of 4 crops each (0 rejected for content, 0 or 1 for overlap), and
   `harness verify` passed every crop. Verify was run with a stand-in licence added to the record (`license.spdx`):
   the issue's record block has none, and verify asks for one.
+- `harness fetch` of the binding puts the two family zips in the raw cache (6,685,467 and 11,651,958 bytes), and
+  the arrays then read them there: smoke, crop and `harness describe --binding` fetched 0 bytes after it.
 - The whole source as one array (`...::Dataset Cplt/*.zip`, canvas `[1084, 1600]`, `count: 2399`), from a filled
   cache: `harness crop --n 16` made 16 of 16 crops in 17 s (7 draws rejected for content, 1 for overlap), 2.2 GB
   resident at most. From an empty cache, opening `Psychodidae.zip` (2.25 GB) took 75 s, download included.
