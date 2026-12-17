@@ -144,7 +144,6 @@ The whole set is 31 raws, one per folder and kind, 635 of the 636 images (all bu
 
 | urls | params | planes |
 |---|---|---|
-31 raws
 | `Confocal/Liberman/Rat/*.png` | `{size: [512, 1024]}` | 6 |
 | `Confocal/Liberman/Rat/*.png` | `{size: [600, 1024]}` | 18 |
 | `Confocal/Liberman/Rat/*.png` | `{size: [640, 1024]}` | 15 |
