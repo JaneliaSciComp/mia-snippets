@@ -2,10 +2,10 @@
 
 Reads a set of colour JPEG images that **differ in height and width**, members of a gzip-compressed tar archive,
 as one array: the members a glob over their names matches, one image per z plane with red, green and blue as the
-c axis (`zcyx`, uint8). It was written for object images cut to the size of each object (19 to 3040 pixels high and 17 to 4056 wide in the example,
-169,149 of them in one archive of 1.8 GB), which the other tar.gz readers cannot stack: `image-targz-glob` needs
-every member to have the first member's shape, and `png-targz-canvas-glob-krokicki-200`, which this snippet
-follows, reads grey PNGs only.
+c axis (`zcyx`, uint8). It was written for object images cut to the size of each object (19 to 3040 pixels high
+and 17 to 4056 wide in the example, 186,374 of them in one archive of 1.8 GB), which the other tar.gz readers
+cannot stack: `image-targz-glob` needs every member to have the first member's shape, and
+`png-targz-canvas-glob-krokicki-200`, which this snippet follows, reads grey PNGs only.
 
 **This snippet adds pixels the files do not hold.** An array has one shape, so every plane is a canvas of
 `params.canvas` (height, width). A file's pixels sit unchanged in the centre of its plane; the rest of the plane
@@ -120,11 +120,13 @@ Every choice can be made from this snippet's own errors (`harness smoke` shows t
 
 - **Bytes and time.** The scan costs the archive's compressed bytes up to the last member wanted, on every job
   that reads it from the network (the block cache is per job), and the time to inflate them and to read a tar
-  header per member (about 34 s of CPU for the example's 1.8 GB and 373,086 members, besides the download: 7 minutes in all from the example's host). Members deep in a multi-GB archive can pass the job's byte cap
+  header per member (about 34 s of CPU for the example's 1.8 GB and 373,086 members, besides the download: 7
+  minutes in all from the example's host). Members deep in a multi-GB archive can pass the job's byte cap
   (`BudgetExceeded`); `count` bounds the scan to the start of the archive, and nothing bounds it to a folder
   that lies late in it.
 - **Memory.** The scan keeps a record per image and the inflater's state per MiB of archive that holds one
-  (a peak of about 700 MB of process memory during the scan of the example's 373,086 members and 1,712 MiB, held once for the arrays that share the scan).
+  (a peak of about 700 MB of process memory during the scan of the example's 373,086 members and 1,712 MiB;
+  what is kept is held once for the arrays that share the scan).
 - One step of 1 MiB of compressed bytes is inflated at once, whatever it inflates to: fine for JPEGs, which do
   not compress, large for an archive that also holds highly compressible members of many GB.
 - A plane costs inflating up to 1 MiB of the archive (some milliseconds) besides decoding its image.
@@ -179,8 +181,7 @@ elsewhere; the reads after the scan fetched no further byte. With `count: 20` an
 planes are the archive's first 20 images in name order, each equal to its file: plane 6 is
 `10_58_16_846417_0.jpg` (117x476), the first match, and plane 10 `11_15_54_292993_64.jpg` (186x415), the member
 the same-shape reader fails on. `harness smoke` passes with the shapes [697, 3, 64, 64], [20181, 3, 128, 128]
-and [72064, 3, 256, 256]; `harness crop --n 8` made 8 of 8
-crops (all of the 256x256 array; no draw rejected for content, 21 for overlap: the sampler draws four positions
-on a plane, and a plane that is cropped whole has one). The example binding's `snippets_commit` is the commit before this snippet's own
-(a binding can't name the commit that adds it); a binding written by the worker names a commit that contains
-the snippet.
+and [72064, 3, 256, 256]; `harness crop --n 8` made 8 of 8 crops (all of the 256x256 array; no draw rejected for
+content, 21 for overlap: the sampler draws four positions on a plane, and a plane that is cropped whole has
+one). The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the
+commit that adds it); a binding written by the worker names a commit that contains the snippet.
