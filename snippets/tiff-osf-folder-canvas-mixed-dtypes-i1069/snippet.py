@@ -1,12 +1,16 @@
 """Single-page grey TIFF files of differing height and width in a folder of an OSF project (osf.io), found through
 the OSF API's listing of the folder, one file per z plane.
 
-The url is the API's listing of a folder, https://api.osf.io/v2/nodes/<node>/files/<provider>/<folder id>/: a
-JSON:API document, not an HTML index, so `io.list` and a glob url cannot read it. `open_array` reads the listing
-(every page, `links.next`) and those of the subfolders `params.glob` can match, chooses the files whose path below
-the folder matches the glob, and with `params.pair` keeps the files that have a partner (`<stem>_masks.tif` beside
-`<stem>.tif`) and orders them by `<stem>`, so an image array and its mask array hold the same stems in the same
-order.
+The url is the page of a project's storage, https://osf.io/<node>/files/<provider> (a binding's urls are on the
+record's hosts, and a record that gives the project's page as its download_url has `osf.io` alone). The page
+lists nothing: it is the OSF web app, the same bytes for every project, which asks the OSF API for the files in
+the browser. So the project and its storage are read from the url, and the listing is asked of the API at
+https://api.osf.io/v2/nodes/<node>/files/<provider>/: a JSON:API document, not an HTML index, so `io.list` and a
+glob url cannot read it. The API's listing of one folder, .../<provider>/<folder id>/, is taken as the url too,
+for a record whose hosts include `api.osf.io`. `open_array` reads the listing (every page, `links.next`) and those
+of the subfolders `params.glob` can match, chooses the files whose path below the bound folder matches the glob,
+and with `params.pair` keeps the files that have a partner (`<stem>_masks.tif` beside `<stem>.tif`) and orders
+them by `<stem>`, so an image array and its mask array hold the same stems in the same order.
 
 An array has one shape, so every plane is `params.canvas` (height, width): a file's pixels sit unchanged in the
 centre of its plane, at row (height - h) // 2 and column (width - w) // 2, and the rest of the plane is 0. Nothing
@@ -25,6 +29,7 @@ Each file is fetched whole from its storage url (`links.upload` of its listing e
 that https://osf.io/download/<id>/ redirects to) when a plane of it is read.
 """
 import json
+import re
 from fnmatch import fnmatchcase
 from typing import NamedTuple
 
@@ -37,17 +42,21 @@ SPEC_VERSION = 1
 
 TIFF = (b"II*\x00", b"MM\x00*", b"II+\x00", b"MM\x00+")
 GLOB_CHARS = "*?["
-PAGE = 100          # entries asked for per page of a subfolder's listing: the API's largest (it sends 10 unasked)
+PAGE = 100          # entries asked for per page of a listing: the API's largest (it sends 10 unasked)
 PAGES = 200         # listing pages one open reads at most
 LISTED = 30         # folders an error lists
 NAMED = 4           # file names an error gives per folder
 DTYPES = ("uint8", "int8", "uint16", "int16", "uint32", "int32")    # what params.dtype may be, narrowest first
-TAKES = ("this snippet takes the OSF API url of a folder's listing, "
-         "https://api.osf.io/v2/nodes/<node>/files/<provider>/<folder id>/")
+TAKES = ("this snippet takes the page of an OSF project's storage, https://osf.io/<node>/files/<provider> "
+         "(<provider> is osfstorage for the files kept on OSF itself), or the OSF API's listing of that storage "
+         "or of a folder in it, https://api.osf.io/v2/nodes/<node>/files/<provider>/ or "
+         ".../<provider>/<folder id>/")
+WEB_PAGE = re.compile(r"https?://osf\.io/([a-z0-9]+)/files/([a-z0-9]+)/?")     # a project's storage as a browser sees it
+API = "https://api.osf.io/v2/nodes"
 
 
 class _File(NamedTuple):
-    path: str       # below the bound folder, e.g. test/celegans_bbc010_73.tif
+    path: str       # below the bound folder, e.g. datasets/bact_phase/test_sorted/cex/cex_xy1c1.tif
     url: str        # where its bytes are
 
 
@@ -85,6 +94,24 @@ def _entries(io: IO, url: str, left: list[int]) -> list[dict]:
     return entries
 
 
+def _sized(url: str) -> str:
+    """A listing url asking for PAGE entries a page."""
+    return f"{url}{'&' if '?' in url else '?'}page[size]={PAGE}"
+
+
+def _listing(io: IO, url: str) -> str:
+    """The address of the listing that the bound `url` stands for: the url itself, or for the page of a project's
+    storage in the OSF web app (https://osf.io/<node>/files/<provider>) the API's listing of that storage."""
+    page = WEB_PAGE.fullmatch(url)
+    if page is None:
+        return url          # the API's listing, as it is given
+    # The page is fetched although it lists nothing (the web app's shell, the same for every project): the
+    # harness records the validators of a bound url as the array's source, and keeps the page in the dataset
+    # cache with the listing, where a job without the hosts finds both. It costs osf.io one small file an open.
+    io.fetch(url)
+    return _sized(f"{API}/{page[1]}/files/{page[2]}/")
+
+
 def _walk(io: IO, url: str, glob: str | None) -> tuple[list[_File], list[str]]:
     """The files below the folder whose listing is at `url`, and the subfolders not listed because no path in
     them can match `glob` (one that does not begin as the glob's text before its first wildcard does)."""
@@ -104,7 +131,7 @@ def _walk(io: IO, url: str, glob: str | None) -> tuple[list[_File], list[str]]:
                 if not isinstance(href, str):
                     raise ValueError(f"{page}: the folder {sub} has no relationships.files link to its listing")
                 if sub.startswith(literal) or literal.startswith(sub):
-                    todo.append((f"{href}{'&' if '?' in href else '?'}page[size]={PAGE}", sub))
+                    todo.append((_sized(href), sub))
                 else:
                     unlisted.append(sub)
             else:
@@ -344,7 +371,7 @@ def open_array(src: Source, io: IO) -> Array:
                          f"{', '.join(DTYPES)}, got {stated!r}")
     if glob is not None and (not isinstance(glob, str) or not glob):
         raise ValueError(f"params.glob must be a pattern over the file paths below the folder, such as "
-                         f"'test/*[0-9].tif', got {glob!r}")
+                         f"'datasets/bact_phase/*_masks.tif', got {glob!r}")
     if pair is not None and not (isinstance(pair, list) and len(pair) == 2 and pair[0] != pair[1]
                                  and all(isinstance(v, str) and v and "/" not in v for v in pair)):
         raise ValueError("params.pair must be [this, other], two different file name endings such as "
@@ -357,10 +384,10 @@ def open_array(src: Source, io: IO) -> Array:
         raise ValueError(f"{TAKES}: one url, with no '::' (the pattern for the files below it goes in "
                          f"params.glob), got {list(src.urls)}")
 
-    files, unlisted = _walk(io, src.urls[0], glob)
+    files, unlisted = _walk(io, _listing(io, src.urls[0]), glob)
     if glob is None:
         raise ValueError("params.glob is required: the pattern of the array's files, over their paths below the "
-                         f"folder, such as 'test/*[0-9].tif'; the folder has {_offer(files, unlisted)}")
+                         f"folder, such as 'datasets/bact_phase/*_masks.tif'; the folder has {_offer(files, unlisted)}")
     chosen, partners = _choose(files, unlisted, glob, (pair[0], pair[1]) if pair else None, count)
     if canvas is None:
         raise ValueError(f"params.canvas is required: [height, width] of every plane; {_sizes(io, chosen)}")

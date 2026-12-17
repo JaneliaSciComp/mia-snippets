@@ -3,7 +3,8 @@
 Single-page grey TIFF files of differing height and width, and of differing integer sample types, that lie in a
 folder of an OSF project (osf.io), one file per z plane (`zyx`), each on a canvas the binding gives. The files are
 found through the OSF API's listing of the folder, which is a JSON:API document and not an HTML index:
-`harness list` finds no entry in it, so no glob url can stand for the files.
+`harness list` finds no entry in it, so no glob url can stand for the files. The url bound is the page of the
+project's storage on osf.io; the snippet asks the API for the listing.
 
 It reads what `tiff-osf-folder-canvas-krokicki-109` reads, in the same way (listing, `glob`, `pair`, `canvas`,
 `count`), and in addition files of several integer types in one array, which that snippet refuses plane by plane
@@ -11,18 +12,31 @@ It reads what `tiff-osf-folder-canvas-krokicki-109` reads, in the same way (list
 the same arrays.
 
 Written for `osf-xmury-omnipose-bact-phase` (issue #1069): the Omnipose bact_phase set,
-`bact_phase/{train,test}_sorted/<group>/<name>.tif` with `<name>_masks.tif`, 397 image/mask pairs in 165 sizes.
+`datasets/bact_phase/{train,test}_sorted/<group>/<name>.tif` with `<name>_masks.tif`, 397 image/mask pairs in
+165 sizes.
 The images are all uint16. The masks are of three sample types: uint16 (162 files: all of `test_sorted/`, and
 `train_sorted/A22/`), int8 (167) and int16 (68), with ids from 0 to 1412 and no negative value in any file.
 
 ## What it reads
 
-- **url**: one, the API's listing of a folder, `https://api.osf.io/v2/nodes/<node>/files/<provider>/<folder id>/`.
-  No `::`: the pattern for the files goes in `glob`.
-- **the listing**: the url is fetched as given and every page of it read (`links.next`). A subfolder is listed
-  through its `relationships.files` link, 100 entries a page, when a path in it can match `glob`: when its path
-  begins as the glob does before its first wildcard. A file's path is its names below the bound folder,
-  `bact_phase/train_sorted/5I_crop/5I_crop_ensemble_4.tif`.
+- **url**: one, the page of a project's storage, `https://osf.io/<node>/files/<provider>` (`<provider>` is
+  `osfstorage` for the files kept on OSF itself; `https://osf.io/xmury/files/osfstorage`). A binding's urls are on
+  the record's hosts, and for a record that gives the project's page as its `download_url` that is `osf.io`, not
+  `api.osf.io`: the test crops refused this snippet's first binding, which had the API's url
+  (`host 'api.osf.io' is not one of the record's hosts ['osf.io']`). The page lists nothing: it is the OSF web
+  app, the same 4 kB for every project, which asks the API for the files in the browser. The snippet reads
+  `<node>` and `<provider>` from the url and asks the API the same, at
+  `https://api.osf.io/v2/nodes/<node>/files/<provider>/`, the listing of that storage's root. It fetches the page
+  as well, so that the harness records the bound url's validators and keeps it in the dataset cache.
+  The project's own page (`https://osf.io/<node>/`, the record's `download_url`) is not taken: it names no
+  storage, and the error says which urls are.
+  The API's listing is taken as the url too, of the storage or of one folder
+  (`https://api.osf.io/v2/nodes/<node>/files/<provider>/<folder id>/`), for a record whose hosts include
+  `api.osf.io`; it is then fetched as given. No `::`: the pattern for the files goes in `glob`.
+- **the listing**: every page of it is read (`links.next`). A subfolder is listed through its
+  `relationships.files` link, 100 entries a page, when a path in it can match `glob`: when its path begins as the
+  glob does before its first wildcard. A file's path is its names below the bound folder, which for the storage
+  page is the storage's root: `datasets/bact_phase/train_sorted/5I_crop/5I_crop_ensemble_4.tif`.
 - **the files**: single-page TIFFs with one sample per pixel (YX), any compression tifffile reads. A file with
   several pages or with colour samples raises.
 - **the array**: `zyx`, `(files, canvas height, canvas width)`. Plane z is file z: its pixels unchanged in the
@@ -49,8 +63,10 @@ None needs `harness describe`: bind without a param and the error says what the 
 
 - `glob` (needed): fnmatch pattern over the file paths below the folder; `*` also crosses `/`. Bound without it,
   open fails and lists the folders with the number of files and the first names of each. Choose a pattern that
-  takes one kind of file: `bact_phase/*.tif` with `pair` for the images, `bact_phase/*_masks.tif` for their
-  masks. A glob that matches nothing gets the same list.
+  takes one kind of file: `datasets/bact_phase/*.tif` with `pair` for the images,
+  `datasets/bact_phase/*_masks.tif` for their masks. A glob that matches nothing gets the same list. Begin it
+  with the folder's path: the folders it cannot match in are then not listed (bound without `glob`, the whole
+  storage is: for this project also `apps/`, `models/`, `Wiki images/` and `datasets/bact_fluor/`).
 - `pair` (optional): `[this, other]`, the name ending of this array's files and that of their partners:
   `['.tif', '_masks.tif']` on the images, `['_masks.tif', '.tif']` on the masks. A file `<stem><this>` is kept
   only when `<stem><other>` is in the same folder, and the planes are ordered by `<stem>`. Give it on both arrays
@@ -101,8 +117,8 @@ None needs `harness describe`: bind without a param and the error says what the 
 - **Where the files are read.** A file is read from the `links.upload` url of its listing entry (its storage
   url, `https://files.osf.io/v1/resources/<node>/providers/<provider>/<id>`), which is where `links.download`
   (`https://osf.io/download/<id>/`) redirects to; an entry without it is read from `links.download`. This spares
-  osf.io a request per read. The job needs the hosts `api.osf.io`, `files.osf.io` and the storage host the
-  latter redirects to.
+  osf.io a request per read. The job needs the hosts `osf.io` (the bound page, and a file whose entry has no
+  `links.upload`), `api.osf.io`, `files.osf.io` and the storage host the latter redirects to.
 - **Whole files.** Every file is fetched whole (`io.fetch`), so it suits files of a few MB at most. The dataset
   cache keeps them, and a job without the hosts reads the listing and the files from there.
 - **A changing listing.** The listing's JSON carries each file's download count and has no ETag, so its cache
@@ -115,17 +131,25 @@ None needs `harness describe`: bind without a param and the error says what the 
 ## Tested on
 
 `examples/osf-xmury-omnipose-bact-phase.yaml`: raw and labels `zyx (397, 2038, 2048) uint16`, the labels with
-`dtype: uint16`, the raw without `dtype`. z 0..147 are `test_sorted/`, 148..396 `train_sorted/`.
+`dtype: uint16`, the raw without `dtype`. z 0..147 are `test_sorted/`, 148..396 `train_sorted/`. The paths
+below are those of the binding, below the storage's root (`datasets/`).
+
+- The url: bound first as the API's listing of `datasets/` (with the globs `bact_phase/...`), which the test
+  crops refused for its host. Bound as `https://osf.io/xmury/files/osfstorage` with `datasets/bact_phase/...`,
+  both arrays have the same 397 files in the same order; `harness smoke` and `harness describe --binding
+  --planes 3` were run again on it, and the label planes z=0, 198, 330 and 150 and the raw plane z=198 were read
+  again, whole and as a region, and compared with their files. The reads of all 794 planes below were made
+  through the API's url; the files, their order and the code that reads them are the same.
 
 - Every plane of both arrays (794) was read through the snippet, whole and as a 256x256 region, and compared with
   its file decoded by tifffile and centred on 2038x2048: all equal, each in the array's uint16. The stems of the
   two arrays are the same 397 in the same order, and every image has its mask's height and width.
 - The masks: 162 uint16 files (ids 0..1412), 167 int8 (0..127) and 68 int16 (0..763), all uncompressed or
   PackBits. Among the planes read after the first mask by stem (z=0,
-  `bact_phase/test_sorted/5I_crop/5I_crop_ensemble_1_masks.tif`, uint16, ids 0..652):
-  z=198 `bact_phase/train_sorted/bthai/bthai_f_t010xy1_tile_1_masks.tif` (int16, 515x516, ids 0..132),
-  z=330 `bact_phase/train_sorted/hpylori/Hpylori_ensemble_6_masks.tif` (int8, 597x593, ids 0..15) and
-  z=150 `bact_phase/train_sorted/5I_crop/5I_crop_ensemble_4_masks.tif` (int16, 600x575, ids 0..552: the record's
+  `datasets/bact_phase/test_sorted/5I_crop/5I_crop_ensemble_1_masks.tif`, uint16, ids 0..652):
+  z=198 `datasets/bact_phase/train_sorted/bthai/bthai_f_t010xy1_tile_1_masks.tif` (int16, 515x516, ids 0..132),
+  z=330 `datasets/bact_phase/train_sorted/hpylori/Hpylori_ensemble_6_masks.tif` (int8, 597x593, ids 0..15) and
+  z=150 `datasets/bact_phase/train_sorted/5I_crop/5I_crop_ensemble_4_masks.tif` (int16, 600x575, ids 0..552: the record's
   sample). `tiff-osf-folder-canvas-krokicki-109` refused z=198 and z=330.
 - The images: 397 uint16 files, 0..65535 over the set.
 - `harness smoke`: ok, with the warning `label 0: dtype uint16 is not the record's ['int16']` (the record's
