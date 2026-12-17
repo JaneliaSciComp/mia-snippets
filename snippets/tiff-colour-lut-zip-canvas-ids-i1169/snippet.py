@@ -18,8 +18,8 @@ unchanged in the centre of its plane and the rest of the plane is 0. Nothing is 
 Each url names one zip; `params.glob` picks the images inside it and a key taken from each member's name
 (`params.key`) orders the planes. Open reads every matched file's header, so it knows every file's kind: the files
 it does not read are all named in one error, with the kinds and colormaps of the whole set. That reads every
-matched member, so a zip whose matched members are half of it or more is taken whole (`io.fetch`). No pixel is
-decoded at open.
+matched member, a request each by range, so a zip that comes whole in no more requests than that is taken whole
+(`io.fetch`). No pixel is decoded at open.
 """
 import re
 import struct
@@ -40,6 +40,7 @@ MINISBLACK, PALETTE = 1, 3                                  # TIFF PhotometricIn
 DTYPES = ("uint8", "uint16")                                # of an array, and of the files it reads
 HEAD = 1 << 16              # bytes of a member tried first for its tags: they lead the file as ImageJ lays it out
 BLOCK = 1 << 20             # what a range read of a small part of a member costs at least: `io` reads 1 MiB blocks
+PIECE = 8 * BLOCK           # `io.fetch` takes a file in pieces of 8 MiB, one request each (SPEC §0)
 OFFER_MAX = 40              # folders listed in an error
 NAMED_MAX = 20              # files, and colormaps, named in a list of an error
 Key = tuple[str, ...]
@@ -360,11 +361,13 @@ def open_array(src: Source, io: IO) -> Array:
                              + ". A file's key is " + ("what params.key captures from its base name" if rx else
                                                        "its base name without the extension (give params.key "
                                                        "when the two folders name an image differently)"))
-    # Every header is read: by range that is a block of the zip for each member, or the member when it is smaller.
-    # A zip of which that is half or more is taken whole.
+    # Every header is read: by range that is a request for each member, of a block of the zip or of the member
+    # when it is smaller. A zip is taken whole, in pieces, when that is no more requests (a host that limits
+    # requests, as Zenodo does, answers few a minute), or when the blocks are half of it or more.
     looked = files + list(partners.values())
     for z in zips:
-        if 2 * sum(min(f.info.compress_size, BLOCK) for f in looked if f.zip is z) >= z.size:
+        mine = [f for f in looked if f.zip is z]
+        if -(-z.size // PIECE) <= len(mine) or 2 * sum(min(f.info.compress_size, BLOCK) for f in mine) >= z.size:
             z.whole(io)
     # in the order the members lie in their zip: a range-read zip is then read front to back
     for f in sorted(looked, key=lambda f: (zips.index(f.zip), f.info.header_offset)):

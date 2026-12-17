@@ -75,9 +75,11 @@ that opens it (the harness does not print it). Also refused, each with what the 
   the files of one array need not share a pixel size (the example's do not).
 - **Access** `plane`: a member is inflated and its image decoded whole whatever the region; the last plane is
   kept. At open a TIFF's tags are looked for in the member's first 64 KiB (where ImageJ puts them) and the member
-  is read whole only where they are not there. By range that is one 1 MiB block of the zip per member, so a zip
-  of which those blocks are half or more is taken whole with `io.fetch` (kept in the dataset cache), and a large
-  zip of which the images are a small part is read by range.
+  is read whole only where they are not there. By range that is one request per member (a 1 MiB block of the
+  zip), and a host that limits requests answers few a minute: zenodo.org answered 429 to most of them and let 4
+  or 5 through a minute in this snippet's test. So a zip is taken whole with `io.fetch` (8 MiB pieces, kept in
+  the dataset cache) when that is no more requests than one per matched member, `pictures` included, or when
+  those blocks are half of it or more; a large zip of which the images are a small part is read by range.
 
 ## Choosing params
 
