@@ -41,6 +41,9 @@ SPEC_VERSION = 1
 PNG = b"\x89PNG\r\n\x1a\n"
 PNG_HEAD = 29               # a PNG's signature (8 bytes) and its IHDR chunk up to the interlace byte
 HEAD = 1 << 16              # bytes of a member inflated for its first IFD; one whose tags lie later is read whole
+BLOCK = 1 << 20             # io keeps what it reads in blocks of this size ...
+PIECE = 8 << 20             # ... and asks for the missing blocks of one read in one request of at most this size
+SLACK = 1024                # allowed for a local header's extra field, whose length the directory does not give
 LISTED = 40                 # kinds, folders or values listed in an error
 NAMED = 8                   # files named in an error
 # TIFF tags read from the first IFD, and the field types they have: BYTE, ASCII, SHORT, LONG, RATIONAL
@@ -73,6 +76,37 @@ class _Zip:
                              "and params.glob the images inside") from e
         self.infos = [i for i in self.zf.infolist() if not i.is_dir()]
 
+    def ahead(self, spans: list[tuple[int, int]]) -> None:
+        """Read the byte spans [start, end) of the zip ahead of zipfile, which reads a member a few KiB at a time:
+        each of its reads that meets a block not yet held is one request to the server, so a member of 8 MiB is
+        eight and the headers of 190 members are 190, on a host that limits requests (Zenodo answers most of
+        them 429 and each then waits). Blocks less than 8 MiB apart are read as one run, in reads of 8 MiB (one
+        request each where the blocks are not held yet): a run costs at most 7 MiB more than asking for a span
+        by itself, and saves a request. A span that lies in one block far from the others is left to zipfile."""
+        runs: list[list[int]] = []
+        blocks = {b for start, end in spans for b in range(start // BLOCK, (max(end, start + 1) - 1) // BLOCK + 1)}
+        for block in sorted(blocks):
+            if runs and (block - runs[-1][1]) * BLOCK <= PIECE:
+                runs[-1][1] = block
+            else:
+                runs.append([block, block])
+        for first, last in runs:
+            if last == first:
+                continue
+            self._fh.seek(first * BLOCK)
+            left = (last - first + 1) * BLOCK
+            while left > 0:
+                got = self._fh.read(min(left, PIECE))
+                if not got:             # the end of the zip
+                    break
+                left -= len(got)
+
+    def span(self, info: ZipInfo, inflated: int | None = None) -> tuple[int, int]:
+        """The bytes of the zip that hold a member's local header and its data, or the data's first `inflated`
+        bytes (no more stored bytes than that, and some for the deflate blocks' own headers)."""
+        stored = info.compress_size if inflated is None else min(info.compress_size, inflated + SLACK)
+        return info.header_offset, info.header_offset + 30 + len(info.filename.encode()) + SLACK + stored
+
 
 class _File:
     """One member of a zip, and the name errors call it by."""
@@ -83,10 +117,19 @@ class _File:
         self.stem = _stem(info.filename)
 
     def whole(self) -> bytes:
+        self.zip.ahead([self.zip.span(self.info)])
         return self.zip.zf.read(self.info)          # zipfile inflates the member and checks its CRC
 
     def header(self, parse: Callable[[bytes, str, bool], tuple]) -> tuple:
-        """What `parse` reads from the member's first bytes, or from the whole member where they do not hold it."""
+        """What `parse` reads from the member's first bytes, or from the whole member where they do not hold it.
+        Kept for the arrays opened after this one (a raw array and its labels read the same headers): a member of
+        the same zip with the same name, length and CRC is the same file."""
+        key = (parse.__name__, self.zip.url, self.info.filename, self.info.file_size, self.info.CRC)
+        if key not in _HEADERS:
+            _HEADERS[key] = self._header(parse)
+        return _HEADERS[key]
+
+    def _header(self, parse: Callable[[bytes, str, bool], tuple]) -> tuple:
         with self.zip.zf.open(self.info) as member:     # raises for an encrypted member
             head = member.read(HEAD)
         try:
@@ -97,6 +140,25 @@ class _File:
             return parse(self.whole(), self.name, True)
         except _Short:
             raise ValueError(f"{self.name}: a TIFF cut short inside its header") from None
+
+
+_HEADERS: dict[tuple, tuple] = {}
+
+
+def _headers(files: list[_File], parse: Callable[[bytes, str, bool], tuple]) -> list[tuple]:
+    """The header of every file, in the order given. The files are read in the order they lie in their zips, the
+    bytes that hold their headers read ahead in runs."""
+    by_zip: dict[str, list[_File]] = {}
+    for file in files:
+        by_zip.setdefault(file.zip.url, []).append(file)
+    for group in by_zip.values():
+        group.sort(key=lambda f: f.info.header_offset)
+        group[0].zip.ahead([f.zip.span(f.info, HEAD) for f in group
+                            if (parse.__name__, f.zip.url, f.info.filename, f.info.file_size, f.info.CRC)
+                            not in _HEADERS])
+        for file in group:
+            file.header(parse)
+    return [file.header(parse) for file in files]
 
 
 def _stem(member: str) -> str:
@@ -328,7 +390,8 @@ def _offer(zips: list[_Zip]) -> str:
             ext = "." + base.rpartition(".")[2] if "." in base else "(no extension)"
             key = (folder + "/" if folder else "(top level)", ext)
             counts[key] = counts.get(key, 0) + 1
-        lines.append(f"{z.url} holds " + _some([f"{n} {ext} in {folder!r}" for (folder, ext), n in sorted(counts.items())]))
+        lines.append(f"{z.url} holds "
+                     + _some([f"{n} {ext} in {folder!r}" for (folder, ext), n in sorted(counts.items())]))
     return "; ".join(lines)
 
 
@@ -347,8 +410,10 @@ def _choose(found: list[tuple[_File, Kind]], pages: int | None, size: list | Non
         groups.setdefault(key, []).append(file)
         exact.setdefault(key, set()).add(nm)
     listing = (f"the {len(found)} images params.glob chooses are of {len(groups)} kinds: "
-               + _some([f"{_label(k)}: {len(groups[k])} file{'s' * (len(groups[k]) != 1)} (e.g. {groups[k][0].info.filename})"
-                        for k in sorted(groups, key=lambda k: (-k[0], -k[1], -k[2], k[3] is None, k[3] or 0))], sep="; ")
+               + _some([f"{_label(k)}: {len(groups[k])} file{'s' * (len(groups[k]) != 1)} "
+                        f"(e.g. {groups[k][0].info.filename})"
+                        for k in sorted(groups, key=lambda k: (-k[0], -k[1], -k[2], k[3] is None, k[3] or 0))],
+                       sep="; ")
                + ". pixel_nm is the pixel size in nm that ImageJ's unit and the TIFF resolution state, 'none' "
                "where a file states none")
     want = None if isinstance(pixel_nm, str) or pixel_nm is None else round(float(pixel_nm), 3)
@@ -500,14 +565,12 @@ def open_array(src: Source, io: IO) -> Array:
         raise ValueError(f"params.glob {glob!r} matches no member of the zips"
                          + (" that is not a mask" if rx is not None else "") + f"; {_offer(zips)}")
     partner = _pair(zips, images, rx, template) if rx is not None else {}
-    # every image's header, in the order the images lie in their zips: a range-read zip is then read front to back
-    found = [(f, f.header(_image_header))
-             for f in sorted(images, key=lambda f: (urls.index(f.zip.url), f.info.header_offset))]
+    found = list(zip(images, _headers(images, _image_header)))
     files, kind = _choose(found, pages, size, pixel_nm)
     if rx is None:
         return _Images(files, kind)
     masks = [partner[f.stem] for f in files]
-    sizes: list[tuple[int, int]] = [m.header(_mask_header) for m in masks]
+    sizes: list[tuple[int, int]] = _headers(masks, _mask_header)
     factors = []
     for file, mask, (h, w) in zip(files, masks, sizes):
         if kind[1] % h or kind[2] % w or kind[1] // h != kind[2] // w:
@@ -519,6 +582,7 @@ def open_array(src: Source, io: IO) -> Array:
         listing = _survey(masks, sizes) if classes is not None else "classes [] lists the values the masks store"
         raise ValueError(
             f"params.classes says which stored values are which class, as [low, high, id] ranges, e.g. "
-            f"[[0, 63, 0], [64, 191, 1], [192, 255, 2]]; for the {len(masks)} masks of the images of pages {kind[0]}, size [{kind[1]}, {kind[2]}]"
+            f"[[0, 63, 0], [64, 191, 1], [192, 255, 2]]; for the {len(masks)} masks of the images of pages "
+            f"{kind[0]}, size [{kind[1]}, {kind[2]}]"
             + (f", pixel_nm {pixel_nm!r}" if pixel_nm is not None else "") + f": {listing}")
     return _Masks(masks, sizes, factors, kind, tables[0], tables[1], classes)

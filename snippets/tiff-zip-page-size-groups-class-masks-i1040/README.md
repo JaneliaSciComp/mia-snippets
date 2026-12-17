@@ -100,7 +100,14 @@ background and a 255 line then falls in the 127 class for the few pixels concern
 - uint8 only, one sample a pixel; classic TIFF, not BigTIFF. RGB, 16-bit and MINISWHITE files raise.
 - Pages are channels. A file whose pages are z slices or time points (ImageJ `slices=`, `frames=`) raises.
 - Square pixels only: a file whose XResolution and YResolution differ raises.
-- A file of every chosen image is opened at open for its header, which reads most of a zip whose members are all
-  chosen (each range read is a 1 MiB block); the bytes are cached for the reads that follow.
+- The header of every image the glob chooses is read at open. `io` keeps what it reads in 1 MiB blocks, and each
+  read of zipfile that meets a block not yet held is a request, on a host (Zenodo) that limits requests. So the
+  snippet reads ahead: the bytes that hold the headers, in runs of blocks less than 8 MiB apart, 8 MiB a read,
+  and a member's whole span before zipfile inflates it. A zip whose members are all chosen is therefore read
+  nearly whole at the first open (training.zip, 336 MB, in 41 reads of 8 MiB, where each of its 190 headers was a
+  request before); the arrays opened after it in the same process take the headers from memory and the bytes
+  from `io`'s cache. A binding of all 209 pairs (6 raw arrays, 12 labels) opened and passed smoke in 13 minutes
+  (252 MB fetched, a quarter of training.zip being cached from an earlier run), nearly all of it waiting on
+  Zenodo's 429 answers.
 - Masks of at most 256 values (8 bits), class ids 0 to 255.
 - tifffile logs `invalid value offset` for tags 34665 and 37724 of the Photoshop masks; those tags are not used.
