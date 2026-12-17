@@ -133,6 +133,32 @@ minute, and the requests a read makes are what decides them.
   Warnings `raw 14`, `raw 15`, `raw 16: dtype uint8 is not the record's ['uint16']`: Maitre is uint8, as the
   record's notes say.
 
+- The files the issue names, in one job through the harness's `IO` and loader, each read compared with
+  tifffile's own decode of the staged file: ok, 1,171,796,687 bytes in 20 min 30 s.
+
+  | file, params | read | how | bytes | equal to tifffile |
+  |---|---|---|---|---|
+  | C2-DrosophilaEggChamber-small (3.7 MB), `zyx` | plane 0 whole | by range, the open's block | 0 | yes, once staged |
+  | | z 80-83, a 90×100 box | staged, 164 pages counted | 3,680,564 | yes |
+  | Maitre (57.5 MB), `tzyx` t 5 | z 7, 256×256; z 0-14, 64×64 | staged, 150 pages counted | 57,472,732 (+6 MiB, see below) | yes |
+  | Maitre, `tzyx` t 0 | z 14, 256×256 | from the copy | 0 | |
+  | Flybrain (525 MB), `zcyx`, samples as c | z 10, all 3 channels, 256×256 | by range, past 10 IFDs | 17,825,792 | yes, against the first 30 MB fetched apart |
+  | | z 12, c 1, 256×256 | by range | 7,340,032 | yes, likewise |
+  | Leonetti_p1H8 (146 MB), `zcyx`, channels as pages | z 23, both channels; z 40-42 of c 1 | staged, 92 pages counted | 146,173,298 (+16 MiB, see below) | yes |
+  | Cognet_1-400fps (835 MB), `tyx` t 0 | the whole 320×320 frame | by range, the open's block | 0 | yes, once staged |
+  | Cognet_1-400fps, `tyx` t 700 | 256×256 | by range, 9 requests of 8 MiB past 700 IFDs | 75,497,472 | yes, once staged |
+  | Cognet_1-400fps, `tyx` t 7999 | 256×256 | staged, 8000 pages counted, 392 s | 835,495,245 | yes |
+
+  Each open cost 1,048,576 bytes, and a second open of a file nothing. The Maitre and Leonetti reads ran
+  before the snippet's last change and walked an eighth of the file by range (6 and 16 MiB) before staging
+  it; a far page is no longer looked for by range, and the Cognet read of frame 7999, made after the change,
+  cost the file's 835,495,245 bytes and nothing more.
+- `harness crop --n 4` on the example binding, as the mia-data worker runs it (with the dataset cache of the
+  job above): 4 crops made, none rejected, no errors, 539,101,940 bytes in 9 min 4 s: 1 MiB for each of the
+  13 files not yet in the cache and Flybrain staged whole (525,470,452 bytes, 294 pages counted), which the
+  sampler drew all four crops from (z 264 c 0, z 83 c 2, z 59 c 0, z 262 c 1: far pages, one sample plane
+  each). The min, median and max in each `crop.json` are those of the same box in tifffile's decode of the
+  staged file, and the PNGs show the tissue.
 - On local files written by tifffile, over the harness's range server, 24 tests: zyx, tzyx (uint8, every `t`),
   tyx (300 pages), zcyx with channels as pages, as separate sample planes (default strips, 7 and 64 rows a
   strip) and interleaved (`zyxc`); zstd, deflate, LZW, raw, big-endian, BigTIFF, tiles, 5 rows a strip,
