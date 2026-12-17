@@ -96,9 +96,9 @@ def test_what_stage_writes_is_what_the_staging_version_names(tmp_path, io, serve
         f"digest {digest}. If it should not have changed, the change is a defect.")
 
 
-# What a stage holds whose coarse levels were read from a scale the reader offers. No staging version names it: a
-# reader that offers scales reaches a dataset through a new binding, which names a new artifact by itself.
-SCALED = "b522854bf046ff6d9bd63bafd9134f7dbc0b38764d5ba8e542dc8cd7bc17448d"
+# What a stage holds under a rule that asks for the source's levels, of a reader that offers a scale. The staging
+# version names it as it names every output; the rule's own digest keeps its artifacts apart from the others'.
+SCALED = "84eba29de436d8cd9e7d33745e0c3d8bc512af6b9413ffe941ab45019d14b893"
 
 
 def test_what_a_level_read_from_a_scale_holds(tmp_path, io, server):  # noqa: F811
@@ -115,14 +115,15 @@ def test_what_a_level_read_from_a_scale_holds(tmp_path, io, server):  # noqa: F8
     binding.write_text(yaml.safe_dump(document))
     served(server, binding)
     out = tmp_path / "out"
-    report = stage(binding, SNAP, record, io, plan=plan_input((1, 2, 4), 64, {"train": 4, "val": 1, "test": 1}),
-                   voxel=VOXEL, out=out)
+    asked = plan_input((1, 2, 4), 64, {"train": 4, "val": 1, "test": 1})
+    asked = dataclasses.replace(asked, rule=dataclasses.replace(asked.rule, source_levels=True))
+    report = stage(binding, SNAP, record, io, plan=asked, voxel=VOXEL, out=out)
     assert report["ok"] and "scales_dropped" not in report, report
-    read = {}       # per group and level: the scale it was read from and what was reduced here (not the scale's file)
+    read = {}       # per group and level: the factors of the scale it is (not the scale's file)
     for group in ("raw", "labels/gt"):
         scales = zarr.open_group(out / "v0.zarr" / group, mode="r").attrs["mia"]["source_scales"]
-        read[group] = {level: [entry["factors"], entry["remainder"]] for level, entry in scales.items()}
+        read[group] = {level: entry["factors"] for level, entry in scales.items()}
     digest = hashlib.sha256(json.dumps([staged_digest(out), read], sort_keys=True).encode()).hexdigest()
     assert digest == SCALED, (
-        "what `harness stage` writes for a reader that offers scales changed. A volume staged from such a reader "
-        f"is identified like any other: if this output should change, STAGE_VERSION changes with it (digest {digest}).")
+        "what `harness stage` writes under a rule with `source_levels` changed. Such a volume is identified like "
+        f"any other: if this output should change, STAGE_VERSION changes with it (digest {digest}).")

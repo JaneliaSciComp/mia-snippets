@@ -58,15 +58,12 @@ class _Group:
         return self.scales.sources(self.plan)
 
     def read_from(self) -> dict[str, dict]:
-        """Per level that is read from a scale of the source, by the level's path: the scale's factors and params
-        and the remainder that is reduced here, per axis."""
+        """Per level that is a scale of the source, by the level's path: the scale's factors and params."""
         out = {}
-        for i, (level, source) in enumerate(zip(self.plan.levels, self.sources())):
+        for i, source in enumerate(self.sources()):
             if source.array is not self.array:
                 factors = {axis: source.z if axis == "z" else source.yx for axis in self.axes if axis != "c"}
-                out[f"s{i}"] = {"factors": factors, "params": source.params,
-                                "remainder": {axis: (level.factor if axis in self.plan.scaled else 1) // factor
-                                              for axis, factor in factors.items()}}
+                out[f"s{i}"] = {"factors": factors, "params": source.params}
         return out
 
 
@@ -355,7 +352,7 @@ def geometry_check(group: _Group, p: Pyramid, samples: dict[str, list[dict]], pa
     """The first GEOMETRY_SAMPLES planned samples (train, val, test), every level and every plane of each, read
     through the reader against a fresh snippet read of their raw_index_box (a deep one as boxes of planes,
     `read_run`), block-meaned or strided afresh (staging spec §6). A level is read afresh from what it was built
-    from: the scale of the source the group names for it (`_Group.sources`), reduced by what that leaves."""
+    from: the scale of the source the group names for it (`_Group.sources`) as it is, else the array, reduced."""
     down = block_mean if group.kind == "raw" else stride
     drawn = [s for split in ("train", "val", "test") for s in samples.get(split, [])][:GEOMETRY_SAMPLES]
     channels = _channels(group.array)
@@ -364,7 +361,7 @@ def geometry_check(group: _Group, p: Pyramid, samples: dict[str, list[dict]], pa
     for k, sample in enumerate(drawn):
         for level, info in enumerate(p.levels):
             source = sources[level]
-            factor = info.factor // source.yx           # what the level's factor leaves along y and x
+            factor = info.factor // source.yx           # 1 for a scale: its voxels are the level's
             region = p.locate(level, sample)
             box = p.raw_index_box(level, region)
             deep = isinstance(region.get("z"), slice)
@@ -433,10 +430,9 @@ def _write_volume(volume: _Volume, out: Path, binding: Binding, artifact: Artifa
         provisional = {"kind": group.kind, **names, "plan": plan.model_dump(mode="json"),
                        "geometry": {"axes": group.axes, "raw_shape": list(_shape(group.array))}}
         method = "mean" if group.kind == "raw" else "nearest"
-        # the levels read from a scale of the source: one that leaves nothing to reduce is the source's downsampling
+        # a level that is a scale of the source holds the source's downsampling, every other the method's
         read_from = group.read_from()
-        theirs = {f"s{i}": "source" if f"s{i}" in read_from and set(read_from[f"s{i}"]["remainder"].values()) == {1}
-                  else method for i in range(len(rule.levels))}
+        theirs = {f"s{i}": "source" if f"s{i}" in read_from else method for i in range(len(rule.levels))}
         info = write_pyramid(group.array, vdir / group.path, plan=group.plan, voxel_size_nm=nm, kind=group.kind,
                              coordinate_system=f"{binding.record}.v{volume.index}", mia=provisional,
                              downsampling_metadata={"method": method,
@@ -503,9 +499,10 @@ def stage(binding_path: Path, snapshot: Path, record_path: Path, io: IO, *, plan
     and stage.json. Nothing is fetched ahead of its draw: what writing a kept draw reads is read from every array
     then, so each read goes where its reader sends it, `io.open` by range into the job's blocks, `io.fetch` whole
     into the dataset cache, both within the job's byte cap, and the draws end at the cap with the crops kept
-    (`selection.ended`); with no hosts every read is a cache hit, or the error names the file. A level is read
-    from the coarsest scale its array's reader offers that divides it (`scales.py`); a scale that is not what it
-    declares is dropped, with a line in stage.json's `scales_dropped`, and its levels are read as any other."""
+    (`selection.ended`); with no hosts every read is a cache hit, or the error names the file. Under a rule
+    with `source_levels` a level is the scale its array's reader offers at exactly the level's factors
+    (`scales.py`); a scale that is not what it declares is dropped, with a line in stage.json's `scales_dropped`,
+    and its level is reduced from the array as any other. Under any other rule no scale is opened."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     if stage_bytes is None:
@@ -527,7 +524,8 @@ def stage(binding_path: Path, snapshot: Path, record_path: Path, io: IO, *, plan
                             env_digest=plan.env_digest, snippets_commit=binding.snippets_commit,
                             record=binding.record, record_commit=binding.record_commit)
         raws, labels = open_arrays(binding, Path(snapshot), io)
-        offers = {id(array): open_scales(array, bound, kind, name, Path(snapshot), io, dropped)
+        offers = {id(array): (open_scales(array, bound, kind, name, Path(snapshot), io, dropped)
+                              if plan.rule.source_levels else Scales(array, kind, name, dropped))
                   for kind, arrays, bounds in (("raw", raws, binding.raw), ("label", labels, binding.labels))
                   for n, (array, bound) in enumerate(zip(arrays, bounds))
                   for name in [f"raw {n}" if kind == "raw" else f"label {bound.label_key}"]}

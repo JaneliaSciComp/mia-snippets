@@ -147,8 +147,11 @@ class Array(Protocol):                     # defined in harness/src/mia_harness/
   ```
 
   The harness opens a scale by calling `open_array` again with the binding's `params` updated by the scale's,
-  and reads each level of a stage from the coarsest scale that divides the level's factor, reducing what is
-  left itself. A reader offers a scale only where all of this holds, and leaves out one of which it does not:
+  and only for a stage whose rule asks for the source's levels (`source_levels`, §7): a level is then the
+  scale that has exactly the level's factors, with the voxels as the source stores them. The harness never
+  reduces a scale further: a level no scale has is reduced from the opened array in one step, as every level
+  is under a rule that does not ask. A reader offers a scale only where all of this holds, and leaves out one
+  of which it does not:
   - the factors are whole numbers, the same along y and x, and an axis left out is not scaled; c and t never are;
   - voxel `i` of the scale covers voxels `i·f` to `(i+1)·f` of the opened array along each axis, computed from
     what the format says (a precomputed scale's `resolution` and `voxel_offset`, an OME-Zarr
@@ -166,8 +169,8 @@ class Array(Protocol):                     # defined in harness/src/mia_harness/
   scale's id, so a source that keeps a block's first voxel, its middle one or its most frequent id passes
   alike. A box that holds fewer than 16 voxels of a scale along y or x cannot tell, and no level is read from
   a scale that was not checked: a crop of 256 uses the scales up to 8. A scale that fails or cannot be checked
-  is dropped with a line in the report and its levels are read from the next scale that divides them, at last
-  from the opened array, so a wrong declaration costs the saving, never a job. `scales` is plain data: a reader
+  is dropped with a line in the report and its level is reduced from the opened array, so a wrong declaration
+  costs the saving, never a job. `scales` is plain data: a reader
   that sets it runs unchanged on a harness pinned before it, which reads every level from the opened array.
 - **All I/O goes through `io`**, which counts network bytes and enforces the job's byte cap:
   - `io.open(url)`: a seekable binary file backed by HTTP or S3 range requests and an on-disk cache
@@ -370,23 +373,25 @@ harness stage   <binding.yaml> --snippets <dir> --record <record.yaml> --plan pl
                                                                        # a rule with `gather` ([0]: raw indices)
                                                                        # takes those raws' crops from as few
                                                                        # planes as hold them
-                                                                       # a level is read from the coarsest scale
-                                                                       # the reader offers (§2) that divides its
-                                                                       # factor, and what is left is reduced
-                                                                       # here; each such scale is first checked
+                                                                       # a rule with `source_levels` (true)
+                                                                       # takes a level from the scale the reader
+                                                                       # offers (§2) at exactly the level's
+                                                                       # factors, as the source stores it; any
+                                                                       # other level, and every level of a rule
+                                                                       # without it, is reduced here from the
+                                                                       # array; each such scale is first checked
                                                                        # against the array on the first 8 kept
                                                                        # samples (the array reduced to the scale
                                                                        # must match it best at the index it
                                                                        # declares, not a voxel off); a scale that
                                                                        # fails is a line of stage.json's
-                                                                       # `scales_dropped` and its levels are read
-                                                                       # from the array; `attributes.mia`
+                                                                       # `scales_dropped` and its level is
+                                                                       # reduced from the array; `attributes.mia`
                                                                        # (`source_scales`) and stage.json's
                                                                        # levels (`read_from`) say per level which
-                                                                       # scale it was read from and what was
-                                                                       # reduced here, and the multiscales
+                                                                       # scale it is, and the multiscales
                                                                        # metadata names such a level's method
-                                                                       # `source` where nothing was
+                                                                       # `source`
                                                                        # a stage that fails says why in
                                                                        # stage.json's `errors` and on stderr
 harness check-stage DIR   # 0.6 schemas, sample coverage and zarr.json digests of a stage output, recorded in it;

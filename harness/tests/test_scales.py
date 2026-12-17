@@ -1,5 +1,6 @@
-"""A source's own scales: a level of a stage is read from the coarsest scale the reader offers that divides it,
-a scale that is not what it declares is dropped, and a reader that offers nothing is read as it stands."""
+"""A source's own scales: under a rule that asks for the source's levels a level of a stage is the scale the
+reader offers at exactly its factors, a scale that is not what it declares is dropped, and no scale is reduced
+further; under any other rule, and for a reader that offers nothing, every level is reduced from the array."""
 import dataclasses
 import json
 from pathlib import Path
@@ -74,7 +75,7 @@ def staged_levels(out: Path, report: dict, group: str = "raw"):
                        for level, info in enumerate(pyramid.levels)}
 
 
-def test_a_level_is_read_from_the_scale_that_divides_it_and_the_rest_is_reduced(tmp_path, io, server):  # noqa: F811
+def test_a_level_is_the_scale_of_its_factors_and_no_scale_is_reduced_further(tmp_path, io, server):  # noqa: F811
     binding, record, arrays = write_scaled(tmp_path, SHAPE, [(1, 2)], label=True)
     served(server, binding)
     out = tmp_path / "out"
@@ -86,28 +87,40 @@ def test_a_level_is_read_from_the_scale_that_divides_it_and_the_rest_is_reduced(
         (y1, x1), (y2, x2), (y4, x4) = starts["1"], starts["2"], starts["4"]
         assert np.array_equal(levels[1], arrays["raw"][plane, y1:y1 + 64, x1:x1 + 64])
         assert np.array_equal(levels[2], arrays["raw-1-2"][plane, y2:y2 + 64, x2:x2 + 64])   # the scale's own voxels
-        halved = block_mean(arrays["raw-1-2"][plane, 2 * y4:2 * (y4 + 64), 2 * x4:2 * (x4 + 64)], 2)
-        assert np.array_equal(levels[4], halved)                                           # the scale, halved here
+        quartered = block_mean(arrays["raw"][plane, 4 * y4:4 * (y4 + 64), 4 * x4:4 * (x4 + 64)], 4)
+        assert np.array_equal(levels[4], quartered)             # no scale of 4: the array reduced in one step
     for sample, levels in staged_levels(out, report, "labels/gt"):
         plane, (y2, x2) = sample["plane"]["z"], sample["starts"]["2"]
         assert np.array_equal(levels[2], arrays["label-1-2"][plane, y2:y2 + 64, x2:x2 + 64])
-    # provenance says per level which scale it was read from and what the harness reduced
+    # provenance says which level is a scale of the source
     scale = {"factors": {"z": 1, "y": 2, "x": 2}, "params": {"path": str(tmp_path / "raw-1-2.npy")}}
     attributes = zarr.open_group(out / "v0.zarr" / "raw", mode="r").attrs.asdict()
-    assert attributes["mia"]["source_scales"] == {"s1": {**scale, "remainder": {"z": 1, "y": 1, "x": 1}},
-                                                  "s2": {**scale, "remainder": {"z": 1, "y": 2, "x": 2}}}
+    assert attributes["mia"]["source_scales"] == {"s1": scale}
     assert attributes["ome"]["multiscales"][0]["metadata"]["levels"] == {"s0": "mean", "s1": "source", "s2": "mean"}
-    read_from = [level.get("read_from") for level in report["volumes"][0]["levels"]]
-    assert read_from == [None, attributes["mia"]["source_scales"]["s1"], attributes["mia"]["source_scales"]["s2"]]
+    assert [level.get("read_from") for level in report["volumes"][0]["levels"]] == [None, scale, None]
 
 
 def stage(binding: Path, record: Path, io, out: Path, levels=(1, 2, 4), size: dict | None = None, patch: int = 64,  # noqa: F811
-          counts: dict = COUNTS) -> dict:
+          counts: dict = COUNTS, source_levels: bool = True) -> dict:
     from mia_harness.stage import stage as run
     plan = plan_input(levels, patch, counts)
-    if size:
-        plan = dataclasses.replace(plan, rule=dataclasses.replace(plan.rule, size=size))
+    plan = dataclasses.replace(plan, rule=dataclasses.replace(plan.rule, size=size or {}, source_levels=source_levels))
     return run(binding, SNAP, record, io, plan=plan, voxel=VOXEL, out=out)
+
+
+def test_a_rule_that_does_not_ask_reads_no_scale(tmp_path, io, server):  # noqa: F811
+    def shifted(fine, z, yx, kind):
+        return np.roll(reduced(fine, z, yx, kind), 1, axis=2)   # a scale a check would drop
+
+    binding, record, arrays = write_scaled(tmp_path, SHAPE, [(1, 2)], make=shifted)
+    served(server, binding)
+    report = stage(binding, record, io, tmp_path / "out", source_levels=False)
+    assert report["ok"] and "scales_dropped" not in report, report      # not opened, so not checked
+    attributes = zarr.open_group(tmp_path / "out" / "v0.zarr" / "raw", mode="r").attrs.asdict()
+    assert "source_scales" not in attributes["mia"] and "levels" not in attributes["ome"]["multiscales"][0]["metadata"]
+    for sample, levels in staged_levels(tmp_path / "out", report):
+        plane, (y, x) = sample["plane"]["z"], sample["starts"]["2"]
+        assert np.array_equal(levels[2], block_mean(arrays["raw"][plane, 2 * y:2 * (y + 64), 2 * x:2 * (x + 64)], 2))
 
 
 def test_a_reader_that_offers_nothing_is_staged_as_before(tmp_path, io, server):  # noqa: F811
@@ -179,8 +192,8 @@ def test_a_scale_a_crop_holds_too_few_voxels_of_is_not_used(tmp_path, io, server
         "raw 0: not checked and not used, sample 0 holds fewer than 16 voxels of each along y or x: "
         "scale z 1, y 4, x 4 (")
     levels = report["volumes"][0]["levels"]
-    assert levels[1]["read_from"]["remainder"] == {"z": 1, "y": 1, "x": 1}
-    assert levels[2]["read_from"]["factors"] == {"z": 1, "y": 2, "x": 2}   # the scale that could be checked
+    assert levels[1]["read_from"]["factors"] == {"z": 1, "y": 2, "x": 2}   # the scale that could be checked
+    assert "read_from" not in levels[2]                                    # reduced from the array
 
 
 def test_an_odd_edge_and_scales_along_z_serve_a_deep_crop(tmp_path, io, server):  # noqa: F811
@@ -191,9 +204,9 @@ def test_an_odd_edge_and_scales_along_z_serve_a_deep_crop(tmp_path, io, server):
     report = stage(binding, record, io, out, size={"z": 4}, patch=64, counts={"train": 4, "val": 2, "test": 2})
     assert report["ok"], report["errors"]
     assert "scales_dropped" not in report and check_stage(out)["ok"]
-    remainders = {path: entry["remainder"] for path, entry in
-                  zarr.open_group(out / "v0.zarr" / "raw", mode="r").attrs["mia"]["source_scales"].items()}
-    assert remainders == {"s1": {"z": 1, "y": 1, "x": 1}, "s2": {"z": 1, "y": 1, "x": 1}}   # 2 from (2, 2), 4 from (4, 4)
+    factors = {path: entry["factors"] for path, entry in
+               zarr.open_group(out / "v0.zarr" / "raw", mode="r").attrs["mia"]["source_scales"].items()}
+    assert factors == {"s1": {"z": 2, "y": 2, "x": 2}, "s2": {"z": 4, "y": 4, "x": 4}}   # never the scale that keeps z
     for group, kind in (("raw", "raw"), ("labels/gt", "label")):
         for sample, levels in staged_levels(out, report, group):
             for factor, name in ((2, f"{kind}-2-2"), (4, f"{kind}-4-4")):
@@ -201,22 +214,18 @@ def test_an_odd_edge_and_scales_along_z_serve_a_deep_crop(tmp_path, io, server):
                 assert np.array_equal(levels[factor].reshape(4, 64, 64), arrays[name][z:z + 4, y:y + 64, x:x + 64])
 
 
-def test_a_scale_that_keeps_z_leaves_z_to_the_harness(tmp_path, io, server):  # noqa: F811
-    binding, record, arrays = write_scaled(tmp_path, (64, 300, 300), [(1, 2)], label=True)   # an anisotropic source
+def test_a_scale_that_keeps_z_is_no_level_of_a_deep_crop(tmp_path, io, server):  # noqa: F811
+    binding, record, arrays = write_scaled(tmp_path, (64, 300, 300), [(1, 2)])   # an anisotropic source
     served(server, binding)
     out = tmp_path / "out"
     report = stage(binding, record, io, out, (1, 2), size={"z": 4}, patch=32, counts={"train": 4, "val": 2, "test": 2})
     assert report["ok"], report["errors"]
     assert "scales_dropped" not in report and check_stage(out)["ok"]
-    assert zarr.open_group(out / "v0.zarr" / "raw", mode="r").attrs["mia"]["source_scales"]["s1"]["remainder"] == {
-        "z": 2, "y": 1, "x": 1}
+    assert "source_scales" not in zarr.open_group(out / "v0.zarr" / "raw", mode="r").attrs["mia"]
     for sample, levels in staged_levels(out, report):
         z, y, x = sample["starts"]["2"]
-        pairs = arrays["raw-1-2"][2 * z:2 * (z + 4), y:y + 32, x:x + 32].reshape(4, 2, 32, 32)
-        assert np.array_equal(levels[2].reshape(4, 32, 32), np.rint(pairs.mean(axis=1)).astype(np.uint16))
-    for sample, levels in staged_levels(out, report, "labels/gt"):
-        z, y, x = sample["starts"]["2"]
-        assert np.array_equal(levels[2].reshape(4, 32, 32), arrays["label-1-2"][2 * z:2 * (z + 4):2, y:y + 32, x:x + 32])
+        blocks = arrays["raw"][2 * z:2 * (z + 4), 2 * y:2 * (y + 32), 2 * x:2 * (x + 32)].reshape(4, 2, 32, 2, 32, 2)
+        assert np.array_equal(levels[2].reshape(4, 32, 32), np.rint(blocks.mean(axis=(1, 3, 5))).astype(np.uint16))
 
 
 def test_a_scale_that_does_not_open_as_declared_is_dropped_and_the_job_goes_on(tmp_path, io, server):  # noqa: F811

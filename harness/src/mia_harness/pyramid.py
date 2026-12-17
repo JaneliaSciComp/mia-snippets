@@ -46,7 +46,8 @@ class LevelInfo:
 class LevelSource:
     """Where a level's voxels are read: the bound array, or one of the scales its reader offers (`scales.py`). One
     voxel of it covers `z` voxels of the bound array along z and `yx` along y and along x; `params` are the ones
-    that opened a scale. What a level's factor leaves after them is reduced here."""
+    that opened a scale. A level read from a scale has the scale's factors, so nothing is left to reduce; one read
+    from the bound array is reduced by its whole factor."""
     array: Array
     z: int = 1
     yx: int = 1
@@ -202,8 +203,8 @@ def chunk_blocks(array: Array, plan: StagePlan, axes: str, channels: int, kind: 
     """Every part of every chunk of every level of `plan` (`LevelPlan.covered`) with the source blocks it is made
     from, one per source plane a stored plane is made from (`stored_parts`): (level index, stored (c, z) plane,
     chunk row, chunk column, plane of the stored plane, part, block). A level is read from its entry of `sources`
-    (one per level; `array` itself without them), in that source's index space: the blocks are what its factor
-    leaves to reduce. The source planes of a stored plane's part come in order. These reads are what writing the
+    (one per level; `array` itself without them), in that source's index space: the blocks of a scale are the
+    level's voxels, those of the array what the level's factor reduces. The source planes of a stored plane's part come in order. These reads are what writing the
     plan reads, and no voxel is asked for that no sample covers, except by an array read by whole planes
     (`reads_whole_planes`, which every level is then read from): it is read once per raw plane, the box that
     spans every part on the plane. Along z the planes of a part are asked for as boxes (`read_run`); any other
@@ -273,9 +274,8 @@ def write_pyramid(array: Array, out: Path, *, plan: StagePlan, voxel_size_nm: di
     as boxes (`read_run`); of an array read by whole planes (`reads_whole_planes`) each plane is one read of the
     box that spans its parts.
 
-    With `sources` (one per level) a level is read from the scale of the source that its entry names, and only
-    what the level's factor leaves after the scale's is reduced here, by the same means; a level whose scale
-    leaves nothing holds the scale's voxels as they are.
+    With `sources` (one per level) a level whose entry names a scale of the source holds the scale's voxels as
+    they are; a level whose entry is the array is reduced from it.
     """
     sources = sources or [LevelSource(array)] * len(plan.levels)
     axes = _canonical(array.axes)
@@ -326,7 +326,7 @@ def write_pyramid(array: Array, out: Path, *, plan: StagePlan, voxel_size_nm: di
             writers[i].write(stored + (cy, cx), filling.pop(key)[0][(None,) * len(stored)])
 
     for i, stored, cy, cx, part, box, block in chunk_blocks(array, plan, axes, channels, kind, sources=sources):
-        factor = plan.levels[i].factor // sources[i].yx   # what is left to reduce along y and x
+        factor = plan.levels[i].factor // sources[i].yx   # 1 for a scale: its voxels are the level's
         thick = (plan.levels[i].factor if "z" in plan.scaled else 1) // sources[i].z   # source planes per stored plane
         if thick == 1 or kind == "label":
             put(i, stored, cy, cx, box, down(block, factor))

@@ -76,8 +76,8 @@ class Provenance(_Strict):
     plan: Plan
     statistics: dict | None = None
     checks: dict[str, Any] = {}
-    # per level read from a scale of the source, by its path: the scale's factors and params and the remainder
-    # reduced here; written only where a level was (`stage._Group.read_from`)
+    # per level that is a scale of the source, by its path: the scale's factors and params; written only where
+    # a level is one (`stage._Group.read_from`)
     source_scales: dict[str, dict] | None = None
 
     @model_serializer(mode="wrap")

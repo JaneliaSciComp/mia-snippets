@@ -1,6 +1,7 @@
 """A source's own scales (SPEC §2, `Array.scales`): opened through the snippet that offers them, checked against
-the array the binding names, and chosen per level of a stage. A level is read from the coarsest scale that divides
-its factor, and the harness reduces what is left; a reader that offers nothing is read as it stands.
+the array the binding names, and chosen per level of a stage whose rule asks for them (`PlanRule.source_levels`).
+A level is the voxels of the scale that has exactly its factors, as the source stores them; every other level is
+reduced from the bound array, and no scale is reduced further.
 
 The worker asks a pinned harness whether it reads scales by this file's presence (`mia_buffers.jobspec`): keep
 its name."""
@@ -48,18 +49,13 @@ class Scales:
         self.checked = False    # whether `check` has looked at a box: what a report says held was checked
 
     def _fits(self, scale: LevelSource, factor: int, scaled: str) -> bool:
-        """Whether a level of `factor` on the axes `scaled` can be read from `scale`: its factors divide the
-        level's on every scaled axis and are 1 on every other."""
-        return factor % scale.yx == 0 and (factor % scale.z == 0 if "z" in scaled else scale.z == 1)
+        """Whether a level of `factor` on the axes `scaled` is `scale`: its factor on every scaled axis is the
+        level's and on every other 1."""
+        return scale.yx == factor and scale.z == (factor if "z" in scaled else 1)
 
     def source(self, factor: int, scaled: str) -> LevelSource:
-        """Where a level is read: of the kept scales that fit it, the one that covers the most voxels (the first
-        offered of equals); the bound array when none fits."""
-        best = LevelSource(self.array)
-        for scale in self.kept:
-            if self._fits(scale, factor, scaled) and scale.z * scale.yx ** 2 > best.z * best.yx ** 2:
-                best = scale
-        return best
+        """Where a level is read: the first kept scale that has its factors; the bound array when none has."""
+        return next((scale for scale in self.kept if self._fits(scale, factor, scaled)), LevelSource(self.array))
 
     def sources(self, plan: StagePlan) -> list[LevelSource]:
         """`source` for each level of a plan."""
@@ -76,8 +72,8 @@ class Scales:
         """Check every kept scale against the bound array on `box` (half-open, in the bound array's indices, along
         each of its axes but c) and drop one that the array matches better a voxel away from the index it
         declares, and one the box holds too few voxels of to tell (`_compared`): no level is read from a scale
-        that was not checked. True when one was dropped. With `levels`, only the scales some level of those
-        factors on the axes `scaled` would be read from."""
+        that was not checked. True when one was dropped. With `levels`, only the scales that are a level of those
+        factors on the axes `scaled`."""
         untold: list[str] = []
         dropped, self.checked = False, True
         for scale in list(self.kept):
