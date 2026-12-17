@@ -112,11 +112,14 @@ No param needs `harness describe`: each is chosen from the snippet's own errors.
 - The listing is taken at its word: the snippet cannot tell a `siblings` list that the Hub cut short. For the
   example it holds the 1,272 files of the record's listing.
 - **`size` measures in every job**: open asks the Hub for every file the glob matches (a HEAD, redirected, for a
-  file the dataset cache holds; the file itself otherwise), for each array once. The Hub counts file requests in
-  windows of five minutes (3,000 for an address on the day of the test) and answers 429 with the seconds to wait
-  beyond that, which `io` waits. The example's 46 arrays ask about 598 files: `harness smoke` with an empty cache
-  took 40 seconds; `harness crop --n 4` minutes later, in a window my tests had used up, took 4 minutes 42
-  seconds, most of it such waits. `canvas` alone reads one header at open.
+  file the dataset cache holds; the file itself otherwise), each file once in a job. The Hub counts file requests
+  in windows of five minutes (3,000 for an address when `tiff-rgb-hf-repo-sizes-i1029` was tested), shared by
+  every job behind the same address, and answers 429 with the seconds to wait beyond that, which `io` waits. The
+  example's 46 arrays ask about 598 files. Measured: `harness smoke` with an empty cache, 40 seconds; with every
+  file cached, 846 requests to huggingface.co and 403 to its CDN, no file bytes, and 6 minutes 46 seconds, nearly
+  all of it waits after six 429 answers (other jobs of that hour, mine among them, had used the window);
+  `harness crop --n 4`, 4 minutes 42 seconds for the same reason. `canvas` alone reads one header at open: where
+  0 beside the edge tiles is acceptable, it costs a job a few requests instead of hundreds.
 - With `canvas`, a file larger than the canvas or of another type, and with either, a CSV this snippet refuses
   or a point off its image, is found when its plane is read, not at open (the first plane excepted). With
   `columns` the wrong way round, square images raise nothing: the points are transposed.
