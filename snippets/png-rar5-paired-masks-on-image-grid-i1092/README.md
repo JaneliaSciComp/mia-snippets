@@ -98,7 +98,10 @@ stored member and up to 2,048 packed bytes of a compressed one, but each costs i
 matched members and their partners fill the archive, that is the whole archive in thousands of requests, and
 `staged: true` takes it in one, shared by the arrays of a job. The members and PNG headers of an archive are
 read once per process and kept for the arrays opened after the first (161,630 headers of the example's WBC
-archive: 25 s). A host without Range raises `NeedsFetch` and the archive is staged whole as well.
+archive: 25 s). By range, the example's WBC archive cost 1,345,162,562 bytes for the arrays of three of its
+ten class folders (the headers of all 161,630 members, and the PNG headers of those folders' 7,524 images and of
+their masks). A host without Range raises `NeedsFetch` and
+the archive is staged whole as well.
 
 ## Known limits
 
@@ -167,8 +170,25 @@ files decoded apart from the array code, thresholded at 128, 64 and 192 and, for
 by a loop over pixel centres written for the test; `c`, `y`, `x` slices and z ranges equal the whole planes;
 the canvas arrays hold image and label at the top left and 0 beyond. Every one of the 107,338 mask files
 unpacked to the CRC-32 of its RAR header. The errors quoted above are the snippet's own on this archive. Not
-exercised here: 16-bit files, masks stored as RGB other than the RBC ones the smoke read, reading by range
-(the binding stages), which are the code of `png-rar5-paired-threshold-masks-i981` unchanged.
+exercised: 16-bit files.
+
+`harness smoke` from ndownloader.figshare.com (which redirects to Cloudflare R2), at the byte cap of this
+repository's test command (`MIA_HARNESS_JOB_BYTES=5000000000`):
+
+- **The example binding as a whole does not fit that cap and has not passed a smoke here.** It stages the three
+  archives, 11,179,473,585 bytes, and stops at the third: `BudgetExceeded: .../files/68248537: 7628229954 more
+  bytes would pass the cap (3551243631 of 5000000000 used)`. No binding reads all WBC images for less: their
+  sizes are in their PNG headers, and the images fill every 1 MiB block of the archive. A job that reads this
+  binding needs a byte cap above 11.2 GB, or the archives in its cache.
+- Its Platelet and RBC arrays alone (7 raws, 7 labels, the same params): ok, raw shapes `[3531, 3, 368, 368]`,
+  `[2103, 3, 363, 360]`, `[240790, 3, 80, 80]`, `[1422, 3, 363, 360]`, `[231, 3, 368, 368]`,
+  `[39, 3, 360, 360]`, `[1, 3, 360, 362]` and the labels' `[3531, 368, 368]` and so on; 3,551,243,631 bytes.
+- WBC arrays by range (`staged` left out), with the globs narrowed to class folders so that they fit the cap:
+  `Basophil/*.png` at `size: [575, 575]` with `rescale` (295 planes) and at `[368, 368]` (479),
+  `Basophil/Baso_*.png` on a canvas with `rescale` (24 planes of [192, 191]), `Eosinophil/*.png` at
+  `[368, 368]` with `mismatched: 1` (1,442), each with its cell, nucleus and cytoplasm labels, and
+  `Blast/*.png` with `without_members` (3 planes) and its cell label: ok, 5 raws and 13 labels of their raws'
+  shapes, 1,345,162,562 bytes.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
 that adds it); a binding written by the worker names a commit that contains the snippet.
