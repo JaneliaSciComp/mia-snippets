@@ -37,7 +37,7 @@ labels:
     samples: rgb24
     background:
     - 16777215
-    outside_background: true
+    edge_background: true
   pairs_with: 0
   label_key: proofread-cell-instance
   segmentation_type: instance
@@ -55,7 +55,7 @@ labels:
     samples: rgb24
     background:
     - 16777215
-    outside_background: true
+    edge_background: true
   pairs_with: 1
   label_key: proofread-cell-instance
   segmentation_type: instance
@@ -73,7 +73,7 @@ labels:
     samples: rgb24
     background:
     - 16777215
-    outside_background: true
+    edge_background: true
   pairs_with: 2
   label_key: proofread-cell-instance
   segmentation_type: instance
@@ -91,7 +91,7 @@ labels:
     samples: rgb24
     background:
     - 16777215
-    outside_background: true
+    edge_background: true
   pairs_with: 3
   label_key: proofread-cell-instance
   segmentation_type: instance
@@ -109,7 +109,7 @@ labels:
     samples: rgb24
     background:
     - 16777215
-    outside_background: true
+    edge_background: true
   pairs_with: 4
   label_key: proofread-cell-instance
   segmentation_type: instance
@@ -138,10 +138,12 @@ reasons:
   rule; the number is the colour itself, not a claim about the ids in the movie''s SQLite database'
 - 'background [16777215]: white (255, 255, 255) is the cell boundaries, not a cell; in the frames read, the white
   pixels of tracked_cells_resized.tif are exactly the 255 pixels of handCorrection.tif'
-- 'outside_background true: the region between the picture''s white frame and the tissue has one colour that is
-  no track and differs from frame to frame (4394729 in frame 0 and 6009041 in frame 1 of Ecd_20141010_P2, about
-  half of the picture), so it cannot be listed under background; the snippet reads as 0 the colour that most of
-  each frame''s outline has'
+- 'edge_background true: the regions between the picture''s white frame and the tissue are filled with colours that
+  are no cells and are not listed under background because they change (4394729 in frame 0 and 6009041 in frame
+  1 of Ecd_20141010_P2, about half of the picture); where the tissue reaches the picture''s edge (Ecd_20150310_P2,
+  Ecd_20150418_P1: frame 80 of the latter has two such regions of 137,246 and 76,569 pixels) there are several.
+  The snippet reads as 0 every colour that touches the picture''s edge in a frame, which also takes away the cells
+  the edge cuts (9 small regions in that frame)'
 - 'label_key proofread-cell-instance, segmentation_type instance: one id per tracked cell, the same id through the
   frames of a movie; ids are 24-bit numbers, so a crop''s PNG renumbers them'
 - 'voxel size: no calibration in the files (the TIFF frames carry no resolution tags, a PNG none), so the snippet

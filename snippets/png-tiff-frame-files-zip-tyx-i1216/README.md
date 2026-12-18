@@ -56,13 +56,13 @@ None is needed for a grey series or a mask saved as grey or as RGB with equal sa
   `[16777215]` for white lines between cells. Chosen by looking at the label: bind it with `samples: rgb24`
   alone and `harness describe --binding` counts its ids and the components of each (the lines are one id of many
   thin components); where a boundary mask exists, the colour under its pixels is the one.
-- `outside_background` (with `rgb24`): `true` reads as 0, in every frame, the colour that most of the frame's
-  **outline** has. The outline is, from every pixel of the picture's edge, the first pixel inward that is not of
-  a `background` colour. For a label whose region around the sample has a colour of its own that is no track and
-  changes from frame to frame, so that `background` cannot list it. A frame in which no colour has more than
-  half of the outline raises with the colours on it (the sample fills that picture, nothing lies outside).
-  Chosen when `describe --binding` shows one id that covers the picture's surroundings and its number differs
-  between planes.
+- `edge_background` (with `rgb24`): `true` reads as 0, in every frame, **every colour that touches the picture's
+  edge** in that frame: the colours on its outermost rows and columns, inside any frame of `background` colours
+  drawn around the picture (rows and columns that hold nothing else). For a label whose surroundings of the
+  sample are filled with colours that are no object and are not the same from frame to frame, so that
+  `background` cannot list them. It is the usual clearing of the border, so an object that the picture's edge
+  cuts goes with them in the frames where it touches the edge. Chosen when `describe --binding` shows ids that
+  cover the picture's surroundings (far more pixels than an object) and whose numbers differ between planes.
 - `first`, `last`: frame numbers as the names have them, inclusive; default the lowest and highest. A number no
   file has raises with the numbers there are.
 
@@ -75,10 +75,13 @@ frames). Every listing has the numbers 000 to the last without a gap, for the ra
 - `handCorrection.tif`: grey saved as RGB, 0/255, read as stored: the cell boundaries (and the one-pixel white
   frame TissueAnalyzer draws around the picture).
 - `tracked_cells_resized.tif`: one colour per cell, the same colour on a cell from frame to frame (seen at
-  frames 0 and 1 of two movies), white on exactly the pixels of the boundary mask, and one more colour on the
-  region around the tissue, another in each frame. Bound as `samples: rgb24`, `background: [16777215]`,
-  `outside_background: true`: an instance label whose id is the track's colour. The id is the colour's number;
-  whether it equals a cell id of the movie's TissueMiner database was not checked.
+  frames 0 and 1 of two movies), white on exactly the pixels of the boundary mask, and further colours on the
+  regions around the tissue. Those regions are one where the tissue lies clear of the picture's edge (movies 1,
+  4 and 5 in the frames read) and several where it reaches the edge (movies 2 and 3), each with a colour of its
+  own that is not always the same in the next frame. Bound as `samples: rgb24`, `background: [16777215]`,
+  `edge_background: true`: an instance label whose id is the track's colour, without the surroundings and
+  without the cells the picture's edge cuts (about ten of some 2,000 in frame 80 of movie 3). The id is the
+  colour's number; whether it equals a cell id of the movie's TissueMiner database was not checked.
 
 ## Limits
 
@@ -94,6 +97,8 @@ frames). Every listing has the numbers 000 to the last without a gap, for the ra
   not opaque, and series numbered anywhere but the end of the stem or of the folder's name
   (`t001_ch0.tif`). Each raises with what the file is.
 - No channels and no z: one grey plane per frame. Several series (channels) are several arrays.
-- `outside_background` takes away one colour per frame. A frame whose sample touches the picture's edge along
-  most of the outline raises rather than lose a cell; one whose surroundings are split into several colours
-  keeps all but the largest as ids.
+- `edge_background` knows the surroundings only by their touching the picture's edge: a region that is no
+  object and lies wholly inside the sample (a hole) stays an id, and objects cut by the edge are lost with the
+  surroundings. Ids are not checked for being one connected region. In Zenodo 22760592 a few regions inside
+  the tissue are several times a cell's size (2,900 to 7,800 pixels in the frames read, cells being a few
+  hundred) and stay ids.

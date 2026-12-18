@@ -16,8 +16,9 @@ A file is one grey plane: a grey PNG or TIFF as stored, a colour file (RGB, with
 the one value its three samples share. Colour samples that differ raise at the frame's read, and `samples` says
 what to take instead: one sample (`red`, `green`, `blue`) or the whole colour as one number (`rgb24`, an id per
 colour, for a label painted with a colour per object). Of such a label `background` names the colours that are
-no object (the lines drawn between the objects), and `outside_background` takes away the region around the
-sample, whose colour differs from frame to frame.
+no object (the lines drawn between the objects), and `edge_background` takes away, frame by frame, every colour
+that touches the picture's edge: the regions around the sample, whose colours are no objects' and may differ from
+frame to frame, and with them the objects the edge cuts.
 
 `open_array` expands the urls and reads the header of the first frame's file; `read` takes the file of the frame
 it is asked for, whole (a file per frame: access `plane`), decodes it once and keeps it for the next box of the
@@ -225,20 +226,14 @@ def _pixels(data: bytes, url: str) -> tuple[np.ndarray, Layout]:
     return a, layout
 
 
-def _outline(ids: np.ndarray, background: np.ndarray) -> np.ndarray:
-    """From every pixel of the picture's edge, the first pixel inward that is not background: the ids there."""
-    found = []
-    for view, mask in ((ids, background), (ids[::-1], background[::-1]),
-                       (ids.T, background.T), (ids.T[::-1], background.T[::-1])):
-        free = ~mask
-        first = free.argmax(axis=0)                 # per column of the view, the first row that is not background
-        columns = np.nonzero(free.any(axis=0))[0]
-        found.append(view[first[columns], columns])
-    return np.concatenate(found)
-
-
-def _colour(value: int) -> str:
-    return f"{value} (R {value >> 16}, G {value >> 8 & 255}, B {value & 255})"
+def _edge_ids(ids: np.ndarray, lines: np.ndarray) -> np.ndarray:
+    """The ids on the picture's edge: its outermost rows and columns, inside any frame of background colours drawn
+    around it (rows and columns that hold nothing else)."""
+    rows, columns = np.nonzero(~lines.all(axis=1))[0], np.nonzero(~lines.all(axis=0))[0]
+    if not rows.size:
+        return np.empty(0, ids.dtype)
+    inner = ids[rows[0]:rows[-1] + 1, columns[0]:columns[-1] + 1]
+    return np.unique(np.concatenate([inner[0], inner[-1], inner[:, 0], inner[:, -1]]))
 
 
 class _Frames:
@@ -248,8 +243,8 @@ class _Frames:
     voxel_size_nm = None        # not read: a PNG's pHYs chunk is a print resolution, and so are most TIFF tags
 
     def __init__(self, io: IO, frames: list[tuple[int, str]], samples: str | None, background: list[int],
-                 outside: bool):
-        self._io, self._samples, self._background, self._outside = io, samples, background, outside
+                 edge: bool):
+        self._io, self._samples, self._background, self._edge = io, samples, background, edge
         self._urls = [u for _, u in frames]
         self.frame_numbers = [n for n, _ in frames]     # the number in the name of each frame's file, for a reader
         try:
@@ -318,18 +313,8 @@ class _Frames:
         if self._samples == RGB24:
             ids = (a[..., 0].astype(np.uint32) << 16) | (a[..., 1].astype(np.uint32) << 8) | a[..., 2]
             lines = np.isin(ids, self._background)
-            if self._outside:
-                outline = _outline(ids, lines)
-                values, counts = np.unique(outline, return_counts=True)
-                if not outline.size or 2 * int(counts.max()) <= outline.size:
-                    top = np.argsort(counts)[::-1][:5]
-                    raise ValueError(
-                        f"{url} (frame {k}): params.outside_background takes away the colour that most of the "
-                        f"frame's outline has, and no colour has more than half of these {outline.size} pixels: "
-                        f"{', '.join(f'{_colour(int(values[i]))} on {int(counts[i])}' for i in top) or 'none'}. "
-                        "The sample fills this picture and nothing lies outside it; without the param every "
-                        "colour stays an id")
-                ids[ids == values[counts.argmax()]] = 0
+            if self._edge:
+                ids[np.isin(ids, _edge_ids(ids, lines))] = 0
             ids[lines] = 0
             return ids
         if self._samples is not None:
@@ -348,7 +333,7 @@ class _Frames:
 
 def open_array(src: Source, io: IO) -> Array:
     samples, first, last = src.params.get("samples"), src.params.get("first"), src.params.get("last")
-    background, outside = src.params.get("background"), src.params.get("outside_background")
+    background, edge = src.params.get("background"), src.params.get("edge_background")
     if samples not in (None, *SAMPLES, RGB24):
         raise ValueError(f"params.samples must be one of {[*SAMPLES, RGB24]} or absent (a grey file is read as "
                          f"stored, a colour file as the value its three samples share), got {samples!r}")
@@ -360,14 +345,14 @@ def open_array(src: Source, io: IO) -> Array:
             isinstance(c, int) and not isinstance(c, bool) and 0 <= c <= 0xFFFFFF for c in background)):
         raise ValueError("params.background must be a list of colours as rgb24 numbers (R*65536 + G*256 + B, 0 to "
                          f"16777215; white is 16777215), got {background!r}")
-    if outside not in (None, True, False):
-        raise ValueError(f"params.outside_background must be true or false, got {outside!r}")
-    if (background or outside) and samples != RGB24:
-        raise ValueError("params.background and params.outside_background say which colours of a painted label "
+    if edge not in (None, True, False):
+        raise ValueError(f"params.edge_background must be true or false, got {edge!r}")
+    if (background or edge) and samples != RGB24:
+        raise ValueError("params.background and params.edge_background say which colours of a painted label "
                          f"are no object, and need params.samples '{RGB24}' (got samples {samples!r})")
     if not src.urls:
         raise ValueError("the binding gives no url")
     urls = [u for url in src.urls for u in _expand(url, io)]
     if len(set(urls)) != len(urls):
         raise ValueError("the urls (after glob expansion) name the same file twice")
-    return _Frames(io, _select(_numbered(urls), first, last), samples, background or [], bool(outside))
+    return _Frames(io, _select(_numbered(urls), first, last), samples, background or [], bool(edge))
