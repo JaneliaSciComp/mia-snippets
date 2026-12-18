@@ -55,7 +55,7 @@ Raw and label of the same blocks are therefore one layout, voxel for voxel. Open
 and one task file per folder; the raw also reads its first block (for the data type).
 
 A read takes the files of the blocks its region touches and no others: a block's TIFF (whole, since the zip
-deflates it: 0.4 to 12 MB; only the pages asked for are decoded), or its SWC. `access` is `plane`: a read costs
+deflates it: 0.4 to 12 MB in 230119.zip; only the pages asked for are decoded), or its SWC. `access` is `plane`: a read costs
 the block file its plane lies in. A region that lies beyond a block's rows and columns reads nothing.
 **A TIFF that is not what its line states raises when it is read** (another page count, another rows x columns,
 another type than the first block): the layout is the task file's, and a block that does not fit it is not
@@ -100,8 +100,8 @@ longer than 2 voxels.
 ## Limits
 
 - Blocks are grey, one sample a pixel; all blocks of an array have the type of its first.
-- The canvas is the largest block of the array: where blocks differ much in rows and columns (230119.zip: 61 x
-  61 to 309 x 310) most of a small block's planes is 0.
+- The canvas is the largest block of the array: where blocks differ much in rows and columns (230119.zip: 61 to 309
+  rows, 48 to 310 columns) most of a small block's planes is 0.
 - A zip without `taskinformation.txt`, or whose lines do not name its files, is not read: use a reader that
   takes shapes from the binding (`tiff-zstacks-canvas-glob-i918`).
 
