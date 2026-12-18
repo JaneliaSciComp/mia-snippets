@@ -98,7 +98,8 @@ checked when the array is opened; a read builds one frame from it.
 | BIN10 | 20 pages 64 × 64 int32, uncompressed, tifffile `IYX`, values 18,495..125,990 | 9,122 rows, frame 1.0..20.0 (313..639 a frame) |
 | BIN4 | 20 pages 64 × 64 uint16, uncompressed, tifffile shaped `QYX`, values 6,131..56,330 | 5,880 rows, frame 1.0..20.0 (294 a frame) |
 
-All four are deflated zip members, so they are fetched whole (`access: file` for the raws), 1.7 MB together.
+All four are deflated zip members, so they are fetched whole (`access: file` for the raws): 1.3 MB fetched for
+1.7 MB of files.
 
 The convention was checked on the pixels of both stacks, not taken from the header. The image the table predicts
 (for each row a Gaussian of its `Sigma [nm]` and `Photon #` at x, y) was compared with the stack:
