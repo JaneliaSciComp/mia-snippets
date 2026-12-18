@@ -1,14 +1,19 @@
 """One time-lapse sequence kept as a file per frame in a folder of an OSF project (osf.io), and the cell tracks
 of an AnnotationDocument XML marked on its frames. The urls decide what is read.
 
-The frames (one url): the OSF API's listing of the folder, https://api.osf.io/v2/nodes/<node>/files/<provider>/.
-It is a JSON:API document, not an HTML index, so `io.list` and a glob url cannot read it. The folder holds
-single-page grey TIFFs named <sequence><number>.tif, and the number is the frame's place in time: the API lists
-the files in no useful order and names sorted as text are not that order either, so the frames are put in the
-order of the numbers, read as numbers, which have to run on without a gap. The array is t,y,x; a frame is
-fetched whole from its storage url when it is read.
+The frames (one url): the page of the storage of the OSF component that holds them,
+https://osf.io/<node>/files/<provider> (a binding's urls are on the record's hosts, and a record that gives a
+project's page as its download_url has `osf.io` alone). The page lists nothing: it is the OSF web app, the same
+bytes for every project, which asks the OSF API for the files in the browser. So the node and its storage are read
+from the url, and the listing is asked of the API at https://api.osf.io/v2/nodes/<node>/files/<provider>/: a
+JSON:API document, not an HTML index, so `io.list` and a glob url cannot read it. That listing is taken as the
+url too, for a record whose hosts include `api.osf.io`. The folder holds single-page grey TIFFs named
+<sequence><number>.tif, and the number is the frame's place in time: the API lists the files in no useful order
+and names sorted as text are not that order either, so the frames are put in the order of the numbers, read as
+numbers, which have to run on without a gap. The array is t,y,x; a frame is fetched whole from its storage url
+when it is read.
 
-The tracks (two urls: the document and the listing of its sequence): <AnnotationDocument Version="2.1"> holds
+The tracks (two urls: the document and the page of its sequence): <AnnotationDocument Version="2.1"> holds
 fs > f name=... > as > a id=... > ss > s i=... x=... y=... s=... [f="I"], and an `a` holds, in a nested `as`, the
 cells it divides into. `i` is the frame, counted from 0 as t is; x and y are pixels of the frame. The array is the
 frames' t,y,x grid with each cell's id at the pixel (floor(y), floor(x)) of its position in that frame.
@@ -29,16 +34,19 @@ from mia_harness.api import IO, Array, Source
 SPEC_VERSION = 1
 
 TIFF = (b"II*\x00", b"MM\x00*", b"II+\x00", b"MM\x00+")
+WEB_PAGE = re.compile(r"https?://osf\.io/([a-z0-9]+)/files/([a-z0-9]+)/?")    # a node's storage as a browser sees it
 LISTING = re.compile(r"https://api\.osf\.io/v2/nodes/[^/?#]+/files/[^/?#]+/", re.I)
+API = "https://api.osf.io/v2/nodes"
 NUMBERED = re.compile(r"(.*?)(\d+)\.tiff?", re.I | re.S)    # <sequence><number>.tif: the last digits of the name
 PAGE = 100          # entries asked for per listing page: the API's largest (it sends 10 unasked)
 PAGES = 200         # listing pages one open reads at most
 NAMED = 6           # names, numbers or features an error gives
 HEAD = 1 << 16      # bytes of a document in which its root element must start
 ROOT = "AnnotationDocument"
-TAKES = ("this snippet takes the OSF API url of a folder's listing, "
-         "https://api.osf.io/v2/nodes/<node>/files/<provider>/, and for a label the url of the "
-         f"{ROOT} XML before or after it")
+TAKES = ("this snippet takes the page of the storage of the OSF component that holds the frames, "
+         "https://osf.io/<node>/files/<provider> (<provider> is osfstorage for the files kept on OSF itself), or "
+         "the OSF API's listing of that storage, https://api.osf.io/v2/nodes/<node>/files/<provider>/, and for a "
+         f"label the url of the {ROOT} XML before or after it")
 LABEL_ONLY = ("feature", "interpolated", "radius")
 
 
@@ -67,6 +75,24 @@ def _at(doc: object, *keys: str) -> object:
 
 def _few(items: list, shown: int = NAMED) -> str:
     return ", ".join(map(str, items[:shown])) + (f", ... ({len(items)} in all)" if len(items) > shown else "")
+
+
+def _is_folder(url: str) -> bool:
+    """Whether a bound url names the frames' folder (its page or its listing) rather than a document."""
+    return WEB_PAGE.fullmatch(url) is not None or LISTING.match(url) is not None
+
+
+def _listing(io: IO, url: str) -> str:
+    """The address of the listing that the bound `url` stands for: the url itself, or for the page of a node's
+    storage in the OSF web app (https://osf.io/<node>/files/<provider>) the API's listing of that storage."""
+    page = WEB_PAGE.fullmatch(url)
+    if page is None:
+        return url          # the API's listing, as it is given
+    # The page is fetched although it lists nothing (the web app's shell, the same for every node): the harness
+    # records the validators of a bound url as the array's source, and keeps the page in the dataset cache with
+    # the listing, where a job without the hosts finds both. It costs osf.io one small file an open.
+    io.fetch(url)
+    return f"{API}/{page[1]}/files/{page[2]}/"
 
 
 def _listed(io: IO, url: str) -> tuple[list[_File], list[str]]:
@@ -134,7 +160,7 @@ def _offer(files: list[_File], folders: list[str]) -> str:
 
 def _frames(io: IO, url: str, glob: str | None, count: int | None) -> list[_File]:
     """The frame files of the sequence in the folder listed at `url`, in the order of their numbers."""
-    files, folders = _listed(io, url)
+    files, folders = _listed(io, _listing(io, url))
     if glob is None:
         chosen = [f for f in files if NUMBERED.fullmatch(f.name)]
         how = "the folder's numbered TIFFs"
@@ -429,15 +455,15 @@ def open_array(src: Source, io: IO) -> Array:
     if not _whole(radius, 0):
         raise ValueError(f"params.radius must be a whole number of pixels, 0 or more, got {radius!r}")
     urls = list(src.urls)
-    listings = [u for u in urls if LISTING.match(u)]
-    documents = [u for u in urls if not LISTING.match(u)]
+    listings = [u for u in urls if _is_folder(u)]
+    documents = [u for u in urls if not _is_folder(u)]
     if len(listings) != 1 or len(documents) > 1 or any("::" in u for u in urls):
-        raise ValueError(f"{TAKES}: one listing url, and at most one other url, without '::' (the pattern for "
-                         f"the frame files goes in params.glob), got {urls}")
+        raise ValueError(f"{TAKES}: one url of the folder, and at most one other url, without '::' (the pattern "
+                         f"for the frame files goes in params.glob), got {urls}")
     if not documents and any(k in p for k in LABEL_ONLY):
-        raise ValueError(f"params {[k for k in LABEL_ONLY if k in p]} are a label's: with the listing alone the "
+        raise ValueError(f"params {[k for k in LABEL_ONLY if k in p]} are a label's: with the folder alone the "
                          f"array is the frames. For the tracks give the url of the {ROOT} XML beside the "
-                         "listing's")
+                         "folder's")
 
     files = _frames(io, listings[0], glob, count)
     size, dtype = _header(io, files[0])
