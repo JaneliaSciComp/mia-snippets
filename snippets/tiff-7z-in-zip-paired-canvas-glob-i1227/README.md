@@ -167,6 +167,8 @@ harness `io`) and compared with a separate decoding: the archives taken out of a
 each member decoded whole with `tifffile.imread` and placed on the canvas there, a label plane taken from the
 mask whose name is its raw plane's. Every plane is equal, as is a random 100x100 box of each read as the harness
 reads a patch, and each of the 819 images is in exactly one array. The members' bytes pass the archives' CRC32s.
-Smoke of the example in an empty workspace fetched 41,067,404 bytes. The example binding's `snippets_commit` is
+Smoke of the example in an empty workspace fetched 41,067,404 bytes. `harness crop --n 4` made 4 of 4 crops (1 draw
+rejected for overlap, none for content), all from the 618x545 array of `1800 Pa.7z`, the mask outlining the
+nuclei in each overlay. The example binding's `snippets_commit` is
 the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the
 worker names a commit that contains the snippet.
