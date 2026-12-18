@@ -33,7 +33,7 @@ the canvas origin, 0 beyond its height and width. See *What the layout means*.
   - **Several files without `shapes` raise** an error that gives the list: `96 files (...) and params.shapes is
     missing. By their headers ... the files are [109, 788, 1584] to [176, 816, 1636] (depth, height, width),
     dtype uint8, voxel size nm {...}. 72 of the files count their planes as time points ... zyx [13388, 816,
-    1636]. Give this array, and the array of its partners ..., shapes: [[152, 816, 1636], ...]`. It reads the
+    1636]. Give this array, and the array of its partners ..., shapes: [[156, 816, 1636], [134, 816, 1636], ...]`. It reads the
     first 1 MiB block of every file (several at once), so `shapes` is chosen by running smoke once without it.
   - **One file needs no `shapes`**: the array is that file at its own shape, without fill.
 - **One voxel size and one dtype per array.** The first file decides both; a file of another raises when it is
