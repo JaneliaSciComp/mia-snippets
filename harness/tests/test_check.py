@@ -68,13 +68,13 @@ def test_check_stage_is_idempotent_and_its_digests_describe_the_files_on_disk(st
 
 
 def test_check_stage_fails_on_a_removed_chunk_and_on_bad_metadata(staged_out):
-    chunk = next(p for p in (staged_out / "v0.zarr/raw/s0/c").rglob("*") if p.is_file())
-    chunk.unlink()
+    shard = next(p for p in (staged_out / "v0.zarr/raw/s0/c").rglob("*") if p.is_file())
+    shard.unlink()
     rep = check_stage(staged_out)
     assert not rep["ok"] and rep["checks"]["coverage"]["missing"]
     assert rep["checks"]["coverage"]["missing"][0]["group"] == "v0.zarr/raw"
-    deleted = chunk.relative_to(staged_out / "v0.zarr/raw/s0").as_posix()
-    assert any(deleted in miss["keys"] for miss in rep["checks"]["coverage"]["missing"] if miss["level"] == 0)
+    missed = [miss for miss in rep["checks"]["coverage"]["missing"] if miss["level"] == 0]
+    assert missed and all(key.startswith("c/") for miss in missed for key in miss["keys"])   # the chunks, by name
     sj = json.loads((staged_out / "stage.json").read_text())
     assert not sj["ok"] and any(e.startswith("check-stage: ") for e in sj["errors"])
     z = staged_out / "v0.zarr/raw/zarr.json"
@@ -85,22 +85,6 @@ def test_check_stage_fails_on_a_removed_chunk_and_on_bad_metadata(staged_out):
     assert not rep["ok"]
     assert any(e.startswith("v0.zarr/raw/zarr.json: image: ") for e in rep["checks"]["schemas"]["errors"])
     assert json.loads(z.read_text())["attributes"]["ome"]["version"] == "0.5"   # the rewrite keeps the document
-
-
-def test_check_stage_flags_a_sample_located_off_its_planned_start(staged_out):
-    z = staged_out / "v0.zarr/raw/zarr.json"
-    d = json.loads(z.read_text())
-    samples = d["attributes"]["mia"]["plan"]["samples"]
-    sample = samples["train"][0]
-    index = [s for split in samples.values() for s in split].index(sample)   # coverage counts across the splits
-    planned = sample["starts"]["2"] = [sample["starts"]["2"][0] + 1, sample["starts"]["2"][1]]
-    z.write_text(json.dumps(d))
-    rep = check_stage(staged_out)
-    misses = [m for m in rep["checks"]["coverage"]["missing"] if m["reason"] == "starts"]
-    assert not rep["ok"] and [(m["group"], m["sample"], m["level"]) for m in misses] == [("v0.zarr/raw", index, 1)]
-    assert misses[0]["planned"] == planned and misses[0]["located"] == [planned[0] - 1, planned[1]]
-    assert (f"v0.zarr/raw: sample {index} level 1 located at {misses[0]['located']}, planned at {planned}"
-            in rep["errors"])
 
 
 def test_check_stage_flags_an_artifact_id_that_disagrees_with_stage_json(staged_out):

@@ -31,6 +31,7 @@ BLOCK = 1 << 20          # range reads are aligned to, and cached in, 1 MiB bloc
 PIECE = 8 * BLOCK        # anything longer (a run of missing blocks, a file, a zip member) is asked for in pieces
 PARALLEL = 4             # requests a job has in flight at once: a slow host limits each connection, not the client
 MAX_REDIRECTS = 10
+DRAIN = 1 << 16          # an answer's unread body is read up to this far when it ends, so that its connection is kept
 HEAD_REFUSED = (400, 403, 404, 405)   # what a host answers a HEAD it does not take, though it serves the file to a GET
 GLOB_CHARS = "*?["
 RETRY_WAIT = (1.0, 4.0, 16.0)   # seconds before each further attempt of a request a server dropped
@@ -443,6 +444,7 @@ class IO:
             if not r.is_redirect:
                 return r, host   # `_answer` ends the attempt when its block does
             try:
+                _drain(r)
                 r.close()
             finally:
                 self._ended(host, str(r.status_code))
@@ -452,16 +454,20 @@ class IO:
 
     @contextmanager
     def _answer(self, method: str, url: str, headers: dict | None = None) -> Iterator[tuple[httpx.Response, str]]:
-        """The response of `_send` and its host, closed when the block ends; the meter hears how the attempt ended."""
+        """The response of `_send` and its host, closed when the block ends; the meter hears how the attempt ended.
+        A body the block left unread is read first where it is short (a HEAD's, a refusal's, the one byte asked of
+        a file for its size), unless the block failed on the connection itself."""
         r, host = self._send(method, url, headers)
-        outcome = str(r.status_code)
+        outcome, intact = str(r.status_code), True
         try:
             yield r, host
         except BaseException as error:
-            outcome = _failed_body(error, outcome)
+            outcome, intact = _failed_body(error, outcome), isinstance(error, httpx.HTTPStatusError)
             raise
         finally:
             try:
+                if intact:
+                    _drain(r)
                 r.close()
             finally:
                 self._ended(host, outcome)
@@ -485,25 +491,80 @@ class IO:
         size = self._size(url)
         if self._local(url) is not None:
             return b"".join(self._bytes(url, start, end))
-        d = self.staging_dir / "blocks" / _key(url, self._head(url))
+        d = self._blocks(url)
         first, last = start // BLOCK, (end - 1) // BLOCK
         missing = [i for i in range(first, last + 1) if not (d / str(i)).is_file()]
         self._afford(url, sum(min(size, (i + 1) * BLOCK) - i * BLOCK for i in missing))
-        runs = ([i for _, i in run] for _, run in itertools.groupby(enumerate(missing), lambda t: t[1] - t[0]))
-        pieces = [run[k:k + PIECE // BLOCK] for run in runs for k in range(0, len(run), PIECE // BLOCK)]
-
-        def keep(piece: list[int]) -> None:
-            data = self._retry(lambda: b"".join(self._get(url, piece[0] * BLOCK, min(size, (piece[-1] + 1) * BLOCK))))
-            for i in piece:
-                tmp = d / f".{i}.tmp"
-                tmp.write_bytes(data[(i - piece[0]) * BLOCK:(i - piece[0] + 1) * BLOCK])
-                os.replace(tmp, d / str(i))
-
-        if pieces:
-            d.mkdir(parents=True, exist_ok=True)
-            self._together(keep, pieces)   # a piece that fails for good fails the read; the others' blocks stay
+        if missing:
+            d.mkdir(parents=True, exist_ok=True)   # a piece that fails for good fails the read; the others' blocks stay
+            self._together(lambda piece: self._keep(url, piece), _pieces(missing))
         data = b"".join((d / str(i)).read_bytes() for i in range(first, last + 1))
         return data[start - first * BLOCK:end - first * BLOCK]
+
+    def _blocks(self, url: str) -> Path:
+        """Where the job keeps the blocks of url, under the file's validators."""
+        return self.staging_dir / "blocks" / _key(url, self._head(url))
+
+    def _keep(self, url: str, piece: list[int]) -> None:
+        """One request for a run of adjacent blocks of url, each then kept in the job's block cache."""
+        d, size = self._blocks(url), self._size(url)
+        data = self._retry(lambda: b"".join(self._get(url, piece[0] * BLOCK, min(size, (piece[-1] + 1) * BLOCK))))
+        for i in piece:
+            tmp = d / f".{i}.tmp"
+            tmp.write_bytes(data[(i - piece[0]) * BLOCK:(i - piece[0] + 1) * BLOCK])
+            os.replace(tmp, d / str(i))
+
+    def read_many(self, reads: list[str | tuple[str, int, int]]) -> list[bytes | None]:
+        """Several reads at once, answered in the order asked: each a url (the whole file) or (url, start, end),
+        its bytes [start, end). None for a file its host says is not there (404, 410): a chunk that was never
+        written. The reads share the job's PARALLEL connections, its byte cap and its meter.
+
+        A batch is turned into the distinct 1 MiB blocks the job does not hold: reads that overlap or lie in one
+        block are one fetch, and a block that is held costs nothing. The requests (runs of adjacent blocks, PIECE
+        at most) are admitted in order while they fit under the cap; one that does not fit and those after it are
+        not started, and the call then raises BudgetExceeded with what it fetched kept and counted. A file with
+        no length, or a server that ignores Range, raises NeedsFetch as `open` does; a zip member is not taken."""
+        asked = [(read, 0, None) if isinstance(read, str) else read for read in reads]
+        if any(_split(url)[1] is not None for url, _, _ in asked):
+            raise ValueError("io.read_many takes file urls, not zip members")
+        urls = list(dict.fromkeys(_split(url)[0] for url, _, _ in asked))
+        sizes = dict(zip(urls, self._together(self._there, urls)))
+        spans: list[tuple[str, int, int] | None] = []
+        missing: dict[str, set[int]] = {}   # url -> the blocks of it that the batch needs and the job does not hold
+        for url, start, end in asked:
+            url = _split(url)[0]
+            if (size := sizes[url]) is None:
+                spans.append(None)
+                continue
+            end = size if end is None else min(end, size)
+            spans.append((url, start, end))
+            if end > start and self._local(url) is None:
+                d = self._blocks(url)
+                missing.setdefault(url, set()).update(
+                    i for i in range(start // BLOCK, (end - 1) // BLOCK + 1) if not (d / str(i)).is_file())
+        left, admitted, refused = self.byte_cap - self.bytes_fetched, [], None
+        for url, piece in ((url, piece) for url, blocks in missing.items() for piece in _pieces(sorted(blocks))):
+            left -= min(sizes[url], (piece[-1] + 1) * BLOCK) - piece[0] * BLOCK
+            if left < 0:
+                refused = url
+                break
+            admitted.append((url, piece))
+        for url in {url for url, _ in admitted}:
+            self._blocks(url).mkdir(parents=True, exist_ok=True)
+        self._together(lambda one: self._keep(*one), admitted)
+        if refused is not None:
+            raise BudgetExceeded(f"{refused}: the rest of {len(asked)} reads would pass the cap "
+                                 f"({self.bytes_fetched} of {self.byte_cap} used)")
+        return [None if span is None else self._read(*span) if span[2] > span[1] else b"" for span in spans]
+
+    def _there(self, url: str) -> int | None:
+        """The file's size, or None when its host says it is not there (404, 410)."""
+        try:
+            return self._size(url)
+        except httpx.HTTPStatusError as answer:
+            if answer.response.status_code in (404, 410):
+                return None
+            raise
 
 
 class _RangeFile(io.RawIOBase):
@@ -546,11 +607,32 @@ class _RangeFile(io.RawIOBase):
         return len(data)
 
 
+def _pieces(blocks: list[int]) -> list[list[int]]:
+    """Sorted block numbers as the requests that fetch them: runs of adjacent blocks, PIECE long at most."""
+    runs = ([i for _, i in run] for _, run in itertools.groupby(enumerate(blocks), lambda t: t[1] - t[0]))
+    return [run[k:k + PIECE // BLOCK] for run in runs for k in range(0, len(run), PIECE // BLOCK)]
+
+
 def _unanswered(error: BaseException) -> str:
     """The outcome of an attempt that got no status: `timeout`, `connect` or `dropped`."""
     if isinstance(error, httpx.TimeoutException):
         return "timeout"
     return "connect" if isinstance(error, httpx.ConnectError) else "dropped"
+
+
+def _drain(r: httpx.Response) -> None:
+    """Read what is left of a short body, DRAIN bytes at most. httpx hands a connection on to the next request
+    only when the answer on it was read to its end; one closed before that is dropped, and the next request to the
+    host pays a new connection and handshake."""
+    if r.is_stream_consumed or r.is_closed:
+        return
+    try:
+        left = DRAIN
+        for piece in r.iter_raw(DRAIN):
+            if (left := left - len(piece)) < 0:
+                break
+    except (httpx.HTTPError, httpx.StreamError):
+        pass   # the connection is gone either way; the close that follows drops it
 
 
 def _failed_body(error: BaseException, status: str) -> str:

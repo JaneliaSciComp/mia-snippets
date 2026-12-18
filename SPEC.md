@@ -36,16 +36,17 @@ A change goes into the harness only when all three hold:
 2. no snippet, binding or rerun can do it;
 3. it is small and can be tested without a real host.
 
-A failure that one host or one file causes is not a harness defect unless the harness broke one of its own
-promises: it asked a reader for more than it needed, it wrote or reported something it did not check, or it let a
-limit through. The harness asks a reader for the boxes it needs. A crop with a size along z it asks for as boxes
-several planes deep (a range of z, with a step where a label level keeps one plane in several), so that a reader
-decodes what lies under a box once and not again for each plane; a reader whose box is not its planes is read a
-plane at a time. Of a `plane`-access array, where any box costs its plane, it asks once per plane: for the box its
-crops cover there when it writes a stage, and for the whole plane, when that is small enough to hold, where the
-next crop or a search for annotation may need the rest of it (the crop job, a filter's test of a plane crop). A
-host that the generic transport cannot serve is a finding of the debugging round, decided by a person; `io` gets no
-new branch for one server.
+A failure that one host or one file causes is not a harness defect unless the harness broke one of its own promises: it
+asked a reader for more than it needed, it wrote or reported something it did not check, or it let a limit through. The
+harness asks a reader for the boxes it needs. A crop with a size along z it asks for as boxes several planes deep (a
+range of z, with a step where a label level keeps one plane in several), so that a reader decodes what lies under a box
+once and not again for each plane; a reader whose box is not its planes is read a plane at a time. Of a `plane`-access
+array, where any box costs its plane, it asks once per plane: for the box that spans what its crops cover there when it
+writes a stage, and for the whole plane, when that is small enough to hold, where the next crop or a search for
+annotation may need the rest of it (the crop job, a filter's test of a plane crop). Of a time series it asks for one
+frame a read: `t` is an index in every region, never a range, so a reader whose frames are files never has to join
+files, and a crop of several frames is as many reads of what a crop of one frame reads once. A host that the generic transport
+cannot serve is a finding of the debugging round, decided by a person; `io` gets no new branch for one server.
 
 What transport promises is a closed list: the behaviours that the mock-server tests in `harness/tests/test_io.py`
 pin, the same for every host. A host they cannot serve rests, or a person drops its files (`manual://`). The list
@@ -102,7 +103,8 @@ from the fork into this repository meets no name written here; the issue says wh
 an identity and nothing more.
 Nothing is read from its words or its number, and a snippet merged under another name (`tiff-zip-member`,
 `mrc-http-3`) keeps it. A changed snippet is a new directory with a new name, and its `snippet.yaml` sets
-`supersedes: <the one it replaces>`. Bindings keep pointing at the version they were tested with.
+`supersedes: <the one it replaces>`, or a list of names where it replaces several. Bindings keep pointing at
+the version they were tested with.
 
 ## 2 Interface
 
@@ -116,13 +118,35 @@ def open_array(src: Source, io: IO) -> Array:
     """Open one array (raw or label) described by `src`. Must not read voxel data yet."""
 
 class Array(Protocol):                     # defined in harness/src/mia_harness/api.py
-    axes: str                              # e.g. "zyx", "czyx", "yx": letters from "czyx", one per dimension
+    axes: str                              # e.g. "zyx", "czyx", "yx", "tzyx": letters from "tczyx", one per dimension
     shape: tuple[int, ...]
     dtype: numpy.dtype
-    voxel_size_nm: dict[str, float] | None # per spatial axis, if the file says so, else None
-    access: Literal["chunk", "plane", "file"]   # cheapest read unit for THIS file; may differ per file
+    voxel_size_nm: dict[str, float] | None # per spatial axis, if the file says so, else None; time has no entry
+    access: Literal["chunk", "plane", "frame", "file"]   # what a read costs for THIS source; may differ per file
     def read(self, region: dict[str, int | slice]) -> numpy.ndarray   # e.g. {"c": 0, "z": 17, "y": slice(…), "x": slice(…)}
+    # optional: scales, the coarser scales the same source stores (below)
 ```
+
+- **The axes are letters from `tczyx`**, kept in `harness/src/mia_harness/AXES`, which a round reads from its
+  snapshot to know whether its harness reads time.
+- **A time series is one array with a `t` axis**, whatever its files are: one file that holds every frame, a file
+  per frame, an archive member per frame. Several files stacked along t are the reader's `urls`, as a file per
+  plane is. A reader of a record with time presents the whole series, never one time point of it, and never a
+  series as a stack whose planes are frames.
+- **A region names one frame.** `t` arrives as an index, with a box of planes, rows and columns within that
+  frame.
+- **The frames come in the order they were taken**, and frame i of a label is frame i of its raw. Names sorted
+  as text are not that order (`frame1`, `frame10`, `frame2`), and `urls` and a glob's matches come sorted by
+  name. The reader takes the order, and which label frame belongs to which raw frame, from what the source says
+  (an index in the file, a number in the name, the record's documents), and its README says from what. A reader
+  that can establish neither does not present the series. The harness sorts nothing and guesses nothing: it
+  refuses a label whose extent differs from its raw's along any axis but c, and equal lengths do not say that
+  the frames are the same ones.
+- **`access` says what a read of the source costs, and is the same in every job**: `chunk` what the box
+  touches, `plane` the plane the box lies in (a file per plane, a file per frame of a movie, a page that is
+  compressed whole), `frame` the frame it lies in, every plane of one time point (a volume file per time point
+  that is taken whole), `file` the file. A reader takes a file whole because the file cannot be read in part,
+  never because the cache holds it. On an array without t, `frame` reads as `file`.
 
 - **Type hints are required.** `open_array` is annotated exactly as above, and CI rejects it otherwise. Use
   hints throughout the snippet; `Source`, `IO`, `Array` and the exceptions below all come from `mia_harness.api`.
@@ -137,12 +161,60 @@ class Array(Protocol):                     # defined in harness/src/mia_harness/
   refuse a label of any other type; a snippet that reads a mask stored as floats presents it as integers.
 - **`access` is reported at runtime** by the opened `Array`, because the same snippet can meet a stored zip
   member in one dataset and a deflated one in the next. `snippet.yaml` doesn't declare it.
+- **A reader of a pyramid says which scales its source stores.** The opened `Array` may carry `scales`: a list
+  with one entry per coarser scale of the same source, each the whole-number factor per axis against the opened
+  array and the `params` that open it through this snippet:
+
+  ```python
+  array.scales = [{"factors": {"y": 2, "x": 2}, "params": {"scale": 1}},            # z as the opened array
+                  {"factors": {"z": 2, "y": 4, "x": 4}, "params": {"scale": 2}}]
+  ```
+
+  The harness opens a scale by calling `open_array` again with the binding's `params` updated by the scale's,
+  and only for a stage whose rule asks for the source's levels (`use_source_multiscales`, §7): a level is then the
+  scale that has exactly the level's factors, with the voxels as the source stores them. The harness never
+  reduces a scale further: a level no scale has is reduced from the opened array in one step, as every level
+  is under a rule that does not ask. A reader offers a scale only where all of this holds, and leaves out one
+  of which it does not:
+  - the factors are whole numbers, the same along y and x, and an axis left out is not scaled; c and t never are;
+  - voxel `i` of the scale covers voxels `i·f` to `(i+1)·f` of the opened array along each axis, computed from
+    what the format says (a precomputed scale's `resolution` and `voxel_offset`, an OME-Zarr
+    `coordinateTransformations`, an N5 `downsamplingFactors` and `offset`). A scale whose offset the format
+    does not state, or states as not zero on that grid, is not offered: matching shapes and voxel sizes do not
+    show a shared origin;
+  - the scale opens with the opened array's axes and data type and the shape its factors give (the array's over
+    the factor, rounded up, so a last voxel covers what remains), and a label's values are the same ids;
+  - its `params` are declared in `snippet.yaml`.
+
+  The harness checks what a reader declares before it reads a level from it: the scale's shape when it opens
+  it, and its place against the opened array on real data, in `smoke`, `crop` and `stage` (§7): on a crop's box
+  the array must match the scale at the index it declares at least as well as one voxel of the scale off along
+  each axis it scales. A raw is compared with the mean of each block, a label by whether each block holds the
+  scale's id, so a source that keeps a block's first voxel, its middle one or its most frequent id passes
+  alike. A box that holds fewer than 16 voxels of a scale along y or x cannot tell, and no level is read from
+  a scale that was not checked: a crop of 256 uses the scales up to 8. A scale that fails or cannot be checked
+  is dropped with a line in the report and its level is reduced from the opened array, so a wrong declaration
+  costs the saving, never a job. `scales` is plain data: a reader
+  that sets it runs unchanged on a harness pinned before it, which reads every level from the opened array.
 - **All I/O goes through `io`**, which counts network bytes and enforces the job's byte cap:
   - `io.open(url)`: a seekable binary file backed by HTTP or S3 range requests and an on-disk cache
   - `io.fetch(url)`: a local `Path` holding the whole file, staged once
   - `io.list(url)`: the entries of a zip (its members) or of an HTTP directory index (a url ending in `/`;
     subdirectories keep their trailing `/`)
   - `io.expand(url)`: a glob url as the plain or member urls it matches, sorted; any other url as itself
+  - `io.read_many(reads)`: several reads at once, answered in the order asked. A read is a url (the whole
+    file) or `(url, start, end)`, its bytes `[start, end)`; the answer is `None` for a file its host says is not
+    there (404, 410), a chunk that was never written. The reads share the job's four connections and its byte
+    cap: blocks the job already holds cost nothing, reads in one block are one request, and a batch that would
+    pass the cap raises `BudgetExceeded` with what fitted fetched and kept. A reader of a format that keeps a
+    file per chunk, or several chunks in a file, asks for every chunk under a box in one call. It takes no zip
+    member. A round may pair a reader with a harness pinned before this method, so a reader asks for it and
+    reads one at a time where it is absent:
+
+    ```python
+    many = getattr(io, "read_many", None)
+    bodies = many(reads) if many else [one(read) for read in reads]   # `one`: the reader's own single read
+    ```
 
   `io` hands on a file's bytes as its server stores them. It asks for no content coding, and a body the server
   sends coded all the same (`Content-Encoding: gzip` on an object stored that way, as cloud-volume writes
@@ -272,22 +344,32 @@ Withdrawing is human-only (§5) and never deletes the snippet. Its effects:
 
 ```
 harness smoke   <binding.yaml> --snippets <dir> --record <record.yaml> [--size 256]   # open every array, check vs
-                                                                       # record, read one patch (+ labels)
+                                                                       # record, read one patch (+ labels); a
+                                                                       # scale the reader offers (§2) is opened
+                                                                       # and checked against that patch, and one
+                                                                       # that is not what it declares is a warning
 harness crop    <binding.yaml> --snippets <dir> --record <record.yaml> --n N --seed S --round R --batch B
                 --out DIR [--existing MANIFEST] [--size 256]           # open every array, smoke's checks vs the
                                                                        # record and of labels vs raws, then sample
                                                                        # + write crops; a raw smaller than --size
                                                                        # is cropped whole (no size verdict: a
-                                                                       # buffer plan decides what fits it)
+                                                                       # buffer plan decides what fits it); the
+                                                                       # scales the readers offer (§2) are checked
+                                                                       # on the first 8 crops: a dropped one is a
+                                                                       # warning, and report.json's
+                                                                       # `source_scales` gives per raw the
+                                                                       # factors of those that held for it and
+                                                                       # for each of its labels
 harness verify  DIR --binding <binding.yaml> [--existing MANIFEST] [--size 256]   # output checks; no snippet code
 harness preview DIR --out PREVIEW                                      # label overlay PNG per crop
 harness stage   <binding.yaml> --snippets <dir> --record <record.yaml> --plan plan-rule.json
                 --voxel-size voxel_size.json --out DIR [--seed N]      # one sparse OME-Zarr 0.6 image per raw: only
-                                                                       # the plan's chunks, refused over
-                                                                       # MIA_HARNESS_STAGE_BYTES; provenance under
+                                                                       # the plan's chunks, each holding what
+                                                                       # crops cover of it; provenance under
                                                                        # attributes.mia; geometry check of 8 planned
-                                                                       # samples per group; intensity_sample from 8
-                                                                       # written level-0 chunks per channel
+                                                                       # samples per group; intensity_sample from
+                                                                       # what crops cover of 8 written level-0
+                                                                       # chunks per channel
                                                                        # a rule with `filters` (`content`: the
                                                                        # crop job's test; `labelled`: a nonzero
                                                                        # pixel in a label paired with the raw, a
@@ -300,7 +382,9 @@ harness stage   <binding.yaml> --snippets <dir> --record <record.yaml> --plan pl
                                                                        # (wanted, staged, draws, rejected by
                                                                        # reason) and lists a raw that kept no
                                                                        # sample under `unstaged`, unwritten, with
-                                                                       # its selection and its planes
+                                                                       # its selection and its planes; a volume
+                                                                       # that kept fewer crops than it was owed
+                                                                       # has its selection without a filter too
                                                                        # what writing a kept draw reads is read
                                                                        # at the draw, so the job's byte cap ends
                                                                        # the draws, not the stage: the crops kept
@@ -309,6 +393,28 @@ harness stage   <binding.yaml> --snippets <dir> --record <record.yaml> --plan pl
                                                                        # a rule with `size` ({"z": 32}) places
                                                                        # crops that deep: levels then scale z as
                                                                        # they scale y and x, never time
+                                                                       # a rule with `gather` ([0]: raw indices)
+                                                                       # takes those raws' crops from as few
+                                                                       # planes as hold them
+                                                                       # a rule with `use_source_multiscales` (true)
+                                                                       # takes a level from the scale the reader
+                                                                       # offers (§2) at exactly the level's
+                                                                       # factors, as the source stores it; any
+                                                                       # other level, and every level of a rule
+                                                                       # without it, is reduced here from the
+                                                                       # array; each such scale is first checked
+                                                                       # against the array on the first 8 kept
+                                                                       # samples (the array reduced to the scale
+                                                                       # must match it best at the index it
+                                                                       # declares, not a voxel off); a scale that
+                                                                       # fails is a line of stage.json's
+                                                                       # `scales_dropped` and its level is
+                                                                       # reduced from the array; `attributes.mia`
+                                                                       # (`source_scales`) and stage.json's
+                                                                       # levels (`read_from`) say per level which
+                                                                       # scale it is, and the multiscales
+                                                                       # metadata names such a level's method
+                                                                       # `source`
                                                                        # a stage that fails says why in
                                                                        # stage.json's `errors` and on stderr
 harness check-stage DIR   # 0.6 schemas, sample coverage and zarr.json digests of a stage output, recorded in it;
@@ -348,8 +454,9 @@ the same JSON. It exits like smoke: 0 when `ok`, 1 with `errors` otherwise, and 
   `ids`, and how many 4-connected components each id has, as `one_component_ids`, `median_components` and
   `max_components`. One component per id is what instance ids look like; a few ids with many components each is what
   semantic ids look like. Each raw array, on its middle plane: `min`, `p1`, `p50`, `p99`, `max` per channel (the first
-  8). With `--record`, smoke's `warnings` and label-against-raw errors are reported too. What was measured before the
-  byte cap is kept, and the cap is then the error.
+  8). An array whose reader offers scales (§2) lists them as `scales`, as the reader declares them. With `--record`,
+  smoke's `warnings` and label-against-raw errors are reported too. What was measured before the byte cap is kept,
+  and the cap is then the error.
 
 Everything a file states is untrusted data: each string is cut to 300 characters with control characters replaced,
 each list or mapping to 100 entries and nesting to 8 levels, marked `... (cut)`.
@@ -386,22 +493,57 @@ The harness checks every output against `describe()` (shape, dtype, no undescrib
 a mismatch. The first tensorizer is `muvit-2d`.
 
 A crop with a size along z has that axis in every array: `Stack.axes` is `zyx`, `img` is `(C, D, P, P)`, a label
-`(D, P, P)`, and `scale_nm`, `translation_nm` and `start_px` have one entry per axis. A tensorizer takes such a
-crop only when its `describe()` names the symbol `D`; the harness refuses the others before it reads anything.
-`muvit-nd` takes the axes of its buffer as the param `axes` and is `muvit-2d` on planes.
+`(D, P, P)`, and `scale_nm`, `translation_nm` and `start_px` have one entry per axis. A crop with a size along t
+has t before it: `tzyx`, `img (C, T, D, P, P)`. Along t everything is counted in frames: a scale of 1, the level's
+first frame as translation, and no entry in `Stack.centre_nm`, which holds the axes of space (along t a sample has
+a start, the same at every level, and no centre). A crop of one frame of a series has no t axis of its own; its
+frame is in `Stack.plane`, where a plane crop's plane is. A tensorizer takes a crop with a size only when its
+`describe()` names the symbol `D` or `T`; the harness refuses the others before it reads anything, and checks a
+sample's frames and depth by the name of the axis. `muvit-nd` takes the axes of its buffer as the param `axes` and
+is `muvit-2d` on planes.
 
 **Splits and levels (the stage plan).** A volume is cut once, along the axis that holds the most whole footprints
-of a crop (the box its coarsest level reads; ties go to z, then y, then x), into one range per split: runs of whole
+of a crop (the box its coarsest level reads; ties go to t, then z, then y, then x), into one range per split: runs of whole
 footprints shared by the fractions, in an order shuffled by the volume's seed. A volume with fewer footprints than
 splits along every axis goes whole to one split. A crop's coarsest level is placed about its centre and every finer
 level inside the source voxels the coarsest reads, as near the centre as that allows, so no level of a crop reads
 outside its split's range; a draw with no such place is drawn again (`rejected.levels`). `plan.split_ranges` and
 `plan.level_start` are the two places that decide this, and a registry that checks a staged volume repeats them.
+A level never scales time: a crop holds the same frames at every level, and a long series is cut along t.
 
-A `Stack` comes from a sparse 0.6 artifact: the harness resolves each level's patch from the dataset transform
-(`Pyramid.locate`), and `LevelPatch.start_px` is the array index inside the staged box. A descriptor whose patch is
-not covered by the planned chunks raises `NotStaged` (a `LookupError` with `.keys`) instead of returning fill values.
-Legacy dense 0.5 artifacts still read as before.
+**Crops are placed at random, each by itself**, and may overlap. Where a read of a raw costs a unit it lies in,
+the rule names the raw and its crops are taken from as few units as hold them. A unit is one index along some axes:
+t and z, those the array has, for a raw whose reads cost a plane (`gather`), t for one whose reads cost a frame
+(`gather_frames`). The starts along those axes come in one order per volume, drawn from the seed, the record and
+the volume; a split goes through those in its range, each giving as many crops as footprints fit side by side in
+it, at random places along the other axes, and through them again while crops are owed. A crop of several frames,
+or one deeper than a unit, lies on a run of units. The rule says which raws are gathered, never the `access` an
+opened array reports: a reader may report another in the next job, and two jobs of one rule place their crops
+alike.
+
+**Chunks and shards (the staged layout).** The staged arrays have the axes t, c, z, y, x, those the source has,
+in that order; the time axis is `{"name": "t", "type": "time"}` with no unit, a scale of 1 and, as translation, the
+first frame the level holds. A chunk of a staged level is one plane of patch × patch voxels of one
+channel of one frame, and only the chunks a planned crop touches are written. A chunk holds the source in the parts of it that crops
+cover and the fill value beside them: a stage reads from the source the box of each crop at each level and no more,
+except that an array read by whole planes is asked for the box that spans its crops on a plane. So a planned chunk is
+not the source everywhere, and only a planned sample's region is. Chunks are kept in Zarr v3 shards: a shard is one file
+that holds 64 planes by 4 × 4 chunks of one channel (for a patch of 256, a slab of 64 × 1,024 × 1,024 voxels along z, y,
+x), or as many chunks as the array has along an axis where it has fewer. Along t a shard holds one frame where the
+array has z and 64 frames where it has none: 64 chunks along the axis before y, so a movie is laid out as a stack
+is. The stage job adds each chunk to the end of its
+shard's file as the chunk is ready and writes the shard's index, with its checksum, when the array is written
+(`shard.py`); a shard none of whose chunks was planned has no file. The index is the one place that says whether a chunk
+was staged, and a staged array is a plain Zarr v3 array that any reader of the sharding codec opens. `PER_SHARD` is part
+of what the staging version names.
+
+A `Stack` comes from a sparse 0.6 artifact: the harness takes each level's patch from the starts the descriptor
+names (`Pyramid.locate`; from its centre when it names none), and `LevelPatch.start_px` is the array index inside
+the staged box. A descriptor whose patch
+touches a chunk that was not staged raises `NotStaged` (a `LookupError` whose `.keys` name the chunks by their
+place in the chunk grid) instead of returning fill values: a chunk that the index of its shard does not hold, or
+whose shard has no file or no index that passes its checksum. An array that declares no shards is checked by its
+chunk files. Legacy dense 0.5 artifacts still read as before.
 
 A plan row may carry a **channel recipe** (buffers spec v0.5 §2), passed to the tensorizer as the `channels` param:
 `{op: channel, index: k}`, `{op: mean}`, `{op: luminance}` make one channel; `{op: replicate}`, `{op: rgb}`,

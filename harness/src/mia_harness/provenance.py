@@ -4,7 +4,7 @@ OME-Zarr nor the convention carries and the reader or checker needs: the raw ext
 intensity sample, the check results. stage.json is built from the same models."""
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_serializer
 from pydantic.dataclasses import dataclass
 
 
@@ -76,6 +76,17 @@ class Provenance(_Strict):
     plan: Plan
     statistics: dict | None = None
     checks: dict[str, Any] = {}
+    # per level that is a scale of the source, by its path: the scale's factors and params; written only where
+    # a level is one (`stage._Group.read_from`)
+    source_scales: dict[str, dict] | None = None
+
+    @model_serializer(mode="wrap")
+    def _dump(self, handler):
+        """The fields as they are, `source_scales` left out where no level was read from a scale."""
+        dumped = handler(self)
+        if dumped.get("source_scales") is None:
+            dumped.pop("source_scales", None)
+        return dumped
 
 
 def merge_geometry(checks: list[dict]) -> dict:
@@ -189,8 +200,10 @@ class VolumeSummary(_Strict):
     labels: dict[str, str]
     intensity_sample: list[list[float]]
     samples: dict[str, list[dict]]
-    # how the samples were found when the plan rule has filters (plan.select_samples), per split; else absent
+    # how the samples were found (plan.select_samples), per split: there when the plan rule has filters, when a
+    # split kept fewer crops than it owed and when the raw's crops were gathered; else absent
     selection: dict[str, dict] | None = None
+    access: str | None = None   # what a read costs, as the opened raw array said in this job
 
 
 def stage_json(ok: bool, errors: list[str], artifact: Artifact | None, volumes: list[VolumeSummary],

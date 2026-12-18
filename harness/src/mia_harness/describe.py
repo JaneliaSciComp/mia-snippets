@@ -503,16 +503,25 @@ def _measure(out: dict, what: str, step) -> None:
 
 
 def _layout(array: Array) -> dict:
+    """What an opened array says of itself, with the scales it offers (SPEC §2) as it declares them, where it
+    offers some."""
+    offered = getattr(array, "scales", None)
     return {"axes": array.axes, "shape": list(array.shape), "dtype": np.dtype(array.dtype).name,
-            "voxel_size_nm": array.voxel_size_nm, "access": array.access}
+            "voxel_size_nm": array.voxel_size_nm, "access": array.access,
+            **({"scales": bound(offered)} if offered else {})}
 
 
 def _planes(array: Array, count: int) -> list[dict]:
-    """`count` planes evenly spaced through z, each once; the one plane of an array without z."""
-    depth = dict(zip(array.axes, array.shape)).get("z")
-    if depth is None:
+    """`count` planes evenly spaced through z, each once; the one plane of an array without z. Of a series they
+    are planes of its middle frame, and of a series without z, `count` frames evenly spaced through t."""
+    sizes = dict(zip(array.axes, array.shape))
+    along = next((axis for axis in "zt" if axis in sizes), None)
+    if along is None:
         return [{}]
-    return [{"z": z} for z in sorted({int((k + 0.5) * depth / max(count, 1)) for k in range(max(count, 1))})]
+    frame = {"t": sizes["t"] // 2} if along == "z" and "t" in sizes else {}
+    depth = sizes[along]
+    return [frame | {along: at}
+            for at in sorted({int((k + 0.5) * depth / max(count, 1)) for k in range(max(count, 1))})]
 
 
 def _window(array: Array, plane: dict) -> np.ndarray:
