@@ -246,11 +246,13 @@ class VastArray:
 
     def _load_leaves(self, keys: list[tuple[int, int, int]]) -> None:
         """Leaf tables by their (z, y, x) place in the level, in units of 256 voxels."""
-        keys = [k for k in keys if k not in self._leaves]
-        if not keys:
+        missing = [k for k in keys if k not in self._leaves]
+        if not missing:
             return
-        if len(self._leaves) + len(keys) > HELD:
-            self._leaves.clear()
+        if len(self._leaves) + len(missing) > HELD:
+            self._leaves.clear()                          # and every key asked for is loaded again
+        else:
+            keys = missing
         at = {k: self._top for k in keys}                 # walk every key down one step of nodes at a time
         for step in range(self._steps - 1, -1, -1):
             self._load_nodes([o for o in at.values() if o])
