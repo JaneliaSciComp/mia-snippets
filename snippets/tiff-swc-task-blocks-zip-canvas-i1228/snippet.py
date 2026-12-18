@@ -21,7 +21,8 @@ in the zip is refused at open.
 the pages asked for are decoded) and raises if the TIFF is not the pages, rows, columns its line states; or a
 block's SWC, drawn as 1 at the voxel of every node and along the straight line from each node to its parent. x is
 the column, y the row, z the page of the block, and voxel i spans i to i + 1 (voxel = floor(coordinate), as the
-software that cut the blocks counts: README); a node outside its block is refused, never moved onto it.
+software that cut the blocks counts: README). A trace may go on beyond the image cut out for it: what lies outside
+the block is not drawn, nothing is moved onto it, and a file with no node in its block is refused.
 """
 import json
 import math
@@ -42,6 +43,7 @@ KEYS = ("imagepath", "swcpath", "Imagerange")
 TIFF, SWC = (".tif", ".tiff"), (".swc",)
 TEXT_MAX = 64 << 20                     # a task file is about 400 bytes a line, an SWC 40: longer is neither
 SHOWN = 8                               # entries listed in an error at most
+FAR = 10_000_000                        # voxel faces that the edges of one file may cross: more is not a trace
 KEPT = 256                              # blocks whose drawn traces are kept in memory (a few kB each)
 Index = int | slice
 
@@ -410,20 +412,23 @@ class _Traces(_Canvas):
         xyz, parent, lines = _swc(_text(self._io, url), url)
         voxel = np.floor(xyz).astype(np.int64)      # voxel i spans [i, i + 1): a whole number is a voxel corner
         size = np.array([block.cols, block.rows, block.depth])
-        outside = np.flatnonzero(((voxel < 0) | (voxel >= size)).any(axis=1))
-        if outside.size:
-            n = int(outside[0])
-            low, high = xyz.min(axis=0), xyz.max(axis=0)
-            raise ValueError(
-                f"{url}: {outside.size} of its {len(xyz)} nodes lie outside its block, the first on line "
-                f"{lines[n]} at x {xyz[n][0]:g}, y {xyz[n][1]:g}, z {xyz[n][2]:g}. x, y, z are read as column, row "
-                f"and page of the block, voxel i spanning i to i + 1, so the block holds x from 0 to below "
-                f"{block.cols}, y to below {block.rows} and z to below {block.depth}: {block.said()}. The file's nodes span x {low[0]:g} to {high[0]:g}, y "
-                f"{low[1]:g} to {high[1]:g}, z {low[2]:g} to {high[2]:g}. A node outside is refused, never moved "
-                "onto the block")
+        inside = ((voxel >= 0) & (voxel < size)).all(axis=1)
         child = np.flatnonzero(parent >= 0)
         child = child[(voxel[child] != voxel[parent[child]]).any(axis=1)]
-        marked = np.unique(np.concatenate([voxel, _crossed(xyz[child], xyz[parent[child]])]), axis=0)[:, ::-1]
+        if len(xyz) and (not inside.any() or np.abs(xyz).max() > FAR
+                         or np.abs(voxel[child] - voxel[parent[child]]).sum() > FAR):
+            low, high = xyz.min(axis=0), xyz.max(axis=0)
+            raise ValueError(
+                f"{url}: its {len(xyz)} nodes are not a trace in its block ({int(inside.sum())} of them lie in "
+                f"it). x, y, z are read as column, row and page of the block, voxel i spanning i to i + 1, so the "
+                f"block holds x from 0 to below {block.cols}, y to below {block.rows} and z to below "
+                f"{block.depth}: {block.said()}. The file's nodes span x {low[0]:g} to {high[0]:g}, y {low[1]:g} "
+                f"to {high[1]:g}, z {low[2]:g} to {high[2]:g} (the first on line {lines[0]}). A trace that leaves "
+                "its block is drawn up to the block's faces; one that is nowhere in it, or far from it, was not "
+                "made in this block")
+        marked = np.concatenate([voxel, _crossed(xyz[child], xyz[parent[child]])])
+        marked = marked[((marked >= 0) & (marked < size)).all(axis=1)]     # beyond the block there is no image
+        marked = np.unique(marked, axis=0)[:, ::-1]
         if len(self._drawn) >= KEPT:
             del self._drawn[next(iter(self._drawn))]
         self._drawn[k] = marked

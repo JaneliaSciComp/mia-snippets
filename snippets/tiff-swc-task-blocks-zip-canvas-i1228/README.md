@@ -65,8 +65,15 @@ placed silently.
 
 `id type x y z radius parent`, parent -1 at a root, `#` comments. The label is 1 at the voxel of every node and
 at every voxel that the straight line from a node to its parent passes through (connected face to face), within
-the block's own pages. `type` and `radius` are not used. A node outside its block is refused when the block is
-read, never moved onto it. No file states how the coordinates map to the TIFF; this is what was checked:
+the block's own pages. `type` and `radius` are not used.
+
+A trace may go on beyond the image that was cut out for it: `220726/1/3D/swc/585.swc` has 18 of its 232 nodes
+outside its 155 x 150 x 150 block (x from -8.84). What lies outside the block is not drawn: a node there marks
+nothing, a line is drawn where it passes through the block, and nothing is moved onto the block's faces. A file
+with no node in its block (or with coordinates far from it) is refused when the block is read: it was not made
+in that block.
+
+No file states how the coordinates map to the TIFF; this is what was checked:
 
 **x is the column, y the row, z the page, none mirrored.** The first node of each SWC is the task line's seed
 point less the box's origin (`16.swc` starts 89.42 246.76 30.88 = 14262.42 - 14173, 14904.76 - 14658,
@@ -89,8 +96,8 @@ voxels on both sides, and the seeds of all 298 cubes of 120 in 230119.zip lie in
 those of 1,089 cubes of 150 in 220726.zip in [17.0, 132.98]: `[17, size - 17)`, which is `floor(seed)` kept 17
 voxels from both faces. Rounding to the nearest voxel would give `[16.5, size - 17.5)`.
 
-In the 14 traces surveyed (230119/1) no node lies outside its block, every file has one root and no edge is
-longer than 2 voxels.
+In the 14 traces surveyed (230119/1) every file has one root, no edge is longer than 2 voxels and no node lies
+outside its block; elsewhere some do (above).
 
 ## Not stated by the files
 
