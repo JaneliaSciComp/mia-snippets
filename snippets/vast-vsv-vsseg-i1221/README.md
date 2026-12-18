@@ -98,7 +98,8 @@ exactly. Two things there are not what the deposit's file list says: the file na
 - `collapse` goes to the top of the hierarchy in one step; it cannot stop at a level between.
 - **A read costs more bytes than its blocks.** VAST writes blocks in the order it imported them, so the
   blocks under a 256 x 256 box lie spread over several MiB of the file, and `io` fetches whole 1 MiB pieces:
-  a 768 x 768 box of one plane of the image fetched about 60 MiB here.
+  `harness crop --n 4` on the example binding (four 256 x 256 crops of the image and eight labels, and the
+  41 draws it rejected, 40 of them for holding no label) fetched 247 MB.
 
 ## How it was checked
 
@@ -112,4 +113,5 @@ On the real files, through the harness `io`:
 - `collapse` and `segments` change ids as the table says and no voxel else: on one box of the Full
   segmentation, tuft-nucleus (9) and tuft-cell (8) collapsed count as many voxels as the two apart.
 
-`examples/s-biad3895-pancreas-tuft-cell-3dem.yaml` is the binding that was smoke-tested.
+`examples/s-biad3895-pancreas-tuft-cell-3dem.yaml` is the binding that was tested: `harness smoke` passes on
+it, and `harness crop --n 4` writes four crops whose overlays show the labels on the image.
