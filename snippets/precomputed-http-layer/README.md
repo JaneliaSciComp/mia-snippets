@@ -139,11 +139,13 @@ by index):
 
   | reader | bytes fetched | requests | most in flight | seconds |
   |---|---|---|---|---|
-  | `precomputed-http-brotli-krokicki-71` | 649 MB | 7836 | 2 | 399 |
-  | `precomputed-http-layer` | 649 MB | 7837 | 4 | 232 |
+  | `precomputed-http-brotli-krokicki-71` | 649 MB | 7836 | 2 | 301 |
+  | `precomputed-http-layer` | 649 MB | 7837 | 4 | 94 |
 
-  About 124 of the seconds of either run are the write. Of the requests 6520 are answered 404: a chunk that was
-  never written is asked for twice by `io` (a HEAD, then its first byte).
+  Of the requests 6520 are answered 404: a chunk that was never written is asked for twice by `io` (a HEAD,
+  then its first byte). A gzip-coded chunk is inflated with `imagecodecs.gzip_decode`, which took 13 ms for an
+  image chunk of this layer where `zlib.decompress` took 43 ms: a chunk is inflated again when a later read
+  finds it gone from the 128 MiB of decoded chunks an array keeps, and one crop here touches more than that.
 
 The offered scales and the shard reader are tested on `precomputed-http-scales`' example, which this snippet
 reads the same.

@@ -390,7 +390,7 @@ def _uncoded(data: bytes, s: _Scale, shape: list[int]) -> bytes:
     if _is_chunk(data, s, shape):
         return data
     if data[:2] == GZIP:
-        return zlib.decompress(data, 31)
+        return bytes(imagecodecs.gzip_decode(data))
     try:
         return bytes(imagecodecs.brotli_decode(data))
     except Exception as e:
