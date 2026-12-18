@@ -405,9 +405,10 @@ def _voxel_size(tif: tifffile.TiffFile) -> dict[str, float] | None:
 
 
 def open_array(src: Source, io: IO) -> Array:
-    if len(src.urls) != 1:
-        raise ValueError(f"{NAME} reads one file whose pages are the frames of one movie, got {len(src.urls)} "
-                         "urls: bind each file as a raw of its own (a movie split over several files is not read)")
-    if "::" in src.urls[0] and any(c in src.urls[0].split("::", 1)[1] for c in "*?["):
-        raise ValueError(f"{NAME} reads one file, not a glob ({src.urls[0]}): name the file or the zip member")
-    return _Movie(io, src.urls[0])
+    urls = [found for url in src.urls for found in io.expand(url)]      # a glob stands for the files it matches
+    if len(urls) != 1:
+        listed = ", ".join(urls[:20]) + (f", ... ({len(urls)} in all)" if len(urls) > 20 else "")
+        raise ValueError(f"{NAME} reads one file whose pages are the frames of one movie, got {len(urls)}: "
+                         f"{listed}. Bind each file as a raw of its own (a movie split over several files is not "
+                         "joined)")
+    return _Movie(io, urls[0])

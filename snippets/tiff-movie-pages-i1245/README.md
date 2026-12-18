@@ -2,7 +2,8 @@
 
 Reads a **multi-page TIFF movie as one array with a t axis**. Every page of the file is one frame, in page
 order. One file per array: a plain URL or a zip member (`<zip url>::<member>`), classic TIFF or BigTIFF, either
-byte order. No glob, no params.
+byte order. No params. A glob url is taken when it matches exactly one file; when it matches several, the error
+lists them, for the binding to name each as a raw of its own.
 
 - **Axes** are `t` and then the page's own: `tyx` for one sample per pixel, `tyxc` for pages with samples (RGB),
   `tcyx` when the samples are stored in separate planes.
@@ -61,7 +62,7 @@ Read from page 0 alone, before anything else is fetched:
 
 And from the pages: pages that differ in shape or dtype (a pyramid, a thumbnail page; the message lists each
 kind with its page count and first page), ScanImage frame numbers that do not rise with the pages, more than one
-url, a glob, a file that is not a TIFF.
+file (the urls, or what a glob matches, are listed), a file that is not a TIFF.
 
 A file that says nothing about its pages, or says frames (ImageJ `frames`, OME `SizeT`, a tifffile shape
 `[t, y, x]`, ScanImage with one channel and one slice), is read. For a file that says nothing, that its pages
@@ -166,8 +167,9 @@ page shapes refused with their list; ImageJ `TYX` and OME `TYX` read with their 
 ScanImage-like files with padded descriptions read by range with the resolution tags as voxel size, descending
 frame numbers refused at open, a page whose number is out of place refused when it is read, numbers in steps of
 three read, `channelSave = [1;2]`, `actualNumSlices = 5` and `numSlices = 3` refused, unpadded descriptions
-staged with the order checked on every page; a stored zip member by range and a deflated one staged; two urls,
-a glob, a file that is not a TIFF, and a param refused; `smoke` and `crop --n 4` of the harness on a 12-frame
+staged with the order checked on every page; a stored zip member by range and a deflated one staged; a glob
+that matches one member read; two urls, a glob that matches two members (both listed), a file that is not a
+TIFF, and a param refused; `smoke` and `crop --n 4` of the harness on a 12-frame
 movie.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the
