@@ -107,6 +107,9 @@ TIFF named `85.png` (RGB with alpha, LZW), in 34 sizes from 203x290 to 974x1260.
 X-AnyLabeling 3.3.1) hold 12,032 polygons and 39 circles with five label strings. Six JSONs declare a larger grid
 than their 768x1024 picture has and are read with `rescale: true`; the binding's reasons give the evidence.
 
+`harness smoke` passes on the example binding (the zip staged: one download of 77,066,383 bytes) and on the same
+binding with `staged` taken out of every array (read by range: the same bytes, in 15 minutes).
+
 Checked on that zip, beyond `harness smoke`:
 
 - every plane of `read: image` equals the member decoded independently (PNG, JPEG, TIFF; grey as three equal
@@ -124,5 +127,5 @@ Checked on that zip, beyond `harness smoke`:
 - Rectangles were tested on made-up shapes only: the tested dataset has none.
 - A label's open parses every JSON the glob chooses, embedded pictures included: 71 MB of JSON take about a
   second from a staged zip. By range the same bytes come as requests of 1 MiB; from a host that limits
-  requests (Zenodo) that took more than ten minutes, so stage such a zip.
+  requests (Zenodo) that took 15 minutes, so stage such a zip.
 - No voxel size: a LabelMe JSON has none.
