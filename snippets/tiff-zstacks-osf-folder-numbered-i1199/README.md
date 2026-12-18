@@ -23,6 +23,12 @@ written by tifffile, uncompressed. An image and its mask share the number `<n>` 
   nothing (it is the web app's shell), so the snippet reads `<node>` and `<provider>` from the url, asks the API
   for the listing of the storage's root, and fetches the page too, so that the harness records the bound url's
   validators. No `::`: the pattern for the files goes in `glob`.
+
+  **Which of the two to bind:** a binding's urls must be on the record's hosts, and the worker refuses one that
+  is not (`host 'api.osf.io' is not one of the record's hosts ['osf.io']`). A record that names OSF by its pages
+  or download urls (`https://osf.io/download/<id>/`) has `osf.io` alone: bind the page of the storage. Bind the
+  API's listing where `api.osf.io` is one of the record's hosts, or for a folder below the root, which the page
+  url cannot name. Both read the same files; the job needs `api.osf.io` either way.
 - **the listing**: every page of it (`links.next`). A subfolder is listed through its `relationships.files`
   link, 100 entries a page, when a path in it can match `glob` or `pair`: when its path begins as one of them
   does before its first wildcard. A file's path is its names below the bound folder:
@@ -102,8 +108,13 @@ None needs `harness describe`: bind without a param and the error says what the 
 `examples/osf-yb29n-diffusion-synthetic-ctc-celegans-3d.yaml`: raw `zyx (7000, 512, 708) uint8`, labels
 `zyx (7000, 512, 708) uint16`, both `access: plane`, 200 stacks of 35 planes each.
 
-- `harness smoke`: `ok`, no warnings, 3,242,353 bytes (the listings, and the first and last block of stack 0 of
-  each array). Bound as `https://osf.io/yb29n/files/osfstorage` instead, smoke gives the same shapes.
+The example binds `https://osf.io/yb29n/files/osfstorage`, the page of the component's storage: the record's
+hosts are `osf.io` alone, and the test crops refused the binding that had the API's listing
+(`host 'api.osf.io' is not one of the record's hosts ['osf.io']`).
+
+- `harness smoke`: `ok`, no warnings, 3,246,561 bytes (the page, the listings, and the first and last block of
+  stack 0 of each array). Bound as `https://api.osf.io/v2/nodes/yb29n/files/osfstorage/` instead, smoke gives
+  the same shapes (3,242,353 bytes).
 - The listing: both folders hold the numbers 0..199, each once; every image is 12,693,260 bytes and every mask
   25,380,620 (256 + 35 x 512 x 708 samples + the IFDs). Stack k of both arrays is number k.
 - The stacks 0, 7 and 199 of both arrays (z 0..34, 245..279, 6965..6999) were fetched whole by curl, decoded by
@@ -112,7 +123,7 @@ None needs `harness describe`: bind without a param and the error says what the 
   stacks 0 and 1, the last plane, an empty z range and an index past the end. In each of the three pairs the raw
   is bright inside the mask's ids and dark outside (mean 106 / 3, 136 / 3, 108 / 3), so mask k is image k's.
   The box of 8 planes cost 3 to 5 MiB of an image and 6 to 7.5 MiB of a mask.
-- `harness crop --n 4`: four crops with labels, from z=362 and z=4149, 11.5 MB fetched; `harness verify` of
+- `harness crop --n 4` (on the page url): four crops with labels, 11.5 MB fetched; `harness verify` of
   them reports one error per crop, `crop.json has no licence` (the record block the issue gives has no licence
   field), and nothing about the pixels. `harness describe
   --binding --planes 3`: the label planes z=1166 and z=5833 hold 22 and 7 ids, each one connected component;
