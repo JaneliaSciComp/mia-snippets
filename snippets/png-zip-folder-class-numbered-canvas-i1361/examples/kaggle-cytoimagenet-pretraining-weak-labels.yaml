@@ -1,0 +1,62 @@
+record: kaggle-cytoimagenet-pretraining-weak-labels
+record_commit: db43390a4b742ce8f2b7f547b7409406a49ca034
+snippets_commit: 518becf4d72c7c72411e43e6fece743aaa6322b5
+raw:
+# the 890,737 grey uint8 PNGs of the zip's 894 class folders, one per z plane in the centre of a 2048 x 2048
+# canvas, zyx (890737, 2048, 2048) uint8
+- snippet: png-zip-canvas-glob-i333
+  urls:
+  - https://www.kaggle.com/api/v1/datasets/download/stanleyhua/cytoimagenet
+  params:
+    glob: '*/*.png'
+    canvas: [2048, 2048]
+labels:
+# the class of each picture, the name of its folder, on the pixels the picture occupies: ids 1 to 894 in the
+# order of the folder names sorted as strings ('02-004' = 1 ... 'zymosan' = 894), 0 on the fill; zyx uint16
+- snippet: png-zip-folder-class-numbered-canvas-i1361
+  urls:
+  - https://www.kaggle.com/api/v1/datasets/download/stanleyhua/cytoimagenet
+  params:
+    glob: '*/*.png'
+    canvas: [2048, 2048]
+    classes: 894
+    count: 890737
+  pairs_with: 0
+  label_key: auto_pred-image_class-semantic
+  segmentation_type: semantic
+reasons:
+- 'raw (unchanged from the draft, which passes smoke): glob ''*/*.png'' takes the 890,737 PNG members in the 894
+  class folders (the record''s n_items) and not the three tables at the top level (metadata.csv, metadata.ftr,
+  datasets_info.csv). png-zip-canvas-glob-i333 because the record says shape_varies: the pictures are 8-bit grey
+  PNGs of 128 to 2048 pixels (folder 02-004), each put unchanged in the centre of its z plane with 0 around it'
+- 'canvas [2048, 2048], on the raw and on the label, is not measured over the whole zip: it is the largest height and
+  width among the 1000 pictures of folder 02-004 (png-zip-canvas-glob-krokicki-73''s report in the issue) and the
+  size of the record''s sample. Measuring it reads a PNG header per picture, which costs about the whole 56 GB zip
+  (every member is deflated and each header lies in its own 1 MiB block), and metadata.csv cannot stand in for the
+  headers: its crop box columns (x_min, x_max, y_min, y_max) are empty for the pictures that were not cropped (crop
+  False, scaling 1.0; 5,707 of the 259,497 rows looked at, 02-004/02-004-0000000000.png of 2048 x 2048 among them),
+  which are the largest ones, while the largest box among the cropped is 1536 x 1536. So a larger picture
+  elsewhere is not excluded. It cannot give a wrong plane: both snippets raise when a plane is read whose picture
+  does not fit, naming the file and its size, and nothing is cropped'
+- 'label snippet png-zip-folder-class-numbered-canvas-i1361, where the draft has no label: the only annotation is one
+  weak class per picture, the name of its folder (894 folders of 596 to 1000 pictures), and the folder-class snippets
+  of the catalog take ids 1 to 255 written out in the binding and read a PNG header per picture at open. This one
+  numbers the folders itself and reads only the zip''s directory at open. The label takes the raw''s url, glob and
+  canvas, so its planes are the raw''s planes: the same members in the same order (names sorted as strings), the
+  class id on the h x w rectangle a picture occupies in the centre of its plane (from row (2048 - h) // 2 and column
+  (2048 - w) // 2), 0 on the fill around it'
+- 'classes 894: the number of folders, which the snippet''s error without it states together with every id: the id of
+  a class is the place of its folder name among the 894 names sorted as strings, from 1 (''02-004'' = 1, ''02-008'' =
+  2, ... ''zymosan'' = 894; the snippet''s README lists all 894). It is stated so that a changed zip (the url names
+  the dataset''s latest version, v8 now) fails at open instead of renumbering the classes. The ids pass 255, so the
+  label is uint16'
+- 'count 890737: the number of pictures the glob matches, the record''s n_items and the first number of the raw''s
+  shape, pinned so that a changed zip fails at open instead of shifting z'
+- 'label_key auto_pred-image_class-semantic: annotations.source automatic -> auto_pred (the classes are the
+  metadata of the 40 source screens, a weak label, not an annotation of the picture); the 894 classes are compounds,
+  phenotypes, cell types, genes, siRNAs, stained structures and organisms, none of the listed class slugs, so the
+  slug says what the id is, the class of the picture; a class id per picture -> semantic. The label says which class
+  a picture is, not where anything is in it: every pixel of a picture has the picture''s id'
+- 'voxel size: both snippets report None, and the record''s voxel_size_nm is null'
+- 'snippets_commit is the commit before this snippet''s own (a binding can''t name the commit that adds it); a binding
+  written by the worker names a commit that contains the snippet'
