@@ -1,0 +1,378 @@
+record: mendeley-38jtn4nzs6-parasite-species-microscopy
+record_commit: a6ed9a3409111b53fa6b17295809a1e1608db8e0
+snippets_commit: ee4a42afcea1a5eb039fee81195e0256d24809e2
+raw:
+  # raw 0: the pictures of Babesia_1173 that fit on [256, 256], zcyx (799, 3, 256, 256) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Babesia_1173/*", canvas: [256, 256]}
+  # raw 1: the pictures of Babesia_1173 higher or wider than 256 that fit on [384, 384], zcyx (354, 3, 384, 384) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Babesia_1173/*", canvas: [384, 384], above: [256, 256]}
+  # raw 2: the pictures of Babesia_1173 higher or wider than 384, zcyx (20, 3, 559, 534) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Babesia_1173/*", above: [384, 384]}
+  # raw 3: the pictures of Leishmania_2701 that fit on [256, 256], zcyx (108, 3, 256, 256) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leishmania_2701/*", canvas: [256, 256]}
+  # raw 4: the pictures of Leishmania_2701 higher or wider than 256 that fit on [384, 384], zcyx (758, 3, 384, 384) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leishmania_2701/*", canvas: [384, 384], above: [256, 256]}
+  # raw 5: the pictures of Leishmania_2701 higher or wider than 384 that fit on [512, 512], zcyx (1033, 3, 512, 512) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leishmania_2701/*", canvas: [512, 512], above: [384, 384]}
+  # raw 6: the pictures of Leishmania_2701 higher or wider than 512 that fit on [768, 768], zcyx (763, 3, 768, 768) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leishmania_2701/*", canvas: [768, 768], above: [512, 512]}
+  # raw 7: the pictures of Leishmania_2701 higher or wider than 768, zcyx (39, 3, 967, 989) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leishmania_2701/*", above: [768, 768]}
+  # raw 8: the pictures of Leukocyte_1000X_461 that fit on [128, 128], zcyx (321, 3, 128, 128) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leukocyte_1000X_461/*", canvas: [128, 128]}
+  # raw 9: the pictures of Leukocyte_1000X_461 higher or wider than 128 that fit on [256, 256], zcyx (39, 3, 256, 256) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leukocyte_1000X_461/*", canvas: [256, 256], above: [128, 128]}
+  # raw 10: the pictures of Leukocyte_1000X_461 higher or wider than 256, zcyx (101, 3, 544, 529) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leukocyte_1000X_461/*", above: [256, 256]}
+  # raw 11: the pictures of Leukocyte_400X_915 that fit on [64, 64], zcyx (706, 3, 64, 64) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leukocyte_400X_915/*", canvas: [64, 64]}
+  # raw 12: the pictures of Leukocyte_400X_915 higher or wider than 64, zcyx (209, 3, 132, 129) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leukocyte_400X_915/*", above: [64, 64]}
+  # raw 13: the pictures of Plasmodium_843 that fit on [128, 128], zcyx (53, 3, 128, 128) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Plasmodium_843/*", canvas: [128, 128]}
+  # raw 14: the pictures of Plasmodium_843 higher or wider than 128 that fit on [256, 256], zcyx (775, 3, 256, 256) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Plasmodium_843/*", canvas: [256, 256], above: [128, 128]}
+  # raw 15: the pictures of Plasmodium_843 higher or wider than 256, zcyx (15, 3, 289, 300) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Plasmodium_843/*", above: [256, 256]}
+  # raw 16: the pictures of RBCs_8995 that fit on [128, 128], zcyx (619, 3, 128, 128) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/RBCs_8995/*", canvas: [128, 128]}
+  # raw 17: the pictures of RBCs_8995 higher or wider than 128 that fit on [256, 256], zcyx (8012, 3, 256, 256) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/RBCs_8995/*", canvas: [256, 256], above: [128, 128]}
+  # raw 18: the pictures of RBCs_8995 higher or wider than 256, zcyx (364, 3, 359, 438) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/RBCs_8995/*", above: [256, 256]}
+  # raw 19: the pictures of Toxoplasma_1000X_2933 that fit on [64, 64], zcyx (758, 3, 64, 64) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Toxoplasma_1000X_2933/*", canvas: [64, 64]}
+  # raw 20: the pictures of Toxoplasma_1000X_2933 higher or wider than 64 that fit on [128, 128], zcyx (198, 3, 128, 128) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Toxoplasma_1000X_2933/*", canvas: [128, 128], above: [64, 64]}
+  # raw 21: the pictures of Toxoplasma_1000X_2933 higher or wider than 128, zcyx (1977, 3, 224, 219) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Toxoplasma_1000X_2933/*", above: [128, 128]}
+  # raw 22: every picture of Toxoplasma_400X_3758, zcyx (3758, 3, 35, 34) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Toxoplasma_400X_3758/*"}
+  # raw 23: the pictures of Trichomonad_10134 that fit on [256, 256], zcyx (201, 3, 256, 256) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trichomonad_10134/*", canvas: [256, 256]}
+  # raw 24: the pictures of Trichomonad_10134 higher or wider than 256 that fit on [384, 384], zcyx (3315, 3, 384, 384) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trichomonad_10134/*", canvas: [384, 384], above: [256, 256]}
+  # raw 25: the pictures of Trichomonad_10134 higher or wider than 384 that fit on [512, 512], zcyx (4809, 3, 512, 512) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trichomonad_10134/*", canvas: [512, 512], above: [384, 384]}
+  # raw 26: the pictures of Trichomonad_10134 higher or wider than 512 that fit on [768, 768], zcyx (1797, 3, 768, 768) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trichomonad_10134/*", canvas: [768, 768], above: [512, 512]}
+  # raw 27: the pictures of Trichomonad_10134 higher or wider than 768, zcyx (12, 3, 493, 975) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trichomonad_10134/*", above: [768, 768]}
+  # raw 28: the pictures of Trypanosome_2385 that fit on [128, 128], zcyx (1329, 3, 128, 128) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trypanosome_2385/*", canvas: [128, 128]}
+  # raw 29: the pictures of Trypanosome_2385 higher or wider than 128 that fit on [256, 256], zcyx (21, 3, 256, 256) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trypanosome_2385/*", canvas: [256, 256], above: [128, 128]}
+  # raw 30: the pictures of Trypanosome_2385 higher or wider than 256 that fit on [384, 384], zcyx (275, 3, 384, 384) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trypanosome_2385/*", canvas: [384, 384], above: [256, 256]}
+  # raw 31: the pictures of Trypanosome_2385 higher or wider than 384 that fit on [512, 512], zcyx (629, 3, 512, 512) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trypanosome_2385/*", canvas: [512, 512], above: [384, 384]}
+  # raw 32: the pictures of Trypanosome_2385 higher or wider than 512, zcyx (131, 3, 678, 826) uint8
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trypanosome_2385/*", above: [512, 512]}
+labels:
+  # the class of raw 0: id 1 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Babesia_1173/*", canvas: [256, 256], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 0
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 1: id 1 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Babesia_1173/*", canvas: [384, 384], above: [256, 256], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 1
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 2: id 1 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Babesia_1173/*", above: [384, 384], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 2
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 3: id 2 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leishmania_2701/*", canvas: [256, 256], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 3
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 4: id 2 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leishmania_2701/*", canvas: [384, 384], above: [256, 256], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 4
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 5: id 2 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leishmania_2701/*", canvas: [512, 512], above: [384, 384], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 5
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 6: id 2 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leishmania_2701/*", canvas: [768, 768], above: [512, 512], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 6
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 7: id 2 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leishmania_2701/*", above: [768, 768], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 7
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 8: id 3 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leukocyte_1000X_461/*", canvas: [128, 128], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 8
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 9: id 3 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leukocyte_1000X_461/*", canvas: [256, 256], above: [128, 128], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 9
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 10: id 3 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leukocyte_1000X_461/*", above: [256, 256], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 10
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 11: id 4 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leukocyte_400X_915/*", canvas: [64, 64], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 11
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 12: id 4 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Leukocyte_400X_915/*", above: [64, 64], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 12
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 13: id 5 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Plasmodium_843/*", canvas: [128, 128], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 13
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 14: id 5 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Plasmodium_843/*", canvas: [256, 256], above: [128, 128], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 14
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 15: id 5 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Plasmodium_843/*", above: [256, 256], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 15
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 16: id 6 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/RBCs_8995/*", canvas: [128, 128], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 16
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 17: id 6 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/RBCs_8995/*", canvas: [256, 256], above: [128, 128], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 17
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 18: id 6 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/RBCs_8995/*", above: [256, 256], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 18
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 19: id 7 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Toxoplasma_1000X_2933/*", canvas: [64, 64], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 19
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 20: id 7 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Toxoplasma_1000X_2933/*", canvas: [128, 128], above: [64, 64], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 20
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 21: id 7 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Toxoplasma_1000X_2933/*", above: [128, 128], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 21
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 22: id 8 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Toxoplasma_400X_3758/*", classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 22
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 23: id 9 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trichomonad_10134/*", canvas: [256, 256], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 23
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 24: id 9 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trichomonad_10134/*", canvas: [384, 384], above: [256, 256], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 24
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 25: id 9 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trichomonad_10134/*", canvas: [512, 512], above: [384, 384], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 25
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 26: id 9 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trichomonad_10134/*", canvas: [768, 768], above: [512, 512], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 26
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 27: id 9 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trichomonad_10134/*", above: [768, 768], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 27
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 28: id 10 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trypanosome_2385/*", canvas: [128, 128], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 28
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 29: id 10 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trypanosome_2385/*", canvas: [256, 256], above: [128, 128], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 29
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 30: id 10 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trypanosome_2385/*", canvas: [384, 384], above: [256, 256], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 30
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 31: id 10 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trypanosome_2385/*", canvas: [512, 512], above: [384, 384], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 31
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  # the class of raw 32: id 10 over each picture's own height x width, 0 beyond
+  - snippet: jpeg-png-rar4-zip-member-class-canvas-i1465
+    urls: ["https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3::Microscopic Images of Parasites Species/Parasite Data Set.rar"]
+    params: {members: "Parasite Data Set/Trypanosome_2385/*", above: [512, 512], classes: {Babesia_1173: 1, Leishmania_2701: 2, Leukocyte_1000X_461: 3, Leukocyte_400X_915: 4, Plasmodium_843: 5, RBCs_8995: 6, Toxoplasma_1000X_2933: 7, Toxoplasma_400X_3758: 8, Trichomonad_10134: 9, Trypanosome_2385: 10}}
+    pairs_with: 32
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+reasons:
+  - "jpeg-png-rar4-zip-member-class-canvas-i1465 for raws and labels: the deposit is one RAR 4 archive (first bytes 'Rar!\\x1a\\x07\\x00', 164,243,153 bytes, read while the snippet was written) of 34,298 single-cell crops in ten folders 'Parasite Data Set/<class>_<count>/', and the only annotation is the name of each crop's folder. No catalog snippet reads JPEG members of a RAR 4 archive, nor a RAR archive that is a zip member with a class per folder; this one reads the archive with its own RAR 4 reader, puts the pictures of a glob on a canvas and paints each file's folder as a class id"
+  - "url: the record's data.download_url answers 403 Forbidden; the same deposit (38jtn4nzs6 v3) serves the archive inside its whole-dataset zip https://data.mendeley.com/public-api/zip/38jtn4nzs6/download/3, whose only member is 'Microscopic Images of Parasites Species/Parasite Data Set.rar' (deflated: 162,488,532 bytes of zip), so every array names '<zip url>::<member>'. data.mendeley.com redirects to a signed URL on prod-dcd-datasets-cache-zipfiles.s3.eu-west-1.amazonaws.com; the snippet has io.fetch stage and inflate the member once per job (163,496,154 bytes fetched in smoke) and every array reads the staged file"
+  - "what the files are, from every member unpacked, checked against the CRC-32 of its header and decoded while the snippet was written: 30,248 JPEGs (packed, method 0x33, unpack version 29, not solid, no RAR filter), all 8-bit colour, and 4,050 PNGs (stored), where the record lists 34,298 .jpg: the 292 files '2_*.png' of Leukocyte_1000X_461 are 8-bit RGB with alpha and all 3,758 files of Toxoplasma_400X_3758 are 8-bit RGB PNGs. The draft's glob 'Parasite Data Set/*/*.jpg' would leave these 4,050 out, a whole class among them, so each array takes a folder with 'Parasite Data Set/<folder>/*'. The alpha sample is left out and R, G, B are returned as stored (61 of the 292 hold fully transparent pixels, stored as black)"
+  - "every raw is zcyx uint8 with c = R, G, B (brightfield colour crops of stained smears; the record had shape and dtype unread). z is a file's place in the names sorted with digit runs as numbers: independent 2D pictures, not a depth and not a time series (record dimensionality 2D)"
+  - "members, one glob per class folder, because the folders differ in scale by more than ten times: the pictures of Toxoplasma_400X_3758 are 9 to 35 pixels high, those of Leishmania_2701 60 to 967 (from the snippet's error for a missing members, which lists per folder the files by ending, the kinds and the range and median of the heights and widths)"
+  - "canvas and above, bands of sizes within a folder: the pictures of one folder differ several times in size too (Trypanosome_2385 holds 1,349 crops 'trypanosome*' of 15 to 192 pixels and 1,036 crops 'a*' of mostly 150 to 826; Leukocyte_1000X_461 PNGs of 60 to 130 and JPEGs up to 544), and on one canvas per folder a picture was 11% to 38% of its plane in the median and a 256 x 256 crop drawn on the planes of the large folders was mostly empty canvas (seen in harness crop and preview). Each folder is therefore bound as two to five arrays: 'canvas: [E, E]' holds the pictures that fit on E x E, the next array adds 'above: [E, E]' to leave them out, and the last has above alone, on the largest height and width it holds. The edges are from 64, 128, 256, 384, 512 and 768, those that divide a folder's pictures (counts from the snippet's error for 'canvas: sizes'): Babesia 799 on [256, 256], 354 on [384, 384], 20 above; Leishmania 108, 758 on [384, 384], 1,033 on [512, 512], 763 on [768, 768], 39 above; Leukocyte_1000X 321 on [128, 128], 39 on [256, 256], 101 above; Leukocyte_400X 706 on [64, 64], 209 above; Plasmodium 53 on [128, 128], 775 on [256, 256], 15 above; RBCs 619 on [128, 128], 8,012 on [256, 256], 364 above; Toxoplasma_1000X 758 on [64, 64], 198 on [128, 128], 1,977 above; Trichomonad 201 on [256, 256], 3,315 on [384, 384], 4,809 on [512, 512], 1,797 on [768, 768], 12 above; Trypanosome 1,329 on [128, 128], 21 on [256, 256], 275 on [384, 384], 629 on [512, 512], 131 above. Toxoplasma_400X_3758 takes neither: its 3,758 pictures are one array on [35, 34]. The 33 arrays hold each of the 34,298 pictures once (the record's n_items); nothing is left out, cropped or resampled"
+  - "classes, the same mapping on all 33 labels: the class of a crop is the name of its folder (the record: 'the image class is the parent folder name (<class>_<count>)'); the record gives the ten classes without ids (id: null), so ids 1 to 10 follow the order in which it lists them, which is the folders' name order: Babesia_1173, Leishmania_2701, Leukocyte_1000X_461, Leukocyte_400X_915, Plasmodium_843, RBCs_8995, Toxoplasma_1000X_2933, Toxoplasma_400X_3758, Trichomonad_10134, Trypanosome_2385. The names are kept as the folders write them, counts included"
+  - "label_key unknown-cell-semantic, segmentation_type semantic: the record does not say who assigned the classes, hence unknown; every class is one cell type (a parasite or a host blood cell), hence cell; the label is one class per crop, painted as that id over the crop's own height x width (read from its header) and 0 on the rest of the canvas, where there is no picture. It is the class of the whole crop, not an outline of the cell in it"
+  - "voxel size: none. The record found none (voxel_size_nm null; 400X and 1000X objectives are named, no pixel size), and the snippet reads none from the files"
