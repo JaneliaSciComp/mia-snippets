@@ -1,0 +1,70 @@
+record: zenodo-15757766-phenocycler-he-cell-masks-cutout
+record_commit: a6ed9a3409111b53fa6b17295809a1e1608db8e0
+snippets_commit: dcafb8f8d05015b1836702d64d5e728a7974a200
+raw:
+- snippet: tiff-tiled-http
+  urls:
+  - https://zenodo.org/api/records/15757766/files/he-cutout.ome.tif/content
+  params: {}
+- snippet: tiff-tiled-http
+  urls:
+  - https://zenodo.org/api/records/15757766/files/if-cutout.ome.tif/content
+  params: {}
+labels:
+- snippet: tiff-tiled-label-affine-csv-tiff-grid-i1386
+  urls:
+  - https://zenodo.org/api/records/15757766/files/mask-cutout.ome.tif/content
+  - https://zenodo.org/api/records/15757766/files/he-matrix.csv/content
+  - https://zenodo.org/api/records/15757766/files/he-cutout.ome.tif/content
+  params: {}
+  pairs_with: 0
+  label_key: unknown-cell-instance
+  segmentation_type: instance
+- snippet: tiff-tiled-label-affine-csv-tiff-grid-i1386
+  urls:
+  - https://zenodo.org/api/records/15757766/files/mask-cutout.ome.tif/content
+  - https://zenodo.org/api/records/15757766/files/if-matrix.csv/content
+  - https://zenodo.org/api/records/15757766/files/if-cutout.ome.tif/content
+  params: {}
+  pairs_with: 1
+  label_key: unknown-cell-instance
+  segmentation_type: instance
+reasons:
+- 'raw 0 is he-cutout.ome.tif (cyx 3 x 41590 x 44853), raw 1 is if-cutout.ome.tif (cyx 39 x 22553 x 21139), both
+  through tiff-tiled-http, which reads level 0 of a tiled OME-TIFF by range. All 39 PhenoCycler channels are bound
+  as stored. The record says the channel names are not in the OME-XML; they are (channel 0 DAPI, 1 CD45RA, 2 S100B,
+  3 Insulin, ...), which is how the DAPI channel of the overlay check below was found.'
+- 'labels through tiff-tiled-label-affine-csv-tiff-grid-i1386: mask-cutout.ome.tif (yx 54418 x 51120 uint32, one
+  tiled page) is on its own grid, a quarter turn and a scale of 1.1766 from the H&E and a half turn and 2.3838 from
+  the PhenoCycler image, related to them only by the deposit''s he-matrix.csv and if-matrix.csv; tiff-tiled-http
+  presents it as stored and smoke refuses it (label 0 yx [54418, 51120] does not match raw 0 cyx [3, 41590, 44853]
+  outside c). This snippet presents the mask on the grid of the image named third, so the label shapes are the
+  images'' y/x, [41590, 44853] and [22553, 21139], not the record''s [54418, 51120] of the mask file.'
+- 'label 0 urls [mask, he-matrix.csv, he-cutout.ome.tif], pairs_with 0; label 1 urls [mask, if-matrix.csv,
+  if-cutout.ome.tif], pairs_with 1: each matrix goes with the image its file name names, and the third url is the
+  raw the label pairs with (only its header is read). The pairing is confirmed by the scales: the H&E states 250 nm
+  and the PhenoCycler image 506.5 nm a pixel, and divided by the matrices'' scales both give the same mask pixel,
+  212.47 and 212.49 nm (the mask''s own OME pixel size, 1.0 um, is a placeholder).'
+- 'matrix direction and axis order: the snippet takes M as image pixel (x = column, y = row) -> mask pixel (x'', y''),
+  each image pixel holding the one stored id nearest to M (x, y, 1), a pixel''s index being its centre. The deposit
+  documents neither, so it was checked by overlay (snippet README): on a 512 x 512 DAPI box (y 17800, x 4000) the
+  outlines run round the nuclei, mean DAPI inside the label minus outside 32.7; on an H&E box (y 34000, x 36000)
+  they enclose the haematoxylin nuclei, 255 - red inside minus outside 39.5. With M inverted, or with x and y
+  swapped going in, coming out or both, the same boxes hold no label at all or other cells (5.9 on the H&E, -3.2 on
+  DAPI).'
+- 'residual misregistration, not corrected: the label fits DAPI best 2.7 PhenoCycler pixels (1.4 um) to one side,
+  the same in three boxes (score 34.3 against 32.7 unmoved, 27.0 five pixels off), and the H&E best about 4 H&E
+  pixels (1 um) off where the measure is nearly flat (40.2 against 39.5). It is the deposit''s matrices'' own, about
+  a fifth of a nucleus; the snippet takes no shift.'
+- 'coverage: both images are a tissue cutout on a black whole-slide canvas (1.56 % of the H&E and 1.95 % of the
+  PhenoCycler image are not 0). The label is not 0 on 1.73 % of the H&E grid and 1.64 % of the PhenoCycler grid; 59
+  % of each cutout is labelled, and 47 % (H&E) and 30 % (PhenoCycler) of the labelled pixels lie on the black canvas
+  beside the cutout, because the mask covers a somewhat larger region than either image. The last 68 rows of the
+  PhenoCycler grid map below the mask''s first row (y'' down to -474) and read 0. The deposit does not say whether
+  tissue without a label was left unsegmented.'
+- 'label_key unknown-cell-instance: annotations.source is unknown, the record calls the mask a cell segmentation,
+  encoding instance-ids (uint32, max 639854; outlines are of whole cells around DAPI nuclei), segmentation_type
+  instance.'
+- 'sampling: 98 % of every image is black and unlabelled, so harness crop --n 4 --seed 0 made no crop in its 40
+  draws (40 rejected for content, 40 skipped as unlabelled); --n 48 made 5 of 480, all on raw 1, 188 to 255 cells
+  each, verify clean but for the missing licence. A stage of this binding needs the labelled or content filter.'
