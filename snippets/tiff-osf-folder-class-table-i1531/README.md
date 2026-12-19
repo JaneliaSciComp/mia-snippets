@@ -102,8 +102,9 @@ None needs `harness describe`: bind without a param, or with a wrong one, and th
 - `harness smoke` on the whole binding, with an empty cache: ok, 39 minutes, 13 MB, nearly all of it the 729
   folder listings (root, 5 tissue folders, 241 ROI folders, 482 BSHG/FSHG folders) that the four arrays share,
   at the pace the API allowed (see the limits). Its two warnings are `label N: record has no dtype for role
-  'label'`: the record describes no label array. With the listing in the dataset cache and the API's hosts
-  withheld, the four arrays open in 8 seconds with no request to the API.
+  'label'`: the record describes no label array. Run again on that cache with all hosts: ok, 19 minutes and
+  0 bytes, the time being the API's pace for the 729 requests for the pages' lengths. With the listing in the
+  dataset cache and the API's hosts withheld, the four arrays open in 8 seconds with no request to the API.
 - The label ids of all 4820 + 241 planes equal the ids from the five tables downloaded from their
   `osf.io/download/` links and parsed separately. Every ROI folder has a line in its table.
 - One file of each of the 14 file lengths the listing states (10 SHG, 4 TPEF) was read whole through the snippet:
@@ -113,3 +114,8 @@ None needs `harness describe`: bind without a param, or with a wrong one, and th
 - The errors of a missing glob, a glob that matches nothing (also one that names a `Results/` folder), a wrong
   `count`, `classes: {}`, a mapping that leaves a class out or gives id 0, and a label glob over files that lie
   above the ROI level were raised on the project and read.
+- A synthetic project through the loader with an `io` of local files (not part of the repository: a pull request
+  adds one snippet directory and nothing else): listings of several pages, every plane equal to its file, the
+  order `r_1, r_2, r_3, r_10, r_11`, a table with a BOM, CRLF, blank lines, spaces around the hyphen and a class
+  with a hyphen in it, and the errors of a file of another size and of another sample type, of ROI folders
+  without a line, of a missing table, of a line of another form and of a folder given two classes.
