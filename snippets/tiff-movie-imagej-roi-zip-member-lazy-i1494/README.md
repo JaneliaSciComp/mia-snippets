@@ -127,6 +127,11 @@ coordinates) in `voltage_HPC.zip`.
 
 - `harness smoke`: raw `tyx [20000, 128, 88]`, label `tyx [20000, 128, 88]`, 9 s, 1.7 MB fetched. Its one
   warning is that the label's `uint16` is not the record's dtype `unknown`.
+- `harness crop --n 4`: four crops of 88 x 88 (the frame is 88 wide) on frames 1449, 2725, 9660 and 16598, each
+  with its label; 617 MB fetched in 10 minutes, the packed bytes up to frame 16598. `harness preview` of the
+  crop on frame 16598 (the one looked at) shows the outlines around the cells as in the placement check below.
+  `harness verify` reports one error for each crop, `crop.json has no licence`: the record block the test ran
+  with carries no `license`, which is the record's matter and not this reader's.
 - **Pixels.** Frames 0, 1, 2, 5, 300 (a box), 400, 777 and 1129 equal the same frames cut by hand from a plain
   `zlib` inflate of the member's first 40 MiB of packed bytes (page `t` at byte `496 + t * 45056`). The last
   frame (t 19999) was read after frames 0 to 2999: the whole member inflated in order, and its length and CRC
