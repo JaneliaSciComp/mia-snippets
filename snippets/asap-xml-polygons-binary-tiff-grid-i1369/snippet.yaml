@@ -1,0 +1,9 @@
+name: asap-xml-polygons-binary-tiff-grid-i1369
+spec_version: 1
+summary: "The polygons of one ASAP annotation XML file (root <ASAP_Annotations>, <Annotations> of <Annotation Name Type=\"Polygon\" PartOfGroup> with <Coordinate Order X Y> in level-0 pixels, X the column and Y the row) filled as a binary yx uint8 mask, 1 inside any polygon whatever its Name and PartOfGroup and 0 elsewhere, on the full-resolution pixel grid of the TIFF slide they were drawn on. Two urls in any order (plain or zip members): the slide, any TIFF or BigTIFF whose first page is its full-resolution level (only that page's tags are read, for the shape) and the XML. Filled as ASAP's AnnotationToMask fills it (an integer coordinate is a pixel centre; equal on every pixel to the deposit's three sample masks); only the requested rows and columns are rasterised. A file with an annotation of another Type (Spline, Dot, Rectangle) is refused. A label reader only; the slide's pixels are read by another snippet. No params."
+formats: [tiff, other]
+containers: [http, zip]
+params: {}
+requires: [numpy, tifffile]
+tested_on: [zenodo-17549031-camelyon16-tab-context-annotations]
+supersedes: null
