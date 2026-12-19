@@ -105,8 +105,8 @@ Nothing has to be measured, and no other tool has to look into the files; each e
   name is what pairs them; `count` on both pins the number.
 - One size per array. Images of several sizes need one array per size (patterns that choose them) and a raw
   reader that does the same.
-- Open reads and parses every matched XML for each array (2,197 XMLs: 0.1 s once the blocks are held) and keeps
-  every box in memory.
+- Open reads and parses every matched XML for each array (from the blocks the job holds, after the first) and
+  keeps every box in memory.
 - XMLs that are spread through the zip between large members cost a request per run of them, up to one per XML.
 - More than 65,535 objects in one file, class ids above 65,535, and XMLs with a `DOCTYPE` or entity declaration
   raise.
