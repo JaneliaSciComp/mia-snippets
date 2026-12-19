@@ -139,10 +139,10 @@ class list (planes per class; rows are canvas height, columns canvas width):
 | 256 | 172 | 390 | 21 | 1 |
 | 512 | 320 | 751 | 144 | 14 |
 | 1024 | 7 | 95 | 254 | 75 |
-| 2286 | 7 | 51 | 111 | — |
+| 2286 | 0 | 7 | 51 | 111 |
 
-(The last row reads 7, 51 and 111 for the widths 512, 1024 and 2544; no picture higher than 1024 is 256 wide or
-narrower.) The arrays are 30% to 69% fill; one canvas for all would be 95% fill.
+The class [2286, 256] holds no picture and is not bound. The arrays are 30% to 69% fill; one canvas for all
+would be 95% fill.
 
 Tested on the real zips, from `zenodo.org`:
 
@@ -155,7 +155,14 @@ Tested on the real zips, from `zenodo.org`:
 - Station XVI by range from an empty cache (`staged` left out, canvas [1496, 1913], 168 planes): equal to the
   staged reading on every plane; 2,849,017 bytes fetched, the zip's size, since its members lie closer together
   than `io`'s blocks.
-- `harness smoke`, `harness crop` and `harness verify`: see the pull request.
+- `harness smoke` from an empty cache: ok, 15 raw and 15 label shapes, equal pairwise, 60,303,903 bytes fetched
+  (the seven zips, once), 5 min, nearly all of it Zenodo's download; no error, and one warning per label,
+  `dtype uint16 is not the record's ['unknown']` (the record does not state a label dtype).
+- `harness crop --n 4` and `--n 16` made 4 of 4 and 16 of 16 crops (5 draws rejected for content in the first,
+  5 for overlap in the second, none as unlabelled), and `harness verify` passed every crop, run with the
+  deposit's licence (CC-BY-4.0, from the Zenodo record) added to the record: the issue's record block has none,
+  and verify asks for one. In the crops looked at, the label is 0 exactly where the raw is fill and one id
+  elsewhere. Most crops come from the arrays with the largest canvases, as the raw snippet's README explains.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
 that adds it); a binding written by the worker names a commit that contains the snippet.
