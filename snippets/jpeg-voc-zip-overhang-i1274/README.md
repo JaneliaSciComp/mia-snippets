@@ -181,9 +181,13 @@ Testing, through the harness's loader and `io`:
 - In the order the issue asks for: the label plane of c127 `108650.xml` (plane 18, ids 1 to 10), then of the
   10x folder's `001210.xml` (plane 10: 65 objects, 62 ids on the plane, 30, 33 and 59 absent).
 - `harness smoke` on the example, from zenodo.org: ok, the 13 raws and 13 labels open with the shapes of the
-  table and a patch of each kind is read; its only warnings are that the labels' `uint16` is not the record's
-  `unknown`. Zenodo answered most requests with 429 that day (the harness waited them out), so the bytes of one
-  cold run were not measured: the run that passed fetched 5.2 MB on top of the blocks an interrupted run had
-  left in the cache. The example binding's
+  table and a patch is read; its only warnings are that the labels' `uint16` is not the record's `unknown`.
+- `harness crop --n 4` from zenodo.org, with an empty cache: four crops with their labels (planes of
+  neuroblastoma_phal, neuroblastoma_phal_dapi and hek_peroxisome_all), no error, 30.6 MB fetched, which is
+  the zip's directory and the XMLs of the 13 folders (every array's open) and the three images. With the
+  boxes drawn on them, each crop's boxes frame its cells. `harness verify` on them finds only that the
+  `crop.json`s have no licence: the record block of the issue, which the run was given, carries none.
+  Zenodo answered nine requests in ten with 429 that day and the harness waited them out (16 minutes).
+  The example binding's
   `snippets_commit` is the commit before this snippet's own (a binding can't name the commit that adds it); a
   binding written by the worker names a commit that contains the snippet.
