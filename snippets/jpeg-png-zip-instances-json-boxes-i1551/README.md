@@ -97,10 +97,11 @@ without Range) is staged whole with `io.fetch`.
   example's arrays: the pictures, the boxes as class ids (1 arbuscule, 2 vesicle, 3 hypha: 1,159, 1,048 and 861
   instances, 1 to 25 per picture, none empty) and, in the tests, as instance numbers and one class per array.
   All corners are whole numbers inside the picture (8 boxes end at column 768, 5 at row 768, none beyond), so
-  they are read as edges. Boxes overlap in 286 pairs, 90 of them between two classes (in 42 pictures), and 32
-  boxes lie wholly inside another one, which is painted first and stays visible around them.
-- **110 pictures are whole mosaics** (`amfinder_*_myc_<n>.jpg` and `labelme_*_myc_<n>.jpg`, 55 each, 11 to 100
-  MB; `amfinder_CNN2_Keyence_Nbenth_myc_10.jpg` is 3204x9560), **but their JSONs state 504x504** (103 of them)
+  they are read as edges. Boxes overlap in 286 pairs, 90 of them between two classes (in 42 pictures); in 32
+  pairs one box lies wholly inside the other, which is painted first and stays visible around it.
+- **110 pictures are whole mosaics** (`amfinder_*_myc_<n>.jpg` and `labelme_*_myc_<n>.jpg`, 55 each and of the
+  same length pair by pair, 11 to 100 MB; `amfinder_CNN2_Keyence_Nbenth_myc_10.jpg` is 3204x9560, `..._myc_15.jpg`
+  3403x10942, `..._myc_29.jpg` 4062x11810), **but their JSONs state 504x504** (103 of them)
   or a 504 frame cut at one side (`[379, 504]`, `[504, 296]`, ...: 7 of them), with boxes on a 126-pixel grid
   inside that frame (`tile_size: 126` in the AMFinder ones). The JSON describes a 4x4-tile window of the mosaic
   and does not say where in the mosaic it lies, so its boxes cannot be placed on the picture.
