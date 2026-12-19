@@ -106,8 +106,8 @@ wait, which `io` waits out: the whole file took about ten minutes.
 ## Tested on
 
 `examples/zenodo-2546921-patchcamelyon-lymph-node-metastasis.yaml`: the valid split, `x` as the raw and `y` as
-its label. Against the two files gunzipped whole with Python's `gzip` and read with plain h5py, all equal: the whole of nine patches from 0 to 32,767 (read in an order that goes back
-behind the stream's tip), 200 boxes at random patches, channels and places with the label's box at each, boxes
+its label. Against the two files gunzipped whole with Python's `gzip` and read with plain h5py, all equal: the
+whole of nine patches from 0 to 32,767 (read in an order that goes back behind the stream's tip), 200 boxes at random patches, channels and places with the label's box at each, boxes
 several planes deep with steps, reversed slices and negative indices, and the label's 32,768 ids (16,399 of
 id 1, 16,369 of id 2). `harness smoke` on the example: ok, no warnings, raw [3, 32768, 96, 96], label
 [32768, 96, 96], 66,063,326 bytes fetched. `harness crop --n 4` on it: 4 crops made, at patches 835, 8,418,
