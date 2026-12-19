@@ -218,7 +218,11 @@ bytes_fetched: 5380161
 
 The warning is `SIM_gt.mrc`, the record's `target` array (float32), listed among the raws.
 
-CROP_RESULTS
+`harness crop --n 4 --seed 1` made four crops with no errors and the same warning, all from the raw file: frames
+0, 4, 8 and 1 (`c` 10, 14, 3 and 9; z 1, 0, 3 and 2; `source_access: file`), 248,649,793 bytes in about 10
+minutes, most of them spent waiting where Zenodo answered 429. Each crop is 15.7 um across and shows actin
+filaments in the noise of the low excitation level. `harness verify` reported only `crop.json has no licence` for
+each, because the record block of the issue carries no licence; it found nothing else.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
 that adds it); a binding written by the worker names a commit that contains the snippet.
