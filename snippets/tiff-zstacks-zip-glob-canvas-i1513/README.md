@@ -169,6 +169,15 @@ On the data (zenodo.org, about 0.5 MB/s in all over four connections):
 - **`harness smoke`** on the example binding (12 arrays, `shapes` pinned): ok, no warnings, raw and label shapes
   equal, `[2560, 964, 1292]`, `[2500, 964, 1292]`, `[2560, 964, 1292]`, `[1200, 960, 1280]`,
   `[1200, 960, 1280]`, `[1600, 960, 1280]`, 15,594,220 bytes fetched.
+- **`open_array` without `shapes`** on the raw and the label of `human_neurons_dodt` (`partner` only): both
+  `[2560, 964, 1292]`, `uint8` and `uint32`, from the heads of the 80 members; a plane of stack 17 then cost one
+  more block. The mice Dodt label without `dtype` raises the list of its 20 `int32` and 20 `uint32` masks; the
+  human Dodt raw without `partner` raises the list with 40 `null` depths and the zip's two folders.
+- **`harness crop --n 4`** on the example binding: 4 crops made (three on plane 181 of the human Dodt array, one
+  on plane 2074), no errors or warnings, 78,508,780 bytes fetched in 4 min 8 s, peak resident memory 219 MB.
+  `harness verify` passed every check of the PNGs and boxes; its one finding, `crop.json has no licence`, comes
+  from the record excerpt the test was run with, which has no licence block. In the overlay the mask outline
+  follows the soma in the raw.
 
 On synthetic zips over the harness's range server, through the loader (not in the repository; CI admits only the
 snippet's directory): five stacks of five sizes in one folder (a libtiff-layout Deflate file without description,
