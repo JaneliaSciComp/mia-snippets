@@ -88,8 +88,8 @@ class _Inflate:
     a multiple of STEP: a read that needs more raises _Bound. A scan's steps therefore end at the same bytes
     whatever its limit, the multiples of STEP."""
 
-    def __init__(self, raw: BinaryIO, point: _Point | None = None, most: int = STEP):
-        self._raw, self._ask, self._most = raw, STEP, most      # asked of io next, and at most
+    def __init__(self, opener: Callable[[], BinaryIO], point: _Point | None = None, most: int = STEP):
+        self._opener, self._ask, self._most = opener, STEP, most    # asked of io next, and at most
         self.limit: int | None = None
         self._d = point.state.copy() if point else zlib.decompressobj(31)
         self.at = point.at if point else 0              # compressed bytes inflated
@@ -97,7 +97,6 @@ class _Inflate:
         self._block, self._used = b"", 0                # compressed bytes read from io, and how many are inflated
         self._buf = bytearray()                         # produced, not handed out yet
         self.point = point or _Point(0, 0, self._d.copy())
-        raw.seek(self.at)
 
     def _step(self) -> bool:
         """Inflate the next STEP of compressed bytes into the buffer; False at the end of the file."""
@@ -105,7 +104,9 @@ class _Inflate:
             ask = self._ask if self.limit is None else min(self._ask, self.limit - self.at)
             if ask <= 0:
                 raise _Bound()
-            self._block, self._used = self._raw.read(ask), 0
+            with self._opener() as raw:         # opened for each read, so that no scan keeps its job's io alive
+                raw.seek(self.at)
+                self._block, self._used = raw.read(ask), 0
             self._ask = min(2 * self._ask, self._most)
             if not self._block:
                 return False
@@ -189,7 +190,6 @@ class _Scan:
         self.lock = threading.Lock()
         self.opened: dict[str, int] = {}        # folder of an opened array -> the entries its run had
         self._stopped: int | None = None        # the limit a scan stopped at: its tar reader cannot go on
-        self._raw: BinaryIO | None = None
         self._reset()
 
     def _reset(self) -> None:
@@ -200,14 +200,6 @@ class _Scan:
         self._gz: _Inflate | None = None
         self._tar: tarfile.TarFile | None = None
         self._broken = False
-        if self._raw is not None:
-            self._raw.close()
-        self._raw = None
-
-    def __del__(self) -> None:
-        raw = getattr(self, "_raw", None)
-        if raw is not None:
-            raw.close()
 
     def end(self, folder: str) -> int | None:
         """The compressed bytes a scan inflates to know every member under `folder`: to the first entry outside
@@ -229,8 +221,7 @@ class _Scan:
             return
         try:
             if self._gz is None:
-                self._raw = self.opener()
-                self._gz = _Inflate(self._raw, most=AHEAD)
+                self._gz = _Inflate(self.opener, most=AHEAD)
             self._gz.limit = limit
             if self._tar is None:
                 self._tar = tarfile.open(fileobj=self._gz, mode="r|", bufsize=STEP)
@@ -306,11 +297,22 @@ def _scan(io: IO, url: str) -> _Scan:
         known = {}
     if url not in known:
         try:
+            job = weakref.ref(io)       # the scan is kept under its io: a reference to it would keep both for good
+        except TypeError:
+            job = lambda: io
+
+        def ranged() -> BinaryIO:
+            owner = job()
+            if owner is None:
+                raise RuntimeError(f"{NAME}: the io this array of {url} was opened with is gone")
+            return owner.open(url)
+
+        try:
             with io.open(url) as raw:
                 size = raw.seek(0, 2)
                 raw.seek(0)
                 head = raw.read(2)      # a server that ignores Range raises NeedsFetch at the first read
-            opener: Callable[[], BinaryIO] = lambda: io.open(url)
+            opener: Callable[[], BinaryIO] = ranged
         except NeedsFetch:              # a server without Range or Content-Length: the archive is staged whole
             path = io.fetch(url)
             with open(path, "rb") as raw:
@@ -531,8 +533,7 @@ class _Series:
 
     def _bytes(self, e: _Entry) -> bytes:
         """A member's bytes: the stream is re-entered at the member's point and inflated to the member's end."""
-        with self._opener() as raw:
-            return _Inflate(raw, e.point).take(e.offset - e.point.out, e.size)
+        return _Inflate(self._opener, e.point).take(e.offset - e.point.out, e.size)
 
     def _frame(self, k: int) -> np.ndarray:
         """Frame k as (Y, X) or (C, Y, X), decoded whole and checked against what its header said."""
