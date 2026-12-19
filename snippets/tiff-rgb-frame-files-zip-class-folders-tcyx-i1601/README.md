@@ -89,8 +89,9 @@ No param needs `harness describe`; each error lists what the zip offers.
 
 - One request per frame that is not in the cache. That is the fewest the layout allows through `io` (a frame
   is one deflated member), but a host that limits requests limits the frames read: Zenodo answered most
-  requests of this address with 429 while the snippet was written, and `io` waited them out at 3 to 6 frames a
-  minute. A job that needs very many frames is cheaper with the zip whole in the dataset cache.
+  requests of this address with 429 while the snippet was written, and `io` waited them out at a few frames a
+  minute at best (the first frames of 11 traps took a quarter of an hour). A job that needs very many frames is
+  cheaper with the zip whole in the dataset cache.
 - Open reads no pixel, and with `size` no file: a file that is no 8-bit RGB page, or of another size, is found
   when its frame is read (without `size`, the first frame at open).
 - Open matches each array's glob against all member names of the zip: 0.16 s an array for the 222,436 names
@@ -116,8 +117,15 @@ with its class label (`tyx`, ids 1 to 6).
   equal in all three channels, whole and as a box, and their label holds the id of the member's folder. The
   762 label frames of `Pos0_1_102` equal the folders of the listing frame for frame (unbud 148, small 92,
   large 288, dead 234).
+- `harness crop --n 4` of the example binding: 4 crops in 1 min 49 s, 36,315 bytes fetched (four members), from
+  four of the traps (frames 294, 665, 555 and 899; channels G, R, B, R), 9 draws rejected for overlap and none
+  for content. Each crop's label holds one id, that of the folder the listing names for the crop's frame (unbud,
+  dead, large, large), and the pictures show a cell in its trap. `harness verify` faults the crops only for
+  `crop.json has no licence` (the record block of the issue states none).
 - The three channels of a frame are not one grey image three times: they differ in each of the frames looked
   at (their means by less than one grey level).
+- The glob `trainingdataset/images/*/*.tif` on the real zip raises with the 200 series of the training set,
+  each with its number of frames, and a ready glob for the first (an error of 6.5 kB).
 - On a synthetic zip over the harness's range server (not part of this directory): frames across class folders
   in number order, the label per frame, `size` opening with no member request and one request per frame, a
   name shared by two sets and a name that is the prefix of another, the list of series, and each error above.

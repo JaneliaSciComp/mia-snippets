@@ -89,6 +89,7 @@ def _members(urls: tuple[str, ...], io: IO) -> list[str]:
         raise ValueError("the binding gives no urls: give <zip url>::<glob over the frames of one series>, e.g. "
                          "'<zip url>::<folder>/*/<series>_frame_*.tif', where * stands for the class folder")
     out: dict[str, None] = {}
+    listed: dict[str, set[str]] = {}        # the names of each zip, for the urls that name a member in full
     for url in urls:
         container, member = _split(url)
         if not member:
@@ -105,7 +106,9 @@ def _members(urls: tuple[str, ...], io: IO) -> list[str]:
                 raise ValueError(f"{url!r} matches only macOS sidecar files (__MACOSX/, ._name), which are not "
                                  f"images. {_held(io, container)}")
         else:
-            if member not in set(io.list(container)):
+            if container not in listed:
+                listed[container] = set(io.list(container))
+            if member not in listed[container]:
                 raise ValueError(f"no member {member!r} in {container}. {_held(io, container)}")
             found = [url]
         out.update(dict.fromkeys(found))
@@ -123,13 +126,13 @@ def _series(members: list[str], number: object) -> list[_Frame]:
         raise ValueError("params.number must be the index of the run of digits that is the frame number in a file's "
                          f"name (0 the first run, -1 the last, which is the default), got {number!r}")
     index = -1 if number is None else number
-    other = sorted({m.rsplit("/", 1)[-1].rpartition(".")[2] if "." in m.rsplit("/", 1)[-1] else "(no ending)"
-                    for m in members if not m.lower().endswith(TIFF_ENDINGS)})
-    if other:
-        bad = [_split(m)[1] for m in members if not m.lower().endswith(TIFF_ENDINGS)]
-        raise ValueError(f"the urls name {_n(len(bad), 'file')} that are not named as TIFF files (endings "
-                         f"{', '.join(other[:SHOWN])}), e.g. {bad[0]!r}: a frame is one .tif or .tiff file. Narrow "
-                         "the glob to the frames' files (end it in .tif)")
+    bad = [_split(m)[1] or "" for m in members if not m.lower().endswith(TIFF_ENDINGS)]
+    if bad:
+        endings = sorted({b.rsplit("/", 1)[-1].rpartition(".")[2] if "." in b.rsplit("/", 1)[-1] else "(none)"
+                          for b in bad})
+        raise ValueError(f"the urls name {_n(len(bad), 'file')} not named as a TIFF file (endings: "
+                         f"{', '.join(endings[:SHOWN])}), e.g. {bad[0]!r}: a frame is one .tif or .tiff file. "
+                         "Narrow the glob to the frames' files (end it in .tif)")
     series: dict[tuple[str, str], dict[int, _Frame]] = {}
     for url in members:
         name = _split(url)[1] or ""
