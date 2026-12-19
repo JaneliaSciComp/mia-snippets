@@ -152,6 +152,14 @@ Tested against `ftp.ebi.ac.uk` when this was written (2026-12-19):
   35,171,970 bytes in 78 s, every source `chunk`, voxel size 6.7448 x 6.7448 x 10 nm in `crop.json`; the label
   crops hold class ids (0, 1, 4, 13, 14, 15 in one). `harness verify` finds each crop's PNGs, box and labels in
   order; its one error is `crop.json has no licence`, which the record block of the issue does not carry.
+- `harness stage` on the example binding, the test the issue names (the earlier binding's stage died at 935 s
+  and 1,119,399,554 bytes): a rule of patch 256, levels 1, 2, 4 and 200 samples (160 train, 20 val, 20 test),
+  an empty `voxel_size.json` and a cap of 5 GB. ok, errors `[]`, 1,538,829,954 bytes in 24 min 22 s; 200
+  samples written over samples B to F (34, 39, 47, 33, 47), each with its raw and its label at three levels,
+  the voxel size 6.7448 x 6.7448 x 10 nm taken from the file, every source `chunk`. `harness check-stage` on
+  the output: ok, no errors. Sample A got no crop under this rule: its 909 rows are fewer than the 1,024 a
+  crop's level 4 covers (smoke and the crop job read it). Whether a request failed and was got again in that
+  run was not recorded; none failed for good.
 
 On local files (20 tests, through the real loader and `io` over the harness's range server, and behind an `io`
 that fails or lies; the tests are not part of the snippet's directory):
