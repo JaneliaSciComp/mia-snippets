@@ -110,3 +110,8 @@ labels measure after the operation, bound without `canvas`. Four planes (the squ
 the two ROIs of the pixel test) were read whole and by box through the loader and are equal to tifffile's reading
 of the same files, the masks transposed. On zips made for the test, each operation was compared with numpy's on
 files of strips and of tiles, deflated and stored, whole planes and boxes with steps.
+
+`harness smoke` of the example binding reads plane 0 (image 1001x1000, mask 1000x1001) and is ok for 68 MB, the
+image's member and its mask. `harness describe --binding` measures five label planes on the raw's 1102 x 1002, each
+with 1385 to 5547 ids of one component (one id of 3887 on one plane has two), for 239 MB: a label plane read by
+itself stages its raw file for the size check.
