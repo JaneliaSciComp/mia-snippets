@@ -84,8 +84,8 @@ Nothing is clipped. The first table is read at open; the others when their plane
 
 ## What a read costs
 
-- **Open**: the zip's directory (1.3 MB here, once per job for all arrays of the zip), the first TIFF and, for a
-  label, the first table.
+- **Open**: the zip's directory (1.3 MB here, 2 MB as `io` reads it in whole blocks; once per job for all arrays
+  of the zip), the first TIFF and, for a label, the first table.
 - **A read** takes the files of the z planes it touches, each whole with `io.fetch`: one request per file (the
   member's local header and its deflated bytes together), 13 to 67 kB a patch here (49 kB on average) and about
   1 kB a table. The frames of a plane then cost nothing more, and a file once taken is in the dataset cache for
@@ -137,6 +137,13 @@ loader and `io` (a local range server); the example binding was run against Zeno
 - `harness smoke` of the example binding: ok; six raws and six labels of `[5, 868, 64, 64]`; 2.3 MB fetched. Its
   six warnings `label N: dtype uint8 is not the record's ['float32']` are expected: the record gives the type of
   the tables' numbers, and the label painted from them holds class ids.
+- `harness crop --n 4`: four crops of 64 x 64 (a whole patch frame each; a raw smaller than the crop size is
+  cropped whole), 2.5 MB fetched, no errors, the same six warnings. The crop aimed at an annotation is frame 2 of
+  plane 27 of the brightfield folder, and its label PNG holds one pixel of value 1 at row 32, column 32; the
+  three placed at random (frames 1, 3 and 1) have empty labels, as they should. 40 draws were passed over as
+  unlabelled on the way: most planes of this label are empty (Limits). `harness verify` reports one error per
+  crop, `crop.json has no licence`: the record block of the issue carries no `license`, which is the record's
+  matter and not this reader's.
 - **Synthetic zips**, deflated and stored: reads by frame, plane box, step and single index against the arrays
   written; names sorted as text; a member with `[0, 0]` named in full, two members, a pattern with `[[]`; a
   third class and an event off the centre (`x 0.25, y 0.75, t 0.25` on 5 x 8 x 8: frame 1, row 6, column 2), an
