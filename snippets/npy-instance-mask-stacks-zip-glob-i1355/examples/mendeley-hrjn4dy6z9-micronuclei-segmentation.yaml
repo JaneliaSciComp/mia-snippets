@@ -1,0 +1,59 @@
+record: mendeley-hrjn4dy6z9-micronuclei-segmentation
+record_commit: a6ed9a3409111b53fa6b17295809a1e1608db8e0
+snippets_commit: 1f3baf7b0eddbb005414c6b36cc83a0ac524feb2
+raw:
+  # raw 0, 1: H2B-GFP.zip, the training and the held-out tiles, 224x224 RGB PNGs, one per z plane in name order
+  - snippet: jpeg-png-zip-rgb-glob
+    urls: ["https://prod-dcd-datasets-public-files-eu-west-1.s3.eu-west-1.amazonaws.com/4082676a-abbd-43f9-822a-ca63d82cf677"]
+    params: {glob: "H2B-GFP/train_image/*.png", count: 1529}
+  - snippet: jpeg-png-zip-rgb-glob
+    urls: ["https://prod-dcd-datasets-public-files-eu-west-1.s3.eu-west-1.amazonaws.com/4082676a-abbd-43f9-822a-ca63d82cf677"]
+    params: {glob: "H2B-GFP/test_image/*.png", count: 300}
+  # raw 2, 3: H2B-mCherry.zip, the tiles pseudo-coloured red (RGB) and the grey ones
+  - snippet: jpeg-png-zip-rgb-glob
+    urls: ["https://prod-dcd-datasets-public-files-eu-west-1.s3.eu-west-1.amazonaws.com/744db44c-b0b5-4992-a05b-f4eccc1a4b92"]
+    params: {glob: "H2B-mCherry/red_image/*.png", count: 308}
+  - snippet: png-zip-grey-glob-krokicki-92
+    urls: ["https://prod-dcd-datasets-public-files-eu-west-1.s3.eu-west-1.amazonaws.com/744db44c-b0b5-4992-a05b-f4eccc1a4b92::H2B-mCherry/grey_image/*.png"]
+    params: {}
+labels:
+  # one label per mask folder: each .npy is a stack of binary masks, one per micronucleus, merged to instance ids
+  - snippet: npy-instance-mask-stacks-zip-glob-i1355
+    urls: ["https://prod-dcd-datasets-public-files-eu-west-1.s3.eu-west-1.amazonaws.com/4082676a-abbd-43f9-822a-ca63d82cf677"]
+    params: {glob: "H2B-GFP/train_mask/*.npy", images: "H2B-GFP/train_image/*.png"}
+    pairs_with: 0
+    label_key: unknown-micronucleus-instance
+    segmentation_type: instance
+  - snippet: npy-instance-mask-stacks-zip-glob-i1355
+    urls: ["https://prod-dcd-datasets-public-files-eu-west-1.s3.eu-west-1.amazonaws.com/4082676a-abbd-43f9-822a-ca63d82cf677"]
+    params: {glob: "H2B-GFP/test_mask/*.npy", images: "H2B-GFP/test_image/*.png"}
+    pairs_with: 1
+    label_key: unknown-micronucleus-instance
+    segmentation_type: instance
+  - snippet: npy-instance-mask-stacks-zip-glob-i1355
+    urls: ["https://prod-dcd-datasets-public-files-eu-west-1.s3.eu-west-1.amazonaws.com/744db44c-b0b5-4992-a05b-f4eccc1a4b92"]
+    params: {glob: "H2B-mCherry/red_mask/*.npy", images: "H2B-mCherry/red_image/*.png"}
+    pairs_with: 2
+    label_key: unknown-micronucleus-instance
+    segmentation_type: instance
+  - snippet: npy-instance-mask-stacks-zip-glob-i1355
+    urls: ["https://prod-dcd-datasets-public-files-eu-west-1.s3.eu-west-1.amazonaws.com/744db44c-b0b5-4992-a05b-f4eccc1a4b92"]
+    params: {glob: "H2B-mCherry/grey_mask/*.npy", images: "H2B-mCherry/grey_image/*.png"}
+    pairs_with: 3
+    label_key: unknown-micronucleus-instance
+    segmentation_type: instance
+reasons:
+  - "urls, as in the draft: the record's data.mendeley.com/public-files/.../file_downloaded urls answer 403 Forbidden (rechecked 2026-12-18 with a ranged GET); the zips are read at the addresses the Mendeley public API gives for the same file ids (GFP 622ca122-7e2f-4203-81d9-ce01ad7bf590, mCherry 2b8206d4-aa79-4879-b638-895d4ededf3c) on prod-dcd-datasets-public-files-eu-west-1.s3.eu-west-1.amazonaws.com, a host approved for this dataset"
+  - "raw 0-2, as in the draft: jpeg-png-zip-rgb-glob, zcyx; the record gives the GFP and red tiles as RGB (axes yxs, pseudo-coloured), one tile per z plane; smoke opened them as (1529,3,224,224), (300,3,224,224), (308,3,224,224). Globs anchored at their folder because both zips hold __MACOSX sidecars. count 1529 / 300 / 308 from the record's complete zip listing (technical.layout.tree), so a changed zip is noticed instead of shifting z"
+  - "raw 3, as in the draft: png-zip-grey-glob-krokicki-92, zyx; the record gives grey_image as grey 224x224 uint8 (axes yx); smoke opened it as (210,224,224)"
+  - "train and test are bound as separate arrays: the deposit's own split, as in the draft (README: used for model training / held out)"
+  - "labels: npy-instance-mask-stacks-zip-glob-i1355 instead of the draft's npy-channel-planes-zip-glob-i705, which reads one fixed index of 3-D files of one shape: it took only the first micronucleus of each file and refused the (N,1,224,224) files and a file with another N. Each .npy is a float32 stack of binary masks, one per micronucleus, (N,224,224) or (N,1,224,224); the new snippet merges a file to one uint16 plane of ids (stack position + 1, 0 background) and stacks the files in name order as zyx, so each label has the shape of its raw: (1529,224,224), (300,224,224), (308,224,224), (210,224,224). No channel param: every mask of a file is read"
+  - "urls of the labels: the zip itself with the folder pattern in params.glob, as raw 0-2 are bound; the snippet refuses a <zip>::<glob> url"
+  - "images: each label names its raw's folder (train_image, test_image, red_image, grey_image), so the snippet checks at every open that the mask files and the PNGs have the same stems in the same sorted order; plane i of a label is then the mask of plane i of its raw. Checked also from the downloaded zips: the four folder pairs hold identical stems (1529, 300, 308, 210)"
+  - "what the files hold, all 2347 read with np.load from the two zips downloaded whole: float32, .npy 1.0, C order; GFP all (N,224,224), N 1 to 22 (train) and 1 to 15 (test); mCherry red 194 (N,224,224) and 114 (N,1,224,224), grey 139 and 71, N 1 to 5; no file with N = 0 and no mask that covers nothing; every value exactly 0.0 or 1.0; masks overlap in two files only (train_mask/10 Gy_GFP-H2B_A1_1_2023y06m24d_15h57m-27, 2 pixels; grey_mask/mCherry-H2B_B3_1_2022y08m08d_13h45m-7, 4 pixels), where the smaller mask keeps the shared pixels. Every plane read through the snippet equals an independent merge of np.load's stack, and all 4370 instances keep pixels"
+  - "segmentation_type instance: one binary mask per micronucleus (record technical.arrays.1 alignment_notes); 4354 of the 4370 masks are one 4-connected component, of 2 to 226 pixels"
+  - "label_key unknown-micronucleus-instance, as in the draft: annotations.source mixed -> unknown (README: manually labelled in LabelStudio, refined with SAM2, reviewed); class micronucleus from the record's title and description"
+  - "grey_image/grey_mask bound beside red_image/red_mask, as in the draft: the record lists both as arrays and the README says each rendering was labelled separately; the labels differ (stem mCherry-H2B_B3_1_2022y08m08d_13h45m-24 has 1 instance in grey_mask and 2 in red_mask, both read through the snippet). All 210 grey stems are among the 308 red stems (pixels not compared), so the two pairs may show the same fields twice"
+  - "dtype: the labels are uint16 where the record says float32 (smoke's warning): a label is presented as integers (SPEC 2), and the values are ids made from the stack, not the stored 0.0 and 1.0"
+  - "voxel size: none from the files (.npy and these PNGs carry no calibration); the record's 625 nm is from the paper"
+  - "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet"

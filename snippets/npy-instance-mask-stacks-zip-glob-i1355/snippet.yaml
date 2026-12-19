@@ -1,0 +1,11 @@
+name: npy-instance-mask-stacks-zip-glob-i1355
+spec_version: 1
+summary: Instance masks kept as NumPy .npy stacks, one file per image - (instances, y, x), or (instances, 1, y, x) with the singleton second axis dropped, the two mixed in one folder and the instance count differing per file - members of a zip chosen by glob. Each file's binary masks are merged into one uint16 plane of instance ids (stack position + 1, 0 background, the smaller mask on top where two overlap), one file per z plane in sorted name order (zyx). A file without instances, or an empty array, is an empty plane; a value other than 0 and 1 raises. bool, integer and float files, read without pickle. The url is the zip, read by range - its directory and the first file's header at open, a file when its plane is read.
+formats: [other]
+containers: [zip]
+params:
+  glob: {type: str, required: false, doc: "always needed: fnmatch pattern over the member names of each zip the urls name (`*` also crosses `/`), e.g. 'H2B-GFP/train_mask/*.npy'; every match is one z plane, sorted by name as strings. A pattern without wildcards names one file. macOS sidecars (`__MACOSX/...`, `._name`) are never matched. A pattern that matches nothing, or no pattern, raises with what the zip holds, as `<folder>/*.<extension>` patterns and their counts"}
+  images: {type: str, required: false, doc: "fnmatch pattern of the image files in the same zip that the masks pair with, as the raw's binding names them, e.g. 'H2B-GFP/train_image/*.png'. Open then raises unless the two patterns match the same stems (file names without folder and extension) in the same sorted order, naming the stems that are on one side only; nothing of an image is read. Give it whenever the raw is read from the same zip, so that plane i being the mask of image i is checked at every open and not only when the binding was written"}
+requires: [numpy]
+tested_on: [mendeley-hrjn4dy6z9-micronuclei-segmentation]
+supersedes: null
