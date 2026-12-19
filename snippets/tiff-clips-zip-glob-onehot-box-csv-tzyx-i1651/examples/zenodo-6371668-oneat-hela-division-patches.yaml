@@ -48,7 +48,7 @@ reasons:
   of the same name (record: "Same stem as the TIFF") and presents plane k of the label for clip k of the raw,
   both sorted by url. Each row is [Normal, Division] one-hot, x, y, t, height, width, confidence (record
   alignment_notes); the snippet fills the box x, y, width, height x 64 px on the event frame t x (5 - 1) and
-  leaves the other frames 0. In the 40 rows sampled every row is x = y = t = 0.5, height = width = 1,
+  leaves the other frames 0. In the 47 rows sampled (both folders) every row is x = y = t = 0.5, height = width = 1,
   confidence = 1: the whole patch on frame 2 of 0..4.'
 - 'label values: 1 = Normal, 2 = Division, the 1-based position of the one-hot''s 1 (the record''s class ids
   0 and 1 plus one, since 0 is "no label" to the harness and a Normal clip is an annotated one, confidence 1).
