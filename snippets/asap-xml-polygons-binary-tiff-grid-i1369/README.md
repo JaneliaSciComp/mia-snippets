@@ -227,6 +227,16 @@ fails with `HostNotAllowed` naming the host.
 that the record gives no dtype for a raw), and `harness crop --n 4` makes four crops with their labels (40 draws
 without a label pixel and 2 without content were drawn again). The binding's every url is on `zenodo.org`.
 
+**The whole dataset, in the `slide` form** (through the harness's loader and `io`, not a binding): each of the
+73 slides was opened as `array: slide` by its `T_` file with `slide: .../CAMELYON16/images/tumor_NNN.tif`, and
+each of the 208 XML files as a label with the slide of its stem. 73 raws open, all `cyx` `uint8` with the axes,
+shape and dtype `tiff-pyramid-tiles` gives the slide's own url (47 different shapes, 19 slides of 221184 x 97792,
+others wider than high such as 107520 x 147456); 201 labels open with their raw's rows and columns and the 7
+files with a `Spline` are refused; no file has an annotation wholly outside its slide. On 72 slides a 256 x 256
+patch of the raw at the middle of the largest polygon's bounding box is equal to the same patch through
+`tiff-pyramid-tiles` (`tumor_038` has no label to place one by, see "Known limits"). No error; about 40 minutes,
+most of it Zenodo's throttled member downloads.
+
 **The whole dataset, in the two-url form.** With this snippet's first version, `harness smoke` passed on a
 binding of the full extent, which is not the example: all 73 slides as raws (`tumor_NNN.tif` for the 73 stems of
 the zip, through `tiff-pyramid-tiles`) and the 201 XML files without a spline as labels, each as
