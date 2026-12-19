@@ -66,8 +66,8 @@ and numpy; TIFFs are parsed and decoded by tifffile.
 - **Files must agree.** Kind (ND2 or TIFF), size, dtype and pixel size of every file are checked against the
   first file's when a plane of it is first read; the error names both and says what to do (`only`/`exclude`).
 - **Access and cost.** A deflated zip member cannot be read by range (`NeedsFetch`), so it is taken whole with
-  `io.fetch` and the array reports `file`: opening costs the first file, a plane its file (the 428 stacks of the record below are members of 0.3 to 22 MB, 12 to 42 MB inflated
-  for the longest). A stored member or a plain
+  `io.fetch` and the array reports `file`: opening costs the first file, a plane its file (the 428 stacks of the record below are members of 0.3 to 22 MB that inflate to 2 to
+  42 MB). A stored member or a plain
   file is read by range: an ND2 array then reports `chunk` (the rows of the box in each frame of the file, the
   ranges of plain files asked for together with `io.read_many` where the harness has it) and a mask array
   `plane` (the page is decoded whole). `access` is decided by the first file.
@@ -97,6 +97,12 @@ and numpy; TIFFs are parsed and decoded by tifffile.
 member is deflated. All 428 files were opened by this snippet's parser: each is one z stack loop. For the 279
 stacks that have an ImageJ projection in the zips (`maximum_intensity_projections/MAX_<stack>.tif`, PL and S
 folders), the plane this snippet computes equals that TIFF in every pixel of both channels.
+
+The binding has 23 image arrays and 54 mask arrays, one group per folder and pixel size (325 stacks; the
+calibration differs between the stacks of five of the eight bound folders). Every plane of every array was
+read through `open_array`: each mask file is named after its plane's stack, each mask equals the TIFF decoded
+directly, and no file differs from its array's first file. `harness smoke` on the binding, from an empty
+cache: ok, no warnings, 194 MB fetched.
 
 ## Limits
 
