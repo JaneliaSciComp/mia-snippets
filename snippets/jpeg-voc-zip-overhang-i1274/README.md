@@ -184,7 +184,8 @@ Testing, through the harness's loader and `io`:
   table and a patch is read; its only warnings are that the labels' `uint16` is not the record's `unknown`.
 - `harness crop --n 4` from zenodo.org, with an empty cache: four crops with their labels (planes of
   neuroblastoma_phal, neuroblastoma_phal_dapi and hek_peroxisome_all), no error, 30.6 MB fetched, which is
-  the zip's directory and the XMLs of the 13 folders (every array's open) and the three images. With the
+  what every array's open reads (the zip's directory, the XMLs of the 13 folders, each raw's first JPEG) and the
+  images of the crops; the parts were not measured apart. With the
   boxes drawn on them, each crop's boxes frame its cells. `harness verify` on them finds only that the
   `crop.json`s have no licence: the record block of the issue, which the run was given, carries none.
   Zenodo answered nine requests in ten with 429 that day and the harness waited them out (16 minutes).
