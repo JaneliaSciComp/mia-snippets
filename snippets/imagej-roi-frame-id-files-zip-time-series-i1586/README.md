@@ -96,6 +96,15 @@ raw of 481 frame TIFFs (`tiff-zip-time-series-i1198`) and a label of its `<date>
   annotation), 35,593,262 bytes fetched, the same warnings; `harness preview` draws the outlines round the bright
   cells. `harness verify` finds only `crop.json has no licence` on each crop: the issue's record block, which the
   run was given as the record, carries no licence field.
+- `harness crop --n 8 --seed 1` on the binding the worker wrote for commit `70e594e` (this example with that
+  `snippets_commit`; sha256 `7c5309e7...`), from an empty cache: 8 crops written (`25112020_A3_4` frames 22 and
+  150, `05062019_B3_3` frame 302; four placed on an annotation), 48,333,453 bytes fetched, no errors, the same
+  warnings and the same one `harness verify` finding. The job was served 16 requests (one HEAD of the zip and 15
+  ranges: the zip's directory, the first frame of each well, three raw frames and the `.roi` runs of two wells).
+  zenodo.org answered another 127 with 429: its limit for this address (133 requests a minute) was used up by
+  other jobs (`x-ratelimit-remaining: 0`). `io` waits those out, so the job took 6 min 38 s for 5 s of work.
+  With an empty cache the first bytes of a job are the zip's directory, which the raw reader's glob asks for
+  before this snippet is called.
 - First read of a well's label: 12.6 to 15.7 MB fetched in 16 to 19 s for the three larger wells (their `.roi`
   runs are 11.4 to 16.7 MB; whole 1 MiB blocks are fetched), then 2 to 5 ms and no bytes for a whole plane.
 
