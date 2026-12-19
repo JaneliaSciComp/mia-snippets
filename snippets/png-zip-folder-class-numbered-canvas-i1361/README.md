@@ -11,10 +11,10 @@ It is for a zip that the other folder-class snippets cannot take (`csv-folder-cl
 - **More than 255 classes.** Those take the ids from the binding, a mapping of each folder name to an id from 1
   to 255. This one numbers the folders itself, up to 65,535 of them, and the binding states only how many there
   are.
-- **More pictures than can be looked at at open.** Those read a PNG header per picture at open. In a zip of
-  deflated members each header lies in its own block, so that costs about the whole zip (the example: 1000
-  headers of one folder cost 143.7 MB, and all 890,737 would cost the 56 GB). This one reads the zip's directory
-  at open and a picture's header only when its plane is read.
+- **More pictures than can be looked at at open.** Those read a PNG header per picture at open. The headers of
+  the pictures are spread through every 1 MiB block of the zip, so that costs about the whole zip (the example:
+  1000 headers of one folder cost 143.7 MB, and all 890,737 would cost the 56 GB). This one reads the zip's
+  directory at open and a picture's header only when its plane is read.
 
 ## What it presents
 
@@ -89,8 +89,27 @@ to 1000 pictures a folder (852 folders have 1000), and three tables at the top l
 `png-zip-canvas-glob-i333` with `glob: '*/*.png'` and `canvas: [2048, 2048]`, shape `(890737, 2048, 2048)`; the
 label is this snippet with the same two params, `classes: 894` and `count: 890737`.
 
-The zip's directory is 98.2 MB, which is what an open costs (98,644,582 bytes fetched, once for the raw and the
-label together, about 5 s to fetch and 10 s to read).
+The zip's directory is 98.2 MB, which is what an open costs: 98,644,582 bytes fetched, once for the raw and the
+label together, since both read it from the same blocks. Opening the label then takes about 6 s, the time to
+read 890,740 directory entries.
+
+Tested from www.kaggle.com (each request is redirected to storage.googleapis.com) by range requests. `harness
+smoke` of the example: ok, raw and label both `[890737, 2048, 2048]`, 1,048,576 bytes fetched beside the
+directory. Seven planes were then read through both snippets, the label first: z=0
+(`02-004/02-004-0000000000.png`, 2048 x 2048, id 1), z=890736 (`zymosan/zymosan-1111100111.png`, 256 x 256, id
+894), z=255094 (`estrogen_receptor_agonist/...-0000000000.png`, 131 x 156, id 257) and four pictures that were
+not cropped, of four other source datasets (`hela/hela-0000011011.png`, 1024 x 1344, id 363;
+`collecting_duct/collecting_duct-0000110011.png`, 32 x 32, id 175;
+`nuclear_speckles/nuclear_speckles-0010001000.png`, 512 x 512, id 589;
+`trophozoite/trophozoite-0110001101.png`, 199 x 97, id 843). On each the label holds the id of the picture's
+folder on one rectangle, at rows `(2048 - h) // 2` and columns `(2048 - w) // 2`, the raw is 0 everywhere
+outside that rectangle and its nonzero pixels span it (but for five dark columns at the left of the first), and
+a sub-region read equals the same part of the whole plane. A label plane cost 1,048,576 bytes, the block of its
+picture, and the raw's read of the same plane after it cost nothing more.
+
+Kaggle limits the requests of one address: after about 40 requests in a few minutes every request was answered
+429 (`retry-after` 5 to 15 s) for some 45 minutes. Each block read is one request to www.kaggle.com, the
+directory 14 of them, so a job that reads many planes of this zip may wait there.
 
 **The canvas is not measured over the whole zip.** `[2048, 2048]` is the largest height and width among the
 1000 pictures of folder `02-004` (128 to 2048 pixels), and the size of the record's sample. `metadata.csv` has a

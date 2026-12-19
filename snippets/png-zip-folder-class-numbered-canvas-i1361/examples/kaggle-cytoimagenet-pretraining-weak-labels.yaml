@@ -32,19 +32,22 @@ reasons:
 - 'canvas [2048, 2048], on the raw and on the label, is not measured over the whole zip: it is the largest height and
   width among the 1000 pictures of folder 02-004 (png-zip-canvas-glob-krokicki-73''s report in the issue) and the
   size of the record''s sample. Measuring it reads a PNG header per picture, which costs about the whole 56 GB zip
-  (every member is deflated and each header lies in its own 1 MiB block), and metadata.csv cannot stand in for the
+  (the headers are spread through every 1 MiB block of it), and metadata.csv cannot stand in for the
   headers: its crop box columns (x_min, x_max, y_min, y_max) are empty for the pictures that were not cropped (crop
   False, scaling 1.0; 5,707 of the 259,497 rows looked at, 02-004/02-004-0000000000.png of 2048 x 2048 among them),
   which are the largest ones, while the largest box among the cropped is 1536 x 1536. So a larger picture
-  elsewhere is not excluded. It cannot give a wrong plane: both snippets raise when a plane is read whose picture
-  does not fit, naming the file and its size, and nothing is cropped'
+  elsewhere is not excluded (four uncropped pictures of four other source datasets, read through both snippets,
+  are 1024 x 1344, 512 x 512, 199 x 97 and 32 x 32). It cannot give a wrong plane: both snippets raise when a plane
+  is read whose picture does not fit, naming the file and its size, and nothing is cropped'
 - 'label snippet png-zip-folder-class-numbered-canvas-i1361, where the draft has no label: the only annotation is one
   weak class per picture, the name of its folder (894 folders of 596 to 1000 pictures), and the folder-class snippets
   of the catalog take ids 1 to 255 written out in the binding and read a PNG header per picture at open. This one
   numbers the folders itself and reads only the zip''s directory at open. The label takes the raw''s url, glob and
   canvas, so its planes are the raw''s planes: the same members in the same order (names sorted as strings), the
   class id on the h x w rectangle a picture occupies in the centre of its plane (from row (2048 - h) // 2 and column
-  (2048 - w) // 2), 0 on the fill around it'
+  (2048 - w) // 2), 0 on the fill around it. harness smoke: ok, raw and label [890737, 2048, 2048]; on seven planes
+  read through both snippets (z=0, 173958, 255094, 360883, 586745, 839246, 890736) the label holds the id of the
+  picture''s folder (1, 175, 257, 363, 589, 843, 894) exactly on the rectangle outside which the raw is 0'
 - 'classes 894: the number of folders, which the snippet''s error without it states together with every id: the id of
   a class is the place of its folder name among the 894 names sorted as strings, from 1 (''02-004'' = 1, ''02-008'' =
   2, ... ''zymosan'' = 894; the snippet''s README lists all 894). It is stated so that a changed zip (the url names
