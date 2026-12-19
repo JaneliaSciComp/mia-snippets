@@ -1,0 +1,67 @@
+record: dryad-nk98sf81r-oocount-ovary-oocytes
+record_commit: a6ed9a3409111b53fa6b17295809a1e1608db8e0
+snippets_commit: bcf81c1428278ddc526cc6bfba9e57eafffbf75b
+raw:
+  # raw 0: the 37 perinatal training stacks of 254 x 254 pixels that have a mask, planes end to end, uint16
+  - snippet: tiff-zstacks-deep-nested-zips-glob-i1461
+    urls: ["https://zenodo.org/api/records/11107007/files/OoCount-Stardist.zip/content::OoCount-Stardist/Training Datasets.zip"]
+    params:
+      inner: "Training Datasets/Vasa-Perinatal.zip::Vasa-Perinatal/Images.zip"
+      member: "Images/*.tif"
+      size: "254x254"
+      partner: "Training Datasets/Vasa-Perinatal.zip::Vasa-Perinatal/Masks-20240502T181446Z-001.zip::Masks/*.tif"
+  # raw 1: one perinatal stack as a volume of its own, zyx [267, 284, 285] uint16
+  - snippet: tiff-zstacks-deep-nested-zips-glob-i1461
+    urls: ["https://zenodo.org/api/records/11107007/files/OoCount-Stardist.zip/content::OoCount-Stardist/Training Datasets.zip"]
+    params:
+      inner: "Training Datasets/Vasa-Perinatal.zip::Vasa-Perinatal/Images.zip"
+      member: "Images/DFP3-VNr6-V_001.tif"
+  # raw 2: the adult training stacks that have a mask (file names not listed yet, see reasons)
+  - snippet: tiff-zstacks-deep-nested-zips-glob-i1461
+    urls: ["https://zenodo.org/api/records/11107007/files/OoCount-Stardist.zip/content::OoCount-Stardist/Training Datasets.zip"]
+    params:
+      inner: "Training Datasets/Vasa-Adult.zip"
+      member: "Vasa-Adult/Images/*.tif"
+      partner: "Training Datasets/Vasa-Adult.zip::Vasa-Adult/Masks/*.tif"
+labels:
+  - snippet: tiff-zstacks-deep-nested-zips-glob-i1461
+    urls: ["https://zenodo.org/api/records/11107007/files/OoCount-Stardist.zip/content::OoCount-Stardist/Training Datasets.zip"]
+    params:
+      inner: "Training Datasets/Vasa-Perinatal.zip::Vasa-Perinatal/Masks-20240502T181446Z-001.zip"
+      member: "Masks/*.tif"
+      size: "254x254"
+      partner: "Training Datasets/Vasa-Perinatal.zip::Vasa-Perinatal/Images.zip::Images/*.tif"
+    pairs_with: 0
+    label_key: manual_gt-cell-instance
+    segmentation_type: instance
+  - snippet: tiff-zstacks-deep-nested-zips-glob-i1461
+    urls: ["https://zenodo.org/api/records/11107007/files/OoCount-Stardist.zip/content::OoCount-Stardist/Training Datasets.zip"]
+    params:
+      inner: "Training Datasets/Vasa-Perinatal.zip::Vasa-Perinatal/Masks-20240502T181446Z-001.zip"
+      member: "Masks/DFP3-VNr6-V_001.tif"
+    pairs_with: 1
+    label_key: manual_gt-cell-instance
+    segmentation_type: instance
+  - snippet: tiff-zstacks-deep-nested-zips-glob-i1461
+    urls: ["https://zenodo.org/api/records/11107007/files/OoCount-Stardist.zip/content::OoCount-Stardist/Training Datasets.zip"]
+    params:
+      inner: "Training Datasets/Vasa-Adult.zip"
+      member: "Vasa-Adult/Masks/*.tif"
+      partner: "Training Datasets/Vasa-Adult.zip::Vasa-Adult/Images/*.tif"
+    pairs_with: 2
+    label_key: manual_gt-cell-instance
+    segmentation_type: instance
+reasons:
+  - "NOT SMOKE-TESTED AGAINST ZENODO in the autodev job: the url's member 'OoCount-Stardist/Training Datasets.zip' is deflated (5,684,489,393 B packed), io.fetch must take it whole, and the job's byte cap was 5,000,000,000 with no dataset cache (smoke: BudgetExceeded before any byte of it). What is stated below was read with a streaming probe through the harness io within that cap (the first 4.9 GB of the member, inflated on the fly, the nested zips walked by their local headers), and the snippet was run through harness smoke, crop and describe on seven of the real TIFFs re-nested four zips deep on a local server"
+  - "URL: record.yaml names only the Dryad landing page, whose files answer 401/403 without a token. The data is read from the deposit's Zenodo copy, record 11107007 (as the draft). The url is the two-level one a fetch job stages, '<outer zip>::OoCount-Stardist/Training Datasets.zip'; the zips below it are params.inner, not further '::' parts of the url, which harness fetch and io would take as one member name"
+  - "the data is four zips deep, not three: 'Training Datasets/Vasa-Perinatal.zip' holds no TIFF but four zips, 'Vasa-Perinatal/Images.zip' (folder 'Images/', 49 TIFFs), 'Vasa-Perinatal/Masks-20240502T181446Z-001.zip' (folder 'Masks/', 49 TIFFs), 'Vasa-Perinatal/QC Masks-20240502T180258Z-001.zip' (20) and 'Vasa-Perinatal/QC Images-20240502T181220Z-001.zip' (9). 'Training Datasets/Vasa-Adult.zip' holds the folders 'Vasa-Adult/Images/' and 'Vasa-Adult/Masks/' directly"
+  - "pairing by name (partner): every one of the 49 files of Images/ has a file of the same name in Masks/, with the same page size and number of planes (probe: all 49 pairs). partner keeps the files both sides have, in the same order, so plane i of label 0 is plane i of raw 0"
+  - "size 254x254 on raw 0 and label 0: the 49 pairs have 12 page sizes (254x254: 37 pairs; 276x277: 2; one each of 277x276, 266x265, 281x281, 284x285, 314x314, 324x325, 819x819, 1024x1024, 1025x1930, 1922x1920), and one array has one. The other 12 pairs are bound one file per array, as raw 1 and label 1 are; a person or the match can add the remaining 11 the same way"
+  - "raw 0 is planes end to end, not one volume: each file is a z stack of 115 to 267 planes and the array is the 37 stacks one after another in name order, so z is continuous only within a file. Fine for plane crops; for crops with a depth along z bind files singly, as raw 1"
+  - "dtypes are the files': images uint16 (ImageJ big-endian uncompressed stacks, and tifffile stacks with zlib pages); masks int32, uint32 and, in 7 files, uint16. Label 0 joins files of the three types, so it is presented as int64, the type that holds all of them (values unchanged); label 1 is int32"
+  - "label_key manual_gt-cell-instance, segmentation_type instance: annotations manual, oocytes = cell (as the draft). harness describe --binding on three real mask files (CRDP7_2a, LF-ROIP3-002, VNb4_001) through this snippet: 29 to 90 ids per plane, ids up to 7017, one 4-connected component for all but one id per plane, fraction_nonzero 0.31 to 0.48. Ids are numbered per file, so the same id in two files of label 0 is two oocytes"
+  - "voxel size: the ImageJ files state it (unit micron, XResolution 1.65846 px/um = 603 nm, spacing 0.991 to 0.996 um), which is the record's 603 x 603 x 996 nm; raw 0 reports its first file's (CRDP7_1a). The tifffile stacks (raw 1) and all masks state none. The adult set is 241 x 241 x 3000 nm by the record's notes and the Zenodo README"
+  - "raw 2 and label 2 (Vasa-Adult) are written from the folder names only: the probe reached the adult zip's folders 'Vasa-Adult/Images/' and 'Vasa-Adult/Masks/' but not its file names (its first file is over 800 MB and the cap ended the read). If the adult files have several page sizes or are not named alike, opening them fails with the snippet's listing of sizes and names, from which size or single members are chosen as for the perinatal set"
+  - "the QC zips are left out: 'QC Masks' holds float32 and uint16 files next to int32 ones and its names are not those of 'QC Images' (20 against 9 files); they are StarDist quality-control sets, not further ground truth"
+  - "licence: Zenodo states cc-by-4.0 for record 11107007, the record says CC0-1.0 (Dryad); the Zenodo copy is the 2024 version (as the draft)"
+  - "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet"
