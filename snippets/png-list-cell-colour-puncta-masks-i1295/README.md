@@ -67,7 +67,7 @@ height or width than the first raises at its plane and names both.
 Why `split` is the default here: the renderer gives the last colour of its palette, `[17, 101, 82]`, to more
 than one cell (two separate whole cells of that colour in 19 of the first 490 masks, always the lowest cells of
 the picture), and `merge` would join them. The price is that a cell which the segmentation left in several
-pieces (a body and slivers of 1 to 40 px along a neighbour's edge, a median of 6 extra pieces per mask) is
+pieces (a body and slivers of 1 to 40 px along a neighbour's edge, a median of 5 extra pieces per mask over all masks) is
 several objects. The pixels do not say which of the two a second piece is; `merge` is there for a source whose
 colours are known to be one per cell.
 
