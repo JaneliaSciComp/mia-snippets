@@ -1,0 +1,1850 @@
+record: figshare-1525086-polen23e-savannah-pollen
+record_commit: db43390a4b742ce8f2b7f547b7409406a49ca034
+snippets_commit: be30886ed34dfff42ab3d1669d312cba3021628d
+raw:
+  # raw 0: anadenanthera, 20 pictures, 167 to 317 high and 172 to 380 wide, zcyx (20, 3, 317, 380) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392513
+      - https://ndownloader.figshare.com/files/3392630
+      - https://ndownloader.figshare.com/files/3392717
+      - https://ndownloader.figshare.com/files/3392786
+      - https://ndownloader.figshare.com/files/3392855
+      - https://ndownloader.figshare.com/files/3392924
+      - https://ndownloader.figshare.com/files/3392993
+      - https://ndownloader.figshare.com/files/3393062
+      - https://ndownloader.figshare.com/files/3393131
+      - https://ndownloader.figshare.com/files/3393200
+      - https://ndownloader.figshare.com/files/3393269
+      - https://ndownloader.figshare.com/files/3393338
+      - https://ndownloader.figshare.com/files/3393407
+      - https://ndownloader.figshare.com/files/3393476
+      - https://ndownloader.figshare.com/files/3393545
+      - https://ndownloader.figshare.com/files/3393614
+      - https://ndownloader.figshare.com/files/3393683
+      - https://ndownloader.figshare.com/files/3393752
+      - https://ndownloader.figshare.com/files/3393821
+      - https://ndownloader.figshare.com/files/3393890
+    params: {canvas: [317, 380]}
+  # raw 1: arecaceae, 35 pictures, 263 to 685 high and 260 to 652 wide, zcyx (35, 3, 685, 652) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392519
+      - https://ndownloader.figshare.com/files/3392636
+      - https://ndownloader.figshare.com/files/3392720
+      - https://ndownloader.figshare.com/files/3392789
+      - https://ndownloader.figshare.com/files/3392858
+      - https://ndownloader.figshare.com/files/3392927
+      - https://ndownloader.figshare.com/files/3392996
+      - https://ndownloader.figshare.com/files/3393065
+      - https://ndownloader.figshare.com/files/3393134
+      - https://ndownloader.figshare.com/files/3393203
+      - https://ndownloader.figshare.com/files/3393272
+      - https://ndownloader.figshare.com/files/3393341
+      - https://ndownloader.figshare.com/files/3393410
+      - https://ndownloader.figshare.com/files/3393479
+      - https://ndownloader.figshare.com/files/3393548
+      - https://ndownloader.figshare.com/files/3393617
+      - https://ndownloader.figshare.com/files/3393686
+      - https://ndownloader.figshare.com/files/3393755
+      - https://ndownloader.figshare.com/files/3393824
+      - https://ndownloader.figshare.com/files/3393893
+      - https://ndownloader.figshare.com/files/3393959
+      - https://ndownloader.figshare.com/files/3394025
+      - https://ndownloader.figshare.com/files/3394091
+      - https://ndownloader.figshare.com/files/3394157
+      - https://ndownloader.figshare.com/files/3394223
+      - https://ndownloader.figshare.com/files/3394289
+      - https://ndownloader.figshare.com/files/3394355
+      - https://ndownloader.figshare.com/files/3394421
+      - https://ndownloader.figshare.com/files/3394487
+      - https://ndownloader.figshare.com/files/3394553
+      - https://ndownloader.figshare.com/files/3394619
+      - https://ndownloader.figshare.com/files/3394685
+      - https://ndownloader.figshare.com/files/3394751
+      - https://ndownloader.figshare.com/files/3394817
+      - https://ndownloader.figshare.com/files/3394883
+    params: {canvas: [685, 652]}
+  # raw 2: arrabidaea, 35 pictures, 162 to 238 high and 153 to 223 wide, zcyx (35, 3, 238, 223) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392525
+      - https://ndownloader.figshare.com/files/3392642
+      - https://ndownloader.figshare.com/files/3392723
+      - https://ndownloader.figshare.com/files/3392792
+      - https://ndownloader.figshare.com/files/3392861
+      - https://ndownloader.figshare.com/files/3392930
+      - https://ndownloader.figshare.com/files/3392999
+      - https://ndownloader.figshare.com/files/3393068
+      - https://ndownloader.figshare.com/files/3393137
+      - https://ndownloader.figshare.com/files/3393206
+      - https://ndownloader.figshare.com/files/3393275
+      - https://ndownloader.figshare.com/files/3393344
+      - https://ndownloader.figshare.com/files/3393413
+      - https://ndownloader.figshare.com/files/3393482
+      - https://ndownloader.figshare.com/files/3393551
+      - https://ndownloader.figshare.com/files/3393620
+      - https://ndownloader.figshare.com/files/3393689
+      - https://ndownloader.figshare.com/files/3393758
+      - https://ndownloader.figshare.com/files/3393827
+      - https://ndownloader.figshare.com/files/3393896
+      - https://ndownloader.figshare.com/files/3393962
+      - https://ndownloader.figshare.com/files/3394028
+      - https://ndownloader.figshare.com/files/3394094
+      - https://ndownloader.figshare.com/files/3394160
+      - https://ndownloader.figshare.com/files/3394226
+      - https://ndownloader.figshare.com/files/3394292
+      - https://ndownloader.figshare.com/files/3394358
+      - https://ndownloader.figshare.com/files/3394424
+      - https://ndownloader.figshare.com/files/3394490
+      - https://ndownloader.figshare.com/files/3394556
+      - https://ndownloader.figshare.com/files/3394622
+      - https://ndownloader.figshare.com/files/3394688
+      - https://ndownloader.figshare.com/files/3394754
+      - https://ndownloader.figshare.com/files/3394820
+      - https://ndownloader.figshare.com/files/3394886
+    params: {canvas: [238, 223]}
+  # raw 3: cecropia, 35 pictures (29 of them TIFFs), 43 to 141 high and 60 to 139 wide, zcyx (35, 3, 141, 139) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392528
+      - https://ndownloader.figshare.com/files/3392648
+      - https://ndownloader.figshare.com/files/3392726
+      - https://ndownloader.figshare.com/files/3392795
+      - https://ndownloader.figshare.com/files/3392864
+      - https://ndownloader.figshare.com/files/3392933
+      - https://ndownloader.figshare.com/files/3393002
+      - https://ndownloader.figshare.com/files/3393071
+      - https://ndownloader.figshare.com/files/3393140
+      - https://ndownloader.figshare.com/files/3393209
+      - https://ndownloader.figshare.com/files/3393278
+      - https://ndownloader.figshare.com/files/3393347
+      - https://ndownloader.figshare.com/files/3393416
+      - https://ndownloader.figshare.com/files/3393485
+      - https://ndownloader.figshare.com/files/3393554
+      - https://ndownloader.figshare.com/files/3393623
+      - https://ndownloader.figshare.com/files/3393692
+      - https://ndownloader.figshare.com/files/3393761
+      - https://ndownloader.figshare.com/files/3393830
+      - https://ndownloader.figshare.com/files/3393899
+      - https://ndownloader.figshare.com/files/3393965
+      - https://ndownloader.figshare.com/files/3394031
+      - https://ndownloader.figshare.com/files/3394097
+      - https://ndownloader.figshare.com/files/3394163
+      - https://ndownloader.figshare.com/files/3394229
+      - https://ndownloader.figshare.com/files/3394295
+      - https://ndownloader.figshare.com/files/3394361
+      - https://ndownloader.figshare.com/files/3394427
+      - https://ndownloader.figshare.com/files/3394493
+      - https://ndownloader.figshare.com/files/3394559
+      - https://ndownloader.figshare.com/files/3394625
+      - https://ndownloader.figshare.com/files/3394691
+      - https://ndownloader.figshare.com/files/3394757
+      - https://ndownloader.figshare.com/files/3394823
+      - https://ndownloader.figshare.com/files/3394889
+    params: {canvas: [141, 139]}
+  # raw 4: chromolaena, 35 pictures, 147 to 194 high and 141 to 188 wide, zcyx (35, 3, 194, 188) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392534
+      - https://ndownloader.figshare.com/files/3392654
+      - https://ndownloader.figshare.com/files/3392729
+      - https://ndownloader.figshare.com/files/3392798
+      - https://ndownloader.figshare.com/files/3392867
+      - https://ndownloader.figshare.com/files/3392936
+      - https://ndownloader.figshare.com/files/3393005
+      - https://ndownloader.figshare.com/files/3393074
+      - https://ndownloader.figshare.com/files/3393143
+      - https://ndownloader.figshare.com/files/3393212
+      - https://ndownloader.figshare.com/files/3393281
+      - https://ndownloader.figshare.com/files/3393350
+      - https://ndownloader.figshare.com/files/3393419
+      - https://ndownloader.figshare.com/files/3393488
+      - https://ndownloader.figshare.com/files/3393557
+      - https://ndownloader.figshare.com/files/3393626
+      - https://ndownloader.figshare.com/files/3393695
+      - https://ndownloader.figshare.com/files/3393764
+      - https://ndownloader.figshare.com/files/3393833
+      - https://ndownloader.figshare.com/files/3393902
+      - https://ndownloader.figshare.com/files/3393968
+      - https://ndownloader.figshare.com/files/3394034
+      - https://ndownloader.figshare.com/files/3394100
+      - https://ndownloader.figshare.com/files/3394166
+      - https://ndownloader.figshare.com/files/3394232
+      - https://ndownloader.figshare.com/files/3394298
+      - https://ndownloader.figshare.com/files/3394364
+      - https://ndownloader.figshare.com/files/3394430
+      - https://ndownloader.figshare.com/files/3394496
+      - https://ndownloader.figshare.com/files/3394562
+      - https://ndownloader.figshare.com/files/3394628
+      - https://ndownloader.figshare.com/files/3394694
+      - https://ndownloader.figshare.com/files/3394760
+      - https://ndownloader.figshare.com/files/3394826
+      - https://ndownloader.figshare.com/files/3394892
+    params: {canvas: [194, 188]}
+  # raw 5: combretum, 35 pictures, 105 to 145 high and 108 to 134 wide, zcyx (35, 3, 145, 134) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392540
+      - https://ndownloader.figshare.com/files/3392660
+      - https://ndownloader.figshare.com/files/3392732
+      - https://ndownloader.figshare.com/files/3392801
+      - https://ndownloader.figshare.com/files/3392870
+      - https://ndownloader.figshare.com/files/3392939
+      - https://ndownloader.figshare.com/files/3393008
+      - https://ndownloader.figshare.com/files/3393077
+      - https://ndownloader.figshare.com/files/3393146
+      - https://ndownloader.figshare.com/files/3393215
+      - https://ndownloader.figshare.com/files/3393284
+      - https://ndownloader.figshare.com/files/3393353
+      - https://ndownloader.figshare.com/files/3393422
+      - https://ndownloader.figshare.com/files/3393491
+      - https://ndownloader.figshare.com/files/3393560
+      - https://ndownloader.figshare.com/files/3393629
+      - https://ndownloader.figshare.com/files/3393698
+      - https://ndownloader.figshare.com/files/3393767
+      - https://ndownloader.figshare.com/files/3393836
+      - https://ndownloader.figshare.com/files/3393905
+      - https://ndownloader.figshare.com/files/3393971
+      - https://ndownloader.figshare.com/files/3394037
+      - https://ndownloader.figshare.com/files/3394103
+      - https://ndownloader.figshare.com/files/3394169
+      - https://ndownloader.figshare.com/files/3394235
+      - https://ndownloader.figshare.com/files/3394301
+      - https://ndownloader.figshare.com/files/3394367
+      - https://ndownloader.figshare.com/files/3394433
+      - https://ndownloader.figshare.com/files/3394499
+      - https://ndownloader.figshare.com/files/3394565
+      - https://ndownloader.figshare.com/files/3394631
+      - https://ndownloader.figshare.com/files/3394697
+      - https://ndownloader.figshare.com/files/3394763
+      - https://ndownloader.figshare.com/files/3394829
+      - https://ndownloader.figshare.com/files/3394895
+    params: {canvas: [145, 134]}
+  # raw 6: croton, 35 pictures, 296 to 606 high and 285 to 581 wide, zcyx (35, 3, 606, 581) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392546
+      - https://ndownloader.figshare.com/files/3392663
+      - https://ndownloader.figshare.com/files/3392735
+      - https://ndownloader.figshare.com/files/3392804
+      - https://ndownloader.figshare.com/files/3392873
+      - https://ndownloader.figshare.com/files/3392942
+      - https://ndownloader.figshare.com/files/3393011
+      - https://ndownloader.figshare.com/files/3393080
+      - https://ndownloader.figshare.com/files/3393149
+      - https://ndownloader.figshare.com/files/3393218
+      - https://ndownloader.figshare.com/files/3393287
+      - https://ndownloader.figshare.com/files/3393356
+      - https://ndownloader.figshare.com/files/3393425
+      - https://ndownloader.figshare.com/files/3393494
+      - https://ndownloader.figshare.com/files/3393563
+      - https://ndownloader.figshare.com/files/3393632
+      - https://ndownloader.figshare.com/files/3393701
+      - https://ndownloader.figshare.com/files/3393770
+      - https://ndownloader.figshare.com/files/3393839
+      - https://ndownloader.figshare.com/files/3393908
+      - https://ndownloader.figshare.com/files/3393974
+      - https://ndownloader.figshare.com/files/3394040
+      - https://ndownloader.figshare.com/files/3394106
+      - https://ndownloader.figshare.com/files/3394172
+      - https://ndownloader.figshare.com/files/3394238
+      - https://ndownloader.figshare.com/files/3394304
+      - https://ndownloader.figshare.com/files/3394370
+      - https://ndownloader.figshare.com/files/3394436
+      - https://ndownloader.figshare.com/files/3394502
+      - https://ndownloader.figshare.com/files/3394568
+      - https://ndownloader.figshare.com/files/3394634
+      - https://ndownloader.figshare.com/files/3394700
+      - https://ndownloader.figshare.com/files/3394766
+      - https://ndownloader.figshare.com/files/3394832
+      - https://ndownloader.figshare.com/files/3394898
+    params: {canvas: [606, 581]}
+  # raw 7: dipteryx, 35 pictures, 186 to 323 high and 190 to 307 wide, zcyx (35, 3, 323, 307) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392549
+      - https://ndownloader.figshare.com/files/3392669
+      - https://ndownloader.figshare.com/files/3392738
+      - https://ndownloader.figshare.com/files/3392807
+      - https://ndownloader.figshare.com/files/3392876
+      - https://ndownloader.figshare.com/files/3392945
+      - https://ndownloader.figshare.com/files/3393014
+      - https://ndownloader.figshare.com/files/3393083
+      - https://ndownloader.figshare.com/files/3393152
+      - https://ndownloader.figshare.com/files/3393221
+      - https://ndownloader.figshare.com/files/3393290
+      - https://ndownloader.figshare.com/files/3393359
+      - https://ndownloader.figshare.com/files/3393428
+      - https://ndownloader.figshare.com/files/3393497
+      - https://ndownloader.figshare.com/files/3393566
+      - https://ndownloader.figshare.com/files/3393635
+      - https://ndownloader.figshare.com/files/3393704
+      - https://ndownloader.figshare.com/files/3393773
+      - https://ndownloader.figshare.com/files/3393842
+      - https://ndownloader.figshare.com/files/3393911
+      - https://ndownloader.figshare.com/files/3393977
+      - https://ndownloader.figshare.com/files/3394043
+      - https://ndownloader.figshare.com/files/3394109
+      - https://ndownloader.figshare.com/files/3394175
+      - https://ndownloader.figshare.com/files/3394241
+      - https://ndownloader.figshare.com/files/3394307
+      - https://ndownloader.figshare.com/files/3394373
+      - https://ndownloader.figshare.com/files/3394439
+      - https://ndownloader.figshare.com/files/3394505
+      - https://ndownloader.figshare.com/files/3394571
+      - https://ndownloader.figshare.com/files/3394637
+      - https://ndownloader.figshare.com/files/3394703
+      - https://ndownloader.figshare.com/files/3394769
+      - https://ndownloader.figshare.com/files/3394835
+      - https://ndownloader.figshare.com/files/3394901
+    params: {canvas: [323, 307]}
+  # raw 8: eucalipto, 35 pictures, 153 to 682 high and 161 to 721 wide, zcyx (35, 3, 682, 721) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392558
+      - https://ndownloader.figshare.com/files/3392672
+      - https://ndownloader.figshare.com/files/3392741
+      - https://ndownloader.figshare.com/files/3392810
+      - https://ndownloader.figshare.com/files/3392879
+      - https://ndownloader.figshare.com/files/3392948
+      - https://ndownloader.figshare.com/files/3393017
+      - https://ndownloader.figshare.com/files/3393086
+      - https://ndownloader.figshare.com/files/3393155
+      - https://ndownloader.figshare.com/files/3393224
+      - https://ndownloader.figshare.com/files/3393293
+      - https://ndownloader.figshare.com/files/3393362
+      - https://ndownloader.figshare.com/files/3393431
+      - https://ndownloader.figshare.com/files/3393500
+      - https://ndownloader.figshare.com/files/3393569
+      - https://ndownloader.figshare.com/files/3393638
+      - https://ndownloader.figshare.com/files/3393707
+      - https://ndownloader.figshare.com/files/3393776
+      - https://ndownloader.figshare.com/files/3393845
+      - https://ndownloader.figshare.com/files/3393914
+      - https://ndownloader.figshare.com/files/3393980
+      - https://ndownloader.figshare.com/files/3394046
+      - https://ndownloader.figshare.com/files/3394112
+      - https://ndownloader.figshare.com/files/3394178
+      - https://ndownloader.figshare.com/files/3394244
+      - https://ndownloader.figshare.com/files/3394310
+      - https://ndownloader.figshare.com/files/3394376
+      - https://ndownloader.figshare.com/files/3394442
+      - https://ndownloader.figshare.com/files/3394508
+      - https://ndownloader.figshare.com/files/3394574
+      - https://ndownloader.figshare.com/files/3394640
+      - https://ndownloader.figshare.com/files/3394706
+      - https://ndownloader.figshare.com/files/3394772
+      - https://ndownloader.figshare.com/files/3394838
+      - https://ndownloader.figshare.com/files/3394904
+    params: {canvas: [682, 721]}
+  # raw 9: faramea, 35 pictures, 150 to 778 high and 139 to 796 wide, zcyx (35, 3, 778, 796) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392564
+      - https://ndownloader.figshare.com/files/3392675
+      - https://ndownloader.figshare.com/files/3392744
+      - https://ndownloader.figshare.com/files/3392813
+      - https://ndownloader.figshare.com/files/3392882
+      - https://ndownloader.figshare.com/files/3392951
+      - https://ndownloader.figshare.com/files/3393020
+      - https://ndownloader.figshare.com/files/3393089
+      - https://ndownloader.figshare.com/files/3393158
+      - https://ndownloader.figshare.com/files/3393227
+      - https://ndownloader.figshare.com/files/3393296
+      - https://ndownloader.figshare.com/files/3393365
+      - https://ndownloader.figshare.com/files/3393434
+      - https://ndownloader.figshare.com/files/3393503
+      - https://ndownloader.figshare.com/files/3393572
+      - https://ndownloader.figshare.com/files/3393641
+      - https://ndownloader.figshare.com/files/3393710
+      - https://ndownloader.figshare.com/files/3393779
+      - https://ndownloader.figshare.com/files/3393848
+      - https://ndownloader.figshare.com/files/3393917
+      - https://ndownloader.figshare.com/files/3393983
+      - https://ndownloader.figshare.com/files/3394049
+      - https://ndownloader.figshare.com/files/3394115
+      - https://ndownloader.figshare.com/files/3394181
+      - https://ndownloader.figshare.com/files/3394247
+      - https://ndownloader.figshare.com/files/3394313
+      - https://ndownloader.figshare.com/files/3394379
+      - https://ndownloader.figshare.com/files/3394445
+      - https://ndownloader.figshare.com/files/3394511
+      - https://ndownloader.figshare.com/files/3394577
+      - https://ndownloader.figshare.com/files/3394643
+      - https://ndownloader.figshare.com/files/3394709
+      - https://ndownloader.figshare.com/files/3394775
+      - https://ndownloader.figshare.com/files/3394841
+      - https://ndownloader.figshare.com/files/3394907
+    params: {canvas: [778, 796]}
+  # raw 10: hyptis, 35 pictures, 252 to 381 high and 239 to 377 wide, zcyx (35, 3, 381, 377) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392570
+      - https://ndownloader.figshare.com/files/3392678
+      - https://ndownloader.figshare.com/files/3392747
+      - https://ndownloader.figshare.com/files/3392816
+      - https://ndownloader.figshare.com/files/3392885
+      - https://ndownloader.figshare.com/files/3392954
+      - https://ndownloader.figshare.com/files/3393023
+      - https://ndownloader.figshare.com/files/3393092
+      - https://ndownloader.figshare.com/files/3393161
+      - https://ndownloader.figshare.com/files/3393230
+      - https://ndownloader.figshare.com/files/3393299
+      - https://ndownloader.figshare.com/files/3393368
+      - https://ndownloader.figshare.com/files/3393437
+      - https://ndownloader.figshare.com/files/3393506
+      - https://ndownloader.figshare.com/files/3393575
+      - https://ndownloader.figshare.com/files/3393644
+      - https://ndownloader.figshare.com/files/3393713
+      - https://ndownloader.figshare.com/files/3393782
+      - https://ndownloader.figshare.com/files/3393851
+      - https://ndownloader.figshare.com/files/3393920
+      - https://ndownloader.figshare.com/files/3393986
+      - https://ndownloader.figshare.com/files/3394052
+      - https://ndownloader.figshare.com/files/3394118
+      - https://ndownloader.figshare.com/files/3394184
+      - https://ndownloader.figshare.com/files/3394250
+      - https://ndownloader.figshare.com/files/3394316
+      - https://ndownloader.figshare.com/files/3394382
+      - https://ndownloader.figshare.com/files/3394448
+      - https://ndownloader.figshare.com/files/3394514
+      - https://ndownloader.figshare.com/files/3394580
+      - https://ndownloader.figshare.com/files/3394646
+      - https://ndownloader.figshare.com/files/3394712
+      - https://ndownloader.figshare.com/files/3394778
+      - https://ndownloader.figshare.com/files/3394844
+      - https://ndownloader.figshare.com/files/3394910
+    params: {canvas: [381, 377]}
+  # raw 11: mabea, 35 pictures, 279 to 407 high and 295 to 402 wide, zcyx (35, 3, 407, 402) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392576
+      - https://ndownloader.figshare.com/files/3392681
+      - https://ndownloader.figshare.com/files/3392750
+      - https://ndownloader.figshare.com/files/3392819
+      - https://ndownloader.figshare.com/files/3392888
+      - https://ndownloader.figshare.com/files/3392957
+      - https://ndownloader.figshare.com/files/3393026
+      - https://ndownloader.figshare.com/files/3393095
+      - https://ndownloader.figshare.com/files/3393164
+      - https://ndownloader.figshare.com/files/3393233
+      - https://ndownloader.figshare.com/files/3393302
+      - https://ndownloader.figshare.com/files/3393371
+      - https://ndownloader.figshare.com/files/3393440
+      - https://ndownloader.figshare.com/files/3393509
+      - https://ndownloader.figshare.com/files/3393578
+      - https://ndownloader.figshare.com/files/3393647
+      - https://ndownloader.figshare.com/files/3393716
+      - https://ndownloader.figshare.com/files/3393785
+      - https://ndownloader.figshare.com/files/3393854
+      - https://ndownloader.figshare.com/files/3393923
+      - https://ndownloader.figshare.com/files/3393989
+      - https://ndownloader.figshare.com/files/3394055
+      - https://ndownloader.figshare.com/files/3394121
+      - https://ndownloader.figshare.com/files/3394187
+      - https://ndownloader.figshare.com/files/3394253
+      - https://ndownloader.figshare.com/files/3394319
+      - https://ndownloader.figshare.com/files/3394385
+      - https://ndownloader.figshare.com/files/3394451
+      - https://ndownloader.figshare.com/files/3394517
+      - https://ndownloader.figshare.com/files/3394583
+      - https://ndownloader.figshare.com/files/3394649
+      - https://ndownloader.figshare.com/files/3394715
+      - https://ndownloader.figshare.com/files/3394781
+      - https://ndownloader.figshare.com/files/3394847
+      - https://ndownloader.figshare.com/files/3394913
+    params: {canvas: [407, 402]}
+  # raw 12: matayba, 35 pictures, 137 to 268 high and 130 to 232 wide, zcyx (35, 3, 268, 232) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392579
+      - https://ndownloader.figshare.com/files/3392684
+      - https://ndownloader.figshare.com/files/3392753
+      - https://ndownloader.figshare.com/files/3392822
+      - https://ndownloader.figshare.com/files/3392891
+      - https://ndownloader.figshare.com/files/3392960
+      - https://ndownloader.figshare.com/files/3393029
+      - https://ndownloader.figshare.com/files/3393098
+      - https://ndownloader.figshare.com/files/3393167
+      - https://ndownloader.figshare.com/files/3393236
+      - https://ndownloader.figshare.com/files/3393305
+      - https://ndownloader.figshare.com/files/3393374
+      - https://ndownloader.figshare.com/files/3393443
+      - https://ndownloader.figshare.com/files/3393512
+      - https://ndownloader.figshare.com/files/3393581
+      - https://ndownloader.figshare.com/files/3393650
+      - https://ndownloader.figshare.com/files/3393719
+      - https://ndownloader.figshare.com/files/3393788
+      - https://ndownloader.figshare.com/files/3393857
+      - https://ndownloader.figshare.com/files/3393926
+      - https://ndownloader.figshare.com/files/3393992
+      - https://ndownloader.figshare.com/files/3394058
+      - https://ndownloader.figshare.com/files/3394124
+      - https://ndownloader.figshare.com/files/3394190
+      - https://ndownloader.figshare.com/files/3394256
+      - https://ndownloader.figshare.com/files/3394322
+      - https://ndownloader.figshare.com/files/3394388
+      - https://ndownloader.figshare.com/files/3394454
+      - https://ndownloader.figshare.com/files/3394520
+      - https://ndownloader.figshare.com/files/3394586
+      - https://ndownloader.figshare.com/files/3394652
+      - https://ndownloader.figshare.com/files/3394718
+      - https://ndownloader.figshare.com/files/3394784
+      - https://ndownloader.figshare.com/files/3394850
+      - https://ndownloader.figshare.com/files/3394916
+    params: {canvas: [268, 232]}
+  # raw 13: mimosa, 35 pictures, 65 to 216 high and 63 to 213 wide, zcyx (35, 3, 216, 213) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392585
+      - https://ndownloader.figshare.com/files/3392687
+      - https://ndownloader.figshare.com/files/3392756
+      - https://ndownloader.figshare.com/files/3392825
+      - https://ndownloader.figshare.com/files/3392894
+      - https://ndownloader.figshare.com/files/3392963
+      - https://ndownloader.figshare.com/files/3393032
+      - https://ndownloader.figshare.com/files/3393101
+      - https://ndownloader.figshare.com/files/3393170
+      - https://ndownloader.figshare.com/files/3393239
+      - https://ndownloader.figshare.com/files/3393308
+      - https://ndownloader.figshare.com/files/3393377
+      - https://ndownloader.figshare.com/files/3393446
+      - https://ndownloader.figshare.com/files/3393515
+      - https://ndownloader.figshare.com/files/3393584
+      - https://ndownloader.figshare.com/files/3393653
+      - https://ndownloader.figshare.com/files/3393722
+      - https://ndownloader.figshare.com/files/3393791
+      - https://ndownloader.figshare.com/files/3393860
+      - https://ndownloader.figshare.com/files/3393929
+      - https://ndownloader.figshare.com/files/3393995
+      - https://ndownloader.figshare.com/files/3394061
+      - https://ndownloader.figshare.com/files/3394127
+      - https://ndownloader.figshare.com/files/3394193
+      - https://ndownloader.figshare.com/files/3394259
+      - https://ndownloader.figshare.com/files/3394325
+      - https://ndownloader.figshare.com/files/3394391
+      - https://ndownloader.figshare.com/files/3394457
+      - https://ndownloader.figshare.com/files/3394523
+      - https://ndownloader.figshare.com/files/3394589
+      - https://ndownloader.figshare.com/files/3394655
+      - https://ndownloader.figshare.com/files/3394721
+      - https://ndownloader.figshare.com/files/3394787
+      - https://ndownloader.figshare.com/files/3394853
+      - https://ndownloader.figshare.com/files/3394919
+    params: {canvas: [216, 213]}
+  # raw 14: myrcia, 35 pictures (31 of them TIFFs), 146 to 275 high and 164 to 276 wide, zcyx (35, 3, 275, 276) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392591
+      - https://ndownloader.figshare.com/files/3392690
+      - https://ndownloader.figshare.com/files/3392759
+      - https://ndownloader.figshare.com/files/3392828
+      - https://ndownloader.figshare.com/files/3392897
+      - https://ndownloader.figshare.com/files/3392966
+      - https://ndownloader.figshare.com/files/3393035
+      - https://ndownloader.figshare.com/files/3393104
+      - https://ndownloader.figshare.com/files/3393173
+      - https://ndownloader.figshare.com/files/3393242
+      - https://ndownloader.figshare.com/files/3393311
+      - https://ndownloader.figshare.com/files/3393380
+      - https://ndownloader.figshare.com/files/3393449
+      - https://ndownloader.figshare.com/files/3393518
+      - https://ndownloader.figshare.com/files/3393587
+      - https://ndownloader.figshare.com/files/3393656
+      - https://ndownloader.figshare.com/files/3393725
+      - https://ndownloader.figshare.com/files/3393794
+      - https://ndownloader.figshare.com/files/3393863
+      - https://ndownloader.figshare.com/files/3393932
+      - https://ndownloader.figshare.com/files/3393998
+      - https://ndownloader.figshare.com/files/3394064
+      - https://ndownloader.figshare.com/files/3394130
+      - https://ndownloader.figshare.com/files/3394196
+      - https://ndownloader.figshare.com/files/3394262
+      - https://ndownloader.figshare.com/files/3394328
+      - https://ndownloader.figshare.com/files/3394394
+      - https://ndownloader.figshare.com/files/3394460
+      - https://ndownloader.figshare.com/files/3394526
+      - https://ndownloader.figshare.com/files/3394592
+      - https://ndownloader.figshare.com/files/3394658
+      - https://ndownloader.figshare.com/files/3394724
+      - https://ndownloader.figshare.com/files/3394790
+      - https://ndownloader.figshare.com/files/3394856
+      - https://ndownloader.figshare.com/files/3394922
+    params: {canvas: [275, 276]}
+  # raw 15: protium, 35 pictures, 153 to 294 high and 144 to 285 wide, zcyx (35, 3, 294, 285) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392597
+      - https://ndownloader.figshare.com/files/3392693
+      - https://ndownloader.figshare.com/files/3392762
+      - https://ndownloader.figshare.com/files/3392831
+      - https://ndownloader.figshare.com/files/3392900
+      - https://ndownloader.figshare.com/files/3392969
+      - https://ndownloader.figshare.com/files/3393038
+      - https://ndownloader.figshare.com/files/3393107
+      - https://ndownloader.figshare.com/files/3393176
+      - https://ndownloader.figshare.com/files/3393245
+      - https://ndownloader.figshare.com/files/3393314
+      - https://ndownloader.figshare.com/files/3393383
+      - https://ndownloader.figshare.com/files/3393452
+      - https://ndownloader.figshare.com/files/3393521
+      - https://ndownloader.figshare.com/files/3393590
+      - https://ndownloader.figshare.com/files/3393659
+      - https://ndownloader.figshare.com/files/3393728
+      - https://ndownloader.figshare.com/files/3393797
+      - https://ndownloader.figshare.com/files/3393866
+      - https://ndownloader.figshare.com/files/3393935
+      - https://ndownloader.figshare.com/files/3394001
+      - https://ndownloader.figshare.com/files/3394067
+      - https://ndownloader.figshare.com/files/3394133
+      - https://ndownloader.figshare.com/files/3394199
+      - https://ndownloader.figshare.com/files/3394265
+      - https://ndownloader.figshare.com/files/3394331
+      - https://ndownloader.figshare.com/files/3394397
+      - https://ndownloader.figshare.com/files/3394463
+      - https://ndownloader.figshare.com/files/3394529
+      - https://ndownloader.figshare.com/files/3394595
+      - https://ndownloader.figshare.com/files/3394661
+      - https://ndownloader.figshare.com/files/3394727
+      - https://ndownloader.figshare.com/files/3394793
+      - https://ndownloader.figshare.com/files/3394859
+      - https://ndownloader.figshare.com/files/3394925
+    params: {canvas: [294, 285]}
+  # raw 16: qualea, 35 pictures, 222 to 323 high and 211 to 312 wide, zcyx (35, 3, 323, 312) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392600
+      - https://ndownloader.figshare.com/files/3392696
+      - https://ndownloader.figshare.com/files/3392765
+      - https://ndownloader.figshare.com/files/3392834
+      - https://ndownloader.figshare.com/files/3392903
+      - https://ndownloader.figshare.com/files/3392972
+      - https://ndownloader.figshare.com/files/3393041
+      - https://ndownloader.figshare.com/files/3393110
+      - https://ndownloader.figshare.com/files/3393179
+      - https://ndownloader.figshare.com/files/3393248
+      - https://ndownloader.figshare.com/files/3393317
+      - https://ndownloader.figshare.com/files/3393386
+      - https://ndownloader.figshare.com/files/3393455
+      - https://ndownloader.figshare.com/files/3393524
+      - https://ndownloader.figshare.com/files/3393593
+      - https://ndownloader.figshare.com/files/3393662
+      - https://ndownloader.figshare.com/files/3393731
+      - https://ndownloader.figshare.com/files/3393800
+      - https://ndownloader.figshare.com/files/3393869
+      - https://ndownloader.figshare.com/files/3393938
+      - https://ndownloader.figshare.com/files/3394004
+      - https://ndownloader.figshare.com/files/3394070
+      - https://ndownloader.figshare.com/files/3394136
+      - https://ndownloader.figshare.com/files/3394202
+      - https://ndownloader.figshare.com/files/3394268
+      - https://ndownloader.figshare.com/files/3394334
+      - https://ndownloader.figshare.com/files/3394400
+      - https://ndownloader.figshare.com/files/3394466
+      - https://ndownloader.figshare.com/files/3394532
+      - https://ndownloader.figshare.com/files/3394598
+      - https://ndownloader.figshare.com/files/3394664
+      - https://ndownloader.figshare.com/files/3394730
+      - https://ndownloader.figshare.com/files/3394796
+      - https://ndownloader.figshare.com/files/3394862
+      - https://ndownloader.figshare.com/files/3394928
+    params: {canvas: [323, 312]}
+  # raw 17: schinus, 35 pictures, 138 to 288 high and 135 to 300 wide, zcyx (35, 3, 288, 300) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392606
+      - https://ndownloader.figshare.com/files/3392699
+      - https://ndownloader.figshare.com/files/3392768
+      - https://ndownloader.figshare.com/files/3392837
+      - https://ndownloader.figshare.com/files/3392906
+      - https://ndownloader.figshare.com/files/3392975
+      - https://ndownloader.figshare.com/files/3393044
+      - https://ndownloader.figshare.com/files/3393113
+      - https://ndownloader.figshare.com/files/3393182
+      - https://ndownloader.figshare.com/files/3393251
+      - https://ndownloader.figshare.com/files/3393320
+      - https://ndownloader.figshare.com/files/3393389
+      - https://ndownloader.figshare.com/files/3393458
+      - https://ndownloader.figshare.com/files/3393527
+      - https://ndownloader.figshare.com/files/3393596
+      - https://ndownloader.figshare.com/files/3393665
+      - https://ndownloader.figshare.com/files/3393734
+      - https://ndownloader.figshare.com/files/3393803
+      - https://ndownloader.figshare.com/files/3393872
+      - https://ndownloader.figshare.com/files/3393941
+      - https://ndownloader.figshare.com/files/3394007
+      - https://ndownloader.figshare.com/files/3394073
+      - https://ndownloader.figshare.com/files/3394139
+      - https://ndownloader.figshare.com/files/3394205
+      - https://ndownloader.figshare.com/files/3394271
+      - https://ndownloader.figshare.com/files/3394337
+      - https://ndownloader.figshare.com/files/3394403
+      - https://ndownloader.figshare.com/files/3394469
+      - https://ndownloader.figshare.com/files/3394535
+      - https://ndownloader.figshare.com/files/3394601
+      - https://ndownloader.figshare.com/files/3394667
+      - https://ndownloader.figshare.com/files/3394733
+      - https://ndownloader.figshare.com/files/3394799
+      - https://ndownloader.figshare.com/files/3394865
+      - https://ndownloader.figshare.com/files/3394931
+    params: {canvas: [288, 300]}
+  # raw 18: senegalia, 35 pictures, 197 to 290 high and 205 to 301 wide, zcyx (35, 3, 290, 301) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392609
+      - https://ndownloader.figshare.com/files/3392702
+      - https://ndownloader.figshare.com/files/3392771
+      - https://ndownloader.figshare.com/files/3392840
+      - https://ndownloader.figshare.com/files/3392909
+      - https://ndownloader.figshare.com/files/3392978
+      - https://ndownloader.figshare.com/files/3393047
+      - https://ndownloader.figshare.com/files/3393116
+      - https://ndownloader.figshare.com/files/3393185
+      - https://ndownloader.figshare.com/files/3393254
+      - https://ndownloader.figshare.com/files/3393323
+      - https://ndownloader.figshare.com/files/3393392
+      - https://ndownloader.figshare.com/files/3393461
+      - https://ndownloader.figshare.com/files/3393530
+      - https://ndownloader.figshare.com/files/3393599
+      - https://ndownloader.figshare.com/files/3393668
+      - https://ndownloader.figshare.com/files/3393737
+      - https://ndownloader.figshare.com/files/3393806
+      - https://ndownloader.figshare.com/files/3393875
+      - https://ndownloader.figshare.com/files/3393944
+      - https://ndownloader.figshare.com/files/3394010
+      - https://ndownloader.figshare.com/files/3394076
+      - https://ndownloader.figshare.com/files/3394142
+      - https://ndownloader.figshare.com/files/3394208
+      - https://ndownloader.figshare.com/files/3394274
+      - https://ndownloader.figshare.com/files/3394340
+      - https://ndownloader.figshare.com/files/3394406
+      - https://ndownloader.figshare.com/files/3394472
+      - https://ndownloader.figshare.com/files/3394538
+      - https://ndownloader.figshare.com/files/3394604
+      - https://ndownloader.figshare.com/files/3394670
+      - https://ndownloader.figshare.com/files/3394736
+      - https://ndownloader.figshare.com/files/3394802
+      - https://ndownloader.figshare.com/files/3394868
+      - https://ndownloader.figshare.com/files/3394934
+    params: {canvas: [290, 301]}
+  # raw 19: serjania, 35 pictures (1 of them TIFFs), 211 to 380 high and 213 to 380 wide, zcyx (35, 3, 380, 380) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392612
+      - https://ndownloader.figshare.com/files/3392705
+      - https://ndownloader.figshare.com/files/3392774
+      - https://ndownloader.figshare.com/files/3392843
+      - https://ndownloader.figshare.com/files/3392912
+      - https://ndownloader.figshare.com/files/3392981
+      - https://ndownloader.figshare.com/files/3393050
+      - https://ndownloader.figshare.com/files/3393119
+      - https://ndownloader.figshare.com/files/3393188
+      - https://ndownloader.figshare.com/files/3393257
+      - https://ndownloader.figshare.com/files/3393326
+      - https://ndownloader.figshare.com/files/3393395
+      - https://ndownloader.figshare.com/files/3393464
+      - https://ndownloader.figshare.com/files/3393533
+      - https://ndownloader.figshare.com/files/3393602
+      - https://ndownloader.figshare.com/files/3393671
+      - https://ndownloader.figshare.com/files/3393740
+      - https://ndownloader.figshare.com/files/3393809
+      - https://ndownloader.figshare.com/files/3393878
+      - https://ndownloader.figshare.com/files/3393947
+      - https://ndownloader.figshare.com/files/3394013
+      - https://ndownloader.figshare.com/files/3394079
+      - https://ndownloader.figshare.com/files/3394145
+      - https://ndownloader.figshare.com/files/3394211
+      - https://ndownloader.figshare.com/files/3394277
+      - https://ndownloader.figshare.com/files/3394343
+      - https://ndownloader.figshare.com/files/3394409
+      - https://ndownloader.figshare.com/files/3394475
+      - https://ndownloader.figshare.com/files/3394541
+      - https://ndownloader.figshare.com/files/3394607
+      - https://ndownloader.figshare.com/files/3394673
+      - https://ndownloader.figshare.com/files/3394739
+      - https://ndownloader.figshare.com/files/3394805
+      - https://ndownloader.figshare.com/files/3394871
+      - https://ndownloader.figshare.com/files/3394937
+    params: {canvas: [380, 380]}
+  # raw 20: syagrus, 35 pictures (4 of them TIFFs), 280 to 677 high and 244 to 819 wide, zcyx (35, 3, 677, 819) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392618
+      - https://ndownloader.figshare.com/files/3392708
+      - https://ndownloader.figshare.com/files/3392777
+      - https://ndownloader.figshare.com/files/3392846
+      - https://ndownloader.figshare.com/files/3392915
+      - https://ndownloader.figshare.com/files/3392984
+      - https://ndownloader.figshare.com/files/3393053
+      - https://ndownloader.figshare.com/files/3393122
+      - https://ndownloader.figshare.com/files/3393191
+      - https://ndownloader.figshare.com/files/3393260
+      - https://ndownloader.figshare.com/files/3393329
+      - https://ndownloader.figshare.com/files/3393398
+      - https://ndownloader.figshare.com/files/3393467
+      - https://ndownloader.figshare.com/files/3393536
+      - https://ndownloader.figshare.com/files/3393605
+      - https://ndownloader.figshare.com/files/3393674
+      - https://ndownloader.figshare.com/files/3393743
+      - https://ndownloader.figshare.com/files/3393812
+      - https://ndownloader.figshare.com/files/3393881
+      - https://ndownloader.figshare.com/files/3393950
+      - https://ndownloader.figshare.com/files/3394016
+      - https://ndownloader.figshare.com/files/3394082
+      - https://ndownloader.figshare.com/files/3394148
+      - https://ndownloader.figshare.com/files/3394214
+      - https://ndownloader.figshare.com/files/3394280
+      - https://ndownloader.figshare.com/files/3394346
+      - https://ndownloader.figshare.com/files/3394412
+      - https://ndownloader.figshare.com/files/3394478
+      - https://ndownloader.figshare.com/files/3394544
+      - https://ndownloader.figshare.com/files/3394610
+      - https://ndownloader.figshare.com/files/3394676
+      - https://ndownloader.figshare.com/files/3394742
+      - https://ndownloader.figshare.com/files/3394808
+      - https://ndownloader.figshare.com/files/3394874
+      - https://ndownloader.figshare.com/files/3394940
+    params: {canvas: [677, 819]}
+  # raw 21: tridax, 35 pictures, 188 to 260 high and 187 to 259 wide, zcyx (35, 3, 260, 259) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392621
+      - https://ndownloader.figshare.com/files/3392711
+      - https://ndownloader.figshare.com/files/3392780
+      - https://ndownloader.figshare.com/files/3392849
+      - https://ndownloader.figshare.com/files/3392918
+      - https://ndownloader.figshare.com/files/3392987
+      - https://ndownloader.figshare.com/files/3393056
+      - https://ndownloader.figshare.com/files/3393125
+      - https://ndownloader.figshare.com/files/3393194
+      - https://ndownloader.figshare.com/files/3393263
+      - https://ndownloader.figshare.com/files/3393332
+      - https://ndownloader.figshare.com/files/3393401
+      - https://ndownloader.figshare.com/files/3393470
+      - https://ndownloader.figshare.com/files/3393539
+      - https://ndownloader.figshare.com/files/3393608
+      - https://ndownloader.figshare.com/files/3393677
+      - https://ndownloader.figshare.com/files/3393746
+      - https://ndownloader.figshare.com/files/3393815
+      - https://ndownloader.figshare.com/files/3393884
+      - https://ndownloader.figshare.com/files/3393953
+      - https://ndownloader.figshare.com/files/3394019
+      - https://ndownloader.figshare.com/files/3394085
+      - https://ndownloader.figshare.com/files/3394151
+      - https://ndownloader.figshare.com/files/3394217
+      - https://ndownloader.figshare.com/files/3394283
+      - https://ndownloader.figshare.com/files/3394349
+      - https://ndownloader.figshare.com/files/3394415
+      - https://ndownloader.figshare.com/files/3394481
+      - https://ndownloader.figshare.com/files/3394547
+      - https://ndownloader.figshare.com/files/3394613
+      - https://ndownloader.figshare.com/files/3394679
+      - https://ndownloader.figshare.com/files/3394745
+      - https://ndownloader.figshare.com/files/3394811
+      - https://ndownloader.figshare.com/files/3394877
+      - https://ndownloader.figshare.com/files/3394943
+    params: {canvas: [260, 259]}
+  # raw 22: urochloa, 35 pictures (26 of them TIFFs), 197 to 524 high and 202 to 561 wide, zcyx (35, 3, 524, 561) uint8
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392627
+      - https://ndownloader.figshare.com/files/3392714
+      - https://ndownloader.figshare.com/files/3392783
+      - https://ndownloader.figshare.com/files/3392852
+      - https://ndownloader.figshare.com/files/3392921
+      - https://ndownloader.figshare.com/files/3392990
+      - https://ndownloader.figshare.com/files/3393059
+      - https://ndownloader.figshare.com/files/3393128
+      - https://ndownloader.figshare.com/files/3393197
+      - https://ndownloader.figshare.com/files/3393266
+      - https://ndownloader.figshare.com/files/3393335
+      - https://ndownloader.figshare.com/files/3393404
+      - https://ndownloader.figshare.com/files/3393473
+      - https://ndownloader.figshare.com/files/3393542
+      - https://ndownloader.figshare.com/files/3393611
+      - https://ndownloader.figshare.com/files/3393680
+      - https://ndownloader.figshare.com/files/3393749
+      - https://ndownloader.figshare.com/files/3393818
+      - https://ndownloader.figshare.com/files/3393887
+      - https://ndownloader.figshare.com/files/3393956
+      - https://ndownloader.figshare.com/files/3394022
+      - https://ndownloader.figshare.com/files/3394088
+      - https://ndownloader.figshare.com/files/3394154
+      - https://ndownloader.figshare.com/files/3394220
+      - https://ndownloader.figshare.com/files/3394286
+      - https://ndownloader.figshare.com/files/3394352
+      - https://ndownloader.figshare.com/files/3394418
+      - https://ndownloader.figshare.com/files/3394484
+      - https://ndownloader.figshare.com/files/3394550
+      - https://ndownloader.figshare.com/files/3394616
+      - https://ndownloader.figshare.com/files/3394682
+      - https://ndownloader.figshare.com/files/3394748
+      - https://ndownloader.figshare.com/files/3394814
+      - https://ndownloader.figshare.com/files/3394880
+      - https://ndownloader.figshare.com/files/3394946
+    params: {canvas: [524, 561]}
+labels:
+  # label 0: the pollen type of raw 0's pictures (anadenanthera: 1), on raw 0's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392513
+      - https://ndownloader.figshare.com/files/3392630
+      - https://ndownloader.figshare.com/files/3392717
+      - https://ndownloader.figshare.com/files/3392786
+      - https://ndownloader.figshare.com/files/3392855
+      - https://ndownloader.figshare.com/files/3392924
+      - https://ndownloader.figshare.com/files/3392993
+      - https://ndownloader.figshare.com/files/3393062
+      - https://ndownloader.figshare.com/files/3393131
+      - https://ndownloader.figshare.com/files/3393200
+      - https://ndownloader.figshare.com/files/3393269
+      - https://ndownloader.figshare.com/files/3393338
+      - https://ndownloader.figshare.com/files/3393407
+      - https://ndownloader.figshare.com/files/3393476
+      - https://ndownloader.figshare.com/files/3393545
+      - https://ndownloader.figshare.com/files/3393614
+      - https://ndownloader.figshare.com/files/3393683
+      - https://ndownloader.figshare.com/files/3393752
+      - https://ndownloader.figshare.com/files/3393821
+      - https://ndownloader.figshare.com/files/3393890
+    params: {canvas: [317, 380], class_id: 1}
+    pairs_with: 0
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 1: the pollen type of raw 1's pictures (arecaceae: 2), on raw 1's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392519
+      - https://ndownloader.figshare.com/files/3392636
+      - https://ndownloader.figshare.com/files/3392720
+      - https://ndownloader.figshare.com/files/3392789
+      - https://ndownloader.figshare.com/files/3392858
+      - https://ndownloader.figshare.com/files/3392927
+      - https://ndownloader.figshare.com/files/3392996
+      - https://ndownloader.figshare.com/files/3393065
+      - https://ndownloader.figshare.com/files/3393134
+      - https://ndownloader.figshare.com/files/3393203
+      - https://ndownloader.figshare.com/files/3393272
+      - https://ndownloader.figshare.com/files/3393341
+      - https://ndownloader.figshare.com/files/3393410
+      - https://ndownloader.figshare.com/files/3393479
+      - https://ndownloader.figshare.com/files/3393548
+      - https://ndownloader.figshare.com/files/3393617
+      - https://ndownloader.figshare.com/files/3393686
+      - https://ndownloader.figshare.com/files/3393755
+      - https://ndownloader.figshare.com/files/3393824
+      - https://ndownloader.figshare.com/files/3393893
+      - https://ndownloader.figshare.com/files/3393959
+      - https://ndownloader.figshare.com/files/3394025
+      - https://ndownloader.figshare.com/files/3394091
+      - https://ndownloader.figshare.com/files/3394157
+      - https://ndownloader.figshare.com/files/3394223
+      - https://ndownloader.figshare.com/files/3394289
+      - https://ndownloader.figshare.com/files/3394355
+      - https://ndownloader.figshare.com/files/3394421
+      - https://ndownloader.figshare.com/files/3394487
+      - https://ndownloader.figshare.com/files/3394553
+      - https://ndownloader.figshare.com/files/3394619
+      - https://ndownloader.figshare.com/files/3394685
+      - https://ndownloader.figshare.com/files/3394751
+      - https://ndownloader.figshare.com/files/3394817
+      - https://ndownloader.figshare.com/files/3394883
+    params: {canvas: [685, 652], class_id: 2}
+    pairs_with: 1
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 2: the pollen type of raw 2's pictures (arrabidaea: 3), on raw 2's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392525
+      - https://ndownloader.figshare.com/files/3392642
+      - https://ndownloader.figshare.com/files/3392723
+      - https://ndownloader.figshare.com/files/3392792
+      - https://ndownloader.figshare.com/files/3392861
+      - https://ndownloader.figshare.com/files/3392930
+      - https://ndownloader.figshare.com/files/3392999
+      - https://ndownloader.figshare.com/files/3393068
+      - https://ndownloader.figshare.com/files/3393137
+      - https://ndownloader.figshare.com/files/3393206
+      - https://ndownloader.figshare.com/files/3393275
+      - https://ndownloader.figshare.com/files/3393344
+      - https://ndownloader.figshare.com/files/3393413
+      - https://ndownloader.figshare.com/files/3393482
+      - https://ndownloader.figshare.com/files/3393551
+      - https://ndownloader.figshare.com/files/3393620
+      - https://ndownloader.figshare.com/files/3393689
+      - https://ndownloader.figshare.com/files/3393758
+      - https://ndownloader.figshare.com/files/3393827
+      - https://ndownloader.figshare.com/files/3393896
+      - https://ndownloader.figshare.com/files/3393962
+      - https://ndownloader.figshare.com/files/3394028
+      - https://ndownloader.figshare.com/files/3394094
+      - https://ndownloader.figshare.com/files/3394160
+      - https://ndownloader.figshare.com/files/3394226
+      - https://ndownloader.figshare.com/files/3394292
+      - https://ndownloader.figshare.com/files/3394358
+      - https://ndownloader.figshare.com/files/3394424
+      - https://ndownloader.figshare.com/files/3394490
+      - https://ndownloader.figshare.com/files/3394556
+      - https://ndownloader.figshare.com/files/3394622
+      - https://ndownloader.figshare.com/files/3394688
+      - https://ndownloader.figshare.com/files/3394754
+      - https://ndownloader.figshare.com/files/3394820
+      - https://ndownloader.figshare.com/files/3394886
+    params: {canvas: [238, 223], class_id: 3}
+    pairs_with: 2
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 3: the pollen type of raw 3's pictures (cecropia: 4), on raw 3's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392528
+      - https://ndownloader.figshare.com/files/3392648
+      - https://ndownloader.figshare.com/files/3392726
+      - https://ndownloader.figshare.com/files/3392795
+      - https://ndownloader.figshare.com/files/3392864
+      - https://ndownloader.figshare.com/files/3392933
+      - https://ndownloader.figshare.com/files/3393002
+      - https://ndownloader.figshare.com/files/3393071
+      - https://ndownloader.figshare.com/files/3393140
+      - https://ndownloader.figshare.com/files/3393209
+      - https://ndownloader.figshare.com/files/3393278
+      - https://ndownloader.figshare.com/files/3393347
+      - https://ndownloader.figshare.com/files/3393416
+      - https://ndownloader.figshare.com/files/3393485
+      - https://ndownloader.figshare.com/files/3393554
+      - https://ndownloader.figshare.com/files/3393623
+      - https://ndownloader.figshare.com/files/3393692
+      - https://ndownloader.figshare.com/files/3393761
+      - https://ndownloader.figshare.com/files/3393830
+      - https://ndownloader.figshare.com/files/3393899
+      - https://ndownloader.figshare.com/files/3393965
+      - https://ndownloader.figshare.com/files/3394031
+      - https://ndownloader.figshare.com/files/3394097
+      - https://ndownloader.figshare.com/files/3394163
+      - https://ndownloader.figshare.com/files/3394229
+      - https://ndownloader.figshare.com/files/3394295
+      - https://ndownloader.figshare.com/files/3394361
+      - https://ndownloader.figshare.com/files/3394427
+      - https://ndownloader.figshare.com/files/3394493
+      - https://ndownloader.figshare.com/files/3394559
+      - https://ndownloader.figshare.com/files/3394625
+      - https://ndownloader.figshare.com/files/3394691
+      - https://ndownloader.figshare.com/files/3394757
+      - https://ndownloader.figshare.com/files/3394823
+      - https://ndownloader.figshare.com/files/3394889
+    params: {canvas: [141, 139], class_id: 4}
+    pairs_with: 3
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 4: the pollen type of raw 4's pictures (chromolaena: 5), on raw 4's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392534
+      - https://ndownloader.figshare.com/files/3392654
+      - https://ndownloader.figshare.com/files/3392729
+      - https://ndownloader.figshare.com/files/3392798
+      - https://ndownloader.figshare.com/files/3392867
+      - https://ndownloader.figshare.com/files/3392936
+      - https://ndownloader.figshare.com/files/3393005
+      - https://ndownloader.figshare.com/files/3393074
+      - https://ndownloader.figshare.com/files/3393143
+      - https://ndownloader.figshare.com/files/3393212
+      - https://ndownloader.figshare.com/files/3393281
+      - https://ndownloader.figshare.com/files/3393350
+      - https://ndownloader.figshare.com/files/3393419
+      - https://ndownloader.figshare.com/files/3393488
+      - https://ndownloader.figshare.com/files/3393557
+      - https://ndownloader.figshare.com/files/3393626
+      - https://ndownloader.figshare.com/files/3393695
+      - https://ndownloader.figshare.com/files/3393764
+      - https://ndownloader.figshare.com/files/3393833
+      - https://ndownloader.figshare.com/files/3393902
+      - https://ndownloader.figshare.com/files/3393968
+      - https://ndownloader.figshare.com/files/3394034
+      - https://ndownloader.figshare.com/files/3394100
+      - https://ndownloader.figshare.com/files/3394166
+      - https://ndownloader.figshare.com/files/3394232
+      - https://ndownloader.figshare.com/files/3394298
+      - https://ndownloader.figshare.com/files/3394364
+      - https://ndownloader.figshare.com/files/3394430
+      - https://ndownloader.figshare.com/files/3394496
+      - https://ndownloader.figshare.com/files/3394562
+      - https://ndownloader.figshare.com/files/3394628
+      - https://ndownloader.figshare.com/files/3394694
+      - https://ndownloader.figshare.com/files/3394760
+      - https://ndownloader.figshare.com/files/3394826
+      - https://ndownloader.figshare.com/files/3394892
+    params: {canvas: [194, 188], class_id: 5}
+    pairs_with: 4
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 5: the pollen type of raw 5's pictures (combretum: 6), on raw 5's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392540
+      - https://ndownloader.figshare.com/files/3392660
+      - https://ndownloader.figshare.com/files/3392732
+      - https://ndownloader.figshare.com/files/3392801
+      - https://ndownloader.figshare.com/files/3392870
+      - https://ndownloader.figshare.com/files/3392939
+      - https://ndownloader.figshare.com/files/3393008
+      - https://ndownloader.figshare.com/files/3393077
+      - https://ndownloader.figshare.com/files/3393146
+      - https://ndownloader.figshare.com/files/3393215
+      - https://ndownloader.figshare.com/files/3393284
+      - https://ndownloader.figshare.com/files/3393353
+      - https://ndownloader.figshare.com/files/3393422
+      - https://ndownloader.figshare.com/files/3393491
+      - https://ndownloader.figshare.com/files/3393560
+      - https://ndownloader.figshare.com/files/3393629
+      - https://ndownloader.figshare.com/files/3393698
+      - https://ndownloader.figshare.com/files/3393767
+      - https://ndownloader.figshare.com/files/3393836
+      - https://ndownloader.figshare.com/files/3393905
+      - https://ndownloader.figshare.com/files/3393971
+      - https://ndownloader.figshare.com/files/3394037
+      - https://ndownloader.figshare.com/files/3394103
+      - https://ndownloader.figshare.com/files/3394169
+      - https://ndownloader.figshare.com/files/3394235
+      - https://ndownloader.figshare.com/files/3394301
+      - https://ndownloader.figshare.com/files/3394367
+      - https://ndownloader.figshare.com/files/3394433
+      - https://ndownloader.figshare.com/files/3394499
+      - https://ndownloader.figshare.com/files/3394565
+      - https://ndownloader.figshare.com/files/3394631
+      - https://ndownloader.figshare.com/files/3394697
+      - https://ndownloader.figshare.com/files/3394763
+      - https://ndownloader.figshare.com/files/3394829
+      - https://ndownloader.figshare.com/files/3394895
+    params: {canvas: [145, 134], class_id: 6}
+    pairs_with: 5
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 6: the pollen type of raw 6's pictures (croton: 7), on raw 6's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392546
+      - https://ndownloader.figshare.com/files/3392663
+      - https://ndownloader.figshare.com/files/3392735
+      - https://ndownloader.figshare.com/files/3392804
+      - https://ndownloader.figshare.com/files/3392873
+      - https://ndownloader.figshare.com/files/3392942
+      - https://ndownloader.figshare.com/files/3393011
+      - https://ndownloader.figshare.com/files/3393080
+      - https://ndownloader.figshare.com/files/3393149
+      - https://ndownloader.figshare.com/files/3393218
+      - https://ndownloader.figshare.com/files/3393287
+      - https://ndownloader.figshare.com/files/3393356
+      - https://ndownloader.figshare.com/files/3393425
+      - https://ndownloader.figshare.com/files/3393494
+      - https://ndownloader.figshare.com/files/3393563
+      - https://ndownloader.figshare.com/files/3393632
+      - https://ndownloader.figshare.com/files/3393701
+      - https://ndownloader.figshare.com/files/3393770
+      - https://ndownloader.figshare.com/files/3393839
+      - https://ndownloader.figshare.com/files/3393908
+      - https://ndownloader.figshare.com/files/3393974
+      - https://ndownloader.figshare.com/files/3394040
+      - https://ndownloader.figshare.com/files/3394106
+      - https://ndownloader.figshare.com/files/3394172
+      - https://ndownloader.figshare.com/files/3394238
+      - https://ndownloader.figshare.com/files/3394304
+      - https://ndownloader.figshare.com/files/3394370
+      - https://ndownloader.figshare.com/files/3394436
+      - https://ndownloader.figshare.com/files/3394502
+      - https://ndownloader.figshare.com/files/3394568
+      - https://ndownloader.figshare.com/files/3394634
+      - https://ndownloader.figshare.com/files/3394700
+      - https://ndownloader.figshare.com/files/3394766
+      - https://ndownloader.figshare.com/files/3394832
+      - https://ndownloader.figshare.com/files/3394898
+    params: {canvas: [606, 581], class_id: 7}
+    pairs_with: 6
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 7: the pollen type of raw 7's pictures (dipteryx: 8), on raw 7's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392549
+      - https://ndownloader.figshare.com/files/3392669
+      - https://ndownloader.figshare.com/files/3392738
+      - https://ndownloader.figshare.com/files/3392807
+      - https://ndownloader.figshare.com/files/3392876
+      - https://ndownloader.figshare.com/files/3392945
+      - https://ndownloader.figshare.com/files/3393014
+      - https://ndownloader.figshare.com/files/3393083
+      - https://ndownloader.figshare.com/files/3393152
+      - https://ndownloader.figshare.com/files/3393221
+      - https://ndownloader.figshare.com/files/3393290
+      - https://ndownloader.figshare.com/files/3393359
+      - https://ndownloader.figshare.com/files/3393428
+      - https://ndownloader.figshare.com/files/3393497
+      - https://ndownloader.figshare.com/files/3393566
+      - https://ndownloader.figshare.com/files/3393635
+      - https://ndownloader.figshare.com/files/3393704
+      - https://ndownloader.figshare.com/files/3393773
+      - https://ndownloader.figshare.com/files/3393842
+      - https://ndownloader.figshare.com/files/3393911
+      - https://ndownloader.figshare.com/files/3393977
+      - https://ndownloader.figshare.com/files/3394043
+      - https://ndownloader.figshare.com/files/3394109
+      - https://ndownloader.figshare.com/files/3394175
+      - https://ndownloader.figshare.com/files/3394241
+      - https://ndownloader.figshare.com/files/3394307
+      - https://ndownloader.figshare.com/files/3394373
+      - https://ndownloader.figshare.com/files/3394439
+      - https://ndownloader.figshare.com/files/3394505
+      - https://ndownloader.figshare.com/files/3394571
+      - https://ndownloader.figshare.com/files/3394637
+      - https://ndownloader.figshare.com/files/3394703
+      - https://ndownloader.figshare.com/files/3394769
+      - https://ndownloader.figshare.com/files/3394835
+      - https://ndownloader.figshare.com/files/3394901
+    params: {canvas: [323, 307], class_id: 8}
+    pairs_with: 7
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 8: the pollen type of raw 8's pictures (eucalipto: 9), on raw 8's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392558
+      - https://ndownloader.figshare.com/files/3392672
+      - https://ndownloader.figshare.com/files/3392741
+      - https://ndownloader.figshare.com/files/3392810
+      - https://ndownloader.figshare.com/files/3392879
+      - https://ndownloader.figshare.com/files/3392948
+      - https://ndownloader.figshare.com/files/3393017
+      - https://ndownloader.figshare.com/files/3393086
+      - https://ndownloader.figshare.com/files/3393155
+      - https://ndownloader.figshare.com/files/3393224
+      - https://ndownloader.figshare.com/files/3393293
+      - https://ndownloader.figshare.com/files/3393362
+      - https://ndownloader.figshare.com/files/3393431
+      - https://ndownloader.figshare.com/files/3393500
+      - https://ndownloader.figshare.com/files/3393569
+      - https://ndownloader.figshare.com/files/3393638
+      - https://ndownloader.figshare.com/files/3393707
+      - https://ndownloader.figshare.com/files/3393776
+      - https://ndownloader.figshare.com/files/3393845
+      - https://ndownloader.figshare.com/files/3393914
+      - https://ndownloader.figshare.com/files/3393980
+      - https://ndownloader.figshare.com/files/3394046
+      - https://ndownloader.figshare.com/files/3394112
+      - https://ndownloader.figshare.com/files/3394178
+      - https://ndownloader.figshare.com/files/3394244
+      - https://ndownloader.figshare.com/files/3394310
+      - https://ndownloader.figshare.com/files/3394376
+      - https://ndownloader.figshare.com/files/3394442
+      - https://ndownloader.figshare.com/files/3394508
+      - https://ndownloader.figshare.com/files/3394574
+      - https://ndownloader.figshare.com/files/3394640
+      - https://ndownloader.figshare.com/files/3394706
+      - https://ndownloader.figshare.com/files/3394772
+      - https://ndownloader.figshare.com/files/3394838
+      - https://ndownloader.figshare.com/files/3394904
+    params: {canvas: [682, 721], class_id: 9}
+    pairs_with: 8
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 9: the pollen type of raw 9's pictures (faramea: 10), on raw 9's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392564
+      - https://ndownloader.figshare.com/files/3392675
+      - https://ndownloader.figshare.com/files/3392744
+      - https://ndownloader.figshare.com/files/3392813
+      - https://ndownloader.figshare.com/files/3392882
+      - https://ndownloader.figshare.com/files/3392951
+      - https://ndownloader.figshare.com/files/3393020
+      - https://ndownloader.figshare.com/files/3393089
+      - https://ndownloader.figshare.com/files/3393158
+      - https://ndownloader.figshare.com/files/3393227
+      - https://ndownloader.figshare.com/files/3393296
+      - https://ndownloader.figshare.com/files/3393365
+      - https://ndownloader.figshare.com/files/3393434
+      - https://ndownloader.figshare.com/files/3393503
+      - https://ndownloader.figshare.com/files/3393572
+      - https://ndownloader.figshare.com/files/3393641
+      - https://ndownloader.figshare.com/files/3393710
+      - https://ndownloader.figshare.com/files/3393779
+      - https://ndownloader.figshare.com/files/3393848
+      - https://ndownloader.figshare.com/files/3393917
+      - https://ndownloader.figshare.com/files/3393983
+      - https://ndownloader.figshare.com/files/3394049
+      - https://ndownloader.figshare.com/files/3394115
+      - https://ndownloader.figshare.com/files/3394181
+      - https://ndownloader.figshare.com/files/3394247
+      - https://ndownloader.figshare.com/files/3394313
+      - https://ndownloader.figshare.com/files/3394379
+      - https://ndownloader.figshare.com/files/3394445
+      - https://ndownloader.figshare.com/files/3394511
+      - https://ndownloader.figshare.com/files/3394577
+      - https://ndownloader.figshare.com/files/3394643
+      - https://ndownloader.figshare.com/files/3394709
+      - https://ndownloader.figshare.com/files/3394775
+      - https://ndownloader.figshare.com/files/3394841
+      - https://ndownloader.figshare.com/files/3394907
+    params: {canvas: [778, 796], class_id: 10}
+    pairs_with: 9
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 10: the pollen type of raw 10's pictures (hyptis: 11), on raw 10's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392570
+      - https://ndownloader.figshare.com/files/3392678
+      - https://ndownloader.figshare.com/files/3392747
+      - https://ndownloader.figshare.com/files/3392816
+      - https://ndownloader.figshare.com/files/3392885
+      - https://ndownloader.figshare.com/files/3392954
+      - https://ndownloader.figshare.com/files/3393023
+      - https://ndownloader.figshare.com/files/3393092
+      - https://ndownloader.figshare.com/files/3393161
+      - https://ndownloader.figshare.com/files/3393230
+      - https://ndownloader.figshare.com/files/3393299
+      - https://ndownloader.figshare.com/files/3393368
+      - https://ndownloader.figshare.com/files/3393437
+      - https://ndownloader.figshare.com/files/3393506
+      - https://ndownloader.figshare.com/files/3393575
+      - https://ndownloader.figshare.com/files/3393644
+      - https://ndownloader.figshare.com/files/3393713
+      - https://ndownloader.figshare.com/files/3393782
+      - https://ndownloader.figshare.com/files/3393851
+      - https://ndownloader.figshare.com/files/3393920
+      - https://ndownloader.figshare.com/files/3393986
+      - https://ndownloader.figshare.com/files/3394052
+      - https://ndownloader.figshare.com/files/3394118
+      - https://ndownloader.figshare.com/files/3394184
+      - https://ndownloader.figshare.com/files/3394250
+      - https://ndownloader.figshare.com/files/3394316
+      - https://ndownloader.figshare.com/files/3394382
+      - https://ndownloader.figshare.com/files/3394448
+      - https://ndownloader.figshare.com/files/3394514
+      - https://ndownloader.figshare.com/files/3394580
+      - https://ndownloader.figshare.com/files/3394646
+      - https://ndownloader.figshare.com/files/3394712
+      - https://ndownloader.figshare.com/files/3394778
+      - https://ndownloader.figshare.com/files/3394844
+      - https://ndownloader.figshare.com/files/3394910
+    params: {canvas: [381, 377], class_id: 11}
+    pairs_with: 10
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 11: the pollen type of raw 11's pictures (mabea: 12), on raw 11's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392576
+      - https://ndownloader.figshare.com/files/3392681
+      - https://ndownloader.figshare.com/files/3392750
+      - https://ndownloader.figshare.com/files/3392819
+      - https://ndownloader.figshare.com/files/3392888
+      - https://ndownloader.figshare.com/files/3392957
+      - https://ndownloader.figshare.com/files/3393026
+      - https://ndownloader.figshare.com/files/3393095
+      - https://ndownloader.figshare.com/files/3393164
+      - https://ndownloader.figshare.com/files/3393233
+      - https://ndownloader.figshare.com/files/3393302
+      - https://ndownloader.figshare.com/files/3393371
+      - https://ndownloader.figshare.com/files/3393440
+      - https://ndownloader.figshare.com/files/3393509
+      - https://ndownloader.figshare.com/files/3393578
+      - https://ndownloader.figshare.com/files/3393647
+      - https://ndownloader.figshare.com/files/3393716
+      - https://ndownloader.figshare.com/files/3393785
+      - https://ndownloader.figshare.com/files/3393854
+      - https://ndownloader.figshare.com/files/3393923
+      - https://ndownloader.figshare.com/files/3393989
+      - https://ndownloader.figshare.com/files/3394055
+      - https://ndownloader.figshare.com/files/3394121
+      - https://ndownloader.figshare.com/files/3394187
+      - https://ndownloader.figshare.com/files/3394253
+      - https://ndownloader.figshare.com/files/3394319
+      - https://ndownloader.figshare.com/files/3394385
+      - https://ndownloader.figshare.com/files/3394451
+      - https://ndownloader.figshare.com/files/3394517
+      - https://ndownloader.figshare.com/files/3394583
+      - https://ndownloader.figshare.com/files/3394649
+      - https://ndownloader.figshare.com/files/3394715
+      - https://ndownloader.figshare.com/files/3394781
+      - https://ndownloader.figshare.com/files/3394847
+      - https://ndownloader.figshare.com/files/3394913
+    params: {canvas: [407, 402], class_id: 12}
+    pairs_with: 11
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 12: the pollen type of raw 12's pictures (matayba: 13), on raw 12's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392579
+      - https://ndownloader.figshare.com/files/3392684
+      - https://ndownloader.figshare.com/files/3392753
+      - https://ndownloader.figshare.com/files/3392822
+      - https://ndownloader.figshare.com/files/3392891
+      - https://ndownloader.figshare.com/files/3392960
+      - https://ndownloader.figshare.com/files/3393029
+      - https://ndownloader.figshare.com/files/3393098
+      - https://ndownloader.figshare.com/files/3393167
+      - https://ndownloader.figshare.com/files/3393236
+      - https://ndownloader.figshare.com/files/3393305
+      - https://ndownloader.figshare.com/files/3393374
+      - https://ndownloader.figshare.com/files/3393443
+      - https://ndownloader.figshare.com/files/3393512
+      - https://ndownloader.figshare.com/files/3393581
+      - https://ndownloader.figshare.com/files/3393650
+      - https://ndownloader.figshare.com/files/3393719
+      - https://ndownloader.figshare.com/files/3393788
+      - https://ndownloader.figshare.com/files/3393857
+      - https://ndownloader.figshare.com/files/3393926
+      - https://ndownloader.figshare.com/files/3393992
+      - https://ndownloader.figshare.com/files/3394058
+      - https://ndownloader.figshare.com/files/3394124
+      - https://ndownloader.figshare.com/files/3394190
+      - https://ndownloader.figshare.com/files/3394256
+      - https://ndownloader.figshare.com/files/3394322
+      - https://ndownloader.figshare.com/files/3394388
+      - https://ndownloader.figshare.com/files/3394454
+      - https://ndownloader.figshare.com/files/3394520
+      - https://ndownloader.figshare.com/files/3394586
+      - https://ndownloader.figshare.com/files/3394652
+      - https://ndownloader.figshare.com/files/3394718
+      - https://ndownloader.figshare.com/files/3394784
+      - https://ndownloader.figshare.com/files/3394850
+      - https://ndownloader.figshare.com/files/3394916
+    params: {canvas: [268, 232], class_id: 13}
+    pairs_with: 12
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 13: the pollen type of raw 13's pictures (mimosa: 14), on raw 13's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392585
+      - https://ndownloader.figshare.com/files/3392687
+      - https://ndownloader.figshare.com/files/3392756
+      - https://ndownloader.figshare.com/files/3392825
+      - https://ndownloader.figshare.com/files/3392894
+      - https://ndownloader.figshare.com/files/3392963
+      - https://ndownloader.figshare.com/files/3393032
+      - https://ndownloader.figshare.com/files/3393101
+      - https://ndownloader.figshare.com/files/3393170
+      - https://ndownloader.figshare.com/files/3393239
+      - https://ndownloader.figshare.com/files/3393308
+      - https://ndownloader.figshare.com/files/3393377
+      - https://ndownloader.figshare.com/files/3393446
+      - https://ndownloader.figshare.com/files/3393515
+      - https://ndownloader.figshare.com/files/3393584
+      - https://ndownloader.figshare.com/files/3393653
+      - https://ndownloader.figshare.com/files/3393722
+      - https://ndownloader.figshare.com/files/3393791
+      - https://ndownloader.figshare.com/files/3393860
+      - https://ndownloader.figshare.com/files/3393929
+      - https://ndownloader.figshare.com/files/3393995
+      - https://ndownloader.figshare.com/files/3394061
+      - https://ndownloader.figshare.com/files/3394127
+      - https://ndownloader.figshare.com/files/3394193
+      - https://ndownloader.figshare.com/files/3394259
+      - https://ndownloader.figshare.com/files/3394325
+      - https://ndownloader.figshare.com/files/3394391
+      - https://ndownloader.figshare.com/files/3394457
+      - https://ndownloader.figshare.com/files/3394523
+      - https://ndownloader.figshare.com/files/3394589
+      - https://ndownloader.figshare.com/files/3394655
+      - https://ndownloader.figshare.com/files/3394721
+      - https://ndownloader.figshare.com/files/3394787
+      - https://ndownloader.figshare.com/files/3394853
+      - https://ndownloader.figshare.com/files/3394919
+    params: {canvas: [216, 213], class_id: 14}
+    pairs_with: 13
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 14: the pollen type of raw 14's pictures (myrcia: 15), on raw 14's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392591
+      - https://ndownloader.figshare.com/files/3392690
+      - https://ndownloader.figshare.com/files/3392759
+      - https://ndownloader.figshare.com/files/3392828
+      - https://ndownloader.figshare.com/files/3392897
+      - https://ndownloader.figshare.com/files/3392966
+      - https://ndownloader.figshare.com/files/3393035
+      - https://ndownloader.figshare.com/files/3393104
+      - https://ndownloader.figshare.com/files/3393173
+      - https://ndownloader.figshare.com/files/3393242
+      - https://ndownloader.figshare.com/files/3393311
+      - https://ndownloader.figshare.com/files/3393380
+      - https://ndownloader.figshare.com/files/3393449
+      - https://ndownloader.figshare.com/files/3393518
+      - https://ndownloader.figshare.com/files/3393587
+      - https://ndownloader.figshare.com/files/3393656
+      - https://ndownloader.figshare.com/files/3393725
+      - https://ndownloader.figshare.com/files/3393794
+      - https://ndownloader.figshare.com/files/3393863
+      - https://ndownloader.figshare.com/files/3393932
+      - https://ndownloader.figshare.com/files/3393998
+      - https://ndownloader.figshare.com/files/3394064
+      - https://ndownloader.figshare.com/files/3394130
+      - https://ndownloader.figshare.com/files/3394196
+      - https://ndownloader.figshare.com/files/3394262
+      - https://ndownloader.figshare.com/files/3394328
+      - https://ndownloader.figshare.com/files/3394394
+      - https://ndownloader.figshare.com/files/3394460
+      - https://ndownloader.figshare.com/files/3394526
+      - https://ndownloader.figshare.com/files/3394592
+      - https://ndownloader.figshare.com/files/3394658
+      - https://ndownloader.figshare.com/files/3394724
+      - https://ndownloader.figshare.com/files/3394790
+      - https://ndownloader.figshare.com/files/3394856
+      - https://ndownloader.figshare.com/files/3394922
+    params: {canvas: [275, 276], class_id: 15}
+    pairs_with: 14
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 15: the pollen type of raw 15's pictures (protium: 16), on raw 15's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392597
+      - https://ndownloader.figshare.com/files/3392693
+      - https://ndownloader.figshare.com/files/3392762
+      - https://ndownloader.figshare.com/files/3392831
+      - https://ndownloader.figshare.com/files/3392900
+      - https://ndownloader.figshare.com/files/3392969
+      - https://ndownloader.figshare.com/files/3393038
+      - https://ndownloader.figshare.com/files/3393107
+      - https://ndownloader.figshare.com/files/3393176
+      - https://ndownloader.figshare.com/files/3393245
+      - https://ndownloader.figshare.com/files/3393314
+      - https://ndownloader.figshare.com/files/3393383
+      - https://ndownloader.figshare.com/files/3393452
+      - https://ndownloader.figshare.com/files/3393521
+      - https://ndownloader.figshare.com/files/3393590
+      - https://ndownloader.figshare.com/files/3393659
+      - https://ndownloader.figshare.com/files/3393728
+      - https://ndownloader.figshare.com/files/3393797
+      - https://ndownloader.figshare.com/files/3393866
+      - https://ndownloader.figshare.com/files/3393935
+      - https://ndownloader.figshare.com/files/3394001
+      - https://ndownloader.figshare.com/files/3394067
+      - https://ndownloader.figshare.com/files/3394133
+      - https://ndownloader.figshare.com/files/3394199
+      - https://ndownloader.figshare.com/files/3394265
+      - https://ndownloader.figshare.com/files/3394331
+      - https://ndownloader.figshare.com/files/3394397
+      - https://ndownloader.figshare.com/files/3394463
+      - https://ndownloader.figshare.com/files/3394529
+      - https://ndownloader.figshare.com/files/3394595
+      - https://ndownloader.figshare.com/files/3394661
+      - https://ndownloader.figshare.com/files/3394727
+      - https://ndownloader.figshare.com/files/3394793
+      - https://ndownloader.figshare.com/files/3394859
+      - https://ndownloader.figshare.com/files/3394925
+    params: {canvas: [294, 285], class_id: 16}
+    pairs_with: 15
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 16: the pollen type of raw 16's pictures (qualea: 17), on raw 16's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392600
+      - https://ndownloader.figshare.com/files/3392696
+      - https://ndownloader.figshare.com/files/3392765
+      - https://ndownloader.figshare.com/files/3392834
+      - https://ndownloader.figshare.com/files/3392903
+      - https://ndownloader.figshare.com/files/3392972
+      - https://ndownloader.figshare.com/files/3393041
+      - https://ndownloader.figshare.com/files/3393110
+      - https://ndownloader.figshare.com/files/3393179
+      - https://ndownloader.figshare.com/files/3393248
+      - https://ndownloader.figshare.com/files/3393317
+      - https://ndownloader.figshare.com/files/3393386
+      - https://ndownloader.figshare.com/files/3393455
+      - https://ndownloader.figshare.com/files/3393524
+      - https://ndownloader.figshare.com/files/3393593
+      - https://ndownloader.figshare.com/files/3393662
+      - https://ndownloader.figshare.com/files/3393731
+      - https://ndownloader.figshare.com/files/3393800
+      - https://ndownloader.figshare.com/files/3393869
+      - https://ndownloader.figshare.com/files/3393938
+      - https://ndownloader.figshare.com/files/3394004
+      - https://ndownloader.figshare.com/files/3394070
+      - https://ndownloader.figshare.com/files/3394136
+      - https://ndownloader.figshare.com/files/3394202
+      - https://ndownloader.figshare.com/files/3394268
+      - https://ndownloader.figshare.com/files/3394334
+      - https://ndownloader.figshare.com/files/3394400
+      - https://ndownloader.figshare.com/files/3394466
+      - https://ndownloader.figshare.com/files/3394532
+      - https://ndownloader.figshare.com/files/3394598
+      - https://ndownloader.figshare.com/files/3394664
+      - https://ndownloader.figshare.com/files/3394730
+      - https://ndownloader.figshare.com/files/3394796
+      - https://ndownloader.figshare.com/files/3394862
+      - https://ndownloader.figshare.com/files/3394928
+    params: {canvas: [323, 312], class_id: 17}
+    pairs_with: 16
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 17: the pollen type of raw 17's pictures (schinus: 18), on raw 17's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392606
+      - https://ndownloader.figshare.com/files/3392699
+      - https://ndownloader.figshare.com/files/3392768
+      - https://ndownloader.figshare.com/files/3392837
+      - https://ndownloader.figshare.com/files/3392906
+      - https://ndownloader.figshare.com/files/3392975
+      - https://ndownloader.figshare.com/files/3393044
+      - https://ndownloader.figshare.com/files/3393113
+      - https://ndownloader.figshare.com/files/3393182
+      - https://ndownloader.figshare.com/files/3393251
+      - https://ndownloader.figshare.com/files/3393320
+      - https://ndownloader.figshare.com/files/3393389
+      - https://ndownloader.figshare.com/files/3393458
+      - https://ndownloader.figshare.com/files/3393527
+      - https://ndownloader.figshare.com/files/3393596
+      - https://ndownloader.figshare.com/files/3393665
+      - https://ndownloader.figshare.com/files/3393734
+      - https://ndownloader.figshare.com/files/3393803
+      - https://ndownloader.figshare.com/files/3393872
+      - https://ndownloader.figshare.com/files/3393941
+      - https://ndownloader.figshare.com/files/3394007
+      - https://ndownloader.figshare.com/files/3394073
+      - https://ndownloader.figshare.com/files/3394139
+      - https://ndownloader.figshare.com/files/3394205
+      - https://ndownloader.figshare.com/files/3394271
+      - https://ndownloader.figshare.com/files/3394337
+      - https://ndownloader.figshare.com/files/3394403
+      - https://ndownloader.figshare.com/files/3394469
+      - https://ndownloader.figshare.com/files/3394535
+      - https://ndownloader.figshare.com/files/3394601
+      - https://ndownloader.figshare.com/files/3394667
+      - https://ndownloader.figshare.com/files/3394733
+      - https://ndownloader.figshare.com/files/3394799
+      - https://ndownloader.figshare.com/files/3394865
+      - https://ndownloader.figshare.com/files/3394931
+    params: {canvas: [288, 300], class_id: 18}
+    pairs_with: 17
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 18: the pollen type of raw 18's pictures (senegalia: 19), on raw 18's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392609
+      - https://ndownloader.figshare.com/files/3392702
+      - https://ndownloader.figshare.com/files/3392771
+      - https://ndownloader.figshare.com/files/3392840
+      - https://ndownloader.figshare.com/files/3392909
+      - https://ndownloader.figshare.com/files/3392978
+      - https://ndownloader.figshare.com/files/3393047
+      - https://ndownloader.figshare.com/files/3393116
+      - https://ndownloader.figshare.com/files/3393185
+      - https://ndownloader.figshare.com/files/3393254
+      - https://ndownloader.figshare.com/files/3393323
+      - https://ndownloader.figshare.com/files/3393392
+      - https://ndownloader.figshare.com/files/3393461
+      - https://ndownloader.figshare.com/files/3393530
+      - https://ndownloader.figshare.com/files/3393599
+      - https://ndownloader.figshare.com/files/3393668
+      - https://ndownloader.figshare.com/files/3393737
+      - https://ndownloader.figshare.com/files/3393806
+      - https://ndownloader.figshare.com/files/3393875
+      - https://ndownloader.figshare.com/files/3393944
+      - https://ndownloader.figshare.com/files/3394010
+      - https://ndownloader.figshare.com/files/3394076
+      - https://ndownloader.figshare.com/files/3394142
+      - https://ndownloader.figshare.com/files/3394208
+      - https://ndownloader.figshare.com/files/3394274
+      - https://ndownloader.figshare.com/files/3394340
+      - https://ndownloader.figshare.com/files/3394406
+      - https://ndownloader.figshare.com/files/3394472
+      - https://ndownloader.figshare.com/files/3394538
+      - https://ndownloader.figshare.com/files/3394604
+      - https://ndownloader.figshare.com/files/3394670
+      - https://ndownloader.figshare.com/files/3394736
+      - https://ndownloader.figshare.com/files/3394802
+      - https://ndownloader.figshare.com/files/3394868
+      - https://ndownloader.figshare.com/files/3394934
+    params: {canvas: [290, 301], class_id: 19}
+    pairs_with: 18
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 19: the pollen type of raw 19's pictures (serjania: 20), on raw 19's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392612
+      - https://ndownloader.figshare.com/files/3392705
+      - https://ndownloader.figshare.com/files/3392774
+      - https://ndownloader.figshare.com/files/3392843
+      - https://ndownloader.figshare.com/files/3392912
+      - https://ndownloader.figshare.com/files/3392981
+      - https://ndownloader.figshare.com/files/3393050
+      - https://ndownloader.figshare.com/files/3393119
+      - https://ndownloader.figshare.com/files/3393188
+      - https://ndownloader.figshare.com/files/3393257
+      - https://ndownloader.figshare.com/files/3393326
+      - https://ndownloader.figshare.com/files/3393395
+      - https://ndownloader.figshare.com/files/3393464
+      - https://ndownloader.figshare.com/files/3393533
+      - https://ndownloader.figshare.com/files/3393602
+      - https://ndownloader.figshare.com/files/3393671
+      - https://ndownloader.figshare.com/files/3393740
+      - https://ndownloader.figshare.com/files/3393809
+      - https://ndownloader.figshare.com/files/3393878
+      - https://ndownloader.figshare.com/files/3393947
+      - https://ndownloader.figshare.com/files/3394013
+      - https://ndownloader.figshare.com/files/3394079
+      - https://ndownloader.figshare.com/files/3394145
+      - https://ndownloader.figshare.com/files/3394211
+      - https://ndownloader.figshare.com/files/3394277
+      - https://ndownloader.figshare.com/files/3394343
+      - https://ndownloader.figshare.com/files/3394409
+      - https://ndownloader.figshare.com/files/3394475
+      - https://ndownloader.figshare.com/files/3394541
+      - https://ndownloader.figshare.com/files/3394607
+      - https://ndownloader.figshare.com/files/3394673
+      - https://ndownloader.figshare.com/files/3394739
+      - https://ndownloader.figshare.com/files/3394805
+      - https://ndownloader.figshare.com/files/3394871
+      - https://ndownloader.figshare.com/files/3394937
+    params: {canvas: [380, 380], class_id: 20}
+    pairs_with: 19
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 20: the pollen type of raw 20's pictures (syagrus: 21), on raw 20's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392618
+      - https://ndownloader.figshare.com/files/3392708
+      - https://ndownloader.figshare.com/files/3392777
+      - https://ndownloader.figshare.com/files/3392846
+      - https://ndownloader.figshare.com/files/3392915
+      - https://ndownloader.figshare.com/files/3392984
+      - https://ndownloader.figshare.com/files/3393053
+      - https://ndownloader.figshare.com/files/3393122
+      - https://ndownloader.figshare.com/files/3393191
+      - https://ndownloader.figshare.com/files/3393260
+      - https://ndownloader.figshare.com/files/3393329
+      - https://ndownloader.figshare.com/files/3393398
+      - https://ndownloader.figshare.com/files/3393467
+      - https://ndownloader.figshare.com/files/3393536
+      - https://ndownloader.figshare.com/files/3393605
+      - https://ndownloader.figshare.com/files/3393674
+      - https://ndownloader.figshare.com/files/3393743
+      - https://ndownloader.figshare.com/files/3393812
+      - https://ndownloader.figshare.com/files/3393881
+      - https://ndownloader.figshare.com/files/3393950
+      - https://ndownloader.figshare.com/files/3394016
+      - https://ndownloader.figshare.com/files/3394082
+      - https://ndownloader.figshare.com/files/3394148
+      - https://ndownloader.figshare.com/files/3394214
+      - https://ndownloader.figshare.com/files/3394280
+      - https://ndownloader.figshare.com/files/3394346
+      - https://ndownloader.figshare.com/files/3394412
+      - https://ndownloader.figshare.com/files/3394478
+      - https://ndownloader.figshare.com/files/3394544
+      - https://ndownloader.figshare.com/files/3394610
+      - https://ndownloader.figshare.com/files/3394676
+      - https://ndownloader.figshare.com/files/3394742
+      - https://ndownloader.figshare.com/files/3394808
+      - https://ndownloader.figshare.com/files/3394874
+      - https://ndownloader.figshare.com/files/3394940
+    params: {canvas: [677, 819], class_id: 21}
+    pairs_with: 20
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 21: the pollen type of raw 21's pictures (tridax: 22), on raw 21's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392621
+      - https://ndownloader.figshare.com/files/3392711
+      - https://ndownloader.figshare.com/files/3392780
+      - https://ndownloader.figshare.com/files/3392849
+      - https://ndownloader.figshare.com/files/3392918
+      - https://ndownloader.figshare.com/files/3392987
+      - https://ndownloader.figshare.com/files/3393056
+      - https://ndownloader.figshare.com/files/3393125
+      - https://ndownloader.figshare.com/files/3393194
+      - https://ndownloader.figshare.com/files/3393263
+      - https://ndownloader.figshare.com/files/3393332
+      - https://ndownloader.figshare.com/files/3393401
+      - https://ndownloader.figshare.com/files/3393470
+      - https://ndownloader.figshare.com/files/3393539
+      - https://ndownloader.figshare.com/files/3393608
+      - https://ndownloader.figshare.com/files/3393677
+      - https://ndownloader.figshare.com/files/3393746
+      - https://ndownloader.figshare.com/files/3393815
+      - https://ndownloader.figshare.com/files/3393884
+      - https://ndownloader.figshare.com/files/3393953
+      - https://ndownloader.figshare.com/files/3394019
+      - https://ndownloader.figshare.com/files/3394085
+      - https://ndownloader.figshare.com/files/3394151
+      - https://ndownloader.figshare.com/files/3394217
+      - https://ndownloader.figshare.com/files/3394283
+      - https://ndownloader.figshare.com/files/3394349
+      - https://ndownloader.figshare.com/files/3394415
+      - https://ndownloader.figshare.com/files/3394481
+      - https://ndownloader.figshare.com/files/3394547
+      - https://ndownloader.figshare.com/files/3394613
+      - https://ndownloader.figshare.com/files/3394679
+      - https://ndownloader.figshare.com/files/3394745
+      - https://ndownloader.figshare.com/files/3394811
+      - https://ndownloader.figshare.com/files/3394877
+      - https://ndownloader.figshare.com/files/3394943
+    params: {canvas: [260, 259], class_id: 22}
+    pairs_with: 21
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+  # label 22: the pollen type of raw 22's pictures (urochloa: 23), on raw 22's urls
+  - snippet: jpeg-tiff-rgb-urls-class-canvas-i1339
+    urls:
+      - https://ndownloader.figshare.com/files/3392627
+      - https://ndownloader.figshare.com/files/3392714
+      - https://ndownloader.figshare.com/files/3392783
+      - https://ndownloader.figshare.com/files/3392852
+      - https://ndownloader.figshare.com/files/3392921
+      - https://ndownloader.figshare.com/files/3392990
+      - https://ndownloader.figshare.com/files/3393059
+      - https://ndownloader.figshare.com/files/3393128
+      - https://ndownloader.figshare.com/files/3393197
+      - https://ndownloader.figshare.com/files/3393266
+      - https://ndownloader.figshare.com/files/3393335
+      - https://ndownloader.figshare.com/files/3393404
+      - https://ndownloader.figshare.com/files/3393473
+      - https://ndownloader.figshare.com/files/3393542
+      - https://ndownloader.figshare.com/files/3393611
+      - https://ndownloader.figshare.com/files/3393680
+      - https://ndownloader.figshare.com/files/3393749
+      - https://ndownloader.figshare.com/files/3393818
+      - https://ndownloader.figshare.com/files/3393887
+      - https://ndownloader.figshare.com/files/3393956
+      - https://ndownloader.figshare.com/files/3394022
+      - https://ndownloader.figshare.com/files/3394088
+      - https://ndownloader.figshare.com/files/3394154
+      - https://ndownloader.figshare.com/files/3394220
+      - https://ndownloader.figshare.com/files/3394286
+      - https://ndownloader.figshare.com/files/3394352
+      - https://ndownloader.figshare.com/files/3394418
+      - https://ndownloader.figshare.com/files/3394484
+      - https://ndownloader.figshare.com/files/3394550
+      - https://ndownloader.figshare.com/files/3394616
+      - https://ndownloader.figshare.com/files/3394682
+      - https://ndownloader.figshare.com/files/3394748
+      - https://ndownloader.figshare.com/files/3394814
+      - https://ndownloader.figshare.com/files/3394880
+      - https://ndownloader.figshare.com/files/3394946
+    params: {canvas: [524, 561], class_id: 23}
+    pairs_with: 22
+    label_key: manual_gt-pollen-semantic
+    segmentation_type: semantic
+reasons:
+  - "snippet jpeg-tiff-rgb-urls-class-canvas-i1339 with the files' own urls, https://ndownloader.figshare.com/files/<file id>, instead of the draft's one url https://api.figshare.com/v2/articles/1525086: a binding's urls are on the record's hosts, which are ndownloader.figshare.com alone (technical.sample.urls; the record's tree: 'direct files: https://ndownloader.figshare.com/files/<id>'), and the test crops refused the article document for its host. The record names no archive and no directory, the download host has no index, and a file's url does not hold its name, so no glob can stand for the files: every array lists its files. The article's whole-article zip on the same host (https://ndownloader.figshare.com/articles/1525086/versions/1, 34,561,190 B) is not read: the host answers its HEAD with 502 and a request carrying Range with the whole file ('harness list' fails on it)"
+  - "urls: the `download_url` of each file in the listing of the article (https://api.figshare.com/v2/articles/1525086, `files`: 790 entries of {id, name, size, download_url}, 34,447,734 B together, the record's numbers; version 1, the only one), read when this binding was written; the reader does not read the listing. Every download_url is https://ndownloader.figshare.com/files/<id>. The record's sample, files/3392513 (anadenanthera_17.jpg), is plane 0 of raw 0. The 790 urls are all in this binding, each in one raw and in that raw's label"
+  - "23 raws, one per pollen type, instead of the draft's one raw: the pictures are single-grain crops of very different sizes (43 to 778 pixels high, 60 to 819 wide, 764 sizes among 790 files; the record: shape_varies), and an array needs one canvas. On one canvas [778, 819] for all files the pictures fill 15% of a plane on average and a 256 crop is mostly padding. Sizes go with the type (mimosa 65 to 216 high, faramea 150 to 778), so one array per type with its own canvas is filled 61% on average. One array per type is also what the label needs: the snippet gives one class id to all the files of an array"
+  - "which url is which type: by the `name` the listing gives beside the url. A file's type is its name without the ending and without the number that closes it: '<type>_<NN>.jpg' for 21 types (anadenanthera_17.jpg) and '<type> (<N>).jpg' for senegalia and urochloa (record: two types use that form). That gives 23 types of 35 files each, 20 for anadenanthera (anadenanthera_16 to _35; the record: the paper's 805 are not all here), 790 in all, the record's n_items"
+  - "order of the urls within an array: sorted as text, which for these 7-digit ids is the order of the file ids (SPEC §2: urls come sorted). Plane k is urls[k]. The pictures are independent, so z has no meaning; a label lists its raw's urls in the same order, so plane k of both is the same file"
+  - "canvas, per raw: the smallest that holds the type's files, as the snippet's error states it when canvas is left out ('... the smallest canvas that holds them all is canvas: [216, 213]' for mimosa), and as reading every plane confirmed (each canvas is the largest height and the largest width among its files). A picture is unchanged at the top left of its plane, 0 beyond"
+  - "the files are not all JPEGs: all 790 are named .jpg, and 91 are uncompressed 8-bit RGB TIFFs written by ImageJ (cecropia 29, myrcia 31, urochloa 26, syagrus 4, serjania 1; the listing's mimetype says image/tiff for them). The snippet reads a file as what its first bytes say, and both kinds are RGB uint8, the record's dtype and channels"
+  - "class_id, per label: ids 1 to 23 in the order of the sorted type names, which is the order of the record's organism list (anadenanthera 1, arecaceae 2, arrabidaea 3, cecropia 4, chromolaena 5, combretum 6, croton 7, dipteryx 8, eucalipto 9, faramea 10, hyptis 11, mabea 12, matayba 13, mimosa 14, myrcia 15, protium 16, qualea 17, schinus 18, senegalia 19, serjania 20, syagrus 21, tridax 22, urochloa 23). The files write the record's Eucalyptus as 'eucalipto'. Each label gives its own type's id only: its urls are the files of that type"
+  - "label_key manual_gt-pollen-semantic, segmentation_type semantic (the draft's): annotations.source manual -> manual_gt; class pollen, the pollen type from the file-name prefix; one class id per picture -> semantic. The id is painted over the picture's own height x width (read from its header) and is 0 on the rest of the canvas, where there is no picture. It is a class of the whole picture, not an outline of the grain: the background around a grain carries the id too"
+  - "voxel size: the arrays report None. The JPEGs' JFIF densities are print densities (100 or 300 dpi, or none), the TIFFs have no resolution tags, and the record found no pixel size (paper: Bresser LCD microscope at 40x, crops made in CorelDRAW)"
+  - "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet"
