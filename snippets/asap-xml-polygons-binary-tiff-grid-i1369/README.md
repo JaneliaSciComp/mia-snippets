@@ -156,3 +156,11 @@ steps) with bands of 7, 1,000 and 4 million pixels.
 **Through the harness**: `harness smoke` on the example binding passes (raws `[3, 221184, 97792]` and
 `[3, 219648, 97792]`, five labels of the raws' rows and columns, 9,836,144 bytes fetched; its two warnings are
 that the record gives no dtype for a raw), and `harness crop --n 4` makes four crops with their labels.
+
+**The whole dataset through the harness.** `harness smoke` also passes on a binding of the full extent, which is
+not the example: all 73 slides as raws (`tumor_NNN.tif` for the 73 stems of the zip, through
+`tiff-pyramid-tiles`) and the 201 XML files without a spline as labels, each with the slide of its stem. Every
+label opens with its raw's rows and columns (the slides have 12 or more different shapes, 19 of them 221184 x
+97792, some wider than high such as 100352 x 131072) and no file has a polygon wholly outside its slide. No error;
+the 73 warnings are the raw dtype again. Zenodo throttled the member downloads: the run took about an hour, and
+its first attempt was stopped at a 40-minute limit and resumed from the cache.
