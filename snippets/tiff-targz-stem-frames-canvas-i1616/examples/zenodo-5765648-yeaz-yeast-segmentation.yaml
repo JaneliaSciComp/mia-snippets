@@ -218,8 +218,8 @@ reasons:
   scene for the image (<stem>_im.tif) and one for its instance mask (<stem>_mask.tif), which differ in height,
   width and number of pages. The snippet reads them as tzyx: t is a member''s pages in page order (record arrays[2]
   and arrays[3]: the PhC pages are time points, the mask keeps cell ids across pages), z counts the scenes in the
-  order of their stems, and y and x are a canvas of the largest member with each member''s pixels unchanged at the
-  top left and 0 beyond. The archive''s plain URL is bound and the members are named by params, because io reads
+  order of their stems, and y and x are a canvas of the largest member with each member''s pixels unchanged in
+  its centre and 0 around them. The archive''s plain URL is bound and the members are named by params, because io reads
   ''::'' as a zip member and a tar.gz cannot be listed'
 - 'members and pair: the snippet''s error for a missing members lists the PhC archive as 86 files in
   gold-standard-PhC-plus-2/ whose names end in ''_im.tif'' (43) and ''_mask.tif'' (43); the bright field archive

@@ -17,8 +17,10 @@ and 256 x 256 to 2000 x 1988 pixels in one archive, 306 one-page bright field sc
   `FOV9` lies before `FOV10`). z only counts scenes: neighbours along z are unrelated fields, not planes of a
   volume. The order is that of the *stems*, not of the member names, because names sorted as text order two
   endings differently (`a_im.tif` < `a_k_im.tif`, but `a_k_mask.tif` < `a_mask.tif`).
-- **y, x: a canvas** of the largest height and the largest width among the array's members. A member's pixels
-  are unchanged at the top left of its plane, and 0 beyond them. Nothing is resampled.
+- **y, x: a canvas** of the largest height H and the largest width W among the array's members. A member of
+  height h and width w is unchanged in the centre of its plane, its first pixel at row `(H - h) // 2` and column
+  `(W - w) // 2`, and 0 around it (the rule of `jpeg-png-zip-sizes-glob-i565`). Nothing is resampled. An image
+  and its mask have the same size, so they lie at the same place.
 - **Nothing is added along t.** An array holds the members of one number of pages (`frames`); the members of
   another number are a further array of the same binding. So every frame of the array is a frame of a file, and a
   crop of several frames lies within one scene.
@@ -27,7 +29,7 @@ and 256 x 256 to 2000 x 1988 pixels in one archive, 306 one-page bright field sc
 
 A read inflates the archive from the saved inflate state before the member (at most a few MiB, 32 MiB inside a
 long member) and takes only the rows of the page that the box spans, when the page is uncompressed and stored in
-one run; a compressed page is decoded whole. A box that lies beyond a member is 0 and reads nothing.
+one run; a compressed page is decoded whole. A box that lies beside a member is 0 and reads nothing.
 
 ## Params, and how each is chosen
 
@@ -69,6 +71,14 @@ server cannot serve ranges, and the inflated stream is never held in memory.
 - Members that match neither pattern (the bright field archive's `Thumbs.db`) are never opened. A name that
   matches both patterns, or a member name that occurs twice in the archive, raises.
 - A label array must be stored as integers; no value is converted.
+
+## Tested on
+
+`zenodo-5765648-yeaz-yeast-segmentation`: ten raws and ten labels, one pair per number of frames. Phase contrast:
+43 scenes with 401 frames, of 1 (22 scenes), 2 (2), 4, 5 (9), 18, 30 (5), 41, 42 and 75 frames; bright field:
+306 scenes of one frame. Every frame of every phase contrast member, images and masks, was compared with the
+file as tifffile decodes it. The masks are as the archive holds them: `a_reexport3_crop_2_mask.tif` is 0 in both
+of its frames, a scene without annotation.
 
 It does not supersede `tiff-targz-members` (one member, with channels and z) or
 `tiff-targz-page-glob-krokicki-128` (one page of each member, e.g. an OME channel): it reads neither of their

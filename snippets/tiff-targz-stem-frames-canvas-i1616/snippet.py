@@ -1,7 +1,7 @@
 """Time series kept as multi-page TIFF members of a gzip-compressed tar archive, each member one scene of its own
 height, width and number of pages, read as one array `tzyx`: a member's pages are its frames (t, in page order),
 the members are counted along z in the order of their stems, and every plane is a canvas of the largest height
-and width among the members, a member's pixels unchanged at its top left and 0 beyond them.
+and width among the members, a member's pixels unchanged in its centre and 0 around them.
 
 `members` is a pattern with one `*`, the stem ('folder/*_im.tif'); `pair` is the pattern of the members the array
 pairs with ('folder/*_mask.tif'), so that a raw and a label hold the stems that have both members, in one order,
@@ -385,7 +385,8 @@ def _archive(io: IO, url: str) -> _Archive:
 
 class _Series:
     """The members `files`, each a series of the same number of frames: t a member's pages in page order, z the
-    members in the order given, y and x a canvas with each member's pixels at its top left and 0 beyond."""
+    members in the order given, y and x a canvas with each member's pixels in its centre and 0 around them: a
+    member of height h and width w lies at row (H - h) // 2 and column (W - w) // 2 of the canvas H x W."""
 
     def __init__(self, archive: _Archive, files: list[_File], layouts: list[_Layout]):
         self._archive, self._files, self._layouts = archive, files, layouts
@@ -409,13 +410,15 @@ class _Series:
         out = np.zeros((len(ts), len(zs), len(ys), len(xs)), self.dtype)
         for j, z in enumerate(zs.tolist()):
             h, w = self._layouts[z].shape
-            rows, cols = ys < h, xs < w             # the part of the box that lies on the member; the rest is 0
-            if not rows.any() or not cols.any():
+            top, left = (self.shape[2] - h) // 2, (self.shape[3] - w) // 2
+            rows, cols = (ys >= top) & (ys < top + h), (xs >= left) & (xs < left + w)
+            if not rows.any() or not cols.any():    # the box lies beside the member: 0, and nothing is read
                 continue
-            lo, hi = int(ys[rows].min()), int(ys[rows].max()) + 1
+            mine, across = ys[rows] - top, xs[cols] - left      # the member's own rows and columns under the box
+            lo, hi = int(mine.min()), int(mine.max()) + 1
             for i, t in enumerate(ts.tolist()):
                 slab = self._rows(z, t, lo, hi)
-                out[i, j][np.ix_(rows, cols)] = slab[ys[rows] - lo][:, xs[cols]]
+                out[i, j][np.ix_(rows, cols)] = slab[mine - lo][:, across]
         return out[tuple(0 if s else slice(None) for s in single)]
 
     def _rows(self, z: int, t: int, lo: int, hi: int) -> np.ndarray:
