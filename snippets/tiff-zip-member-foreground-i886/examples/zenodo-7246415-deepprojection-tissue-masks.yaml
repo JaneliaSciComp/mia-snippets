@@ -1,0 +1,135 @@
+record: zenodo-7246415-deepprojection-tissue-masks
+record_commit: 597872923ebeca87995cb6926774f3510f134ab2
+snippets_commit: caf7820f1792715f6ada81ef688b6756b5bdef39
+raw:
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/stack/0.tif
+  params: {}
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/stack/1.tif
+  params: {}
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/stack/2.tif
+  params: {}
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/stack/3.tif
+  params: {}
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/stack/4.tif
+  params: {}
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/stack/5.tif
+  params: {}
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/stack/6.tif
+  params: {}
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/stack/7.tif
+  params: {}
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/stack/8.tif
+  params: {}
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/dorsal_closure/stack/ubicad_eCad_0.tif
+  params: {}
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/dorsal_closure/stack/knockin_eCad_3.tif
+  params: {}
+labels:
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/mask/0.tif
+  params: {above: 0}
+  pairs_with: 0
+  label_key: manual_gt-target_tissue_layer-semantic
+  segmentation_type: binary
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/mask/1.tif
+  params: {above: 0}
+  pairs_with: 1
+  label_key: manual_gt-target_tissue_layer-semantic
+  segmentation_type: binary
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/mask/2.tif
+  params: {above: 0}
+  pairs_with: 2
+  label_key: manual_gt-target_tissue_layer-semantic
+  segmentation_type: binary
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/mask/3.tif
+  params: {above: 0}
+  pairs_with: 3
+  label_key: manual_gt-target_tissue_layer-semantic
+  segmentation_type: binary
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/mask/4.tif
+  params: {above: 0}
+  pairs_with: 4
+  label_key: manual_gt-target_tissue_layer-semantic
+  segmentation_type: binary
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/mask/5.tif
+  params: {above: 0}
+  pairs_with: 5
+  label_key: manual_gt-target_tissue_layer-semantic
+  segmentation_type: binary
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/mask/6.tif
+  params: {above: 0}
+  pairs_with: 6
+  label_key: manual_gt-target_tissue_layer-semantic
+  segmentation_type: binary
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/mask/7.tif
+  params: {above: 0}
+  pairs_with: 7
+  label_key: manual_gt-target_tissue_layer-semantic
+  segmentation_type: binary
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/zebrafish/mask/8.tif
+  params: {above: 0}
+  pairs_with: 8
+  label_key: manual_gt-target_tissue_layer-semantic
+  segmentation_type: binary
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/dorsal_closure/mask/ubicad_eCad_0.tif
+  params: {above: 0}
+  pairs_with: 9
+  label_key: manual_gt-target_tissue_layer-semantic
+  segmentation_type: binary
+- snippet: tiff-zip-member-foreground-i886
+  urls:
+  - https://zenodo.org/api/records/7246415/files/training_data.zip/content::training_data/dorsal_closure/mask/knockin_eCad_13.tif
+  params: {above: 0}
+  pairs_with: 10
+  label_key: manual_gt-target_tissue_layer-semantic
+  segmentation_type: binary
+reasons:
+- "Eleven of the deposit's pairs, one array per file (one zip member each): the stacks differ in shape (8x512x672, 10x512x672, 8x1160x2300, 9x1040x2300; zebrafish 34 to 100 planes of 1024x1024 and one 100x723x755), so they are not stacked into one array. Raw 0..8 are the nine zebrafish stacks, raw 9 the record's sampled dorsal_closure stack (8x512x672) and raw 10 one of the large ones (9x1040x2300). The full binding is 9 zebrafish and 150 dorsal_closure pairs; the snippet's README lists them."
+- "URLs are the record's data.download_url (training_data.zip) with the member paths the zip lists. Every member of the zip is deflated, so each array is staged whole (access file), the member's own bytes only."
+- "above: 0 on every label: a dorsal_closure mask is not a mask as stored but the stack with the voxels outside the target tissue layer set to 0 (record: 'binarize with > 0'; mask ubicad_eCad_0 holds 891 different values from 0 to 1502, mask knockin_eCad_13 720 from 0 to 2068). With above: 0 the array is uint8, 1 where the stored value is greater than 0 and 0 elsewhere, in the file's shape. The zebrafish masks hold 0 and 255 (3.tif also 22 voxels of 1) as uint32, uint8 (4.tif) or float32 (6.tif); the same param returns each of them as the same uint8 0/1, so no file needs a second snippet for its type. Smoke warns that uint8 is not the record's uint16 / uint32: that is this conversion."
+- "No above on the raws: they are the images, read as stored (uint16 dorsal_closure, uint8 zebrafish)."
+- "Pairs. zebrafish: stack/<n>.tif with mask/<n>.tif, as the record's alignment_notes say; shapes match for all nine, and for the only two of one shape (3 and 5) the stack is bright under its own mask and not under the other's. dorsal_closure: NOT by file name. The numbers in mask/ and stack/ were given independently: only 9 of the 151 masks are cut from the stack of their own name, 29 same-name pairs differ in shape and in the other 113 the mask's nonzero voxels do not hold the stack's values. Each pair here is the stack whose values the mask's nonzero voxels hold: mask ubicad_eCad_0 from stack ubicad_eCad_0 (99.99 % equal) and mask knockin_eCad_13 from stack knockin_eCad_3 (100 %; stack knockin_eCad_13 is 8x512x672, and the mask named knockin_eCad_3 is 8x512x672 and cut from stack knockin_eCad_25)."
+- "No axes override: the files are ImageJ stacks (ZYX), MetaMorph stacks (tifffile IYX: a page per plane) and tifffile 'shaped' stacks (QYX); the snippet takes pages as z in each, the record's zyx."
+- "label_key manual_gt-target_tissue_layer-semantic: annotations.source manual -> manual_gt; the class is the in-focus target tissue layer that the masks keep (record: class 255 'periderm target layer', class 0 'outside target tissue layer'); one class against background -> semantic, segmentation_type binary."
+- "Voxel size is what each file states: seven zebrafish stacks carry ImageJ's unit=micron with 1.65 pixels per micron and a spacing of 0.9994 to 1.9988 (x/y 606.06 nm, z 999.4 to 1998.8 nm); zebrafish stacks 4 and 6 and every dorsal_closure file state no unit, and the snippet reports none for them."
