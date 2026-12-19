@@ -65,7 +65,7 @@ and numpy; TIFFs are parsed and decoded by tifffile.
   27,648 = 42 MB for a 256-row box of the files tested, of a file of 383 MB), asked for together with
   `io.read_many` where the job's `io` has it. Each file also costs its first and last 1 MiB block (metadata)
   and the block of each frame's chunk header. A mask array is `plane`: the page is decoded whole (the files
-  tested are 30 to 110 kB), and the page decoded last is kept. An array whose first file cannot be read by
+  tested are 24 to 117 kB), and the page decoded last is kept. An array whose first file cannot be read by
   range (`NeedsFetch`: a server without Range or Content-Length) is `file`; such a file is staged whole.
 - **What `open_array` reads.** The listings (file lists, directory indexes) of the urls and of `pair`, and the
   first file's metadata: of an ND2 file its first and last 1 MiB block, of a TIFF its page directories. No
@@ -102,7 +102,8 @@ channels. Decoded for all 75 fields, cells and nuclei:
 - **page 1** holds only the objects that were matched one cell to one nucleus, numbered again so that **cell k
   holds nucleus k**: in every field the cell file and the nuclei file have the same number of ids on page 1,
   and the pixels of nucleus k lie in cell k for every id (on page 0 that holds for a minority of ids). Its
-  objects are objects of page 0 pixel for pixel under other values.
+  objects are objects of page 0 under other values: all 4,702 objects of page 1 in the 150 files cover the
+  pixels of exactly one object of page 0 each.
 
 Page 0 has more objects than page 1 in 72 of the 75 fields (e.g. `Well01_Point01_0001`: 44 cells and 55
 nuclei on page 0, 43 and 43 on page 1); in `Well14_Point14_0000` and `Well17_Point17_0004` the two pages hold
@@ -142,3 +143,7 @@ as `zcyx` (6, 6, 2304, 2304), and is not its first plane. The masks lie on the p
 the nuclear stain (component 4, `Cy7_CF`) has the median 6589 inside the nuclei mask and 256 outside, and 267,
 254 and 304 inside the mask flipped up-down, flipped left-right and shifted by 40 pixels; component 3
 (`AF647_CF`) has 1923 inside the cell mask and 551 outside (545 and 543 flipped).
+
+`harness smoke` of the example binding read 49 MB. A crop job on it (`harness crop --n 4`, seed 1365) made 4
+crops from planes 17, 18, 41 and 58 and read 229 MB; on the overlay of the crop of plane 18 (component 4) the
+nucleus outlines follow the two nuclei and lie inside the cell outlines.

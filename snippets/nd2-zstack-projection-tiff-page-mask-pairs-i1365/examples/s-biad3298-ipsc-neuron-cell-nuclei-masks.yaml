@@ -53,5 +53,5 @@ reasons:
 - "channels: c is the file's 6 components in file order, which the record names Brightfield_CF, 488_CF, AF555_CF, AF647_CF, Cy7_CF, AF405CF (AF555 and AF405 marked not used on the study page); the snippet does not read the names"
 - "voxel size: y and x 166.397 nm from the first file's ImageCalibrationLV (the record's 166.397); no z, since a projection has none and z counts files (the record's z 600 nm is the step of the stack that is projected away). The label arrays report None: the masks state no resolution (1/1, no unit) and are on the grid of their images"
 - "no time: imaging.dimensionality is 3D and the record names no frames; each ND2 is one field's z stack"
-- "access: the raw is chunk (a 256-row box costs those rows in each of the file's 6 frames, 42 MB of a 383 MB file), the labels plane (a mask page is decoded whole, the files are 30 to 110 kB); harness smoke read 49 MB"
+- "access: the raw is chunk (a 256-row box costs those rows in each of the file's 6 frames, 42 MB of a 383 MB file), the labels plane (a mask page is decoded whole, the files are 24 to 117 kB); harness smoke read 49 MB"
 - "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet"
