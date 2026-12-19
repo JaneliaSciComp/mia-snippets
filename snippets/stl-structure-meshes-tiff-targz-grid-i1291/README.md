@@ -96,7 +96,7 @@ named; "next" is the best other direction):
 | label | grid z, y, x | voxel nm | mesh_axes | mesh_origin | threshold | Dice | half a voxel off | next |
 |---|---|---|---|---|---|---|---|---|
 | NF54_bones on NF54_native | 336 x 514 x 1091 | 15,062.33 | z, y, x | 168, 257, 545.5 | 17 | 0.930 | 0.912 to 0.922 | 0.63 (z, -y, x) |
-| NF54_body on NF54_stained | 591 x 882 x 1853 | 15,067.58 | z, y, x | 295.5, 441, 926.5 | 32 | 0.898 | 0.884 to 0.890 | 0.35 (-z, y, x) |
+| NF54_body on NF54_stained (not in the example) | 591 x 882 x 1853 | 15,067.58 | z, y, x | 295.5, 441, 926.5 | 32 | 0.898 | 0.884 to 0.890 | 0.35 (-z, y, x) |
 
 - Bones: 29 slices, every 8th from 70. A first search with the triangles' centres against the image, over all
   48 orders and directions (16 fit the grid), put the frame at [z, y, x] near the centre; the 7 other
@@ -106,7 +106,11 @@ named; "next" is the best other direction):
 - Bones, voxel size: at the centre, 14,900 nm gives 0.856, 15,000 (info.txt) 0.908, 15,030 0.924, 15,062.33
   (the TIFF's tags) 0.930, 15,100 0.924, 15,200 0.870. The mesh was written at the tags' size.
 - Body: 20 slices, every 25th from 60; the 7 other directions were filled at the centre only. A voxel off on
-  an axis gives 0.861 to 0.876.
+  an axis gives 0.861 to 0.876. The binding with both scans passes smoke and `harness crop` (300 MB fetched).
+  It is left out of the example: the surface holds closed specks far from the animal (one voxel on page 45, a
+  few on page 21, of pages 21 to 498), which are filled as the file has them, and the crops of that run were
+  drawn on pages 45 and 518, where the label is one voxel or nothing. The animal fills up to 9% of a page
+  (page 295).
 - Seen by eye as well: the harness's overlay of a bones crop follows the bright bone, and the body's outline
   lies on the edges of the tissue on slice 235 of the stained scan.
 - **NF54_guts is not established** and not bound. It is ASCII STL from another tool (its first line names
