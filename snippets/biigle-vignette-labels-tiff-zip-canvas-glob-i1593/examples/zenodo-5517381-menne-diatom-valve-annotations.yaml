@@ -1,0 +1,248 @@
+record: zenodo-5517381-menne-diatom-valve-annotations
+record_commit: 9e7667c35e518bc76857e0cc5e873efb5eecd1f5
+snippets_commit: c39f3b914303b89b7d85f7b36e76b850ea09ddc2
+raw:
+# raw 0: the 1,919 vignettes of the three slide folders of the M6 zip, one per z plane in the centre of a
+# 425 x 549 canvas, zyx (1919, 425, 549) uint8
+- snippet: tiff-grey-lut-zip-canvas-glob-i493
+  urls:
+  - https://zenodo.org/records/5517381/files/Menne_May2020_M6_Pool.zip
+  params:
+    glob: Menne_May2020_M6_Pool/*/*.anId_*.tif
+labels:
+# label 0: the class of each vignette (its LabelName in the labels.csv of its folder) on the pixels the vignette
+# occupies, 0 on the fill, zyx (1919, 425, 549) uint8; id = position in classes, from 1
+- snippet: biigle-vignette-labels-tiff-zip-canvas-glob-i1593
+  urls:
+  - https://zenodo.org/records/5517381/files/Menne_May2020_M6_Pool.zip
+  params:
+    glob: Menne_May2020_M6_Pool/*/*.anId_*.tif
+    label: class
+    classes:
+    # ids 1-163: the taxa (LabelTreeId 478), most frequent in the six zips first
+    - Achnanthidium minutissimum
+    - Planothidium lanceolatum
+    - Amphora pediculus
+    - Encyonema minutum
+    - Planothidium frequentissimum
+    - Gomphonella olivacea
+    - Denticula tenuis
+    - Nitzschia dissipata
+    - Gomphonema elegantissimum
+    - Achnanthidium rivulare
+    - Psammothidium subatomoides
+    - Encyonema ventricosum
+    - Gomphonema pumilum var. rigidum
+    - Fistulifera saprophila
+    - Nitzschia archibaldii
+    - Gomphonema micropus
+    - Encyonema silesiacum
+    - Meridion circulare
+    - Navicula veneta
+    - Achnanthidium atomoides
+    - Gomphonema pumilum
+    - Gomphonema
+    - Amphora inariensis
+    - Amphora indistincta
+    - Psammothidium grischunum
+    - Navicula cryptotenella
+    - Nitzschia regula
+    - Sellaphora nigri
+    - Nitzschia dealpina
+    - Gomphonema parvulum
+    - Navicula antonii
+    - Rhoicosphenia abbreviata
+    - Humidophila contenta
+    - Navicula tripunctata
+    - Sellaphora seminulum
+    - Fistulifera pelliculosa
+    - Navicula caterva
+    - Nitzschia dubia
+    - Nitzschia linearis
+    - Surirella brebissonii var. kuetzingii
+    - Surirella terricola
+    - Gomphonema angustum
+    - Surirella minuta
+    - Nitzschia frustulum
+    - Luticola mutica
+    - Navicula metareichardtiana = reichardtiana
+    - Craticula buderi
+    - Encyonema reichardtii
+    - Psammothidium
+    - Achnanthidium pyrenaicum
+    - Achnanthidium eutrophilum
+    - Caloneis lancettula
+    - Cocconeis euglypta
+    - Mayamaea permitis
+    - Achnanthidium affine
+    - Mayamaea atomus
+    - Navicula notha
+    - Nitzschia paleacea
+    - Nitzschia supralitorea
+    - Planothidium caputium
+    - Reimeria sinuata
+    - Surirella brebissonii var brebissonii
+    - Achnanthidium delmontii
+    - Amphora copulata
+    - Sellaphora
+    - Sellaphora saugerresii
+    - Surirella ovalis
+    - Achnanthidium saprophilum
+    - Gomphonema extentum
+    - Gomphonema occultum
+    - Navicula recens
+    - Nitzschia aurariae
+    - Surirella angustata
+    - Achnanthidium
+    - Adlafia minuscula var. minuscula
+    - Nitzschia palea
+    - Reimeria uniseriata
+    - Amphora minutissima
+    - Cocconeis pediculus
+    - Craticula subminuscula
+    - Cymatopleura solea = Surirella librile
+    - Achnanthidium druartii
+    - Achnanthidium jackii
+    - Fragilaria recapitellata
+    - Nitzschia
+    - Rossithidium petersenii
+    - Achnanthidium kranzii
+    - Melosira varians
+    - Navicula cryptocephala
+    - Navicula gregaria
+    - Nitzschia pusilla
+    - Nitzschia sociabilis
+    - Planothidium incuriatum
+    - Psammothidium microscopicum
+    - Amphora eximia
+    - Craticula molestiformis
+    - Gomphonema innocens
+    - Meridion
+    - Navicula cryptotenelloides
+    - Psammothidium acidoclinatum
+    - Achnanthidium lineare
+    - Cocconeis lineata
+    - Cocconeis pseudolineata
+    - Encyonema
+    - Gomphonema minutum
+    - Halamphora veneta
+    - Mayamaea
+    - Navicula tenelloides
+    - Nitzschia pura
+    - Planothidium rostratoholarcticum
+    - Psammothidium lauenburgianum
+    - Reimeria
+    - Surirella crumena
+    - 5 - Asymmetric biraphid
+    - Achnanthidium exile
+    - Achnanthidium straubianum
+    - Achnanthidium subatomus
+    - Cocconeis euglyptoides
+    - Discostella
+    - Gomphonema exilissimum
+    - Gomphonema minusculum
+    - Halamphora normanii
+    - Nitzschia communis
+    - Nitzschia dissipata var. media
+    - Nitzschia perminuta
+    - Nitzschia subacicularis
+    - Nitzschia sublinearis
+    - Staurosira venter
+    - Surirella
+    - Adlafia minuscula var. muralis
+    - Cocconeis placentula
+    - Diadesmis confervacea
+    - Encyonema neogracile
+    - Encyonopsis krammeri
+    - Fragilaria perminuta
+    - Fragilaria vaucheriae
+    - Frustulia vulgaris
+    - Gomphonema angustatum
+    - Gomphonema angustivalva
+    - Gomphonema auritum
+    - Gomphonema parvulius
+    - Gomphonema pseudobohemicum
+    - Gyrosigma kuetzingii
+    - Halamphora montana
+    - Kobayasiella parasubtilissima
+    - Navicula
+    - Navicula capitatoradiata
+    - Navicula erifuga
+    - Navicula vandamii
+    - Nitzschia fibulafissa
+    - Nitzschia palea var. debilis
+    - Nitzschia solita
+    - Nitzschia umbonata
+    - Planothidium
+    - Planothidium joursacense
+    - Platessa holsatica
+    - Psammothidium marginulatum
+    - Rhoicosphenia
+    - Sellaphora crassulexigua
+    - Sellaphora verecundiae
+    - Stauroforma exiguiformis
+    - Ulnaria
+    - Ulnaria danica
+    # ids 164-176: the states of a valve (LabelTreeId 177), most frequent in the six zips first
+    - fragmented
+    - pleural view
+    - tilted
+    - problematic
+    - girdle band only
+    - teratological
+    - partly occluded
+    - fragmented - NTPT
+    - fragmented - CPED
+    - out of focus
+    - whatever
+    - '?'
+    - chain
+  pairs_with: 0
+  label_key: manual_gt-diatom_valve-semantic
+  segmentation_type: semantic
+# label 1: the box of each vignette's annotation (VignetteAnnotationX1/Y1/X2/Y2 of the annotations.csv of its
+# folder) filled with its AnnotationID, 0 elsewhere, zyx (1919, 425, 549) uint32
+- snippet: biigle-vignette-labels-tiff-zip-canvas-glob-i1593
+  urls:
+  - https://zenodo.org/records/5517381/files/Menne_May2020_M6_Pool.zip
+  params:
+    glob: Menne_May2020_M6_Pool/*/*.anId_*.tif
+    label: box
+  pairs_with: 0
+  label_key: manual_gt-diatom_valve-instance
+  segmentation_type: instance
+reasons:
+- 'raw (the draft''s snippet, with the glob the match agent''s smoke passed on the whole zip): the vignettes are
+  single-page uint8 palette TIFFs of differing size whose colormap is the plain grey ramp (checked on all 13,421
+  files of the six zips), so tiff-grey-lut-zip-canvas-glob-i493 reads them, one per z plane on a canvas; smoke shape
+  [1919, 425, 549]'
+- 'scope: one zip, Menne_May2020_M6_Pool.zip, with its three slide folders as one array (the draft took one folder).
+  The glob Menne_May2020_M6_Pool/*/*.anId_*.tif matches the 1,919 vignettes of the three folders and none of the
+  six CSVs; the label snippet finds each vignette''s tables in the vignette''s own folder, so no table is a url. The
+  other five zips bind the same way, each as its own raw with its own canvas (url and glob
+  Menne_May2020_M<n>_<site>.zip and Menne_May2020_M<n>_<site>/*/*.anId_*.tif) and the same classes list. One array
+  over all six zips would have a canvas of 1628 x 1836 for vignettes that are mostly near 100 x 100'
+- 'labels 0 and 1 through biigle-vignette-labels-tiff-zip-canvas-glob-i1593, where the draft''s
+  csv-image-class-tiff-zip-canvas-glob-i1071 and csv-filename-boxes-plane-files-i891 fail: the BIIGLE tables are
+  semicolon separated, lie one pair per slide folder, and labels.csv names a vignette by AnnotationID, not by file
+  name. Urls and glob are the raw''s and neither array has a key or a canvas, so label and raw have the same 1,919
+  members in the same order on the canvas both measure from the same headers, [425, 549]'
+- 'label: class (label 0) and label: box (label 1): the record''s two annotations, the taxon label of each vignette
+  (labels.csv) and the valve box inside it (annotations.csv)'
+- 'classes: every LabelName of the labels.csv of all six zips, 176 names, as the snippet''s error lists them when
+  classes is left out (by LabelTreeId, most frequent first; M6 alone holds 74 of them in 2,078 rows). The record
+  gives no class order, so the order is this binding''s: first the 163 taxa of LabelTreeId 478, then the 13 states
+  of LabelTreeId 177 (fragmented, pleural view, tilted, ...), each group by its number of rows in the six zips,
+  ties by name. The order is also the precedence for an annotation with several label rows (159 of the 1,919 in
+  M6, 1,901 of 13,421 in all): a valve labelled with a taxon and a state gets the taxon, and one with only a state
+  (441 vignettes of M6, 426 of them ''fragmented'') gets the state; 1,478 vignettes of M6 get a taxon. Names that
+  M6 lacks keep their ids, so the other zips bound with this list have the same ids'
+- 'label_key manual_gt-diatom_valve-semantic and -instance as in the draft: annotations made by hand in BIIGLE ->
+  manual_gt; one vignette and one box per annotated diatom valve -> diatom_valve; a class id per vignette ->
+  semantic, a box filled with its AnnotationID -> instance. The class label says which taxon a vignette shows, not
+  where the valve is in it: every pixel of a vignette has the vignette''s id. The box label marks the annotated
+  valve only: another valve that shows in the same vignette has no box there'
+- 'voxel size: both snippets report None, and the record''s voxel_size_nm is null (the TIFFs carry no resolution
+  tag)'
+- 'snippets_commit is the commit before this snippet''s own (a binding can''t name the commit that adds it); a binding
+  written by the worker names a commit that contains the snippet'
