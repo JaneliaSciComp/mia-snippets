@@ -1,0 +1,65 @@
+record: cbia-mda231-3d-full-annotations
+record_commit: db43390a4b742ce8f2b7f547b7409406a49ca034
+snippets_commit: 3df7e5b1b45fd307f93e6fa3a7f1298f9ad80cbc
+raw:
+  # raw 0: CTC sequence 01, tzyx (12, 30, 512, 512) uint16
+  - snippet: tiff-zip-volume-per-timepoint-tzyx-i1486
+    urls:
+      - https://data.celltrackingchallenge.net/training-datasets/Fluo-C3DL-MDA231.zip::Fluo-C3DL-MDA231/01/t*.tif
+    params: {}
+  # raw 1: CTC sequence 02, tzyx (12, 30, 512, 512) uint16
+  - snippet: tiff-zip-volume-per-timepoint-tzyx-i1486
+    urls:
+      - https://data.celltrackingchallenge.net/training-datasets/Fluo-C3DL-MDA231.zip::Fluo-C3DL-MDA231/02/t*.tif
+    params: {}
+labels:
+  # sequence 01: the majority-vote consensus of annotators A1..A3
+  - snippet: tiff-zip-volume-per-timepoint-tzyx-i1486
+    urls:
+      - https://datasets.gryf.fi.muni.cz/isbi2025/Fluo-C3DL-MDA231_Full_Annotations.zip::Fluo-C3DL-MDA231_Full_Annotations/S01_FA_MV/mv_fa*.tif
+    params: {}
+    pairs_with: 0
+    label_key: manual_gt-cell-instance
+    segmentation_type: instance
+  # sequence 02: its one annotator
+  - snippet: tiff-zip-volume-per-timepoint-tzyx-i1486
+    urls:
+      - https://datasets.gryf.fi.muni.cz/isbi2025/Fluo-C3DL-MDA231_Full_Annotations.zip::Fluo-C3DL-MDA231_Full_Annotations/S02_FA_A1/man_seg_full*.tif
+    params: {}
+    pairs_with: 1
+    label_key: manual_gt-cell-instance
+    segmentation_type: instance
+reasons:
+- "tiff-zip-volume-per-timepoint-tzyx-i1486 instead of the draft's tiff-timelapse-stacks-http-glob-i938: the
+  record is 3D+t and a series is bound whole as one array with a t axis (SPEC 2). The draft's reader lays the 12
+  time points end to end as zyx [360, 512, 512]; this snippet presents each series as tzyx [12, 30, 512, 512]
+  uint16, frame t one file and plane z its z-th page. The urls are the draft's."
+- "frame order: a frame's number is the last run of digits of its file name (t<NNN>.tif, mv_fa<NNN>.tif,
+  man_seg_full<NNN>.tif), compared as a number; the record says that number is the time index (alignment_notes:
+  '<t> the time index'). Each of the four series has the numbers 0..11, once each, so frame i is the file
+  numbered i; the snippet refuses a series with a gap instead of moving later frames up, and uses neither the
+  zip's member order nor the sorted urls."
+- "no params: `first` stays at its default 0 because all four series count from 000."
+- "Raw URL is not in record.yaml (from the draft): the record says the raw images are the Cell Tracking
+  Challenge Fluo-C3DL-MDA231 sequences, and the CTC training zip holds them as 01/t000..t011.tif and
+  02/t000..t011.tif (host approved for this dataset; a record fix adding it as a raw array is proposed). Each
+  file is 30 LZW pages of 512 x 512 uint16, the record's shape."
+- "S01 labels pair with CTC sequence 01 and S02 with 02, label NNN with raw tNNN, by the names. Checked on the
+  data through this snippet: the mean raw intensity under the label of frame t is 1460 / 1497 / 1451 (S01 on 01,
+  t = 0, 5, 11) and 1226 / 1146 / 1237 (S02 on 02) at the raw's same frame, 700 to 1060 at the other two frames
+  (the cells move), and 315 to 352 on the other sequence, against a background of 289 to 301."
+- "Instance ids (from the draft): record encoding instance-ids; harness describe of this binding finds nearly
+  every id in one component (label 0 at t 6: 15 of 16 ids at z 9, all 5 at z 15, all 9 at z 21). label_key
+  manual_gt-cell-instance: annotations.source manual, MDA231 cells, instance."
+- "S01 is bound with the majority-vote consensus mv_fa only (from the draft): the three annotators
+  S01_FA_A1..A3 would get the same label_key on raw 0, which the harness refuses (label_key appears twice for
+  raw 0); they are left out, not merged. The snippet reads them too (S01_FA_MV/S01_FA_A2/man_seg_full*.tif,
+  whose man_seg_full000.tif the zip lists last, opens with that file as frame 0)."
+- "voxel size: the raws state y and x in their TIFF resolution (2110660096/262144 pixels per cm = 1242.000076
+  nm, the record's 1242); the label files state none (mv_fa: resolution 1/1 with unit none; man_seg_full: no
+  resolution tags) and no file states z, so z (6000 nm) is the record's."
+- "access is frame: every member of both zips is deflated, so a read fetches and inflates its frame's member
+  whole (a raw frame 7.8 to 8.0 MB in the zip, a label frame 27 to 84 kB) and then decodes only the strips
+  under its box."
+- "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a
+  binding written by the worker names a commit that contains the snippet."
