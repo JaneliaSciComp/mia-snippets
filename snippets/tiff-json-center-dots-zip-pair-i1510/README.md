@@ -79,8 +79,9 @@ square image it would not, and the pixels have to decide (draw the points on a c
 - `open_array`: the listings its urls and `images` need (one tail read per zip), the first image's header and
   the first dot file.
 - `read` of a plane: its dot file (some hundred bytes) and its image's header. A stored member or a plain file
-  is read by range, the header's bytes only; a deflated member is staged whole with `io.fetch`, the same file
-  its raw reads, so in a crop of raw and label it is a cache hit. The whole plane is made and the last one kept.
+  is read by range (the block of `io` that holds the header, not the pixels beyond it); a deflated member is
+  staged whole with `io.fetch`, the same file its raw reads, so in a crop of raw and label it is a cache hit.
+  The whole plane is made and the last one kept.
 - On the example, `harness smoke` (raw, box label and dot label) from an empty cache fetched 301 kB, nearly
   all of it the tail of the zip with its directory of 1,338 members (158 kB); the first image is 3 kB as the
   zip holds it and a dot file some 75 bytes. A plane of raw and both labels is three requests.
@@ -144,15 +145,17 @@ the zip was read.
   2 (blue): its points PNG holds 6 marked pixels with the ids 1 to 6 at the six `[x, y]` of the dot file, in
   the list's order, and the box label has the same id under each of them. `describe --binding` gives every id
   of the dot label one component on the planes it measured (44, 133, 223, 312, 401; plane 44 has no centre).
-- **The content filter rejects most of this dataset, whatever reads it.** The images are a nucleus on black:
-  96.6% to 99.3% of an image's samples are 0 (median 98.7%), and the harness refuses a crop in which one value
-  fills more than 95%. A crop is one channel of one image (the images are smaller than a crop): of the 1,338
-  channel planes **22 pass, all of them blue (DAPI) planes**, 18 of which have a centre; no red (γ-H2AX) plane
-  passes and the green sample is 0 in every image. `crop --n 4`, which is what tests a pull request, made **no crop** with any of the seeds 0, 1, 2 and 3
-  over the local server (40 draws rejected for content each time, exit 1), and the same with the dot label taken
-  out of the binding, so with `tiff-yolo-boxes-zip-pair-i536` alone. That is the raw's content and the
-  harness's rule, not this reader's doing, and nothing here works around it: a crop job of this dataset makes
-  few crops or none, and none of the channel the foci are in. Whether the dataset rests is a person's decision.
+- **The content filter rejects most of this dataset, whatever reads it.** The images are a nucleus on black,
+  and the harness refuses a crop in which one value fills more than 95%. A crop is one channel of one image
+  (the images are smaller than a crop). 0 fills 97.2% to 100% of a red plane (median 99.0%) and 92.5% to 98.2%
+  of a blue one (median 96.9%): of the 1,338 channel planes **22 pass, all of them blue (DAPI) planes**, 18 of
+  which have a centre; no red (γ-H2AX) plane
+  passes and the green sample is 0 in every image. `crop --n 4`, which is what tests a pull request, made **no
+  crop** with any of the seeds 0, 1, 2 and 3 over the local server (40 draws rejected for content each time,
+  exit 1), and the same with the dot label taken out of the binding, so with `tiff-yolo-boxes-zip-pair-i536`
+  alone. That is the raw's content and the harness's rule, not this reader's doing, and nothing here works
+  around it: a crop job of this dataset makes few crops or none, and none of the channel the foci are in.
+  Whether the dataset rests is a person's decision.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
 that adds it); a binding written by the worker names a commit that contains the snippet.
