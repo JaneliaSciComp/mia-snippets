@@ -58,9 +58,12 @@ plane k of the other. No param needs `harness describe`: each is chosen from thi
 
 ## What open reads, and what a read costs
 
-`open_array` reads the directory of the patch zip (`io.list`; 1.7 MB for the example's 8,433 entries) and the
-GeoJSON zip whole (`io.fetch`; 0.6 MB, 470 files of 8.9 MB inflated, parsed in about a second). Both are cached by
-`io`, so the twelve arrays of the example binding cost them once.
+`open_array` reads the directory of each zip (`io.list`; 1.7 MB for the 8,433 entries of the example's patch
+zip), which is how it tells the two apart, and then the GeoJSON zip whole (`io.fetch`; 0.6 MB, 470 files of 8.9 MB
+inflated, parsed in about a second at each open). `io` keeps all of it, so the twelve arrays of the example
+binding cost it once: 2.9 MB from a cold job. A cold `harness smoke` of the example, which opens the twelve
+arrays and reads one patch, took 1 minute 39 seconds, 3.0 MB and seven requests that Zenodo served (HEADs
+included; it answered 27 more with 429, which `io` waits out).
 
 A read of a picture is one `io.fetch` of its member: local header and data in one request for a member under
 8 MiB (the generic transport's rule), inflated and checked against the directory's length and CRC by the harness.
@@ -108,10 +111,10 @@ At every open, over every patch of the zip whatever the glob:
 
 Checked on the example's files: the name of a patch writes the rectangle's smallest corner rounded down, and the
 PNG is `floor(y1 - y0)` high and `floor(x1 - x0)` wide. 7,309 of the 7,398 rectangles have whole-numbered
-corners, where that is the plain difference. 89 have one fractional coordinate (a slide read at another level,
-`72466.67` to `73094`); the PNG headers of six of them were read and all follow the rule (627 wide for that one,
-not 628; `21591` to `21904.4` is 313 wide, not 314; `45701.5` to `46138` is 436 high, not 437). A file in which
-the rule does not hold raises at the read of that patch.
+corners, where that is the plain difference. 89 have one fractional coordinate (`72466.67` to `73094`); the PNG
+headers of seven of them were read and all follow the rule (627 wide for that one, not 628; `21591` to `21904.4`
+is 313 wide, not 314; `45701.5` to `46138` is 436 high, not 437). A file in which the rule does not hold raises
+at the read of that patch.
 
 Two rectangles of one file whose smallest corners round down to the same point raise at open, as does a feature
 that is not one axis-aligned rectangle of at least one pixel.
