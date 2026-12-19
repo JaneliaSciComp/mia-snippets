@@ -122,9 +122,30 @@ The int8 and int16 raws are on unlike scales (the int8 files read fill -128..127
 ## Example
 
 `examples/zenodo-14330011-synapsenet-training-tem-tomograms.yaml`: two raws and their labels, one glob per top
-folder. Tested on the data (2026-12-18); see the pull request for the smoke summary.
+folder. Tested on the data (2026-12-18):
 
-SMOKE_RESULTS
+- **Layout.** The zip's directory has 351 `.h5` members, all deflated. `vesicles/*/*/*.h5` (175 files) opens as
+  `zyx [17220, 446, 446]` and `active_zones/*/*/*.h5` (176 files) as `[17826, 446, 446]`, both raws int16 (int8
+  and int16 files in each folder), each label with its raw's shape.
+- **Against the files read apart.** The three files the issue names were staged whole by the harness
+  (`io.fetch`, CRC-checked) and read with h5py alone, then compared with the arrays, a raw and its label each:
+  `vesicles/test/chemical_fixation/tomogram-004.h5` (int8 `[84, 446, 290]`, raw -128..127, labels uint32 with
+  239 values) in an array of that folder's three files (`[274, 446, 390]`, the others 95 planes of 446 x 390 and
+  446 x 354); `active_zones/test/chemical_fixation/20171006_05_MS.h5` (int8 `[84, 446, 446]`, `labels/AZ` int8
+  with values 0 and 2) and `active_zones/test/single_axis_tem/20190524_09204_F4_SC_07_SP.h5` (int16
+  `[93, 446, 446]`, raw -825..1880, `labels/AZ` int16 with values 0 and 8) in one int16 array of seven files.
+  In every case the file's whole volume equals its run of planes at the canvas origin, the array is 0 beyond
+  the file's height and width, a 256 box and a stepped, reversed region are equal, and a box over the joint of
+  files 0 and 1 holds the last planes of one and the first of the other.
+- **`harness smoke`** on the example binding: `ok: true`, shapes as above, 399,211,202 bytes in 17 min 15 s (one
+  1 MiB block per member at about 0.36 MB/s, then the first vesicle file whole for the patch and the first file
+  of each label array). Warnings, all three about the record's dtypes: `raw 0: dtype int16 is not the record's
+  ['int8']`, the same for raw 1, and `label 1: dtype int16 is not the record's ['int8', 'uint32']`.
+- **`harness crop --n 4`**: 4 of 4 made, 483,715,202 bytes in 27 min; 9 draws rejected for overlap and 3 as
+  unlabelled, none by the content filter; one vesicle crop (plane 1449) and three active-zone crops, two of the
+  four placed on an annotation. The overlays of two were looked at: vesicle outlines lie on the vesicles, and
+  the active-zone outline lies along a membrane. `harness verify` reports one error, the same for each crop:
+  `crop.json has no licence`; the record block of the issue carries no licence.
 
 Synthetic files over the harness's range server (not committed: a PR adds one directory) covered: deflated and
 stored zips, a plain url, files of unlike shape and dtype against a canvas built with numpy (boxes, single
