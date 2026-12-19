@@ -106,3 +106,13 @@ it. MouseOrganoids/testing and validation (8 planes: 5 palette and 3 RGB picture
 with alpha), OriginalData/testing (28: 20 grey 16 bit PNGs, 4 RGB, 1 RGB with alpha, 2 grey 8 bit, and `C1.png`,
 a 16 bit big-endian ImageJ TIFF, read after `ACC1.png` to `ACC6.png`), OriginalData/validation (14) and
 OrganoidBasic/testing (12: 11 grey, 1 RGB; masks of ids).
+
+Reads that raise were checked on the same files: a 16 bit picture (`C1.png`, `C2.png`) in a uint8 array names
+`dtype`, an RGB picture of true colour (MouseOrganoids `image0016.png`) in an array without `rgb` names `rgb`,
+and OrganoidBasic's id masks under `values: binary` raise instead of reading as empty.
+
+Kinds these files do not hold were read from a small zip made for the purpose and compared with the arrays they
+were made from: a 16 bit RGB PNG, a grey PNG with alpha, RGB TIFFs (samples together and in separate planes),
+id masks stored as grey and as opaque RGB with alpha, a binary mask whose alpha is noise, and the two masks that
+raise (ids with a transparent pixel, R, G and B that differ). Not tested on any file: palette PNGs of fewer than
+8 bits, PNGs with a tRNS chunk, palette TIFFs.
