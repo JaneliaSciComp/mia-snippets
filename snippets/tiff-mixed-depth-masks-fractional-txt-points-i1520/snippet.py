@@ -137,10 +137,10 @@ class _Masks:
     def read(self, region: dict[str, int | slice]) -> np.ndarray:
         y, x = region.get("y", slice(None)), region.get("x", slice(None))
         if self.axes == "yx":
-            return self._plane(0)[y, x]
+            return np.array(self._plane(0)[y, x])       # a copy: the plane is kept for the next read
         zs = _select(self.shape[0], region.get("z", slice(None)))
         if zs.ndim == 0:
-            return self._plane(int(zs))[y, x]
+            return np.array(self._plane(int(zs))[y, x])
         if not zs.size:
             return np.zeros((0,) + self._page_shape, np.uint8)[:, y, x]
         return np.stack([self._plane(int(k))[y, x] for k in zs])

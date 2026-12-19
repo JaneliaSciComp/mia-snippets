@@ -150,7 +150,7 @@ of `(15, 1024, 1024)`.
   10, 11 and 15). The sibling deposit Zenodo 344888 keeps MATLAB dot annotations under the same file names
   (`txt-points-planes-i398`).
 - **Harness, on the real host.** `smoke`: ok, shapes `[15, 1024, 1024]` for the raw and both labels, 1,062,200
-  bytes, 3 minutes (Zenodo's rate limit, which `io` waits for). Its two warnings, `label 0: dtype uint8 is not
+  bytes, 41 seconds to 3 minutes by how long Zenodo's rate limit, which `io` waits for, held the job. Its two warnings, `label 0: dtype uint8 is not
   the record's ['bool', 'unknown']` and the same for `label 1: uint16`, are the presentation: the record gives
   the type of the first mask file (1-bit) and none for the tables. `describe --binding --planes 15`, which
   failed on planes 7 and 10 with the series readers: ok, the mask label one id per plane with 72 to 146
