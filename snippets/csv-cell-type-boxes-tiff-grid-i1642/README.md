@@ -103,6 +103,11 @@ means is for the binding's reasons to say.
 
 - The label is **filled rectangles**, not cell outlines: a box holds its cell and some of what surrounds it,
   and where cells are dense the boxes overlap (the smaller one is on top).
+- **What a box is differs between the deposit's three kinds of table**, and the snippet draws each as it is
+  stated. The 72 `<TYPE>_<NN>.csv` tables hold boxes around cells (6 to 143 pixels wide, median 28). The 60
+  raters' tables hold a marker of 5 x 5 pixels on each cell (all 73,587 rows but one, which is 4 x 3), and the
+  20 consensus tables a square of 25 x 25 pixels (all 27,918 rows): points, written as boxes of one size. A
+  label of those is a small square on each cell and says nothing of the cell's extent.
 - **The pairing of table and image is the binding's claim.** The table names no image. In this deposit the
   table of `<TYPE>_<NN>.tif` is `<TYPE>_<NN>.csv` or `<TYPE>_<NN>_<rater or consensus>.csv`; the snippet does
   not read names, and refuses only a table with a box outside the image.
@@ -111,8 +116,13 @@ means is for the binding's reasons to say.
   `https://zenodo.org/api/records/7500843` names them).
 - `boxes: instance` numbers the rows of one table. The numbers say nothing across tables: row 5 of rater A's
   table and row 5 of the consensus are not one cell.
-- Rows are not filtered, and a box stated twice is drawn twice, the later row on top, so that with
-  `boxes: instance` the earlier row has no pixel (`GC_19_raterA.csv` repeats 14 rows).
+- Rows are not filtered, and a box stated twice is drawn twice, the later row on top. With `boxes: instance`
+  the earlier row then has no pixel; with `boxes: semantic` a box stated under two classes has the class of
+  its later row. Both occur in the raters' tables of this deposit and in no other: 44 boxes are stated more
+  than once under one class (six tables, 17 of them in `NSCLC_19_raterA.csv`), and 12 under two classes
+  (`NSCLC_18_raterA.csv` 2, `NSCLC_19_raterA.csv` 7, `NSCLC_20_raterB.csv` 2, `TNBC_16_raterA.csv` 1; for
+  example lines 483 and 485 of `NSCLC_18_raterA.csv`, a tumor cell and then a CD3+ immune cell at
+  1216, 1238, 1221, 1243). The snippet does not report them.
 - A comma-separated table only; the header names of the edges are fixed (up to case, spaces, `_` and `-`).
 - That the numbers are pixel edges of the full-resolution page is read from the data (above, and the checks
   below), not stated by the deposit.
@@ -140,14 +150,16 @@ What was checked, through the harness's `io` and loader:
   `GC_16`, `GC_17`, `GC_18`): in each region's table (the consensus table where there are raters) the largest
   `YMax` and `XMax` are the image's height and width, also where the two differ (`GC_16` 2243 x 2250, `GC_17`
   2245 x 2237, `GC_18` 2215 x 2212), which also says that x is the columns. The raters' own tables stay inside
-  (`GC_16_raterA.csv`: 2215 and 2218).
-- Tables. Zenodo answered many requests of the session with 429, so 47 of the deposit's 152 tables were fetched,
-  in name order from `GC_01.csv` to `HNSCC_12.csv`, not all (27 `<TYPE>_<NN>.csv`, 15 of raters and 5 consensus
-  tables; 65,447 rows, 746 to 2,223 a table: 33,267 tumor, 20,737 other, 10,837 CD3+ and 606 `Diverse`). On
+  (`GC_16_raterA.csv`: 2215 and 2218). For the images whose header was not read, the tables agree with that
+  among themselves: in each of the 72 `<TYPE>_<NN>.csv` tables the largest `XMax` and `YMax` are one number
+  (2157 to 2263), and in all 20 regions with raters no rater's edge passes the largest of the consensus table.
+- Tables. All 152 tables of the deposit were fetched (72 `<TYPE>_<NN>.csv`, 60 of raters and 20 consensus
+  tables; 203,072 rows, 647 to 2,624 a table: 98,445 tumor, 69,713 other, 32,656 CD3+ and 2,258 `Diverse`). On
   each, over a local range server with a TIFF of the image's size (where its header was read, else of the
-  table's largest edges), the whole label equals an independent rasterisation in both modes. Every one has the
-  header `Cell Type,XMin,YMin,XMax,YMax` and CRLF line ends; every edge is a whole number, none negative, and no
-  row is without area. The class values are the three named above, and `Diverse` in the consensus tables only.
+  table's largest edges), the whole label equals an independent rasterisation in both modes, and a consensus
+  table bound without `Diverse` raises and lists it. Every one has the header `Cell Type,XMin,YMin,XMax,YMax`
+  and CRLF line ends; every edge is a whole number, none negative, and no row is without area. The class
+  values are the three named above, and `Diverse` in the consensus tables only.
 - Regions of the label on `HNSCC_08.csv`: 60 random boxes with steps, single indices, negative indices, a
   reversed axis and empty slices equal the same part of the whole label; an index outside raises `IndexError`.
 - Variants and refusals on made-up tables: the urls in either order, a BOM, LF line ends, an empty line, other
