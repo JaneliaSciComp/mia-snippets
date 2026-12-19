@@ -112,7 +112,7 @@ Nothing here needs `harness describe`: every choice is listed by an error of `ha
   1,788,995,751 bytes): 94,496,935 bytes, 5% of the zip.
 - **Open, pinned** (`shapes`): the directory and one block.
 - **A read**: plane p of a deflated stack costs the member from its start up to that plane (half a member on
-  average, 13 to 45 MB in the example), once per job; planes before it are inflated on the way, not decoded.
+  average; an image member of the example is 26 to 46 MB as stored, a mask under 1 MB), once per job; planes before it are inflated on the way, not decoded.
   Reads of several planes of one stack share that. A stored member costs the blocks the rows lie in.
 - Nothing is kept between jobs: marks live in memory and `io`'s block cache is the job's own.
 
