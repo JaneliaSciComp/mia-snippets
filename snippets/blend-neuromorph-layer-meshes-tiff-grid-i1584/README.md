@@ -47,7 +47,11 @@ mesh that keeps its faces the old way (`MFace`, before 2.63) are refused with an
   centre on its row (even-odd). A row that an outline crosses an odd number of times is not closed there (a
   surface with a hole) and stays empty for that object; none was met on the middle slice of any of the 36
   layers of the deposit.
-- **Several objects at one voxel**: the one that encloses the least volume keeps it.
+- **Checked against the surfaces**: filled through the whole stack, the voxels of each object that lies wholly
+  inside the grid number 0.998 to 1.011 times the volume its surface encloses (13 objects of Mouse 1's layer
+  12; 0.977 to 1.022 for 77 of Mouse 4's layer 11, median 1.000 in both).
+- **Several objects at one voxel**: the one that encloses the least volume keeps it (the volume inside its
+  surface, which takes the faces of a surface as wound one way, as the check above shows they are).
 - **Cost**: `open_array` fetches the `.blend` and reads its tables (0.3 to 2 s once the file is staged; the fetch is the cost, 188 to 394 MB a file, deflated). The
   first `read` reads the layer's vertices and faces (up to 13.5 million triangles, 3 s); after that a plane
   costs no bytes, and `read` fills only the planes and the window asked for (a 256 x 256 box on 4 slices of the
