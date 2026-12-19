@@ -50,8 +50,10 @@ reasons:
   manual_gt-cell-instance and a raw takes a label_key once. The consensus is the ground truth the benchmark
   uses."
 - "only the YST movie is bound, as in the draft: it is the unit the record sampled (615 MB). The other eight
-  zips have the same layout and each is its own raw with its own regions (info.json dimensions differ per
-  movie)."
+  zips have the same layout and open through this snippet with their consensus regions the same way (checked:
+  each opens as tyx float32 with its info.json dimensions, up to K53's [116043, 512, 512] from 10.1 MB of zip
+  directory and one frame header); each is its own raw with its own regions, since rows, columns and frames
+  differ per movie."
 - "no voxel size: the frame files have no resolution tags, so the snippet reports none; the record found none
   either."
 - "the members of images_YST.zip are stored, each an uncompressed float32 page, so a read takes the byte range

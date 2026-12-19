@@ -118,6 +118,30 @@ pixel of it, 0-based, on the movie's `yx` grid. That is the dataset's own readin
 ## Tested on
 
 `examples/zenodo-1659149-caiman-two-photon-neuron-annotations.yaml`: the YST movie and its consensus regions.
+`harness smoke` and `harness crop` pass on it. Read through the snippet, a box of frames 0, 1500 and 2999 equals
+tifffile's read of the same member taken whole, and the mask lies on the neurons: the movie's correlation image
+(`WEBSITE/YST/projections/correlation_image.tif`) has a mean of 0.43 inside it and 0.28 outside, against 0.36
+and 0.34 with the mask flipped either way.
+
+The record says the other eight movies have the same layout. Each was opened through the snippet (the zip's
+directory and the first frame's header; no further frame was read), with every regions file it has:
+
+| movie | raw, `tyx` float32 | bytes to open the raw | consensus regions | shared / labelled pixels |
+|---|---|---|---|---|
+| YST | [3000, 200, 256] | 2.0 MB with its label and a patch (smoke) | 409 | 5,304 / 26,003 |
+| N.01.01 | [1825, 512, 512] | 1.5 MB | 333 | 2,055 / 43,420 |
+| N.03.00.t | [2250, 498, 467] | 1.7 MB | 180 | 1,583 / 43,386 |
+| N.00.00 | [2936, 512, 512] | 1.8 MB | 433 | 2,845 / 47,771 |
+| N.04.00.t | [3000, 512, 512] | 1.8 MB | 261 | 606 / 25,295 |
+| N.02.00 | [8000, 512, 512] | 2.0 MB | 398 | 1,323 / 42,519 |
+| J123 | [41000, 458, 477] | 4.6 MB | 183 | 5,671 / 48,592 |
+| J115 | [90000, 463, 472] | 8.2 MB | 891 | 17,348 / 114,388 |
+| K53 | [116043, 512, 512] | 10.1 MB | 922 | 10,911 / 100,680 |
+
+Every shape is its `info.json`'s `dimensions`, the frame numbers run from 0 without a gap, the members are
+stored (`access` `chunk`), and all 41 regions files (the nine consensus files and the 32 labeler files; N.00.00,
+N.03.00.t, N.04.00.t and J123 have no `L1__regions.json`) open as a mask of their movie's shape with every
+pixel inside its grid. One id in the 41 files is `hidden`: entry 330 of YST's `L2__regions.json`.
 
 ## Limits
 
