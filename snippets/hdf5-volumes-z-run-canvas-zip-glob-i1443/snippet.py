@@ -13,6 +13,9 @@ Written for the 351 deflated .h5 members of Zenodo 14330011's synapse-net.zip (5
   headers (`layout_key`) and its dtype from the binding (`dtype`); every file read is checked against both.
 - A read fetches the members its planes lie in, whole (`io.fetch`: a chunk index lies all over the file), and
   h5py reads the box from the staged file.
+- Some files declare int8 and hold unsigned bytes (grey values 0..255, as IMOD writes an MRC mode 0 file): read as
+  int8 their values wrap, 128..255 landing below 0..127. No file says which it is, so the binding names those
+  files (`unsigned`) and their stored bytes are presented as uint8, unchanged.
 
 See README.md.
 """
@@ -411,8 +414,9 @@ class _Run:
     """The files end to end along z, each at the origin of the canvas."""
 
     def __init__(self, io: IO, urls: list[str], key: str, laid_by: str, shapes: list[tuple[int, ...]],
-                 dtype: np.dtype) -> None:
+                 dtype: np.dtype, unsigned: frozenset[int] = frozenset()) -> None:
         self._io, self._urls, self._key, self._laid_by, self._shapes = io, urls, key, laid_by, shapes
+        self._unsigned = unsigned       # the files whose signed integers are presented as unsigned
         self._starts = [0]
         for depth, _, _ in shapes[:-1]:
             self._starts.append(self._starts[-1] + depth)
@@ -442,7 +446,10 @@ class _Run:
             return h[self._key], view
 
     def _as(self, block: np.ndarray, k: int) -> np.ndarray:
-        """`block` of file k in the array's dtype, its values unchanged; refused where one does not fit."""
+        """`block` of file k in the array's dtype, its values unchanged; refused where one does not fit. A file
+        that params.unsigned names is first presented as the unsigned type of its width, its bytes unchanged."""
+        if k in self._unsigned:
+            block = block.view(_as_unsigned(block.dtype, self._urls[k], self._key))
         if block.dtype == self.dtype or block.size == 0 or np.can_cast(block.dtype, self.dtype, "safe"):
             return block.astype(self.dtype, copy=False)
         if block.dtype.kind in "biu" and self.dtype.kind in "iu":
@@ -491,6 +498,41 @@ class _Run:
         return out[tuple(slice(None) if isinstance(region.get(a, slice(None)), slice) else 0 for a in self.axes)]
 
 
+def _as_unsigned(dtype: np.dtype, url: str, key: str) -> np.dtype:
+    """The unsigned type of the width of `dtype`, a signed integer type; any other is refused."""
+    if dtype.kind != "i":
+        raise ValueError(f"{url}: params.unsigned names this file and its dataset {key!r} is {dtype}: `unsigned` "
+                         "presents a dataset declared as a signed integer (int8, int16, int32, int64) as the "
+                         "unsigned type of the same width; take the file out of params.unsigned")
+    return np.dtype(f"u{dtype.itemsize}")
+
+
+def _unsigned(value: object, urls: list[str]) -> frozenset[int]:
+    """params.unsigned as the files it names: each entry is a file of the array, by its zip member path (what
+    follows `::` in its url) or by its whole url. An entry that names no file is refused with the files there are."""
+    if value is None:
+        return frozenset()
+    entries = [value] if isinstance(value, str) else value
+    if not isinstance(entries, (list, tuple)) or not all(isinstance(e, str) and e for e in entries):
+        raise ValueError(f"params.unsigned {value!r} is not a list of file names: it takes the zip member paths "
+                         "(or whole urls) of the files whose signed integers are read as unsigned, e.g. "
+                         "[vesicles/train/single_axis_tem/tomogram-000.h5]")
+    at: dict[str, int] = {}
+    for i, url in enumerate(urls):
+        at[url] = i
+        member = _split(url)[1]
+        if member is not None:
+            at[member] = i
+    unknown = [e for e in entries if e not in at]
+    if unknown:
+        names = [_split(url)[1] or url for url in urls]
+        more = f", ... ({len(names)} in all)" if len(names) > LISTED else ""
+        raise ValueError(f"params.unsigned names {len(unknown)} of {len(entries)} files that are not among this "
+                         f"array's, the first {unknown[0]!r}: an entry is a file's whole member path as the zip "
+                         f"lists it, without a pattern. The array's files: {', '.join(names[:LISTED])}{more}")
+    return frozenset(at[e] for e in entries)
+
+
 def _dtype(value: object) -> np.dtype | None:
     if value is None:
         return None
@@ -522,6 +564,7 @@ def open_array(src: Source, io: IO) -> Array:
     key, layout_key = src.params.get("key"), src.params.get("layout_key")
     dtype = _dtype(src.params.get("dtype"))
     urls = _files(src, io)
+    unsigned = _unsigned(src.params.get("unsigned"), urls)
     for name, value in (("key", key), ("layout_key", layout_key)):
         if not (isinstance(value, str) and value.strip("/")) and not (name == "layout_key" and value is None):
             raise _refuse(io, urls[0], f"params.{name} is needed as the HDF5 path of a dataset (got {value!r})")
@@ -543,6 +586,9 @@ def open_array(src: Source, io: IO) -> Array:
                        "when it is read")
             if why is not None:
                 raise ValueError(f"{urls[0]}: {why}; {_offers(h)}")
-    elif dtype is None:
-        dtype = _common([d for _, d in layout], key)
-    return _Run(io, urls, key, laid_by, shapes, dtype)
+    else:
+        # every file's dtype is known here: a file that `unsigned` names is one of a signed integer type
+        presented = [_as_unsigned(d, urls[k], key) if k in unsigned else d for k, (_, d) in enumerate(layout)]
+        if dtype is None:
+            dtype = _common(presented, key)
+    return _Run(io, urls, key, laid_by, shapes, dtype, unsigned)

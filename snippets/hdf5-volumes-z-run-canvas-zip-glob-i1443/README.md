@@ -22,6 +22,7 @@ tomogram `raw` with `labels/vesicles` or `labels/AZ` next to it.
 | `key` | the HDF5 path of the 3-D `(z, y, x)` dataset read from every file: `raw`, `labels/vesicles`, `labels/AZ` |
 | `layout_key` | the dataset whose shapes lay the files out, when `key`'s own header cannot be read at open (below): `raw` |
 | `dtype` | the array's dtype. Needed with `layout_key`; otherwise it is taken from the files |
+| `unsigned` | the files whose signed integers are read as unsigned (int8 as uint8, bytes unchanged), by member path: 18 of this record's raws |
 
 How each is chosen, with no tool but `harness smoke` (nothing here needs `harness describe`):
 
@@ -35,6 +36,9 @@ How each is chosen, with no tool but `harness smoke` (nothing here needs `harnes
   `layout_key` but no `dtype`, the error names the first file's dtype. `dtype` is the type that holds every
   file's values: the widest the files are known to have (`int16` where `labels/AZ` is int8 in most files and
   int16 in some).
+- `unsigned`: file by file, from the pixels ("How to choose `unsigned`" below; for this record the table there
+  is the answer). An entry is a file's whole member path as `harness list <zip url>` prints it; one that names
+  no file of the array raises with the array's files.
 - A glob that matches nothing raises with the zip's folders and their file counts. The pattern is matched
   against the whole member path, and `*` also crosses `/`.
 
@@ -59,16 +63,85 @@ files in the same order and the same layout, computed once in a job from the sam
 `(p, y, x)` and raw voxel `(p, y, x)` are the same array voxel. The harness pairs them by `pairs_with`; nothing
 else ties them, so the two entries must name the same glob.
 
+## `unsigned`: int8 files that hold unsigned bytes
+
+**18 of the record's 293 int8 raws hold unsigned bytes**: grey values 0..255 written under the type int8 (as
+bytes taken from an MRC mode 0 file that IMOD wrote). Read as declared, every value from 128 up lands below
+those from 0 to 127: the tissue, whose grey values lie around 140, is torn into black and white speckle, a
+plane's p1 and p99 sit at -128 and 127, and membranes come out bright. The first head of this snippet returned
+what each file declares, and a crop reviewer rejected a vesicle crop of one of these files for exactly that
+("signed/unsigned wraparound: tissue values pile up at both int8 ends (p1 -127, p99 126), the texture is broken
+into black-and-white speckle, and the membrane shows bright where TEM membranes are dark").
+
+No file says which it is: no attribute, the same dtype, and both kinds share a folder. So the binding names the
+files, and the snippet presents each named file's dataset as the unsigned type of the same width, **the stored
+bytes unchanged**: int8 -128 reads 128 and -1 reads 255; nothing is scaled or clipped. The array's dtype is the
+one that also holds these values (int8, uint8 and int16 files together: int16). A named file whose dataset is
+not a signed integer raises with its dtype (at open; with `layout_key`, when the file is read). A label is not
+named: `unsigned` goes in the raw's entry only.
+
+### How to choose `unsigned`
+
+Under the wrong reading the values just past one end of the type's range go on at the other end. In a crop
+(`harness smoke`'s patch, `harness crop`) that shows as speckle of the darkest and brightest value side by side
+where the picture should be smooth, with p1 and p99 at the two ends of the type. In numbers, two counts over a
+file's `raw` decide it:
+
+- **the histogram of the stored bytes**, 0..255: where its peak is and what share lies below 128 (the bytes int8
+  reads as 0..127, the rest as -128..-1). A signed tomogram has one mode around byte 0 to 34 (or just below 0:
+  byte 253, 255); an unsigned one has its one mode around byte 140, across the 127/128 seam;
+- **the pairs of neighbouring voxels along x that differ by 128 or more**, half the range, under each reading. A
+  tomogram is smooth at that scale: the reading that tears values apart at its wrap has hundreds of thousands
+  of such pairs and the other next to none.
+
+Every one of the 351 files was measured so (2026-12-18), outside the snippet: each member was inflated from its
+first byte for 1.25 MiB and the gzip chunks of `raw` that lie whole in that prefix were decoded, 27 or more
+chunks, 1.51 to 1.76 million voxels of the first planes of each file. 58 files are int16 (not in question:
+their values lie far inside the type). Of the 293 int8 files, 275 are signed as declared: 0 to 2,632 pairs as
+int8 against 95,896 or more as uint8, peak at byte 0 to 34, 253 or 255. These 18 are unsigned:
+
+| member | `raw` zyx | peak (byte) | % of bytes below 128 | pairs ≥ 128 as int8 | as uint8 |
+|---|---|---|---|---|---|
+| `active_zones/test/single_axis_tem/WT_Unt_SC_05646_D4_02_DIV16_mtk_02.h5` | 140 × 446 × 446 | 146 | 16.2 | 251 171 | 999 |
+| `active_zones/train/single_axis_tem/WT_Unt_05646_D1_3.1_DIV16_3.1.h5` | 128 × 446 × 446 | 144 | 13.2 | 234 016 | 18 |
+| `active_zones/train/single_axis_tem/WT_Unt_05646_D1_4.1_DIV16_4.1.h5` | 120 × 446 × 446 | 139 | 22.9 | 336 385 | 586 |
+| `active_zones/train/single_axis_tem/WT_Unt_05646_D1_5.2_DIV16_5.2.h5` | 101 × 446 × 446 | 142 | 26.1 | 278 218 | 603 |
+| `active_zones/train/single_axis_tem/WT_Unt_SC_05646_D4_01_DIV16_mtk_01.h5` | 128 × 446 × 446 | 144 | 26.1 | 291 705 | 5 427 |
+| `active_zones/train/single_axis_tem/WT_Unt_SC_05646_D4_04_DIV16_mtk_04.h5` | 116 × 446 × 446 | 146 | 18.7 | 249 797 | 2 193 |
+| `active_zones/train/single_axis_tem/WT_Unt_SC_05646_D4_05_DIV16_mtk_05.h5` | 130 × 446 × 446 | 136 | 30.4 | 388 413 | 956 |
+| `active_zones/train/single_axis_tem/WT_Unt_SC_05646_D4_07_DIV16_mtk_07.h5` | 121 × 446 × 446 | 143 | 17.3 | 296 662 | 373 |
+| `active_zones/train/single_axis_tem/WT_Unt_SC_05646_D4_08_DIV16_mtk_08.h5` | 116 × 446 × 446 | 142 | 25.4 | 291 755 | 790 |
+| `vesicles/train/single_axis_tem/tomogram-000.h5` | 101 × 434 × 250 | 139 | 35.3 | 353 835 | 2 650 |
+| `vesicles/train/single_axis_tem/tomogram-001.h5` | 100 × 397 × 299 | 146 | 24.9 | 308 883 | 42 |
+| `vesicles/train/single_axis_tem/tomogram-002.h5` | 97 × 389 × 303 | 150 | 24.0 | 288 583 | 142 |
+| `vesicles/train/single_axis_tem/tomogram-003.h5` | 101 × 411 × 292 | 121 | 35.4 | 404 132 | 134 |
+| `vesicles/train/single_axis_tem/tomogram-004.h5` | 98 × 310 × 277 | 145 | 23.4 | 291 803 | 486 |
+| `vesicles/train/single_axis_tem/tomogram-005.h5` | 94 × 359 × 353 | 142 | 27.1 | 331 266 | 30 |
+| `vesicles/train/single_axis_tem/tomogram-064.h5` | 102 × 432 × 357 | 143 | 20.7 | 252 979 | 224 |
+| `vesicles/train/single_axis_tem/tomogram-065.h5` | 107 × 437 × 446 | 139 | 22.5 | 344 962 | 442 |
+| `vesicles/train/single_axis_tem/tomogram-066.h5` | 94 × 435 × 305 | 139 | 32.8 | 315 875 | 478 |
+
+The nine active-zone files are those with `05646` in their names; the nine vesicle files are numbered 000 to 005
+and 064 to 066 under `train/single_axis_tem` (the zip does not say which vesicle file is which active-zone
+file). Nothing lies between the two groups: the least torn unsigned file has 234,016 pairs as int8, the most
+torn signed one 2,632 (against 265,065 as uint8), a file with 0.3% of the voxels measured at -128 or 127.
+
+`vesicles/train/single_axis_tem/tomogram-001.h5` was then read whole through the snippet both ways: as int8
+-128..127 with p1 -128, p50 -91, p99 126 and 2,368,517 such pairs; with `unsigned` 0..255 with p1 67, p50 143,
+p99 205 and 105 pairs. Its middle plane as int8 is speckle with bright membranes; as uint8 it is a smooth grey
+tomogram slice with dark membranes and vesicle outlines.
+
 ## dtype: files of unlike type in one array
 
-Values are never changed. Without `dtype` the array has numpy's promotion of the files' own types, which holds
-every file's values as they are: int8 where all are int8, **int16 where int8 and int16 files share a folder**
-(an int8 file's -128..127 stay -128..127). Integer files that only a float would hold together (int64 with
+Values are never changed (a file named by `unsigned` reads as the unsigned values its bytes are). Without
+`dtype` the array has numpy's promotion of the files' types as presented, which holds every file's values as
+they are: int8 where all are int8, **int16 where int8 and int16 files share a folder, or int8 files and int8
+files read as uint8** (a signed int8 file's -128..127 stay -128..127, an unsigned one's 0..255 stay 0..255). Integer files that only a float would hold together (int64 with
 uint64) are refused. With `dtype`, a file's block is converted only where its type always fits or every value
 read fits; a value that does not fit raises at the read, naming the file and the type that would hold it.
 
-The int8 and int16 raws are on unlike scales (the int8 files read fill -128..127; the int16 file
-`20190524_09204_F4_SC_07_SP.h5` holds -825 to 1880). The snippet does not rescale: that is not a reader's work
+The raws are on unlike scales (the signed int8 files read fill -128..127 around a mode of 0 to 34, the
+unsigned ones 0..255 around 140; the int16 file `20190524_09204_F4_SC_07_SP.h5` holds -825 to 1880). The snippet does not rescale: that is not a reader's work
 (SPEC §2).
 
 ## What a read costs
@@ -95,8 +168,11 @@ The int8 and int16 raws are on unlike scales (the int8 files read fill -128..127
 - **z is not depth across files**, and the array's z says nothing about which tomogram a plane is from except
   through the order of `harness list <url>` and the depths. A box one plane deep never joins files; a deeper one
   can.
-- **The fill is not data.** 0 is inside the range of an int8 raw (mid grey) and below that of the int16 files; in
-  a label it reads as background. Which part of a plane is the file is not in the array.
+- **int8 is not always signed.** 18 of the record's int8 raws hold unsigned bytes and must be named in `unsigned`
+  (table above); read as declared they are speckle. The other 275 must not be named: read as uint8 they tear
+  the same way.
+- **The fill is not data.** 0 is inside the range of a signed int8 raw (mid grey), the darkest value of an
+  unsigned one and below the range of the int16 files; in a label it reads as background. Which part of a plane is the file is not in the array.
 - **Instance ids start again in every file.** `labels/vesicles` ids are per tomogram: the same id on planes of
   two files is two vesicles. The snippet returns the stored ids and does not renumber them.
 - **`labels/AZ` is binary with an unlike foreground value** (2 in some files, 8 in others): nonzero is active
@@ -115,6 +191,10 @@ The int8 and int16 raws are on unlike scales (the int8 files read fill -128..127
 - With a canvas wider than a file, a crop can hold fill beside the file (a file 290 wide on a canvas 446 wide
   under a 256 crop). The harness's content filter drops a crop that is nearly all one value.
 - A wrong `dtype`, or a label off its raw's grid, is noticed when the file is read, the first file at open.
+- `unsigned` is set by hand, file by file. The table rests on the first 1.5 to 1.75 million voxels of each file
+  (its first planes), not on whole volumes: reading all 351 whole is the 5.5 GB the open avoids. The two groups
+  are far apart on that sample, and one unsigned file was read whole. A crop that still shows speckle with p1
+  and p99 at the ends of int8 names a file to add.
 - 3-D datasets of numbers only (no 2-D planes, channels or time; `hdf5-dataset-zip-glob-i436` reads a 2-D
   dataset per file). Stored and deflated members; no other zip method, no encryption.
 - The files of a glob are those the zip lists when the array is opened; planes move if the zip changes.
@@ -122,7 +202,8 @@ The int8 and int16 raws are on unlike scales (the int8 files read fill -128..127
 ## Example
 
 `examples/zenodo-14330011-synapsenet-training-tem-tomograms.yaml`: two raws and their labels, one glob per top
-folder. Tested on the data (2026-12-18):
+folder, each raw with the nine files of its folder that are read unsigned. Tested on the data (2026-12-18); the
+first three points and the crops are from the head before `unsigned`, whose layout and labels are unchanged:
 
 - **Layout.** The zip's directory has 351 `.h5` members, all deflated. `vesicles/*/*/*.h5` (175 files) opens as
   `zyx [17220, 446, 446]` and `active_zones/*/*/*.h5` (176 files) as `[17826, 446, 446]`, both raws int16 (int8
@@ -140,18 +221,37 @@ folder. Tested on the data (2026-12-18):
 - **`harness smoke`** on the example binding: `ok: true`, shapes as above, 399,211,202 bytes in 17 min 15 s (one
   1 MiB block per member at about 0.36 MB/s, then the first vesicle file whole for the patch and the first file
   of each label array). Warnings, all three about the record's dtypes: `raw 0: dtype int16 is not the record's
-  ['int8']`, the same for raw 1, and `label 1: dtype int16 is not the record's ['int8', 'uint32']`.
+  ['int8']`, the same for raw 1, and `label 1: dtype int16 is not the record's ['int8', 'uint32']`. Run again
+  with `unsigned` in the binding: `ok: true`, the same shapes and the same three warnings (23,531,399 bytes, in a
+  workspace that already held the members' first blocks from the survey above).
 - **`harness crop --n 4`**: 4 of 4 made, 483,715,202 bytes in 27 min; 9 draws rejected for overlap and 3 as
   unlabelled, none by the content filter; one vesicle crop (plane 1449) and three active-zone crops, two of the
   four placed on an annotation. The overlays of two were looked at: vesicle outlines lie on the vesicles, and
   the active-zone outline lies along a membrane. `harness verify` reports one error, the same for each crop:
   `crop.json has no licence`; the record block of the issue carries no licence.
 
+- **`unsigned`**, with the example binding's two raws opened as bound and each label beside it:
+  `vesicles/train/single_axis_tem/tomogram-001.h5` is file 39 of the vesicle array, planes 3788 to 3887. Its run
+  equals the staged file's `raw` bytes viewed as uint8 (0..255, 105 pairs of x neighbours 128 or more apart;
+  middle plane p1 64, p50 143, p99 202), 0 beyond its 397 x 299, and its label run equals `labels/vesicles`
+  (81 values); the discs of the label lie on the vesicles of the picture. In the same array
+  `vesicles/test/chemical_fixation/tomogram-004.h5`, not named, is still the file's int8 values (-128..127,
+  middle plane p1 -54, p50 10, p99 67). `active_zones/test/single_axis_tem/WT_Unt_SC_05646_D4_02_DIV16_mtk_02.h5`
+  is file 38 of the active-zone array, planes 3807 to 3946: its run equals the file's bytes as uint8 (0..255,
+  middle plane p1 68, p50 145, p99 204; the whole volume has 5,811 such pairs as uint8 and 5,256,949 as int8),
+  its label run equals `labels/AZ` (values 0 and 2), and the label lies along the membrane between two
+  terminals. 399,096,567 bytes for the two opens and three members.
+
 Synthetic files over the harness's range server (not committed: a PR adds one directory) covered: deflated and
 stored zips, a plain url, files of unlike shape and dtype against a canvas built with numpy (boxes, single
 planes, stepped and reversed regions, a region over a file joint, empty and out-of-range regions), an offline
 job reading from the dataset cache with no request, a read fetching only its member, every error above, a label
-off its raw's grid, values that do not fit `dtype`, and a byte cap that stays `BudgetExceeded` through h5py.
+off its raw's grid, values that do not fit `dtype`, and a byte cap that stays `BudgetExceeded` through h5py. For `unsigned`: a
+named file among signed int8 and int16 files in a deflated and in a stored zip (whole array, single plane,
+stepped and reversed region, stored bytes unchanged), the array without it, the dtype of int8 files with one
+unsigned (int16) and of an unsigned file alone (uint8), a file named by its whole url, a `dtype` that does not
+hold the unsigned values, entries that name no file (a bare file name, a pattern), values that are not a list of
+names, a named file that is not a signed integer, and the label over the same glob unchanged.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
 that adds it); a binding written by the worker names a commit that contains the snippet.

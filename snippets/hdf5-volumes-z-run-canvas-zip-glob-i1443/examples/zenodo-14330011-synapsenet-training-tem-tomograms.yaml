@@ -7,11 +7,31 @@ raw:
   - https://zenodo.org/records/14330011/files/synapse-net.zip::vesicles/*/*/*.h5
   params:
     key: raw
+    unsigned:
+    - vesicles/train/single_axis_tem/tomogram-000.h5
+    - vesicles/train/single_axis_tem/tomogram-001.h5
+    - vesicles/train/single_axis_tem/tomogram-002.h5
+    - vesicles/train/single_axis_tem/tomogram-003.h5
+    - vesicles/train/single_axis_tem/tomogram-004.h5
+    - vesicles/train/single_axis_tem/tomogram-005.h5
+    - vesicles/train/single_axis_tem/tomogram-064.h5
+    - vesicles/train/single_axis_tem/tomogram-065.h5
+    - vesicles/train/single_axis_tem/tomogram-066.h5
 - snippet: hdf5-volumes-z-run-canvas-zip-glob-i1443
   urls:
   - https://zenodo.org/records/14330011/files/synapse-net.zip::active_zones/*/*/*.h5
   params:
     key: raw
+    unsigned:
+    - active_zones/test/single_axis_tem/WT_Unt_SC_05646_D4_02_DIV16_mtk_02.h5
+    - active_zones/train/single_axis_tem/WT_Unt_05646_D1_3.1_DIV16_3.1.h5
+    - active_zones/train/single_axis_tem/WT_Unt_05646_D1_4.1_DIV16_4.1.h5
+    - active_zones/train/single_axis_tem/WT_Unt_05646_D1_5.2_DIV16_5.2.h5
+    - active_zones/train/single_axis_tem/WT_Unt_SC_05646_D4_01_DIV16_mtk_01.h5
+    - active_zones/train/single_axis_tem/WT_Unt_SC_05646_D4_04_DIV16_mtk_04.h5
+    - active_zones/train/single_axis_tem/WT_Unt_SC_05646_D4_05_DIV16_mtk_05.h5
+    - active_zones/train/single_axis_tem/WT_Unt_SC_05646_D4_07_DIV16_mtk_07.h5
+    - active_zones/train/single_axis_tem/WT_Unt_SC_05646_D4_08_DIV16_mtk_08.h5
 labels:
 - snippet: hdf5-volumes-z-run-canvas-zip-glob-i1443
   urls:
@@ -54,11 +74,22 @@ reasons:
   (active_zones/train/single_axis_tem/20190524_09204_F4_SC_05_SP.h5 and
   active_zones/test/single_axis_tem/20190524_09204_F4_SC_07_SP.h5, read whole: values 0 and 8), and int16 holds
   both unchanged. A file whose values did not fit would raise when read.'
+- 'unsigned on both raws, nine files each: 18 of the 293 int8 raws hold unsigned bytes (grey values 0..255
+  declared as int8) and read as int8 wrap into black and white speckle with p1 -128 and p99 127, which a crop
+  reviewer rejected on a vesicle crop. Measured on the first 1.5 to 1.75 million raw voxels of every one of the
+  351 files (the snippet README has the table): in these 18 the histogram peak is at byte 121 to 150 and
+  234,016 to 404,132 pairs of x neighbours differ by 128 or more as int8 against 18 to 5,427 as uint8; in the
+  other 275 int8 files it is 0 to 2,632 pairs as int8 against 95,896 or more as uint8, so they stay as
+  declared. The 18 are the vesicle files train/single_axis_tem/tomogram-000 to -005 and -064 to -066 and the nine
+  active-zone files with 05646 in their names (one of them under test/). vesicles/train/single_axis_tem/tomogram-001.h5
+  read whole: 2,368,517 such pairs as int8, 105 as uint8 (p1 67, p50 143, p99 205), and its membranes are dark
+  as in TEM. The labels are not touched.'
 - 'No dtype on the raws: the snippet reads every file''s raw header and gives the type that holds all of them
-  unchanged, int16 in both folders (int8 files and int16 files share a folder), which is why smoke warns that
-  int16 is not the record''s int8. Values are as stored: an int8 file keeps -128..127 (no `unsigned` reading: in
-  three int8 files measured in an earlier round the middle plane has p1 -54..-62, p50 13..18, p99 67..69, one
-  smooth mode), and the int16 file read whole holds -825 to 1880.'
+  unchanged, int16 in both folders (int8 files, the int8 files read as uint8 and int16 files share a folder),
+  which is why smoke warns that int16 is not the record''s int8. Values are as stored: a signed int8 file keeps
+  -128..127 (in three of them measured in an earlier round the middle plane has p1 -54..-62, p50 13..18,
+  p99 67..69, one smooth mode), an unsigned one reads 0..255, and the int16 file read whole holds -825 to 1880.
+  The three kinds are on unlike scales; nothing is rescaled.'
 - 'Vesicles: label_key manual_gt-vesicle-instance, segmentation_type instance. Record: labels/vesicles are
   instance masks, encoding instance-ids. The ids start again in every file, so an id is an object only within
   one file''s planes.'
