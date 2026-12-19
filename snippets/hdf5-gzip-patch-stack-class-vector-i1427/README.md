@@ -110,7 +110,9 @@ its label. Against the two files gunzipped whole with Python's `gzip` and read w
 behind the stream's tip), 200 boxes at random patches, channels and places with the label's box at each, boxes
 several planes deep with steps, reversed slices and negative indices, and the label's 32,768 ids (16,399 of
 id 1, 16,369 of id 2). `harness smoke` on the example: ok, no warnings, raw [3, 32768, 96, 96], label
-[32768, 96, 96], 66,063,326 bytes fetched.
+[32768, 96, 96], 66,063,326 bytes fetched. `harness crop --n 4` on it: 4 crops made, at patches 835, 8,418,
+10,336 and 26,096 (two placed on the annotation, two at random), no warning and no error; the crops are
+96 x 96, a whole patch each, and look like H&E tissue with its rows and columns in place.
 
 Local tests over a range server (not part of the repository): a chunked `zyxc` stack and a `[N, 1, 1, 1]` vector
 in two files, in both url orders; stack and vector in one file, in a group, behind an HDF5 user block, in a gzip
