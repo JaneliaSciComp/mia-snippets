@@ -10,6 +10,10 @@ Class id 0 is the label's 0, so a patch of the first class holds no mark.
 
 `open_array` reads the zip's directory and the first TIFF (and, for a label, the first table). `read` takes the
 files of the z planes it is asked for, whole: they are small (83 kB here) and deflated, so a file is one request.
+
+A table is not asked for twice, and neither are two tables that the zip's directory gives one size and one CRC-32:
+they hold the same bytes, so the row of one is the row of the other. Here the 5208 tables are two rows, and a host
+that counts requests (Zenodo answers 429 past its limit) is asked for two tables, not for one per patch.
 """
 import json
 import math
@@ -17,11 +21,12 @@ from collections import Counter
 from fnmatch import fnmatchcase
 from operator import index as whole
 from pathlib import Path
+from zipfile import ZipFile
 
 import numpy as np
 import tifffile
 
-from mia_harness.api import IO, Array, Source
+from mia_harness.api import IO, Array, HostNotAllowed, NeedsFetch, Source
 
 SPEC_VERSION = 1
 
@@ -181,6 +186,25 @@ def _event(row: list[float], classes: list[str], layout: Layout, name: str) -> E
     return frame, line, column, hot[0]
 
 
+def _alike(io: IO, zip_url: str, tables: list[str]) -> dict[str, str]:
+    """For each table, the member to read in its place: the first member of the zip, by name, that the zip's
+    directory gives the table's size and CRC-32. Those are the table's bytes (two rows that differ and agree in
+    both: one chance in 2**32), and `io.fetch` checks what it hands over against the same two numbers. So tables
+    that are alike cost one request between them, in every array of the zip.
+
+    {} where the directory cannot be read by range (a job reading from its cache alone, a zip without a length):
+    each table is then read as itself. Only a saving is lost."""
+    try:
+        with io.open(zip_url) as fh, ZipFile(fh) as zf:
+            held = {i.filename: (i.file_size, i.CRC) for i in zf.infolist() if not i.is_dir()}
+    except (NeedsFetch, HostNotAllowed):
+        return {}
+    first: dict[tuple[int, int], str] = {}
+    for name in sorted(held):
+        first.setdefault(held[name], name)
+    return {t: first[held[t]] for t in tables if t in held}
+
+
 def _maps(io: IO, zip_url: str, names: list[str]) -> str:
     """What the zip's small .json files say, for the error that asks for class names: each flat name -> number
     mapping, with the files that hold it."""
@@ -213,13 +237,15 @@ class _Patches:
     access = "plane"            # a read costs the file of each z plane it touches, which holds that plane's frames
     voxel_size_nm = None        # the files state no pixel size (README: Limits)
 
-    def __init__(self, io: IO, zip_url: str, tiffs: list[str], layout: Layout, classes: list[str] | None):
+    def __init__(self, io: IO, zip_url: str, tiffs: list[str], layout: Layout, classes: list[str] | None,
+                 alike: dict[str, str] | None = None):
         self._io, self._zip, self._tiffs, self._layout, self._classes = io, zip_url, tiffs, layout, classes
+        self._alike = alike or {}       # a label's tables: the member that holds the bytes of each (`_alike`)
         pages, height, width, dtype = layout
         self.shape = (pages, len(tiffs), height, width)
         self.dtype = np.dtype("uint8") if classes is not None else dtype
         self._file: tuple[int, tifffile.TiffFile, dict[int, np.ndarray]] | None = None    # the last patch read
-        self._events: dict[int, Event] = {}
+        self._events: dict[str, Event] = {}     # by the member read
 
     def read(self, region: dict[str, int | slice]) -> np.ndarray:
         keys = {a: region.get(a, slice(None)) for a in self.axes}
@@ -239,12 +265,16 @@ class _Patches:
         return out[tuple(slice(None) if isinstance(keys[a], slice) else 0 for a in "tz")]
 
     def event(self, z: int) -> Event:
-        """The event of patch z, from the table of its name."""
-        if z not in self._events:
-            name = f"{self._zip}::{_base(self._tiffs[z])}{TABLE}"
-            row = _row(self._io.fetch(name).read_bytes(), name)
-            self._events[z] = _event(row, self._classes or [], self._layout, name)
-        return self._events[z]
+        """The event of patch z, from the table of its name, or from the member that holds the same bytes."""
+        table = _base(self._tiffs[z]) + TABLE
+        held = self._alike.get(table, table)
+        if held not in self._events:
+            name = f"{self._zip}::{table}"
+            if held != table:
+                name += f" (read as {held}, the first member of the zip with its size and CRC-32)"
+            row = _row(self._io.fetch(f"{self._zip}::{held}").read_bytes(), name)
+            self._events[held] = _event(row, self._classes or [], self._layout, name)
+        return self._events[held]
 
     def _page(self, z: int, t: int) -> np.ndarray:
         """Page t of patch z. The file of the last patch read stays open, with the pages decoded from it."""
@@ -313,6 +343,6 @@ def open_array(src: Source, io: IO) -> Array:
                          f"{', '.join(f'{v:g}' for v in row)}: {len(row)} numbers, so {len(row) - len(COLUMNS)} "
                          f"classes. {_maps(io, zip_url, names)}. The label holds a class's place in the list (its "
                          "id), so the first class, id 0, is not marked")
-    array = _Patches(io, zip_url, tiffs, layout, list(classes))
+    array = _Patches(io, zip_url, tiffs, layout, list(classes), _alike(io, zip_url, sorted(got)))
     array.event(0)              # the first table against params.classes; the others are read with their planes
     return array

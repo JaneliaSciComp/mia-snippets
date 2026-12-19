@@ -80,17 +80,30 @@ normalised to the patch. The label is 0 everywhere but one voxel per patch, whic
 
 A row of another length than `len(classes) + 6`, one whose first numbers are not a single 1 among zeros, one
 that is not numbers, a table of several rows, and a position outside the patch raise, with the file and the row.
-Nothing is clipped. The first table is read at open; the others when their planes are read.
+Nothing is clipped. The first table is read at open; the others when their planes are read, and tables that
+hold the same bytes are read once (below).
 
 ## What a read costs
 
-- **Open**: the zip's directory (1.3 MB here, 2 MB as `io` reads it in whole blocks; once per job for all arrays
-  of the zip), the first TIFF and, for a label, the first table.
-- **A read** takes the files of the z planes it touches, each whole with `io.fetch`: one request per file (the
-  member's local header and its deflated bytes together), 13 to 67 kB a patch here (49 kB on average) and about
-  1 kB a table. The frames of a plane then cost nothing more, and a file once taken is in the dataset cache for
-  later jobs.
+What counts here is requests, not bytes: Zenodo limits the requests of an address and answers 429 past the
+limit (while this was written it served 4 to 5 requests a minute, and the harness waits out the rest).
+
+- **Open**: the zip's directory (1.3 MB here, 2 MB as `io` reads it in whole blocks, 2 requests; once per job for
+  all arrays of the zip), the first TIFF and, for a label, the first table.
+- **A raw read** takes the TIFFs of the z planes it touches, each whole with `io.fetch`: one request per file
+  (the member's local header and its deflated bytes together), 13 to 67 kB a patch here (49 kB on average). The
+  frames of a plane then cost nothing more, and a file once taken is in the dataset cache for later jobs.
   Members may be deflated or stored.
+- **A label read** takes the tables of its z planes, and **tables that hold the same bytes are read once**. The
+  zip's directory gives every member's size and CRC-32; a label reads it (`zipfile` over `io.open` of the zip,
+  the blocks `io.list` has already taken in the job) and reads, for each table, the first member of the zip, by
+  name, with the table's size and CRC-32. That member holds the table's bytes, and `io.fetch` checks what it
+  hands over against the same size and CRC-32. Here the 5208 tables are two rows (2808 and 2400 members, two
+  CRC-32s), so **every label of the zip costs two table requests between them**, about 1 kB each, where one per
+  table would be up to 868 a folder: a job that looks for the planes with a mark reads the table of every plane
+  it tries, and nine in ten planes have none.
+- Where the zip cannot be read by range (a job that reads from its cache alone, where `harness fetch` has put
+  every table; a zip without a length) the directory is not read and each table is read as itself.
 - A file is checked against the first when it is read: another page count, page size or dtype raises with both.
 
 ## Limits
@@ -102,8 +115,12 @@ Nothing is clipped. The first table is read at open; the others when their plane
 - **A label is one voxel in a patch.** A crop of one frame of a Division patch holds the mark only at frame 2;
   the 400 Normal patches of a folder, and four of five frames of the others, are empty. 0 is "no division marked
   here", and the event has no extent in the files.
-- One request per file read: a job that reads thousands of planes makes thousands of requests of Zenodo. The
+- One request per TIFF read: a job that reads thousands of raw planes makes thousands of requests of Zenodo. The
   files are meant to be small; a zip of large movies is another snippet's (`tiff-zip-member-movie-or-page-lazy-i1549`).
+- Tables of one size and one CRC-32 are taken to be the same bytes. Two rows that differ and still agree in both
+  would be read as one: one chance in 2^32 for a pair, and none for rows that differ in a single run of
+  characters up to 4 bytes long, which CRC-32 always tells apart. A set where every table has its own row gains
+  nothing and loses nothing: each is read as itself.
 - One zip per array, no zip inside a zip. TIFFs whose pages are single-channel images of one size and type and
   nothing else: RGB pages, hyperstacks (channels or planes beside the frames) and files of several series raise
   with what was found. Compressed pages are left to `tifffile` (LZW was tried on a synthetic file; the files here
@@ -134,16 +151,26 @@ loader and `io` (a local range server); the example binding was run against Zeno
 - **The folders are channels of the same patches.** Frame 2 of a plane correlates with the same plane of another
   folder (0.99 hdpc to ldpc, 0.63 mcherry to flou, 0.43 atub to mcherry) and not with another plane (0.19, 0.13,
   0.14), over 200 planes.
-- `harness smoke` of the example binding: ok; six raws and six labels of `[5, 868, 64, 64]`; 2.3 MB fetched. Its
-  six warnings `label N: dtype uint8 is not the record's ['float32']` are expected: the record gives the type of
-  the tables' numbers, and the label painted from them holds class ids.
-- `harness crop --n 4`: four crops of 64 x 64 (a whole patch frame each; a raw smaller than the crop size is
-  cropped whole), 2.5 MB fetched, no errors, the same six warnings. The crop aimed at an annotation is frame 2 of
-  plane 27 of the brightfield folder, and its label PNG holds one pixel of value 1 at row 32, column 32; the
-  three placed at random (frames 1, 3 and 1) have empty labels, as they should. 40 draws were passed over as
-  unlabelled on the way: most planes of this label are empty (Limits). `harness verify` reports one error per
-  crop, `crop.json has no licence`: the record block of the issue carries no `license`, which is the record's
-  matter and not this reader's.
+- **Tables read once.** Against the downloaded zip, with the tables read as above: the event of every one of the
+  5208 patches equals the row parsed from that patch's own table, the label planes of the six folders are the
+  468 marks each as before, and the six labels cost 11 requests in all: 1 HEAD, 2 for the directory, 6 first
+  TIFFs and 2 tables. With `io.open` of the zip refused (a job on its cache) each table is read as itself, with
+  the same events.
+- `harness smoke` of the example binding: ok; six raws and six labels of `[5, 868, 64, 64]`; 2.3 MB fetched in
+  10 requests. Its six warnings `label N: dtype uint8 is not the record's ['float32']` are expected: the record
+  gives the type of the tables' numbers, and the label painted from them holds class ids.
+- `harness crop --n 8` from an empty cache: eight crops of 64 x 64 (a whole patch frame each; a raw smaller than
+  the crop size is cropped whole) in 3 min 24 s, 2.65 MB fetched in 19 requests (1 HEAD, 2 for the directory, 6
+  first TIFFs, 2 tables, 8 patches), no errors, the same six warnings; Zenodo answered 55 more requests with
+  429, which the harness waited out. Before the tables were read once the same job had written 3 crops when it
+  was stopped after 9 minutes: it had asked for the table of each plane it tried. With that seed the 20 planes
+  the harness tried for an annotation hold none (one seed in ten: a plane has a mark in 468 of 868 x 5 cases),
+  so the eight are placed at random and their labels are empty, as they should be. A second job with another
+  seed, on the first one's cache (the directory read again by the label, 2 requests; 11 in all, 1 min 44 s):
+  eight crops, three of them aimed at an annotation (frame 2 of planes 27, 183 and 482 of the brightfield, hdpc
+  and atub folders), each label PNG one pixel of value 1 at row 32, column 32, and the five at random empty.
+  `harness verify` reports one error per crop, `crop.json has no licence`: the record block of the issue
+  carries no `license`, which is the record's matter and not this reader's.
 - **Synthetic zips**, deflated and stored: reads by frame, plane box, step and single index against the arrays
   written; names sorted as text; a member with `[0, 0]` named in full, two members, a pattern with `[[]`; a
   third class and an event off the centre (`x 0.25, y 0.75, t 0.25` on 5 x 8 x 8: frame 1, row 6, column 2), an
@@ -153,7 +180,9 @@ loader and `io` (a local range server); the example binding was run against Zeno
   without TIFFs, a TIFF without a table and a table without a TIFF, another kind of file, a url without `::`,
   two zips, nothing matched (with the folders), a position outside the patch, a row that is not a one-hot, two
   rows, text, a bad second table (at its read), a file of other pages, size or dtype (at its read), a hyperstack,
-  RGB, and a member that is not a TIFF.
+  RGB, and a member that is not a TIFF. Two folders of six tables with three rows between them: three table
+  requests, each plane its own row; a bad row shared by two tables raises for each, naming the plane's table and
+  the member read in its place.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
 that adds it); a binding written by the worker names a commit that contains the snippet.
