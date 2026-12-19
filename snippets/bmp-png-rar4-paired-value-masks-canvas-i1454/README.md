@@ -141,7 +141,10 @@ regions (`c`, `y`, `x` slices, z ranges) equal the whole planes. Drawn on the pi
 on the cells and their nuclei, in the small pairs of Dataset 1 as in the others.
 
 `harness smoke` on the binding: ok, shapes `[300, 3, 120, 120]`, `[100, 3, 300, 300]`, `[300, 120, 120]`,
-`[100, 300, 300]`, no warnings.
+`[100, 300, 300]`, no warnings, 15,503,557 bytes (the zip's directory and the two archives), 11 s.
+`harness crop --n 8`: 8 crops, none rejected for content; `harness crop --n 40` on Dataset 1 alone: 40 crops,
+each a whole plane of 120 x 120. In the previews the label outlines lie on the cells and their nuclei; a plane
+of a smaller Dataset 1 picture shows it at the top left with the fill below and to the right of it.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the
 commit that adds it); a binding written by the worker names a commit that contains the snippet.
