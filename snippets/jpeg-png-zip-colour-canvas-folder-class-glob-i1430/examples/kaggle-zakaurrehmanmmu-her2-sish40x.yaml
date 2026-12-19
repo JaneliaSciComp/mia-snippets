@@ -1,0 +1,115 @@
+record: kaggle-zakaurrehmanmmu-her2-sish40x
+record_commit: db43390a4b742ce8f2b7f547b7409406a49ca034
+snippets_commit: 24f966af6cb8aa53b1289f6859e86a7fcc05f3ea
+raw:
+  # raw 0: the annotated PNG patches that fit 1024x1024 (4 Amplified, 6 Non-Amplified; 37% fill)
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: '*Amplified Samples/*.png', canvas: [1024, 1024], skip_larger: true, count: 10}
+  # raw 1: the annotated PNG patches that fit 2048x2048 and not 1024x1024 (14 Amplified, 23 Non-Amplified; 49% fill)
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: '*Amplified Samples/*.png', canvas: [2048, 2048], skip_fitting: [[1024, 1024]], skip_larger: true, count: 37}
+  # raw 2: the annotated PNG patches that fit 4096x4096 and not 2048x2048 (32 Amplified, 48 Non-Amplified; 60% fill)
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: '*Amplified Samples/*.png', canvas: [4096, 4096], skip_fitting: [[2048, 2048]], skip_larger: true, count: 80}
+  # raw 3: the annotated PNG patches that fit 8192x8192 and not 4096x4096 (24 Amplified, 25 Non-Amplified; 57% fill)
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: '*Amplified Samples/*.png', canvas: [8192, 8192], skip_fitting: [[4096, 4096]], skip_larger: true, count: 49}
+  # raw 4: the annotated PNG patches that do not fit 8192x8192, on the canvas of the tallest and widest (39 Amplified, 22 Non-Amplified; 33% fill)
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: '*Amplified Samples/*.png', canvas: [10000, 10000], skip_fitting: [[8192, 8192]], count: 61}
+  # raw 5: the normal-tissue JPEGs that fit 2048x2048 (47% fill)
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: ROI_Normal/*.jpg, canvas: [2048, 2048], skip_larger: true, count: 30}
+  # raw 6: the normal-tissue JPEGs that fit 4096x4096 and not 2048x2048 (56% fill)
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: ROI_Normal/*.jpg, canvas: [4096, 4096], skip_fitting: [[2048, 2048]], skip_larger: true, count: 141}
+  # raw 7: the normal-tissue JPEGs that fit 8192x8192 and not 4096x4096 (68% fill)
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: ROI_Normal/*.jpg, canvas: [8192, 8192], skip_fitting: [[4096, 4096]], skip_larger: true, count: 114}
+  # raw 8: the normal-tissue JPEGs that do not fit 8192x8192, on the canvas of the tallest and widest (45% fill)
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: ROI_Normal/*.jpg, canvas: [10000, 10000], skip_fitting: [[8192, 8192]], count: 15}
+labels:
+  # label 0: the folder class of each picture of raw 0 on the picture's rectangle, 0 on the fill
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: '*Amplified Samples/*.png', canvas: [1024, 1024], skip_larger: true, classes: {Amplified Samples: 1, Non-Amplified Samples: 2, ROI_Normal: 3}, count: 10}
+    pairs_with: 0
+    label_key: manual_gt-her2_amplification-semantic
+    segmentation_type: semantic
+  # label 1: the folder class of each picture of raw 1 on the picture's rectangle, 0 on the fill
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: '*Amplified Samples/*.png', canvas: [2048, 2048], skip_fitting: [[1024, 1024]], skip_larger: true, classes: {Amplified Samples: 1, Non-Amplified Samples: 2, ROI_Normal: 3}, count: 37}
+    pairs_with: 1
+    label_key: manual_gt-her2_amplification-semantic
+    segmentation_type: semantic
+  # label 2: the folder class of each picture of raw 2 on the picture's rectangle, 0 on the fill
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: '*Amplified Samples/*.png', canvas: [4096, 4096], skip_fitting: [[2048, 2048]], skip_larger: true, classes: {Amplified Samples: 1, Non-Amplified Samples: 2, ROI_Normal: 3}, count: 80}
+    pairs_with: 2
+    label_key: manual_gt-her2_amplification-semantic
+    segmentation_type: semantic
+  # label 3: the folder class of each picture of raw 3 on the picture's rectangle, 0 on the fill
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: '*Amplified Samples/*.png', canvas: [8192, 8192], skip_fitting: [[4096, 4096]], skip_larger: true, classes: {Amplified Samples: 1, Non-Amplified Samples: 2, ROI_Normal: 3}, count: 49}
+    pairs_with: 3
+    label_key: manual_gt-her2_amplification-semantic
+    segmentation_type: semantic
+  # label 4: the folder class of each picture of raw 4 on the picture's rectangle, 0 on the fill
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: '*Amplified Samples/*.png', canvas: [10000, 10000], skip_fitting: [[8192, 8192]], classes: {Amplified Samples: 1, Non-Amplified Samples: 2, ROI_Normal: 3}, count: 61}
+    pairs_with: 4
+    label_key: manual_gt-her2_amplification-semantic
+    segmentation_type: semantic
+  # label 5: the folder class of each picture of raw 5 on the picture's rectangle, 0 on the fill
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: ROI_Normal/*.jpg, canvas: [2048, 2048], skip_larger: true, classes: {Amplified Samples: 1, Non-Amplified Samples: 2, ROI_Normal: 3}, count: 30}
+    pairs_with: 5
+    label_key: manual_gt-her2_amplification-semantic
+    segmentation_type: semantic
+  # label 6: the folder class of each picture of raw 6 on the picture's rectangle, 0 on the fill
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: ROI_Normal/*.jpg, canvas: [4096, 4096], skip_fitting: [[2048, 2048]], skip_larger: true, classes: {Amplified Samples: 1, Non-Amplified Samples: 2, ROI_Normal: 3}, count: 141}
+    pairs_with: 6
+    label_key: manual_gt-her2_amplification-semantic
+    segmentation_type: semantic
+  # label 7: the folder class of each picture of raw 7 on the picture's rectangle, 0 on the fill
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: ROI_Normal/*.jpg, canvas: [8192, 8192], skip_fitting: [[4096, 4096]], skip_larger: true, classes: {Amplified Samples: 1, Non-Amplified Samples: 2, ROI_Normal: 3}, count: 114}
+    pairs_with: 7
+    label_key: manual_gt-her2_amplification-semantic
+    segmentation_type: semantic
+  # label 8: the folder class of each picture of raw 8 on the picture's rectangle, 0 on the fill
+  - snippet: jpeg-png-zip-colour-canvas-folder-class-glob-i1430
+    urls: ["https://www.kaggle.com/api/v1/datasets/download/zakaurrehmanmmu/her2-sish-dataset"]
+    params: {glob: ROI_Normal/*.jpg, canvas: [10000, 10000], skip_fitting: [[8192, 8192]], classes: {Amplified Samples: 1, Non-Amplified Samples: 2, ROI_Normal: 3}, count: 15}
+    pairs_with: 8
+    label_key: manual_gt-her2_amplification-semantic
+    segmentation_type: semantic
+reasons:
+  - "urls: the record's data.download_url, one zip of 12,859,793,249 bytes (the record's 12,860,391,017 is the sum of its files) with Amplified Samples/ (113 .png), Non-Amplified Samples/ (124 .png) and ROI_Normal/ (300 .jpg), every member deflated; read by range (no staged: the zip is larger than the job's byte cap)"
+  - "one snippet for every array: Kaggle's download endpoint answers about 120 requests in a row and then 404 for some seconds (measured), and reading the heights and widths takes one request per PNG; this snippet waits and asks again and reads each header once for all 18 arrays of a job (all 537 headers: 472,964,961 bytes, 116 s with two waits of 30 s), where jpeg-png-webp-avif-zip-colour-canvas-glob-i1085 failed with 404 and 429"
+  - "glob '*Amplified Samples/*.png' is the record's first path_pattern and matches both annotated folders (113 + 124 = 237 PNGs: 187 RGB, 50 RGB with alpha); glob ROI_Normal/*.jpg is its second (300 three-component JPEGs)"
+  - "canvas, skip_fitting, skip_larger: the PNGs are 528 to 10000 pixels high and 667 to 10000 wide and the JPEGs 779 to 10000 and 632 to 10000 (the snippet's error without canvas; the record's 859 x 755 to 5451 x 3136 is the paper's statement, not the files'), so one canvas of 10000x10000 would be 74% and 85% fill; each glob is bound as a chain of squares, every picture in exactly one array: PNGs 10 + 37 + 80 + 49 + 61 = 237 on 1024, 2048, 4096, 8192 and 10000, JPEGs 30 + 141 + 114 + 15 = 300 on 2048, 4096, 8192 and 10000 (33% to 68% fill each); the last class of each takes no skip_larger, so that a larger picture would fail the open"
+  - "count: the planes of each class as measured at open on all 537 headers, so that a changed zip fails the open instead of shifting z"
+  - "alpha not given: of the 50 PNGs with an alpha sample, the 32 smallest by stored size (3045 to 10000 pixels high, Amplified Samples/429483500.png among them) were decoded through the snippet and are opaque (255 on every pixel), so alpha says nothing there and is left out; the other 18 (3.3 GB) were not decoded, Kaggle having begun to answer 429 for minutes, and one of them that were not opaque raises at read with what its alpha holds, from which alpha: ignore is decided"
+  - "labels: the record's only annotation is the class of a patch, given by its folder; label k is the class of each picture of raw k on the picture's rectangle and 0 on the fill, with the same urls, glob, canvas, skip_fitting, skip_larger and count as raw k, so its planes are raw k's"
+  - "classes {Amplified Samples: 1, Non-Amplified Samples: 2, ROI_Normal: 3}: the ids in the record's order Amplified, Non-Amplified, Normal; one mapping for all labels (the JPEG arrays hold class 3 only, the PNG arrays 1 and 2)"
+  - "label_key manual_gt-her2_amplification-semantic: annotations.source manual; the classes are a patch's HER2 amplification status; class ids are semantic. The id is the class of the whole patch, not an outline"
+  - "voxel size: the record's voxel_size_nm is null and the snippet gives none (PNG and JPEG state at most a print resolution)"
