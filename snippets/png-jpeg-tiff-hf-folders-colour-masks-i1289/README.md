@@ -134,6 +134,14 @@ Checked on the real data:
   the Au@Ge mask z 54 (RGB TIFF) as values and with `ids`; FeCrAl by `size`, z 120 of the 1024 array and z 3
   of the 2048 array, image and mask with `ids`; WSe2 mask z 10 with `ids`. All equal. Plane k was `<k+1>.png`
   in each, i.e. natural order.
+- **Pairs through the binding**: atom_columns SrTiO3 z 2000 and 4283, MoS2 z 500, DyScO3 z 0, Pt z 1234: the
+  raw equals `image/<z+1>.png` and the label the non-black pixels of `label/<z+1>.png`; the raw's mean under
+  the mask is above its mean beside it in each (bright columns), and below it in FeCrAl z 100 (dark defects),
+  so image and mask of one number lie on one grid.
+- `harness smoke`: ok, 18 raws and 18 labels, 170,057,101 bytes from an empty cache in under 3 minutes (the
+  file list, 36 first files and FeCrAl's 364 files for `size`). `harness crop --n 4`: four crops with their
+  labels; `harness verify` passes them except for `crop.json has no licence` (the issue's Record block carries
+  none).
 - **Refusals** on the real files: no `files`, a glob that matches nothing, a wrong `count`, the sidecar
   `._1.png`, a colour mask without `ids`, incomplete `ids` (colour and grey), a `size` no file has, a file of
   another size without `size`, malformed `ids`.
