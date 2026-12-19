@@ -71,7 +71,8 @@ Two documents are read, told apart by the root element. Both are a list of `<par
 - **Values.** The track's id: the 1-based place of the detection's `<particle>` in the document (neither document
   gives a particle a name; a `<particle>` without detections still takes its number). The same id marks the same
   particle on its other frames. 0 is "no detection here". Where two detections of a frame round to one pixel it
-  keeps the lower id.
+  keeps the lower id. (That happens once in the tested ISBI document: 6427 marked pixels for 6428
+  detections.)
 - **ISBI.** A detection whose t is not the number of a frame file raises with the frames the document covers and
   the numbers the files have: bind all frames of the document's sequence. A position that rounds off the frame
   is not marked (a simulated particle may leave the field; none does in the tested document, whose positions
@@ -111,13 +112,15 @@ of its neighbours:
   first frame. Real particles move little from frame to frame, so the
   neighbours' marks are still bright; the simulated microtubule tips move, and the next frame's marks lie on
   background.
-- The pixel's centre is at its index: the intensity centroid of the spot under a detection lies +0.03 to +0.17
-  pixel from the ISBI position and -0.03 to +0.07 from TrackMate's (a position counted from the pixel's corner
-  would show -0.5), and rounding to the nearest pixel is brighter than rounding down (63.7 against 61.6).
+- The pixel's centre is at its index: the intensity centroid of the spot under a detection (7 x 7 pixels about
+  it, mean over a frame's detections) lies -0.02 to +0.17 pixel from the ISBI position and -0.03 to +0.23 from
+  TrackMate's, on the 18 frames measured; a position counted from the pixel's corner would show -0.5. Rounding
+  the ISBI positions to the nearest pixel is brighter than rounding them down (63.7 against 61.6 on t000).
 - x is the column and y the row: transposed, the marks lie on background (11.1 to 17.7).
 
-Read on real data: the four folders of the example binding (smoke), and the five documents and 22 frames
-behind the table. The other folders, and the 2000-frame folders of `SIMULATED-train.zip` among them, were listed
+Read on real data: the four folders of the example binding (smoke), and the five documents and 18 frames
+behind the table (each frame read through the snippet equals the file decoded by tifffile, and each label
+frame the document's detections of that frame). The other folders, and the 2000-frame folders of `SIMULATED-train.zip` among them, were listed
 (their names follow the same patterns) and not read.
 
 ## Limits
