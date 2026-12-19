@@ -16,13 +16,14 @@ raw:
     params:
       inner: "Training Datasets/Vasa-Perinatal.zip::Vasa-Perinatal/Images.zip"
       member: "Images/DFP3-VNr6-V_001.tif"
-  # raw 2: the adult training stacks that have a mask (file names not listed yet, see reasons)
+  # raw 2: the adult training stacks named 3M2VF* (250 x 250 pixels, 284 planes each) that have a mask; see reasons
   - snippet: tiff-zstacks-deep-nested-zips-glob-i1461
     urls: ["https://zenodo.org/api/records/11107007/files/OoCount-Stardist.zip/content::OoCount-Stardist/Training Datasets.zip"]
     params:
       inner: "Training Datasets/Vasa-Adult.zip"
-      member: "Vasa-Adult/Images/*.tif"
-      partner: "Training Datasets/Vasa-Adult.zip::Vasa-Adult/Masks/*.tif"
+      member: "Vasa-Adult/Images/3M2VF*.tif"
+      size: "250x250"
+      partner: "Training Datasets/Vasa-Adult.zip::Vasa-Adult/Masks/3M2VF*.tif"
 labels:
   - snippet: tiff-zstacks-deep-nested-zips-glob-i1461
     urls: ["https://zenodo.org/api/records/11107007/files/OoCount-Stardist.zip/content::OoCount-Stardist/Training Datasets.zip"]
@@ -46,8 +47,9 @@ labels:
     urls: ["https://zenodo.org/api/records/11107007/files/OoCount-Stardist.zip/content::OoCount-Stardist/Training Datasets.zip"]
     params:
       inner: "Training Datasets/Vasa-Adult.zip"
-      member: "Vasa-Adult/Masks/*.tif"
-      partner: "Training Datasets/Vasa-Adult.zip::Vasa-Adult/Images/*.tif"
+      member: "Vasa-Adult/Masks/3M2VF*.tif"
+      size: "250x250"
+      partner: "Training Datasets/Vasa-Adult.zip::Vasa-Adult/Images/3M2VF*.tif"
     pairs_with: 2
     label_key: manual_gt-cell-instance
     segmentation_type: instance
@@ -61,7 +63,7 @@ reasons:
   - "dtypes are the files': images uint16 (ImageJ big-endian uncompressed stacks, and tifffile stacks with zlib pages); masks int32, uint32 and, in 7 files, uint16. Label 0 joins files of the three types, so it is presented as int64, the type that holds all of them (values unchanged); label 1 is int32"
   - "label_key manual_gt-cell-instance, segmentation_type instance: annotations manual, oocytes = cell (as the draft). harness describe --binding on three real mask files (CRDP7_2a, LF-ROIP3-002, VNb4_001) through this snippet: 29 to 90 ids per plane, ids up to 7017, one 4-connected component for all but one id per plane, fraction_nonzero 0.31 to 0.48. Ids are numbered per file, so the same id in two files of label 0 is two oocytes"
   - "voxel size: the ImageJ files state it (unit micron, XResolution 1.65846 px/um = 603 nm, spacing 0.991 to 0.996 um), which is the record's 603 x 603 x 996 nm; raw 0 reports its first file's (CRDP7_1a). The tifffile stacks (raw 1) and all masks state none. The adult set is 241 x 241 x 3000 nm by the record's notes and the Zenodo README"
-  - "raw 2 and label 2 (Vasa-Adult) are written from the folder names only: the probe reached the adult zip's folders 'Vasa-Adult/Images/' and 'Vasa-Adult/Masks/' but not its file names (its first file is over 800 MB and the cap ended the read). If the adult files have several page sizes or are not named alike, opening them fails with the snippet's listing of sizes and names, from which size or single members are chosen as for the perinatal set"
+  - "raw 2 and label 2 (Vasa-Adult) are only partly verified: the cap ended the probe 0.75 GB before the end of the member, inside 'Vasa-Adult/Images/'. It listed nine adult images, all uint16: 3M2VF09_001, 3M2VF09_003, 3M2VF09_004 and 3M2VF01_001 (tifffile stacks [284, 250, 250], uncompressed pages), 326-2M-VNr1V_001 and _002 ([285, 485, 485]), 327-2M-VGd1V_001 ([337, 482, 483]) and _002 ([337, 483, 482]), and 3M1V_05-002.tif, a BigTIFF of 2,201,206,380 B whose header lies beyond what the probe kept. The folder 'Vasa-Adult/Masks/' exists, but its file names were not reached: that the masks are named as their images, as all 49 perinatal ones are, is assumed here. The glob 3M2VF* with size 250x250 takes the one series seen with several files of one size and opens no other file; if a mask is missing or differs, opening fails with the snippet's listing, from which the adult entries are corrected. The other adult stacks are bound one file per array, or per size, as the perinatal ones"
   - "the QC zips are left out: 'QC Masks' holds float32 and uint16 files next to int32 ones and its names are not those of 'QC Images' (20 against 9 files); they are StarDist quality-control sets, not further ground truth"
   - "licence: Zenodo states cc-by-4.0 for record 11107007, the record says CC0-1.0 (Dryad); the Zenodo copy is the 2024 version (as the draft)"
   - "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet"
