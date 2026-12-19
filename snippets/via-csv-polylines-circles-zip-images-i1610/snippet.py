@@ -217,7 +217,7 @@ def _mask(g: Shape, grid: tuple[int, int]) -> tuple[int, int, np.ndarray] | None
                 continue
             rows = np.arange(a, b)
             x = xa + (rows + 0.5 - ya) * ((xb - xa) / (yb - ya))
-            cols = np.clip(np.ceil(x - 0.5), c0, c1).astype(np.intp) - c0      # first pixel with its centre at or past x
+            cols = np.clip(np.ceil(x - 0.5), c0, c1).astype(np.intp) - c0      # first pixel with its centre at or past
             turns[rows - r0, cols] += 1 if yb > ya else -1
         mask |= np.cumsum(turns[:, :-1], axis=1) != 0
     return r0, c0, mask
