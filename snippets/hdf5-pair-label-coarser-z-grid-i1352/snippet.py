@@ -169,6 +169,9 @@ def _grid(first: tuple[int, ...], second: tuple[int, ...], params: dict, names: 
     fname, cname = names if first_is_fine else names[::-1]
     pair = (f"the finer file {fname} is zyx {list(fine)} and the coarser {cname} is zyx {list(coarse)}")
     step = _step(params.get("z_step"), fine[0], coarse[0], pair)
+    if fine[0] == coarse[0] and step != 1:
+        raise ValueError(f"params.z_step {step} does not fit: {pair}, the same number of planes, so neither holds "
+                         "one plane for several of the other; z_step is 1 for them")
     if fine == coarse and step == 1:
         if any(params.get(name) not in (None, 0) for name in SHIFTS):
             raise ValueError(f"both files are zyx {list(fine)} and z_step is 1: they are bound as one grid, and "
