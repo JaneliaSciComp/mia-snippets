@@ -1,14 +1,25 @@
 """The polygons of one ASAP annotation XML file, filled as a binary yx uint8 mask (1 inside any polygon, 0
-elsewhere) on the full-resolution pixel grid of the TIFF slide they were drawn on.
+elsewhere) on the full-resolution pixel grid of the TIFF slide they were drawn on; and, with `array: slide`,
+that slide's full-resolution page itself, as the raw the mask pairs with.
 
-Two urls, in any order: the slide, a TIFF or BigTIFF whose first page is its full-resolution level (only that
-page's tags are read, for the shape; never a pixel), and the annotation file, `<ASAP_Annotations><Annotations>`
-holding `<Annotation Name Type="Polygon" PartOfGroup>` elements whose `<Coordinates><Coordinate Order X Y>` are
-level-0 pixels of the slide (X the column, Y the row). Every polygon is filled with 1 whatever its Name and its
-PartOfGroup: what the file annotates is said by the file (its folder and prefix), not by its groups, and the
-binding makes one label array of each file. A pixel is filled as ASAP's own converter (AnnotationToMask) fills it:
-when the closed outline winds around the point (column, row), an integer coordinate being a pixel centre. A slide
-is a hundred thousand pixels on a side, so a read fills only the rows and columns it is asked for.
+Two files: the slide, a TIFF or BigTIFF whose first page is its full-resolution level, and the annotation file,
+`<ASAP_Annotations><Annotations>` holding `<Annotation Name Type="Polygon" PartOfGroup>` elements whose
+`<Coordinates><Coordinate Order X Y>` are level-0 pixels of the slide (X the column, Y the row). They are bound
+as two urls in any order, or as one url, the annotation file, with the slide's url in `params.slide`: a binding's
+urls are on the record's hosts, and a record of annotations alone does not have the host of the slides they were
+drawn on. Both files are read through `io` either way, so the job's host allowlist and byte cap hold for both.
+
+The mask (the default): every polygon is filled with 1 whatever its Name and its PartOfGroup: what the file
+annotates is said by the file (its folder and prefix), not by its groups, and the binding makes one label array
+of each file. A pixel is filled as ASAP's own converter (AnnotationToMask) fills it: when the closed outline
+winds around the point (column, row), an integer coordinate being a pixel centre. A slide is a hundred thousand
+pixels on a side, so a read fills only the rows and columns it is asked for, and of the slide only the tags of
+its first page are read, for the shape.
+
+The slide (`array: slide`): its first page, cyx for an RGB page and yx for a grey one, read by range requests
+for the tiles (or strips) that hold a requested row and column and decoded one by one with tifffile's segment
+decoder (JPEG with the page's shared JPEGTables, YCbCr to RGB); never a whole page. The annotation file is read
+all the same and must lie on the slide, so a raw is the slide of the file it is bound with.
 """
 import math
 import time
@@ -143,13 +154,96 @@ class _Mask:
         return np.array(out[ykey][..., xkey])     # a copy: contiguous, and 0-d when both are indexes
 
 
+class _Slide:
+    """The first page of a TIFF slide, read segment by segment: cyx for an RGB page, yx for a grey one."""
+
+    def __init__(self, io: IO, url: str):
+        self._io, self._url = io, url
+        self._page_shape, self.dtype = _retry(self._header)
+        ny, nx = self._page_shape[:2]
+        self._samples: int = self._page_shape[2] if len(self._page_shape) == 3 else 0     # 0: a grey page
+        self.shape: tuple[int, ...] = (self._samples, ny, nx) if self._samples else (ny, nx)
+        self.axes = "cyx" if self._samples else "yx"
+        self.voxel_size_nm = None       # plain TIFF resolution tags describe print size, not pixels
+        self.access = "chunk"           # a read costs the segments that hold its rows and columns
+
+    def read(self, region: dict[str, int | slice]) -> np.ndarray:
+        rows, ykey = _wanted(region.get("y", slice(None)), self._page_shape[0])
+        cols, xkey = _wanted(region.get("x", slice(None)), self._page_shape[1])
+        chans, ckey = _wanted(region.get("c", slice(None)), self._samples or 1) if self._samples else (
+            np.arange(1), 0)
+        if len(rows) and len(cols) and len(chans):
+            out = _retry(lambda: self._pixels(rows, cols))          # (rows, columns, samples or 1)
+        else:
+            out = np.zeros((len(rows), len(cols), self._samples or 1), self.dtype)
+        return np.array(np.moveaxis(out, 2, 0)[chans][ckey, ykey, xkey])
+
+    def _tiff(self) -> tifffile.TiffFile:
+        return tifffile.TiffFile(_open(self._io, self._url))
+
+    def _page(self, tif: tifffile.TiffFile) -> tifffile.TiffPage:
+        """The first page of the file, checked to be one this snippet reads segment by segment."""
+        page = tif.pages.first
+        if not isinstance(page, tifffile.TiffPage) or page.axes not in ("YX", "YXS"):
+            raise ValueError(f"{self._url}: its first page has tifffile axes {getattr(page, 'axes', None)!r} "
+                             f"{tuple(page.shape)}; params.array 'slide' reads a grey (YX) or RGB (YXS) page")
+        if page.planarconfig != 1 and page.samplesperpixel > 1:
+            raise ValueError(f"{self._url}: its first page stores its samples in separate planes "
+                             "(PlanarConfiguration 2); params.array 'slide' reads interleaved samples only")
+        if len(page.dataoffsets) != len(page.databytecounts):
+            raise ValueError(f"{self._url}: its first page has {len(page.dataoffsets)} segment offsets and "
+                             f"{len(page.databytecounts)} byte counts")
+        return page
+
+    def _header(self) -> tuple[tuple[int, ...], np.dtype]:
+        with self._tiff() as tif:
+            page = self._page(tif)
+            return tuple(int(n) for n in page.shape), np.dtype(page.dtype)
+
+    def _pixels(self, rows: np.ndarray, cols: np.ndarray) -> np.ndarray:
+        """The pixels of the given rows and columns (ascending) as (len(rows), len(cols), samples or 1), from
+        the segments that hold one of each; a segment the file does not store reads as the page's nodata."""
+        with self._tiff() as tif:
+            page = self._page(tif)
+            if tuple(page.shape) != self._page_shape or np.dtype(page.dtype) != self.dtype:
+                raise ValueError(f"{self._url}: its first page is now {page.dtype} {tuple(page.shape)}, it was "
+                                 f"{self.dtype} {self._page_shape} at open; the file changed")
+            th, tw = page.chunks[:2]                # tile, or strip (rows per strip x the page's width)
+            across = -(-self._page_shape[1] // tw)  # segments per row of segments
+            out = np.full((len(rows), len(cols), self._samples or 1), page.nodata, self.dtype)
+            fh = tif.filehandle
+            for ty in np.unique(rows // th).tolist():
+                i0, i1 = np.searchsorted(rows, (ty * th, (ty + 1) * th))
+                for tx in np.unique(cols // tw).tolist():
+                    j0, j1 = np.searchsorted(cols, (tx * tw, (tx + 1) * tw))
+                    index = ty * across + tx
+                    offset, count = page.dataoffsets[index], page.databytecounts[index]
+                    if count == 0:                  # a segment the file does not store: nodata
+                        continue
+                    fh.seek(offset)
+                    data = fh.read(count)
+                    if len(data) != count:
+                        raise ValueError(f"{self._url}: file ends inside segment {index} of its first page")
+                    segment, (_, _, sy, sx, _), (_, h, w, _) = page.decode(data, index, jpegtables=page.jpegtables)
+                    if (sy, sx) != (ty * th, tx * tw):
+                        raise ValueError(f"{self._url}: segment {index} of its first page is at y {sy}, x {sx}, "
+                                         f"not at y {ty * th}, x {tx * tw} where its index puts it")
+                    if rows[i1 - 1] - sy >= h or cols[j1 - 1] - sx >= w:
+                        raise ValueError(f"{self._url}: segment {index} of its first page decodes to {h} x {w} "
+                                         "pixels, fewer than the page's tags give it")
+                    out[i0:i1, j0:j1] = np.asarray(segment).reshape(segment.shape[1], segment.shape[2], -1)[
+                        np.ix_(rows[i0:i1] - sy, cols[j0:j1] - sx)]
+        return out
+
+
 def _counts(count: Counter) -> str:
     return ", ".join(f"{n!r} ({k})" for n, k in count.items()) or "none"
 
 
-def _polygons(data: bytes, url: str) -> list[np.ndarray]:
-    """The polygons of an ASAP annotation file in document order, each as (n, 2) x, y coordinates in level-0
-    pixels, taken in their Order."""
+def _polygons(data: bytes, url: str, fill: bool) -> list[np.ndarray]:
+    """The annotations of an ASAP annotation file in document order, each as (n, 2) x, y coordinates in level-0
+    pixels, taken in their Order. With `fill` they are to be filled, and a file that holds an annotation which
+    is not a Polygon is refused."""
     if b"<!DOCTYPE" in data or b"<!ENTITY" in data:
         raise ValueError(f"{url}: XML with a DOCTYPE or entity declaration is refused")
     try:
@@ -164,7 +258,7 @@ def _polygons(data: bytes, url: str) -> list[np.ndarray]:
         raise ValueError(f"{url}: holds <Annotation> elements outside <ASAP_Annotations>/<Annotations>; this "
                          "snippet does not leave them out silently")
     types = Counter(a.get("Type", "") for a in found)
-    if set(types) - {"Polygon"}:
+    if fill and set(types) - {"Polygon"}:
         other = [f"number {k} (Type {a.get('Type', '')!r}, Name {a.get('Name')!r}, PartOfGroup "
                  f"{a.get('PartOfGroup')!r}, {len(a.findall('Coordinates/Coordinate'))} coordinates)"
                  for k, a in enumerate(found, 1) if a.get("Type", "") != "Polygon"]
@@ -218,8 +312,8 @@ def _open(io: IO, url: str) -> BinaryIO:
         return io.fetch(url).open("rb")
 
 
-def _read(io: IO, url: str) -> tuple[str, tuple[int, int] | list[np.ndarray] | bytes]:
-    """What a url holds, told by its first bytes: ("tiff", the grid of its first page), ("xml", its polygons),
+def _read(io: IO, url: str, fill: bool) -> tuple[str, tuple[int, int] | list[np.ndarray] | bytes]:
+    """What a url holds, told by its first bytes: ("tiff", the grid of its first page), ("xml", its annotations),
     or ("", its first bytes) for any other file."""
     with _open(io, url) as fh:
         head = fh.read(64)
@@ -227,32 +321,52 @@ def _read(io: IO, url: str) -> tuple[str, tuple[int, int] | list[np.ndarray] | b
         if head[:2] in (b"II", b"MM"):
             return "tiff", _grid(fh, url)
         if head.lstrip(b"\xef\xbb\xbf \t\r\n")[:1] == b"<":
-            return "xml", _polygons(fh.read(), url)
+            return "xml", _polygons(fh.read(), url, fill)
         return "", head[:4]
 
 
+FORMS = ("urls: [<slide>, <annotation file>] in any order, without params.slide; or urls: [<annotation file>] "
+         "with params.slide: <the slide's url> (for a record whose hosts do not include the slide's)")
+
+
 def open_array(src: Source, io: IO) -> Array:
+    array = src.params.get("array", "mask")
+    if array not in ("mask", "slide"):
+        raise ValueError(f"params.array is {array!r}; it is one of 'mask' (the default: the annotation file's "
+                         "polygons as a binary yx label on the slide's grid) and 'slide' (the slide's first "
+                         "page itself, the raw that label pairs with)")
+    slide = src.params.get("slide")
+    if slide is not None and not (isinstance(slide, str) and "://" in slide):
+        raise ValueError(f"params.slide is {slide!r}; it is the url of the slide's TIFF file. {FORMS}")
     urls = [u for url in src.urls for u in _retry(lambda: io.expand(url))]
-    if len(urls) != 2:
-        raise ValueError("urls must be exactly two files, in any order: the slide (a TIFF whose first page is "
-                         f"its full-resolution level) and the ASAP annotation XML drawn on it; got {len(urls)}")
+    named = [] if slide is None else _retry(lambda: io.expand(slide))
+    if len(urls) + len(named) != 2 or (slide is not None and len(named) != 1):
+        raise ValueError("an array is exactly two files, the slide (a TIFF whose first page is its "
+                         "full-resolution level) and the ASAP annotation XML drawn on it; got "
+                         f"{len(urls)} file(s) in urls" + ("" if slide is None else f" and {len(named)} in "
+                                                           "params.slide") + f". {FORMS}")
     shape = found = None
-    xml = ""
-    for url in sorted(urls, key=lambda u: "::" in u):       # a plain file before a member of a zip
-        kind, value = _retry(lambda: _read(io, url))
+    xml = tiff = ""
+    for url in sorted(urls + named, key=lambda u: "::" in u):       # a plain file before a member of a zip
+        kind, value = _retry(lambda: _read(io, url, array == "mask"))
         if kind == "tiff" and shape is None:
-            shape = value
+            shape, tiff = value, url
         elif kind == "xml" and found is None:
             found, xml = value, url
         else:
             raise ValueError(f"{url} " + (f"starts with {value!r}" if not kind else f"is a second {kind} file")
-                             + ": urls must be one slide (a TIFF) and one ASAP annotation file (XML), in any "
-                             "order")
+                             + f": the two files must be one slide (a TIFF) and one ASAP annotation file (XML). "
+                             f"{FORMS}")
+    if named and tiff != named[0]:
+        raise ValueError(f"params.slide {slide!r} is an XML file and {tiff} a TIFF; params.slide names the "
+                         f"slide. {FORMS}")
     outside = [k for k, xy in enumerate(found, 1) if len(xy) and (
         xy[:, 0].max() < 0 or xy[:, 1].max() < 0 or xy[:, 0].min() > shape[1] - 1 or xy[:, 1].min() > shape[0] - 1)]
     if outside:
-        raise ValueError(f"{xml}: {len(outside)} of {len(found)} polygons lie wholly outside the slide's "
+        raise ValueError(f"{xml}: {len(outside)} of {len(found)} annotations lie wholly outside the slide's "
                          f"{shape[0]} x {shape[1]} (rows x columns) pixels, the first is annotation number "
                          f"{outside[0]} in the file; the annotation file was not drawn on this slide's "
                          "full-resolution level")
+    if array == "slide":
+        return _Slide(io, tiff)
     return _Mask(_Outlines([xy for xy in found if len(xy) >= 3]), shape)   # a point or a line holds no pixel

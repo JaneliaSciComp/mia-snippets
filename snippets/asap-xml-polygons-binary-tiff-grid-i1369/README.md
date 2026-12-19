@@ -7,19 +7,52 @@ of the file, 0 elsewhere. Written for Zenodo record 17549031 (TAB annotations of
 drawn on `CAMELYON16/images/tumor_NNN.tif`. There the file says the class (its folder and prefix), so every
 polygon of a file is filled with 1 and the binding makes one binary label of each file.
 
-It is a label reader only. The slide's pixels are read by another snippet (`tiff-pyramid-tiles` in the tested
-binding); this one never decodes a pixel of the slide. `asap-xml-class-polygons-svs-i1239` reads the same XML
-format as class ids by `Name`, on an Aperio SVS only, and refuses a file with groups; this snippet takes any
-TIFF, ignores names and groups, and has no `classes`.
+It also reads **the slide itself** (`array: slide`), as the raw those labels pair with, for a record like this
+one: it holds annotations only, the slides are on a host that is not the record's, and a binding's urls must be
+on the record's hosts. So the binding's url is the annotation file and the slide is named in `params.slide`;
+`tiff-pyramid-tiles`, which reads the same pixels, takes the slide's own url and cannot be bound that way.
 
-## Binding: `urls: [<slide>.tif, <annotation>.xml]`, `params: {}`
+`asap-xml-class-polygons-svs-i1239` reads the same XML format as class ids by `Name`, on an Aperio SVS only, and
+refuses a file with groups; this snippet takes any TIFF, ignores names and groups, and has no `classes`.
 
-Exactly two files, in any order, as plain urls or zip members (a glob url is expanded and must leave two files in
-all). Which is which is told by the first bytes (`II`/`MM` = TIFF, `<` = XML), not by the names. Nothing in the
-XML names its slide: the binding pairs them (the `tumor_NNN` stem in the tested dataset). **There are no params.**
+## Binding
 
-- **The slide gives the grid.** Only the tags of its first TIFF page are read: `ImageLength` and `ImageWidth`
-  are the `yx` shape. The first page must be the slide's full-resolution level, which is the page a reader of
+An array is exactly two files, the slide and the annotation file drawn on it, given in one of two forms. Both
+give the same arrays.
+
+    urls: [<annotation>.xml]                    # the form of the tested binding
+    params: {slide: <the slide's url>}
+
+    urls: [<slide>.tif, <annotation>.xml]       # in any order
+    params: {}
+
+Plain urls or zip members (a glob url is expanded and must leave the one or two files). Which file is which is
+told by the first bytes (`II`/`MM` = TIFF, `<` = XML), not by the names. Nothing in the XML names its slide: the
+binding pairs them (the `tumor_NNN` stem in the tested dataset).
+
+**Which of the two to bind:** a binding's urls must be on the record's hosts, and the worker refuses one that is
+not (`host 'camelyon-dataset.s3.us-west-2.amazonaws.com' is not one of the record's hosts ['zenodo.org']`). Where
+the slide's host is one of the record's, bind the two urls, with the raw on `tiff-pyramid-tiles`. Where it is
+not, and the record says which slides the annotations were drawn on and the job is granted their host (the issue
+names the hosts a job may reach), bind the annotation file alone and name the slide in `slide`, with the reason,
+on the labels and on the raw. The snippet reads the slide through `io` either way, so the job's host allowlist
+and byte cap hold for it: a job that is not granted the host fails with `host_not_allowed` naming it.
+
+- **`slide` (optional).** The slide's url, for the first form. Anything that is not a url, `slide` together with
+  two urls, one url without it, or a `slide` that is the XML file is refused, the error saying which forms there
+  are. **How it is chosen:** it is the url the record or the issue gives for the slide of the annotation file's
+  stem; no file names it.
+- **`array` (optional): `mask` or `slide`.** `mask`, the default, is the label: the file's polygons filled on the
+  slide's grid. `slide` is the slide's first page itself. **How it is chosen:** `slide` on a raw entry, nothing
+  on a label entry. A raw is needed from this snippet only in the first form; any other value is refused with the
+  two that exist. The url of a raw entry is one annotation file of its slide (in the tested dataset the `T_` file,
+  which every slide has): it is read and must lie on the slide, as for a label, but a file with a `Spline` is
+  taken (nothing of it is filled).
+
+### The two files and the arrays
+
+- **The slide gives the grid.** For a label only the tags of its first TIFF page are read: `ImageLength` and
+  `ImageWidth` are the `yx` shape. The first page must be the slide's full-resolution level, which is the page a reader of
   the slide opens by default (`tiff-pyramid-tiles` with `level` 0); a first page marked as a reduced copy
   (`NewSubfileType`) is refused. TIFF and BigTIFF both; the tested slides are BigTIFF.
 - **The annotation file** is
@@ -38,9 +71,14 @@ XML names its slide: the binding pairs them (the `tumor_NNN` stem in the tested 
 
   Every `<Annotation>` under `<Annotations>` is read, its coordinates in the order their `Order` gives.
   `Name`, `PartOfGroup`, `Color` and `<AnnotationGroups>` are not used.
-- **The array** is `yx` `uint8` with values 0 and 1, access `chunk`. A file without annotations is a valid
-  all-zero label (`A_tumor_057.xml` of the tested dataset).
-- **Voxel size** is `None`: an ASAP file states none, and the slide's reader reports none for these files.
+- **The label** (`array: mask`) is `yx` `uint8` with values 0 and 1, access `chunk`. A file without annotations
+  is a valid all-zero label (`A_tumor_057.xml` of the tested dataset).
+- **The raw** (`array: slide`) is the slide's first page: `cyx` for an RGB page (c the three samples, as stored
+  after tifffile's decoding: JPEG with the page's shared JPEGTables, YCbCr to RGB), `yx` for a grey one, in the
+  page's dtype (`uint8` here), access `chunk`. It is what `tiff-pyramid-tiles` reads from the slide's own url
+  with `level` 0. A tile the file does not store (byte count 0: the unscanned part of a CAMELYON16 slide) reads
+  as the page's nodata value, 0, as in tifffile. A page with separate sample planes is refused.
+- **Voxel size** is `None` for both: an ASAP file states none, and a TIFF's resolution tags describe print size.
 
 ### How a polygon is filled
 
@@ -66,8 +104,8 @@ their every pixel (see "Tested on").
 
 - **Open** reads the annotation file whole and the slide's header and first-page tags by range; a file that
   cannot be read by range (`NeedsFetch`: a deflated zip member, as every XML of the tested zip) is staged whole,
-  which for a short member is one request of the zip. The raw array of the same slide reads the same header, and
-  the harness cache holds it once. A step that makes requests is tried up to 4 times when the transport fails (a
+  which for a short member is one request of the zip. The raw array of the same slide reads the same header and
+  the same annotation file, and the harness cache holds them once. A step that makes requests is tried up to 4 times when the transport fails (a
   timeout, a 5xx answer, a zip directory that did not arrive whole: Zenodo does this now and then), and the
   plain url is read before the zip member.
 - **Access `chunk`.** A read fills only the requested rows and columns (a step is honoured without filling what
@@ -76,15 +114,24 @@ their every pixel (see "Tested on").
   coordinates) takes 0.6 s of parsing; a 256 x 256 read on an outline takes 0.7 ms (2 ms at most), a 2048 x 2048
   read 30 ms (65 ms at most), a whole slide at a step of 32 takes 0.04 s. No whole plane (21.6 GB) is ever built
   unless one is asked for.
+- **A read of the raw** (`array: slide`) asks by range for the tiles (or strips) that hold a requested row and a
+  requested column and decodes each once; a step is honoured without decoding the tiles it skips (rows 0 and 200
+  and columns 0 and 300 of a page of 64 x 128 tiles: 4 of its 30 tiles). The page's tags are read again for each
+  read, from the harness cache. A 256 x 256 read of a CAMELYON16 slide (512-pixel JPEG tiles) costs 1 to 4 tiles,
+  under a second when they are not cached. A slide that cannot be read by range would be staged whole, against the
+  job's byte cap (a CAMELYON16 slide is 1 to 3 GB); the tested host serves ranges.
 
 ### Refused, with the reason
 
-- urls that are not exactly one TIFF and one XML file; a TIFF whose first page is a reduced copy; XML that is
+- files that are not exactly one TIFF and one XML file, in one of the two forms; an `array` other than `mask`
+  and `slide`; a TIFF whose first page is a reduced copy; with `array: slide`, a first page that is neither grey
+  nor RGB with interleaved samples; XML that is
   not well-formed, has a DOCTYPE or entity declaration, or whose root is not `<ASAP_Annotations>`; an
   `<Annotation>` outside `<ASAP_Annotations>/<Annotations>`.
 - **A file with an annotation whose `Type` is not `Polygon`**, with the counts by type and each such annotation's
   number, name, group and number of coordinates. No annotation is left out silently, so such a file has no label
-  from this snippet and is left out of the binding. See "Known limits" for the 7 files of the tested dataset.
+  from this snippet and is left out of the binding (as the url of a raw it is taken). See "Known limits" for the
+  7 files of the tested dataset.
 - A coordinate without finite numeric `X` and `Y`, or whose `Order` is missing, not a whole number or repeated
   within its annotation.
 
@@ -108,13 +155,21 @@ their every pixel (see "Tested on").
   classes needs another reader.
 - The label is as coarse as the annotation: hand-drawn regions of tissue, with a coordinate every pixel in some
   files and every few hundred pixels in others.
-- `harness describe` is not needed: there is no param to choose.
+- **The source a crop records is the annotation file's** in the `slide` form: the harness records the validators
+  of a binding's urls, here the zip's, not the slide's. A slide replaced on its host is not noticed through them
+  (a read of the raw refuses a first page whose shape or dtype changed since open).
+- With `array: slide` only the first page is read; a reduced level of the pyramid is not offered (no `level`).
+- A slide whose every annotation file has a `Spline` has no label from this snippet and so no place in a binding
+  (`tumor_038` of the tested dataset: `T_` and `B_` have one each and there is no `A_`).
+- `harness describe` is not needed: `slide` is a url the record or the issue gives, and `array` says whether the
+  entry is the raw or a label.
 
 ## Tested on
 
 `zenodo-17549031-camelyon16-tab-context-annotations` (examples/): slides `tumor_034.tif` and `tumor_002.tif`
-(BigTIFF, first page 221184 x 97792 and 219648 x 97792) with `T_`, `B_` and
-`A_tumor_034.xml` and `T_` and `B_tumor_002.xml` (the zip has no `A_tumor_002.xml`).
+(BigTIFF, first page 221184 x 97792 and 219648 x 97792) as raws, each bound by its `T_` file with the slide in
+`slide` and `array: slide`, with `T_`, `B_` and `A_tumor_034.xml` and `T_` and `B_tumor_002.xml` as labels (the
+zip has no `A_tumor_002.xml`), each with the slide of its stem in `slide`.
 
 **Against the deposit's sample masks, every pixel.** `sample_masks/*/{T,B,A}_tumor_034_mask.tif` are the
 deposit's own ASAP rasters of the three `tumor_034` files (221184 x 97792 uint8, values 0 and 1, 512-pixel LZW
@@ -133,7 +188,8 @@ What the masks decide: with an integer coordinate read as a pixel corner instead
 the A mask differ, and without the bounding-box exception 2 (A), 4,409 (B) and 4,336 (T), all of them on a top
 horizontal edge or a rightmost corner.
 
-**Against the slides.** Each slide's own page 6 (the slide at 1/64) was read through `tiff-pyramid-tiles` and
+**Against the slides.** Each slide's own page 6 (the slide at 1/64) was read through `tiff-pyramid-tiles` (from
+the slide's own url, outside any binding) and
 compared with the label read at every 64th row and column. Of the pixels of the `T_` (tissue) label, 81.2%
 (`tumor_034`) and 85.5% (`tumor_002`) are stained tissue (neither glass nor unscanned black), against 0.9% and
 1.0% of the pixels outside it; with the label mirrored in x, in y or in both, 8.3%, 29.7% and 0.0% (`tumor_034`)
@@ -153,14 +209,29 @@ with sub-pixel edges, repeated coordinates and polygons over the grid's corners.
 whole plane and for 200 random regions each (integer indexes, slices with steps 1, 2, 3, 5 and 32 and negative
 steps) with bands of 7, 1,000 and 4 million pixels.
 
+**The raw against `tiff-pyramid-tiles`.** `tumor_034.tif` and `tumor_002.tif` were opened as `array: slide`
+(both forms) and through `tiff-pyramid-tiles` from the slide's own url: the same axes, shape and dtype, and
+equal pixels on 13 regions of each slide (256 to 1200 pixels on a side on tissue, glass and the slide's last
+rows and columns; one channel, channels reversed, steps of 3, 5 and 512, negative steps, integer indexes, an
+empty slice). On the same regions the label is the same in the two forms.
+
+**The raw on synthetic slides** over the harness's range server, against `tifffile.imread` of the same file:
+RGB JPEG tiles, YCbCr JPEG tiles in a BigTIFF, RGB LZW tiles (64 x 128), grey `uint16` deflate strips and grey
+uncompressed tiles, with sizes that are no multiple of the tile; the whole page and 150 random regions each
+(integer indexes, slices with steps up to 200, negative steps, a channel index or slice), as a plain XML and as a
+deflated zip member. The refusals above were raised on them, and a `slide` on a host the job is not granted
+fails with `HostNotAllowed` naming the host.
+
 **Through the harness**: `harness smoke` on the example binding passes (raws `[3, 221184, 97792]` and
 `[3, 219648, 97792]`, five labels of the raws' rows and columns, 9,836,144 bytes fetched; its two warnings are
-that the record gives no dtype for a raw), and `harness crop --n 4` makes four crops with their labels.
+that the record gives no dtype for a raw), and `harness crop --n 4` makes four crops with their labels (40 draws
+without a label pixel and 2 without content were drawn again). The binding's every url is on `zenodo.org`.
 
-**The whole dataset through the harness.** `harness smoke` also passes on a binding of the full extent, which is
-not the example: all 73 slides as raws (`tumor_NNN.tif` for the 73 stems of the zip, through
-`tiff-pyramid-tiles`) and the 201 XML files without a spline as labels, each with the slide of its stem. Every
-label opens with its raw's rows and columns (the slides have 12 or more different shapes, 19 of them 221184 x
-97792, some wider than high such as 100352 x 131072) and no file has a polygon wholly outside its slide. No error;
-the 73 warnings are the raw dtype again. Zenodo throttled the member downloads: the run took about an hour, and
-its first attempt was stopped at a 40-minute limit and resumed from the cache.
+**The whole dataset, in the two-url form.** With this snippet's first version, `harness smoke` passed on a
+binding of the full extent, which is not the example: all 73 slides as raws (`tumor_NNN.tif` for the 73 stems of
+the zip, through `tiff-pyramid-tiles`) and the 201 XML files without a spline as labels, each as
+`urls: [<slide>, <annotation>]` with the slide of its stem. Every label opened with its raw's rows and columns
+(the slides have 12 or more different shapes, 19 of them 221184 x 97792, some wider than high such as 100352 x
+131072) and no file has a polygon wholly outside its slide. No error; the 73 warnings are the raw dtype again.
+Zenodo throttled the member downloads: the run took about an hour. Such a binding is refused by the worker for
+this record (the slides' host is not the record's), which is why the example has the `slide` form.
