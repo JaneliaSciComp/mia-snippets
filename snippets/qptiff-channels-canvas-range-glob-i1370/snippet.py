@@ -30,7 +30,6 @@ from mia_harness.api import IO, Array, NeedsFetch, Source
 SPEC_VERSION = 1
 
 HEAD = 1 << 17              # bytes from the start of a file asked for ahead of its IFDs when every file is measured
-GLOB_CHARS = "*?["
 QPI = "PerkinElmer-QPI-ImageDescription"    # the root of a QPTIFF page's ImageDescription
 UNIT_NM = {2: 25.4e6, 3: 1e7}               # TIFF ResolutionUnit: 2 inch, 3 centimetre, in nm
 PIXEL_TOLERANCE = 1e-3      # relative difference in pixel size that counts as another pixel size
