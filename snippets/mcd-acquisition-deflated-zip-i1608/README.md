@@ -76,7 +76,8 @@ member's deflate stream is read from the middle, through range reads of the zip 
 A plain `.mcd` URL or a stored zip member is read by range directly (the XML from its end, the rows by offset).
 
 Costs on the tested file (Zenodo): opening is about 9 MB (the last 8 MiB of the stream, a block start and the
-zip's directory); `harness smoke` of two acquisitions with their masks fetched 60 MB. By the file's ratio (4.9 to 1)
+zip's directory); `harness smoke` of two acquisitions with their masks fetched 60 MB,
+`harness crop --n 4` over the same two 233 MB. By the file's ratio (4.9 to 1)
 a 256-row box is about 17 MB of the zip for its rows, and what lies before them as much again or less; an
 acquisition whose width others share is inflated once to its end to be placed (up to 48 MB for a whole one).
 
