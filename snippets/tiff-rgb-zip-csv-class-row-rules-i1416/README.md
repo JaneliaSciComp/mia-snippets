@@ -180,7 +180,7 @@ With `MIA_HARNESS_JOB_BYTES=5000000000 MIA_HARNESS_ALLOWED_HOSTS=zenodo.org`:
 
 - `harness smoke`: ok; raw `[99, 3, 1536, 2048]`, 30 labels `[99, 1536, 2048]`; no errors; 30 warnings, one per
   label, `label k: dtype uint8 is not the record's ['unknown']` (the record's label array is the CSV, of no
-  pixel type); 6,907,891 bytes fetched from an empty cache in 7 min, most of it waiting for Zenodo: the zip's
+  pixel type); 6,907,891 bytes fetched from an empty cache in 7 min and, a second time, in 2 min 19 s, most of it waiting for Zenodo: the zip's
   directory, the three tables and the first image.
 - **The planes against the files**, with the harness loader and `io` and no other code of this snippet: all 31
   arrays have the same `members` and `rows`; every plane's row is the one its file name gives by the rule,
