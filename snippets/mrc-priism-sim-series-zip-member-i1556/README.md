@@ -126,8 +126,9 @@ both raw files of `Cell_004` and the first three of `SIM_gt.mrc`, read in stored
   points; 0.58 to 0.69): the best plane moves with the run. Read z fastest (section `8 * p + z`), every "z
   position" matches plane 4 best. A wide-field image blurs over more depth than the 8 planes cover (1.1 um), so
   this places z by its direction only, and is the weakest of these measurements.
-- **No flip.** The same comparison with the reconstruction flipped along y gives 0.24, along x 0.24, transposed
-  0.00, against 0.55 unflipped.
+- **No flip.** The part of a run that the pattern modulates (the first harmonic over the 5 phases of each
+  orientation, summed), correlated with the reconstruction's plane of the same number: 0.55 as stored, 0.24 with
+  the reconstruction flipped along y, 0.24 along x, 0.00 transposed.
 - **Time.** The time points are the header's in both files (10, `ZTW`), so frame `t` of one is frame `t` of the
   other by the files' own index. Each time point of a raw file is the same sequence of 120 again (the first z
   position brighter than the rest in `level_02`: 2026, 1545, 1459, ... then 1696, 1445, 1399, ...). The cell
