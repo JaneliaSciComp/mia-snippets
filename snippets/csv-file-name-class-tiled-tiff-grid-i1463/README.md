@@ -61,8 +61,9 @@ Written for Zenodo 12818228 (Kludt et al., NSCLC biopsy cases WNS, part 2): 70 O
   tables `tifffile` reads beside the tags, and its OME-XML: 3,085,336 B of `a155cf.ome.tiff` (3.5 MB of
   `f259c6.ome.tiff`, 4.0 MB of `c5f59b.ome.tiff`) and the 3,117 B table, measured with the label alone.
   Those are the blocks `tiff-tiled-http` fetches when it opens the same slide, so in a job with both the label
-  adds the table only: opening the raw after the label fetched nothing. `read` touches no file and builds the box it is asked for; any int, slice, step and
-  direction is read, and an index outside the array raises `IndexError`. `access` is `chunk`.
+  adds the table only: opening the raw after the label fetched nothing. `read` touches no file and builds the
+  box it is asked for; any int, slice, step and direction is read, and an index outside the array raises
+  `IndexError`. `access` is `chunk`.
 - **Voxel size.** The slide's, as `tiff-tiled-http` states it: the first OME image's `PhysicalSizeY` and
   `PhysicalSizeX` with their units, in nm; `None` for a TIFF that is not OME or does not state them.
 
