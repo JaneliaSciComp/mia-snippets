@@ -8,7 +8,7 @@ Why it exists: such a file is not an array file. It is a `.npy` whose dtype is o
 the header, is a pickle stream of a dict. Loading it takes `allow_pickle=True`, which runs whatever the stream
 names, and SPEC §5 forbids that. `npy-planes-zip-glob-krokicki-179` therefore refuses the file, and
 `cellpose-seg-npy-zip-member-krokicki-273`, which reads one such file without unpickling, is one file per
-array: the 5,591 label files of the example, two keys each, would be 11,182 label entries (and as many raw
+array: the 5,591 label files of the example, two keys each, would be 11,182 label entries (and 5,591 raw
 entries), each opened before anything is read. This snippet binds the set as one stack per key and opens it by
 reading one file.
 
@@ -41,7 +41,7 @@ The snippet does not import `pickle` or `pickletools`; the opcodes it knows are 
   zip member `<zip url>::<member>` or a plain `.npy` url. A glob is expanded with `io.expand` and sorted by
   member name as strings; several urls are concatenated in binding order, and a file named twice raises. A zip
   glob that matches nothing raises with what the zip holds, as `<folder>/*.<extension>` patterns and their
-  counts (`set/fold1/images/*.png (1400), set/fold1/labels/*.npy (1400), ...`): the glob is chosen from that
+  counts (`set/fold1/images/*.png (1500), set/fold1/labels/*.npy (1500), ...`): the glob is chosen from that
   list or from `harness list <zip url>`.
 - **Axes.** Always `zyx`, also for one file (a stack of one plane). A map's first axis is `y`, its second `x`.
   The z axis is a stack of independent patches in member name order, not depth.
@@ -121,3 +121,56 @@ At open these concern the first file; for a later file they are raised at `read`
 - The z order is the member name order as strings. Names with unpadded numbers do not sort numerically; that is
   harmless for independent patches, and `pictures` checks that the raw's order is the same one.
 - Float values that are not finite (NaN, inf) are returned as stored.
+
+## Example
+
+`examples/zenodo-20717567-bc-multiset-breast-nuclei.yaml`: BC-MultiSet, 256x256 H&E patches of invasive breast
+carcinoma with per-nucleus annotation, one zip at Zenodo (684.6 MB). Four folds, each with `images/<stem>.png`
+and `labels/<stem>.npy`; `jpeg-png-zip-rgb-glob` reads the pictures and this snippet the two keys of the label
+files, each key a label entry that pairs with the one raw.
+
+| array | files | shape | dtype |
+| --- | --- | --- | --- |
+| raw `fold[1-4]/images/*.png` | 5,591 | 5591 x 3 x 256 x 256 (`zcyx`) | uint8 |
+| label `inst_map` of `fold[1-4]/labels/*.npy` | 5,591 | 5591 x 256 x 256 (`zyx`) | int32 |
+| label `type_map` of the same files | 5,591 | 5591 x 256 x 256 (`zyx`) | int32 |
+
+What was looked at while the snippet was written:
+
+- **Every file, by the zip's directory.** 5,591 pictures and 5,591 label files (fold1 1,500, fold2 1,386, fold3
+  1,554, fold4 1,151 of each). Sorted by member name, the two lists have the same file stems in the same order
+  and each pair lies in one fold; no stem occurs twice. That is what `pictures` checks at open, and open
+  passes; with the pictures of two folds only (`fold[12]`) it raises, naming 2,705 files without a picture.
+  All label members are deflated (so `access` is `plane`; a member is 905 to 11,642 bytes in the zip, 21.7 MB
+  for all of them) and every one is 524,733 bytes uncompressed: two 256 x 256 int32 maps and 445 bytes of
+  header and opcodes. No file can hold a map of another shape or dtype without differing in size.
+- **The files.** `.npy` 1.0, object dtype, shape `()`, then a pickle stream of protocol 3: a dict with the keys
+  `inst_map` and `type_map`, each a C-ordered little-endian int32 array of 256 x 256.
+- **Three planes against an independent parse.** Planes 0, 2886 and 5590 (the first file of fold1, the first of
+  fold3, the last of fold4), read through the snippet and the harness's `io`, whole and as a region with steps
+  in both directions, equal what `pickletools.genops` finds in the same file (a static listing of the opcodes,
+  which executes nothing; not part of the snippet): the first 262,144-byte value is `inst_map`, the second
+  `type_map`.
+- **Values.** `inst_map` holds the ids 1 to n without gaps (n = 11, 19, 2 on those planes; 9%, 9% and 1.5% of
+  a plane is nonzero). `type_map` holds 0 and the class ids 1 and 2 there; it is nonzero exactly where
+  `inst_map` is, and every nucleus has one class. Which class id is which cell type the record does not say
+  (`class_weights.txt` lists four unnamed pixel classes, 0 to 3).
+- **Alignment.** The outlines of `inst_map` drawn over the picture of the same plane follow the dark nuclei on
+  all three planes, so y and x are not swapped and plane k of the label is plane k of the raw. The pictures'
+  mean sample value is 144, 135 and 165 under the nuclei against 198, 183 and 193 elsewhere.
+- **Cost.** `harness smoke` of the binding fetched 3.0 MB from an empty cache: the zip's directory, the block
+  that holds the first picture and the first label file, once for both keys. Zenodo answered most of the
+  harness's requests with 429 while this was tested (the window of the client address was used up); the
+  harness waited each time, and smoke took 8 minutes for its four range requests (143 answers of 429 and
+  7 minutes of waits before them).
+
+The snippet's reading of the format was also tested on files written for the purpose, through the loader and
+`io` over the harness's range server: deflated and stored members, plain urls, both keys, regions with steps,
+negative steps and single indices against numpy's own indexing, C and Fortran order, both byte orders, bool,
+integer and float dtypes, a non-contiguous array, `.npy` versions 1.0 to 3.0 with pickle protocols 3 and 4, a
+later file with another shape, another dtype or without the key, `pictures` (agreeing stems, files without a
+picture, pictures without a file, the same stems in another order, a pattern that matches nothing), each
+refusal above, and a stream that would run a command if it were unpickled (it is walked, and the command does
+not run). Those tests are not part of the snippet directory. The example binding's `snippets_commit` is the
+commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker
+names a commit that contains the snippet.

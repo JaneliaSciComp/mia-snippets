@@ -48,7 +48,13 @@ reasons:
   labels/<stem>.npy with images/<stem>.png in the same fold; with pictures the snippet checks at open, from the
   zip''s directory, that the 5,591 pictures and the 5,591 label files, each sorted by member name, have the same
   file stems in the same order, so plane k of each label is the file of plane k of the raw. It holds: open
-  passes'
+  passes. Outlines of inst_map drawn over the picture of the same plane follow the nuclei on planes 0, 2886 and
+  5590'
+- 'every label member is 524,733 bytes uncompressed in the zip''s directory (two 256x256 int32 maps and 445
+  bytes of header and opcodes), so no file holds a map of another shape or dtype than the first, which is all
+  that open reads; the three planes above equal an independent static parse of their files'
+- 'smoke warns that the labels'' dtype int32 is not the record''s (unknown): the record could not look into
+  the pickled files; int32 is what they hold'
 - 'label_key and segmentation_type (from the draft): annotations.source manual -> manual_gt; per-nucleus
   annotations -> nucleus; inst_map holds one id per nucleus, 0 background -> instance; type_map holds the class
   id of each nucleus pixel, 0 background -> semantic. Which of the class ids 1 to 3 is which cell type the
