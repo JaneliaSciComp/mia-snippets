@@ -54,14 +54,15 @@ member that means inflating all of it. So the pages are found in the first of th
 1. **ImageJ stack**: as ImageJ reads it, from the first IFD and its description. `images` uncompressed pages
    follow each other from the first strip. Open checks that they fit in the file and that the next IFD, if
    there is one, comes after them. A stack over 4 GB has one IFD and is read the same way.
-2. **Plain multi-page TIFF in a fixed rhythm** (page, IFD, page, IFD, ..., as MATLAB's `Tiff`/`imwrite` and
-   many camera programs write): the second IFD lies one step after the first, the second page one step after
-   the first page, both pages alike, and the file is a whole number of steps long behind its header (or one pad
-   byte short). Page `k` is then at the first page + `k` steps. **Every read checks the page it takes**: there
-   is an IFD at its place, of a page like the first, whose rows start where expected, and which names the next
-   IFD one step on (none after the last page). A file that leaves the rhythm raises at that page; it never
-   returns other bytes. The page count comes from the file's length and is confirmed by the last IFD: at open
-   for a file read by range, at the read of the last frame for a deflated member.
+2. **Plain multi-page TIFF whose IFDs keep a fixed step** (page, IFD, page, IFD, ..., as MATLAB's `Tiff` and
+   many camera programs write): the second IFD is of a page like the first, and the file ends a whole number
+   of steps (second IFD - first IFD) after the first page's own end. The IFD of page `k` is then at the first
+   IFD + `k` steps. **Every read reads the IFD of the page it takes**: it must be there, be of a page like the
+   first (size, dtype, uncompressed rows in a run) and name the next IFD one step on (none after the last
+   page); the rows are taken from where that IFD says they are, so nothing is assumed about where pixels lie
+   (in MATLAB's files page 0 sits a pad byte off the others). A file that leaves the rhythm raises at that
+   page; it never returns other bytes. The page count comes from the file's length and is confirmed by the
+   last IFD: at open for a file read by range, at the read of the last frame for a deflated member.
 3. **Any other file** (OME-TIFF, compressed pages, an irregular layout): tifffile's `series[0]`, which reads
    every IFD.
 
@@ -100,7 +101,10 @@ single strips of a compressed page (a compressed page is decoded whole).
 - A plain multi-page file that is not in a fixed rhythm is listed by tifffile, which follows every IFD: as a
   deflated member that inflates the whole member at open.
 - Each open deflated member keeps up to 512 inflater states (about 100 KiB each) and one 8 MiB piece in memory.
-- Tested on Zenodo 15872025 (see `examples/`) and on synthetic files over the harness's range server: MATLAB
-  style plain TIFFs (single and multiple strips, padded last strip) stored, deflated and at a plain URL; a file
-  that breaks its rhythm (raises at that page); ImageJ series and hyperstacks, big-endian, one-IFD, stored and
-  deflated; zlib-compressed pages; an OME-TIFF with channels; the `dtype` check.
+- Tested on Zenodo 15872025 (see `examples/`): every array opened, frames read from the three ImageJ files
+  (the last frame of each included), from `dat.tif` (frame 300, its IFD checked) and from the 2 ms simulated
+  movie, whose frames 0 to 2 equal tifffile's reading of the inflated head of the member. Also on synthetic
+  files over the harness's range server: MATLAB style plain TIFFs (single and multiple strips, padded last
+  strip, page 0 off the others' rhythm) at a plain URL and deflated; a file that breaks its rhythm (raises at
+  that page) and one with trailing bytes (listed by tifffile); ImageJ series and hyperstacks, big-endian,
+  one-IFD, stored and deflated; zlib-compressed pages; an OME-TIFF with channels; the `dtype` check.

@@ -6,10 +6,10 @@ The pages are found without reading the file through, in the first of three ways
 
 - an ImageJ stack is read as ImageJ reads it, from the first IFD and its description: `images` uncompressed
   pages follow each other from the first strip (so a stack over 4 GB, which has one IFD, is read like any other);
-- a plain multi-page TIFF whose first two pages show a fixed rhythm (page, IFD, page, IFD, ... as MATLAB and many
-  cameras write) and whose length is a whole number of those steps has its pages at first page + k steps. Every
-  read checks the IFD of the page it takes against that, so a file that leaves the rhythm raises, never returns
-  other bytes;
+- a plain multi-page TIFF whose IFDs keep a fixed step (page, IFD, page, IFD, ... as MATLAB and many cameras
+  write), shown by its first two IFDs and its length, has the IFD of page k at first IFD + k steps. A read takes
+  the page's rows from where that IFD says they are, and checks that it is the IFD of a page like the first and
+  names the next one a step on, so a file that leaves the rhythm raises, never returns other bytes;
 - any other file is listed by tifffile (`series[0]`), which reads every IFD.
 
 A deflated zip member is read in place through a seekable inflater over range reads of the zip: the stream is
@@ -249,6 +249,15 @@ def _next_ifd(tif: tifffile.TiffFile, offset: int) -> int:
     return struct.unpack(order + word, fh.read(struct.calcsize(word)))[0]
 
 
+def _page_at(tif: tifffile.TiffFile, offset: int, index: int) -> tifffile.TiffPage | None:
+    """The page whose IFD is at `offset`, or None when tifffile reads no IFD there."""
+    try:
+        tif.filehandle.seek(offset)
+        return tifffile.TiffPage(tif, index=index)
+    except Exception:
+        return None
+
+
 def _kind(page: tifffile.TiffPage | tifffile.TiffFrame) -> tuple:
     """What two pages must share to be pages of one array."""
     return tuple(page.shape), str(page.dtype), int(page.compression)
@@ -277,8 +286,9 @@ def _run(page: tifffile.TiffPage | tifffile.TiffFrame) -> int | None:
 class _Pages:
     """Where the pages of one file are. `dims` are the axes that count pages, in the file's order with the last
     fastest, as [letter of tcz or None when the file does not name it, length]; lengths of 1 are left out.
-    `start` and `step` place page k's first row at start + k * step (pages in a row, or in a fixed rhythm with
-    their IFDs: `ifd` is then the first IFD's offset); without them page k is tifffile's `series[0].pages[k]`."""
+    Pages in a row: `start` and `step` place page k's first row at start + k * step. Pages in a fixed rhythm
+    with their IFDs: `ifd` and `step` place page k's IFD at ifd + k * step, and the IFD says where its rows are.
+    Otherwise page k is tifffile's `series[0].pages[k]`."""
 
     def __init__(self, dims: list[list], said: str, start: int | None = None, step: int = 0, ifd: int | None = None,
                  series: tifffile.TiffPageSeries | None = None):
@@ -310,23 +320,20 @@ def _scan(tif: tifffile.TiffFile, size: int, where: str) -> _Pages:
             if follows == 0 or follows >= start + images * nbytes:
                 return _Pages([[a, n] for a, n in counts.items() if n > 1], said, start, nbytes)
     elif not (tif.is_ome or tif.is_shaped) and start is not None:
-        # A plain multi-page TIFF. Where the second page and its IFD lie one step after the first and the file is
-        # a whole number of such steps long (less, at most, the pad byte after the last), its pages are taken to
-        # keep that rhythm, and each read checks the page it takes (`_Movie._check`): the IFDs are spread through
-        # the file, and following them reads it through (all of a deflated member).
+        # A plain multi-page TIFF. Its IFDs are spread through the file, and following them reads it through (all
+        # of a deflated member). Where the second IFD is of a page like the first and the file ends a whole
+        # number of steps (second IFD - first IFD) after the first page's own end, the IFDs are taken to keep that
+        # step, and each read checks the IFD of the page it takes (`_Movie._where`). A page's end is the end of
+        # its IFD's values when its rows come first (the next page's rows start there), else the end of its rows;
+        # a file may be one pad byte longer.
         ifd, follows = first.offset, _next_ifd(tif, first.offset)
-        base = 16 if tif.is_bigtiff else 8      # the file's header: the first step starts behind it
-        if follows > ifd and min(ifd, start) >= base:
-            step = follows - ifd
-            try:
-                tif.filehandle.seek(follows)
-                second = tifffile.TiffPage(tif, index=1)
-                fits = _kind(second) == _kind(first) and _run(second) == start + step
-            except Exception:                   # no IFD there that tifffile reads
-                fits = False
-            if fits and (size - base) % step in (0, step - 1):
-                n = (size - base + 1) // step
-                return _Pages([[None, n]], f"a plain TIFF of {n} pages", start, step, ifd)
+        if follows > ifd:
+            step, second = follows - ifd, _page_at(tif, follows, 1)
+            if second is not None and _kind(second) == _kind(first) and (begins := _run(second)) is not None:
+                end = begins if start < ifd < begins else start + sum(first.databytecounts) if ifd < start else 0
+                if end and size >= end and (size - end) % step in (0, 1):
+                    n = (size - end) // step + 1
+                    return _Pages([[None, n]], f"a plain TIFF of {n} pages", None, step, ifd)
     s = tif.series[0]                           # every other layout: tifffile's series (it reads the IFDs)
     said = f"tifffile axes {s.axes!r} shape {tuple(s.shape)}"
     if tuple(s.shape[-2:]) != tuple(first.shape) or any(a in "S" for a in s.axes[:-2]):
@@ -411,40 +418,40 @@ class _Movie:
         self._convert = dtype is not None
         self.dtype = np.dtype(dtype) if self._convert else native
         self.voxel_size_nm = None if params.get("ignore_voxel_size") else _voxel(tif, self.axes)
-        runs = pages.start is not None or _run(first) is not None
+        runs = pages.start is not None or _run(first) is not None      # a file in a rhythm has pages that are runs
         self.access = "file" if how != "range" else "chunk" if runs else "plane"
         # range reads of a plain file go to `io` together, so the rows of several planes are few requests
         self._many = getattr(io, "read_many", None) if how == "range" and _split(url)[1] is None else None
         self._lock = threading.Lock()       # the file has one place, and a deflated member one cursor
-        self._checked: set[int] = set()
+        self._found: dict[int, int] = {}    # of a file read by its rhythm: page -> where its rows start
         self._last: tuple[int, np.ndarray] | None = None        # the last page decoded whole
-        if pages.ifd is not None and how != "inflate" and pages.n > 2:
-            self._check(pages.n - 1)        # the last page ends the file: its IFD is one short read
+        if pages.ifd is not None and how != "inflate":
+            self._where(pages.n - 1)        # the last page ends the file: its IFD is one short read
 
     def __del__(self) -> None:      # the harness never closes arrays; the file's handle goes with the array
         if hasattr(self, "_tif"):
             self._tif.close()
 
-    def _check(self, k: int) -> None:
-        """Page k of a file read by its rhythm is where the rhythm puts it: an IFD there, of a page like the
-        first, whose rows start one step after page k - 1's, and which names the next IFD one step on (none
-        after the last page)."""
+    def _where(self, k: int) -> int:
+        """Where the rows of page k start, in a file read by the rhythm of its IFDs: from the IFD at first IFD +
+        k steps, which must be that of a page like the first, stored as a run of rows, and name the next IFD one
+        step on (none after the last page)."""
         p = self._pages
-        if p.ifd is None or k in self._checked:
-            return
-        at = p.ifd + k * p.step
-        try:
-            self._tif.filehandle.seek(at)
-            page = tifffile.TiffPage(self._tif, index=k)
-            fits = (_kind(page) == _kind(self._tif.pages.first) and _run(page) == p.start + k * p.step
-                    and _next_ifd(self._tif, at) == (0 if k == p.n - 1 else at + p.step))
-        except Exception:                   # no IFD there that tifffile reads
-            fits = False
-        if not fits:
-            raise ValueError(f"{self._url}: page {k} of {p.n} is not where the file's first two pages put it (an "
-                             f"IFD at byte {at}, {p.step} bytes a page): the file does not keep one step from "
-                             f"page to page, which {NAME} takes from its first two pages and its length")
-        self._checked.add(k)
+        if k not in self._found:
+            at = p.ifd + k * p.step
+            page = _page_at(self._tif, at, k)
+            begins = None if page is None or _kind(page) != _kind(self._tif.pages.first) else _run(page)
+            try:
+                follows = _next_ifd(self._tif, at)
+            except struct.error:            # the file ends before it
+                follows = -1
+            if begins is None or follows != (0 if k == p.n - 1 else at + p.step):
+                raise ValueError(f"{self._url}: page {k} of {p.n} is not where the file's first two pages put it "
+                                 f"(an IFD at byte {at}, {p.step} bytes from one IFD to the next): the file does "
+                                 f"not keep one step from page to page, which {NAME} takes from its first two IFDs "
+                                 "and its length")
+            self._found[k] = begins
+        return self._found[k]
 
     def _rows(self, ks: list[int], lo: int, hi: int) -> list[np.ndarray]:
         """Rows [lo, hi) of each of the pages `ks`, whole in x, as stored."""
@@ -452,6 +459,8 @@ class _Movie:
         row, fh = nx * self._stored.itemsize, self._tif.filehandle
         if p.start is not None:
             at = [p.start + k * p.step for k in ks]
+        elif p.ifd is not None:
+            at = [self._where(k) for k in ks]
         else:
             at = [_run(p.series.pages[k]) for k in ks]
         out: list[np.ndarray | None] = [None] * len(ks)
@@ -463,12 +472,10 @@ class _Movie:
             for i, a, b in spans:
                 fh.seek(a)
                 bodies.append(fh.read(b - a))
-                self._check(ks[i])          # behind its rows: a deflated member is read forwards
         for (i, a, b), body in zip(spans, bodies):
             if body is None or len(body) != b - a:
                 raise OSError(f"{self._url}: page {ks[i]} ends after {len(body or b'')} of the {b - a} bytes of "
                               f"rows {lo}..{hi - 1}")
-            self._check(ks[i])
             out[i] = np.frombuffer(body, self._stored).reshape(hi - lo, nx)
         for i, k in enumerate(ks):
             if out[i] is None:              # a page that is compressed, tiled or in pieces: decoded whole
