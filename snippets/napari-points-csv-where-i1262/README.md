@@ -169,6 +169,12 @@ adds the zip's directory and a block per file touched; that was not measured sep
 The kept counts are the `n_consensus` of each `crops.tsv` (158, 32, 199). With `where: {}` the IHC table marks
 all 35 rows, and without `where` it raises with the four values and their counts.
 
+`harness smoke` on the example binding, against zenodo.org, is ok: 5 raws and 5 labels, each label with its raw's
+shape (24 × 128 × 128, 128 × 256 × 256, 20 × 3972 × 2972 twice, 129 × 265 × 267), no errors; the only warnings are
+the three point labels' dtype (`uint16`) against the record's `float64`, the dtype of the tables' coordinates. It
+fetched 6,418,278 bytes, in a workspace that already held about 11 MB of the zips' blocks from the check above
+(the issue's draft, whose slab labels staged their slabs, took 384 MB). `harness crop` was not run.
+
 On local copies of the 12 IHC consensus tables: 320 rows, 286 kept by `annotator: consensus` (the README's
 totals: 286 consensus, 34 unmatched), each table's count its `n_consensus`, every kept point inside its slab's
 `Shape_zyx` under `round`, and no two in one voxel. The grid parsed from the first 1 MiB of the real slab is
