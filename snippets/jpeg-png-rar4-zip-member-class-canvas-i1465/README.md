@@ -94,8 +94,8 @@ A raw and its label take the same `members`, `canvas` and `above`; the label add
 
 ## Cost
 
-- The archive is fetched once per job (here 162,488,326 bytes of the zip for the 164,243,153 of the archive) and
-  kept in the job's cache; listing it walks 34,000 block headers in 0.2 s.
+- The archive is fetched once per job (here 163,496,154 bytes for the zip's deflated member and its directory;
+  the archive is 164,243,153) and kept in the job's cache; listing it walks its 34,000 block headers in 0.2 s.
 - Open reads the header of every matched member: the first bytes of a stored member, the start of a compressed
   one unpacked (the first 1,024 bytes, more where a JPEG's frame header lies deeper). That is about 0.7 ms a
   compressed member in pure Python: 27 s for the 34,298 members here. The listing and the headers are kept for
