@@ -9,7 +9,7 @@ Written for issue 1405, `lfct-low-frame-rate-cell-tracking`: 53 fields of four c
 ```
 <Line>/<10|20>/Raw_images/Phase_contrast/<FLD>/pc_NNNN.tif          one file per frame, phase contrast
 <Line>/<10|20>/Raw_images/Fluorescent_channel/<FLD>/rfp_NNNN.tif    one file per frame, H2B-mRuby
-<Line>/<10|20>/Annotation/FLD_<n>.xml                               TrackMate 8.1.6, one document per field
+<Line>/<10|20>/Annotation/FLD_<n>.xml                               TrackMate 8.1.6 or 7.14.0, one document per field
 ```
 
 Each frame file is a single-page ImageJ TIFF, 904 x 1224, `uint8`, uncompressed in the TIFF, the zip member
@@ -41,8 +41,8 @@ A series' name is its folders and the file name before that number, e.g.
   must run on without a gap and be the same in every channel; otherwise `open_array` raises with each series'
   file count and numbers (`385 files, numbered 0..383, 385`). The first number may be 0 or 1: the fields under
   `10/` are `pc_0000.tif ..`, those under `MCF10A/20/` and `MDA-MB-231/20/` are
-  `A1_01_1_1_Phase Contrast_001.tif ..` and `A1_01_2_1_RFP_001.tif ..` (from the zips' listings; the files of
-  these two folders were not opened for this snippet, see Limits).
+  `A1_01_1_1_Phase Contrast_001.tif ..` and `A1_01_2_1_RFP_001.tif ..` (the two `RFP` files opened are plain
+  little-endian `uint16` TIFFs of the plate reader, 904 x 1224). A raw takes either; a label only the first (below).
 - **Channels.** `channels` names the series of the c axis in order, each by a text found in the name of exactly
   one series: `[Phase_contrast, Fluorescent_channel]` works for every field of the deposit, whatever its files
   are called. With several series and no `channels`, `open_array` raises and lists the series; an entry found in
@@ -82,6 +82,13 @@ edge to a spot that is not in `<AllSpots>` raise with what was found.
   of frame 1 is 31.3 on `rfp_0001.tif` and 28.1 on `rfp_0000.tif`; under the label of frame 0 it is 29.0 on
   `rfp_0000.tif` (19.6 outside it), 28.5 on `rfp_0001.tif`, and 20.4 and 20.5 on `rfp_0000.tif` flipped along y
   and along x. A `<SpotsInFrame>` past `nframes` raises; a frame without spots is an empty frame.
+- **Only on files numbered from 0.** Where the frame files are numbered from 1, `open_array` raises for the
+  label: whether frame t of the document is then the file numbered t or the t-th file is not established.
+  `MCF10A/20/Annotation/FLD_102.xml` (TrackMate 7.14.0) states `nframes="385"` for 385 files numbered 1..385,
+  which fits the t-th file, but its frame 0 has no spot while frames 1.. have, which fits the file number; the
+  H2B-mRuby under its labels of frames 1 to 3 does not differ from the background on `..._RFP_001.tif` and
+  `..._RFP_002.tif`, so the two files fetched decide nothing. One frame off would be a wrong label on every
+  frame, so these labels wait for evidence (see Limits).
 - **Which field.** The same field number occurs under several folders (`10/` and `20/`), with the same grid and
   sometimes the same number of frames, so the grid check cannot tell them apart. The document must lie at
   `<folders>/<any folder>/<name>.xml` and each series in a folder called `<name>` (letters and digits compared:
@@ -132,13 +139,19 @@ No param needs `harness describe`: a missing or unfitting one raises with the ch
 `examples/lfct-low-frame-rate-cell-tracking.yaml`: `U87/20` FLD4 (289 frames) and `U87/10` FLD12 (385 frames,
 whose frame 0 has 8 spots without an outline), raw and label each. `harness smoke`:
 raw `[289, 2, 904, 1224]` and `[385, 2, 904, 1224]`, labels `[289, 904, 1224]` and `[385, 904, 1224]`, no errors.
+`harness crop --n 4` made two crops of each field (frames 1 and 362), and in `harness preview` the outlines lie on
+the cells of the phase-contrast frames, at frame 362 as at frame 1.
 
 ## Limits
 
-- The files under `MCF10A/20/` and `MDA-MB-231/20/` (`..._Phase Contrast_001.tif`, `..._RFP_001.tif`, numbered
-  from 1) and `HEK293T.zip` were not opened: Zenodo's rate limit left no time for them. Their names are read by
-  the same rule, and a file that is not the first file's size and dtype, or a document that does not count the
-  files, raises. That frame t of such a document is the file numbered t + 1 follows from the count alone.
+- No label for the fields whose frame files are numbered from 1: the 9 of `MCF10A/20/`, the 6 of
+  `MDA-MB-231/20/` and, by the listing, `HEK293T/10` FLD_5 and FLD_6 and two more fields of `HEK293T/10`
+  (1..384 in both channels). Their raws are read. What would settle it is a frame pair in which the cells have
+  moved, compared under the labels of both candidate frames, as was done for `U87/10` FLD12 above; a snippet
+  that supersedes this one can then take those documents.
+- Zenodo answered about one request a minute while this was written, so of `MCF10A.zip` only one document and two
+  frame files were opened, and of `MDA-MB-231.zip` and `HEK293T.zip` only the listings. A file that is not the
+  first file's size and dtype raises when it is read.
 - One field per array: frame counts differ between fields (230, 289, 384, 385, 433 in the four zips' listings),
   and a document is of one field.
 - Four of the 53 fields are refused as `tcyx` because their channels do not have the same frames, by the zips'

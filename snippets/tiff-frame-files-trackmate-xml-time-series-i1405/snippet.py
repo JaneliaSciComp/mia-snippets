@@ -4,7 +4,8 @@ TrackMate XML that tracks its cells, painted as instance ids on the same frames.
 The urls decide what is read. Frame files alone (`<folder>/<name><number>.tif`, zip members chosen by glob or plain
 urls) are the raw: `tyx`, or `tcyx` where `channels` names the series of files that are its channels. The frames
 are in the order of the numbers their names end with, read as numbers; the numbers must run on without a gap and
-be the same in every channel. The same urls and one `.xml` are the label: `tyx`, the spots of
+be the same in every channel. The same urls and one `.xml` are the label, where the files are numbered from 0:
+`tyx`, the spots of
 `<SpotsInFrame frame="t">` of a TrackMate document painted on frame t, a spot with an outline as its filled
 polygon and one without as a disc of its RADIUS (or one pixel), holding a number that follows the cell through
 time. The document's `<ImageData>` must state the frames' count, rows and columns.
@@ -667,13 +668,20 @@ def _same_field(xml: str, chosen: list[_Series]) -> None:
                              "that field's .xml")
 
 
-def _label(io: IO, url: str, chosen: list[_Series], raw: _Raw, params: dict) -> _Label:
+def _label(io: IO, url: str, chosen: list[_Series], first: int, raw: _Raw, params: dict) -> _Label:
     ids = _choice(params, "ids", IDS, "cell: a number per cell, kept through the frames and new for each daughter "
                   "of a division; track: the TRACK_ID + 1 of the spot's track, which the daughters of a division "
                   "share; spot: the spot's ID + 1, another number in every frame")
     no_outline = _choice(params, "no_outline", NO_OUTLINE, "what a spot without an outline paints: disc, the disc "
                          "of its RADIUS around its position; point, the one pixel its position falls in")
     _same_field(url, chosen)
+    if first != 0:
+        raise ValueError(f"{url}: the frame files it is bound with are numbered from {first} ("
+                         + "; ".join(str(s) for s in chosen) + "), and a TrackMate document counts its frames "
+                         "from 0. Whether <SpotsInFrame frame=\"t\"> lies on the file numbered t or on the t-th "
+                         "file the files do not say, and one frame off is a wrong label on every frame: this "
+                         "snippet paints a label only on frame files numbered from 0, where frame t is the file "
+                         "numbered t. The raw of this field is read without the document")
     doc = _document(io, url)
     frames, rows, cols, pw, ph = _grid(doc)
     have = (raw.shape[0],) + raw.shape[-2:]
@@ -719,4 +727,4 @@ def open_array(src: Source, io: IO) -> Array:
                 raise ValueError(f"params.{key} is set and the urls name no .xml: it is a label's param, and a "
                                  f"label's urls are its raw's and the TrackMate .xml. {URLS_ARE}")
         return raw
-    return _label(io, kinds["xml"][0], chosen, raw, params)
+    return _label(io, kinds["xml"][0], chosen, frames[0], raw, params)
