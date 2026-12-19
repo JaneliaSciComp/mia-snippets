@@ -92,6 +92,10 @@ raw of 481 frame TIFFs (`tiff-zip-time-series-i1198`) and a label of its `<date>
   wells and `[481, 614, 614]` for `24102019_A3_4`, 30,215,345 bytes fetched (the zip's directory, one well's
   `.roi` run and the frames read). Warnings: `raw 3: dtype uint8 is not the record's ['uint16']` (the record's own
   note on `05062019_B3_3`) and, for each label, `dtype uint16 is not the record's ['unknown']`.
+- `harness crop --n 4 --seed 1`: 4 crops written (well `25112020_A3_4`, frames 22 and 150; two placed on an
+  annotation), 35,593,262 bytes fetched, the same warnings; `harness preview` draws the outlines round the bright
+  cells. `harness verify` finds only `crop.json has no licence` on each crop: the issue's record block, which the
+  run was given as the record, carries no licence field.
 - First read of a well's label: 12.6 to 15.7 MB fetched in 16 to 19 s for the three larger wells (their `.roi`
   runs are 11.4 to 16.7 MB; whole 1 MiB blocks are fetched), then 2 to 5 ms and no bytes for a whole plane.
 
