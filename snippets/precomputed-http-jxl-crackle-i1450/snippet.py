@@ -651,7 +651,7 @@ def _decode(data: bytes, s: _Scale, shape: list[int]) -> np.ndarray:
             raise ValueError(f"a JPEG of shape {image.shape} {image.dtype} for a chunk of {shape} with "
                              f"{s.channels} channels")
         return np.ascontiguousarray(np.moveaxis(image.reshape(z, y, x, samples), 3, 0))
-    if s.encoding == "jxl":         # one image, as jpeg is; one frame per plane reads end to end the same
+    if s.encoding == "jxl":         # one image, as jpeg is: its rows end to end are [x, y, z] in Fortran order
         image = np.asarray(imagecodecs.jpegxl_decode(data))
         if image.dtype != s.dtype or image.size != x * y * z * s.channels:
             raise ValueError(f"a JPEG XL image of shape {image.shape} {image.dtype} for a chunk of {shape} with "

@@ -11,8 +11,9 @@ with.
 
 - **`jxl`**: a chunk is one JPEG XL image, decoded through `imagecodecs` (`jpegxl_decode`). As with `jpeg`, the
   image's rows end to end are the chunk's voxels with x fastest, then y, then z (cloud-volume writes a chunk of
-  128×128×16 as an image 128 wide and 2048 high); an image of another shape with the same number of samples, or
-  one frame per plane, reads the same. `uint8` with 1, 3 or 4 channels; an image of another type or size raises.
+  128×128×16 as an image 128 wide and 2048 high). As with `jpeg`, only the number of samples is required to be
+  the chunk's, not that width. `uint8` with 1, 3 or 4 channels; an image of another type or size raises. The
+  example's chunks have one channel; three were read from a chunk encoded for the test.
 - **`crackle`** ([seung-lab/crackle](https://github.com/seung-lab/crackle), stream versions 0 and 1): decoded in
   this snippet with numpy, since no crackle decoder is on the dependency allowlist. A stream holds, per z plane,
   a *crack code* that draws the borders between the plane's regions, and a table that gives each region's id.
@@ -110,7 +111,9 @@ Tested on that data:
   numbers its decoder must arrive at. Computed outside the snippet for every plane these reads decoded (188
   planes of 36 chunks) and for all planes of three whole chunks, none differs. All of these chunks use cracks
   that part regions; the other crack format was tested on planes encoded for the test (128 random planes of 1×1
-  to 300×64 pixels in both formats, against a flood fill), as no chunk met in this layer uses it.
+  to 300×64 pixels in both formats, against a flood fill), as no chunk met in this layer uses it. Streams
+  altered for the test (pins, a Markov order, signed ids, a wrong size, version or header checksum) are refused
+  with what they hold.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the commit
 that adds it); a binding written by the worker names a commit that contains the snippet.
