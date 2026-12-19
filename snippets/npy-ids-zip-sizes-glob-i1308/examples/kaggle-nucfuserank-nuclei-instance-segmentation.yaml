@@ -129,11 +129,18 @@ labels:
     segmentation_type: instance
 reasons:
 - 'scope: the unified test set NuFuse-test/NuFuse-test/ is bound whole, 140 .tif with their 140 .npy, where the
-  issue''s draft bound its ten *_0 pairs as a stand-in. Every file of it was measured and read (below). merged_split/merged_split/NuFuse-train/
-  (2,723 pairs) is not bound here: its pictures were not measured (a TIFF header in this zip costs the whole deflated
-  member, 1.5 GB for the folder, and www.kaggle.com answered 429 and 404 while members were fetched one after another),
-  and under a canvas a mask whose size differs from its picture''s would not be noticed; it is bound once both of
-  its globs are measured'
+  issue''s draft bound its ten *_0 pairs as a stand-in. Every file of it was measured and read (below)'
+- 'merged_split/merged_split/NuFuse-train/ (2,723 pairs) is not bound here, for two reasons. Its pictures were not
+  measured: a TIFF header in this zip costs the whole deflated member, 1.5 GB for the folder, and under a canvas
+  a mask whose size differs from its picture''s is not noticed. And one canvas does not suit it: 2,086 of its 2,723
+  masks were read through the label reader before www.kaggle.com stopped answering (429 and 404 only, after about
+  2,400 member requests in 45 minutes), and they have 287 sizes, from 33x86 to 2500x735 and 1422x2162, so a canvas
+  that holds them is at least [2500, 2162], of which 97% would be fill. By name, of those read: the 1,342 <n>_crop
+  files are 256x256, the 282 human_<organ>_<n> and the 36 <n>_<n> files 512x512, the 93 files named by a hash 256x320,
+  and the 333 TCGA-* files have 285 sizes. That folder is to be bound by name pattern with size where a pattern
+  has one size, as the test set is here, and its TCGA-* files apart, once its remaining 637 masks and its pictures
+  are measured. All 2,086 read as whole numbers into int32 (stored as int32, uint16 and float64, 36 Fortran-ordered,
+  largest id 1862)'
 - 'raw: tiff-rgb-zip-sizes-glob-i412 as in the draft (single-page 8-bit RGB TIFFs, LZW, read as zcyx with c the
   file''s R, G, B), one array per source because the file names are <source>_<n> and the sizes follow the source:
   measure: true on NuFuse-test/NuFuse-test/*.npy gave 21 sizes in 140 files (an [1500, 1872] canvas over all of
@@ -170,5 +177,5 @@ reasons:
 - 'original_split, custom_split and NuFuse-Train256 are left out, as in the draft: the record says they repeat the
   same source images in other splits and as 256x256 tiles; the MoNuSAC *_class.npy maps are left out because the
   release gives no class names'
-- 'voxel size left as the record''s null: neither reader reports one (an .npy file has no calibration, and the
-  record found none in the TIFF headers)'
+- 'voxel size left as the record''s null: neither reader reports one (an .npy file has no calibration, and the record
+  found none in the TIFF headers)'

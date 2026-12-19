@@ -161,8 +161,15 @@ What was looked at while the snippet was written:
   size, `canvas: [1000, 1000]` reads both, each equal to `np.load` of its file.
 - **Cost.** `harness smoke` of the binding (22 arrays) fetched 10.8 MB from an empty cache: the zip's directory
   and one pair. `harness crop --n 8` fetched 6.8 MB more and its overlays show the outlines on the nuclei.
+- **The training folder's masks, as far as the host served them.** `merged_split/merged_split/NuFuse-train/`
+  holds 2,723 pairs and is not in the binding. 2,086 of its masks were read through the snippet: all hold whole
+  numbers (int32, uint16 and float64 files, 36 Fortran-ordered, largest id 1862, 32 masks without a nucleus),
+  in 287 sizes from 33x86 to 2500x735 and 1422x2162. One canvas over them would be 97% fill; the binding's
+  `reasons` say how the sizes follow the file names.
 - **The host.** While many members were fetched one after another, www.kaggle.com answered some requests 429
-  and some 404 (a second 404 in a row ends the job); a rerun went on from the cache.
+  and some 404 (a second 404 in a row ends the job); a rerun went on from the cache. After about 2,400 member
+  requests in 45 minutes it answered nothing else for the 11 minutes that were waited, which is where the
+  reading of the training folder stopped.
 
 The snippet's reading of the format was also tested on `.npy` files written for the purpose, through the loader
 and `io` over the harness's range server: deflated and stored members, plain urls, a server without Range, C and
