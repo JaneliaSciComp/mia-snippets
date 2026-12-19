@@ -34,16 +34,21 @@ An RGB image with further samples per pixel behind its three colours (RGBA: an a
 `params.extra_samples` says: `error` (default) raises when its plane is read, `drop` reads its red, green and
 blue as stored and leaves the further samples out.
 
+A step that still fails in transit after the harness's own attempts (a proxy's 502 for the tunnel, a dropped
+connection, a timeout, a 5xx) is made again here, a few times (`_again`): a zip's directory, the table, a member.
+Nothing else is: a 4xx, the byte cap, a host that is not allowed and whatever a file says are raised at once.
+
 It is tiff-rgb-zip-csv-image-class-canvas-i1143 with `pixel_size`, `damaged` and `extra_samples` added; without
 those params the two read alike, but for the wording of the errors they are about.
 """
 import csv
 import struct
+import time
 from collections import Counter
 from fnmatch import fnmatchcase
 from io import StringIO
 from pathlib import Path
-from typing import BinaryIO
+from typing import BinaryIO, Callable, TypeVar
 from zipfile import BadZipFile, ZipFile, ZipInfo
 
 import numpy as np
@@ -69,8 +74,39 @@ PIXEL_SIZE = ("tags", "unstated")
 DAMAGED = ("error", "empty")
 EXTRA_SAMPLES = ("error", "drop")
 FIRST_TRIES = 8             # damaged members passed over at open on the way to the first whole image
+WAITS = (2.0, 10.0, 30.0, 60.0)     # seconds before each further try of a step that failed in transit
 
 Size = tuple[int, int]      # (height, width)
+T = TypeVar("T")
+
+
+def _transient(e: BaseException) -> bool:
+    """A failure of the transfer and not of the file: the HTTP client's transport errors (a proxy that answers
+    502 for the tunnel, a connection refused, dropped or cut inside a body, a timeout), a 5xx answer, and the
+    plain OSError `io` raises for a body of another length than the server stated. Told by class name, since a
+    snippet may not import the client. A 4xx (a 404, a 429 the harness has waited on), the byte cap, a host that
+    is not allowed, a file that is missing and everything a file says are not."""
+    names = {c.__name__ for c in type(e).__mro__}
+    if "TransportError" in names:
+        return True
+    if "HTTPStatusError" in names:
+        status = getattr(getattr(e, "response", None), "status_code", None)
+        return isinstance(status, int) and status >= 500
+    return type(e) is OSError and e.errno is None
+
+
+def _again(step: Callable[[], T]) -> T:
+    """`step()`, made again after each of WAITS while it fails in transit; the failure of the last try is
+    raised, and any other error at once. The harness has by then asked four times within 21 s for the request
+    that failed; what it cached of the step is not asked for again."""
+    for wait in WAITS:
+        try:
+            return step()
+        except Exception as e:
+            if not _transient(e):
+                raise
+            time.sleep(wait)
+    return step()
 
 
 def _more(items: list[str], limit: int) -> str:
@@ -92,21 +128,29 @@ class _File:
 
 def _directory(zip_url: str, io: IO) -> list[ZipInfo]:
     """The zip's files (no folders) from its directory, read by range, or from the staged zip where the server
-    takes no ranges."""
-    handle: BinaryIO
+    takes no ranges. The whole step, its opening and its range reads, is made again when it fails in transit."""
+    def step() -> list[ZipInfo]:
+        handle: BinaryIO
+        try:
+            handle = io.open(zip_url)
+        except NeedsFetch:
+            handle = open(io.fetch(zip_url), "rb")
+        try:
+            with ZipFile(handle) as zf:
+                return [i for i in zf.infolist() if not i.is_dir()]
+        except BadZipFile as e:     # zipfile calls a read of the end record that raised an OSError "not a zip"
+            if isinstance(e.__context__, OSError):
+                raise e.__context__ from None       # the read's own failure: the file was not looked at
+            raise
+        finally:
+            handle.close()
+
     try:
-        handle = io.open(zip_url)
-    except NeedsFetch:
-        handle = open(io.fetch(zip_url), "rb")
-    try:
-        with ZipFile(handle) as zf:
-            return [i for i in zf.infolist() if not i.is_dir()]
+        return _again(step)
     except BadZipFile as e:
         raise ValueError(f"{zip_url} is not a zip ({e}); the urls are the images as '<zip url>::<member pattern>' "
                          "and, for a label or to choose the images that have a row, the table (a url ending "
                          ".csv)") from e
-    finally:
-        handle.close()
 
 
 def _offer(infos: list[ZipInfo]) -> str:
@@ -180,7 +224,7 @@ def _header(io: IO, file: _File, within: Size | None, tags: bool,
     one plane, and a deflated member is not read from the middle. A member cut short raises `_Damaged`, from its
     header and tags alone, so the pictures and the label find it alike. With `drop`, an image of more than three
     samples per pixel is its first three, the colours; without, it raises like any file of another kind."""
-    path = io.fetch(file.url)
+    path = _again(lambda: io.fetch(file.url))
     held = path.stat().st_size
     ifd = _first_ifd(path)
     try:
@@ -528,7 +572,7 @@ def open_array(src: Source, io: IO) -> Array:
     ids: list[int] | None = None
     classes: list[str] | None = None
     if tables:
-        table = _read_table(io.fetch(tables[0]), tables[0])
+        table = _read_table(_again(lambda: io.fetch(tables[0])), tables[0])
         row_of = _rows(table, _column(table, p.get("image_column"), "image_column", "each image's file name"))
         bases = Counter(f.base for f in files)
         twice = [b for b, n in bases.items() if n > 1 and b in row_of]

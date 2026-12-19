@@ -76,6 +76,15 @@ the planes otherwise, refuses a member without a row and measures every header a
   one request for its local header and data together (`io.fetch`), the first time either array reads it; the
   label reads only the header of the staged member. `access` is `plane`. Any int, slice, step and direction is
   read; an index outside the array raises `IndexError`.
+- **A transfer that fails.** The harness asks four times, within 21 s, for a request that fails in transit. A
+  step of this snippet that still fails then (a zip's directory, the table, a member) is made again after 2, 10,
+  30 and 60 s, and its fifth failure is raised. That is done for the HTTP client's transport errors (a proxy's
+  `502 Bad Gateway` for the tunnel, a connection refused, dropped or cut inside a body, a timeout), a 5xx answer
+  and the plain `OSError` `io` raises for a body of another length than stated, told by class name. A 4xx, the
+  byte cap, a host that is not allowed and whatever a file says are raised at once, as before. What `io` kept of
+  a step (the blocks of a directory, a staged member) is not asked for again. `harness smoke` of the example is
+  some 40 requests before the first pixel (the 14 zips' sizes and directories, the table, the first image), all
+  to one host.
 
 The opened label also has `classes`, the names in id order, for a test or a debugging round.
 
@@ -214,6 +223,9 @@ snippet reads with the same binding params.
 - One table per array, comma separated with a header, one class per image from one column; at most 255
   classes. An empty cell is a value like any other. The table is read whole at open (refused over 256 MiB).
 - A zip inside a zip is not read; encrypted members raise.
+- A link that fails for longer than the tries of a step last (the harness's 21 s, then 102 s of waits here)
+  still ends the job, with the transfer's own error. A read of a zip's end record that fails with an `OSError`
+  is raised as that error; `zipfile` alone would call the file "not a zip".
 - With `pixel_size: tags` the pixel size is what the first image's tags state, right or not; tags that state a
   print size (72 per inch) are reported the same way. Whether tags are a calibration is the binding's
   judgement, from the record; the snippet does not guess it. There is no param that gives a pixel size.
@@ -250,7 +262,7 @@ why). With `MIA_HARNESS_JOB_BYTES=5000000000 MIA_HARNESS_ALLOWED_HOSTS=ftp.ebi.a
   the centred rectangle (the four RGBA ones their first three samples), and the 4,096-byte member raises as
   quoted. In an array with its neighbour by name and `damaged: empty` that member's plane is 0 in the raw and in
   the label, and the neighbour's is its image.
-- `harness crop` was not run for this README; the mia-data worker runs it on the pull request's head.
+- `harness crop --n 8` (second round, below): 8 crops, no errors.
 - On synthetic zips and tables over a local range server (17 tests through the harness loader, not part of the
   repository): `pixel_size: unstated` reads images of 96, 72, 300 per inch, of 1/1 without a unit and without
   tags, both arrays equal to a reference on whole planes and on regions, one member per plane and once for both
@@ -258,6 +270,44 @@ why). With `MIA_HARNESS_JOB_BYTES=5000000000 MIA_HARNESS_ALLOWED_HOSTS=ftp.ebi.a
   and empty for a header whose directory lies beyond the file and for image data cut short, as first member and
   later, and not for a file that is no TIFF; `extra_samples` error and drop for chunky and planar RGBA, five
   samples, an RGBA first image, and not for grey with alpha; a value that is no choice names the choices.
+
+**The transfers (second round).** The worker's crop job on the first head ended in `ProxyError: 502 Bad Gateway`
+after 7,792,628 bytes. Opening the arrays takes 40.5 MB from an empty cache, so it most likely ended inside
+`open_array`, among the zips' directories. It is the link and not the files (`nd2-frames-tiff-field-masks-glob-i699`'s README measured the
+same proxy refusing the tunnel to `ftp.ebi.ac.uk` for 22 of 60 requests, in runs of up to five): no request of
+the first head was made again by the snippet, so one that failed the harness's four attempts ended the job.
+With **A transfer that fails**, from this round's sandbox, each run in an empty workspace:
+
+- `harness smoke`: ok, the shapes above, no warnings, 40,533,542 bytes; 38 requests, 1 dropped. The first head
+  beside it: ok as well, 41 requests, 4 dropped. The link was good enough for either here.
+- `harness crop --n 8`: 8 crops, no errors, no warnings, 68,690,581 bytes; 53 requests, 6 dropped and 1 cut
+  short, one of them three times in a row, served at the harness's fourth and last attempt. The crops are of
+  planes 17904 (four, c 0, label id 55), 4569 (three, c 1, id 14) and 9624 (one, c 0, ids 0 and 20: it lies
+  across the image's edge on the canvas). `harness verify` finds only `crop.json has no licence` on each (the
+  issue's record block carries no `license`).
+- `harness describe --binding --planes 8`: ok, no errors, the planes and ids above; 94,333,274 bytes, 55
+  requests, 1 dropped.
+- **Refusals put into the client.** No request failed for the harness in those runs, so the snippet's own tries
+  were exercised by making the harness's HTTP client raise `ProxyError: 502 Bad Gateway` for four sends in a row,
+  every 7th, 9th or 11th send (the waits shortened to 0.1 and 0.2 s), under the real `io`, host and example
+  binding: both arrays open and planes 0, 1, 400 and 12000 of each are read. Seven runs from empty workspaces:
+  75 to 110 sends, 24 to 60 refused, 6 to 10 requests failed for the harness, each made again by the snippet (in
+  the three runs that logged the tries: directories, the table and members, all served at the second try); the
+  8 planes of every run equal those of a run without refusals. With four of every five sends refused the
+  fifth try raises the `ProxyError`, from the table. One more run of the 9th-send kind ended in a `ProxyError`
+  during open; its traceback was not kept whole. It ran in the minute of the crop job's three drops in a row,
+  and with the waits shortened five tries last about a second, so a bad spell of the real link ends them:
+  that is the likely cause and not a shown one. Five of the seven runs above are its repeats.
+- On a local zip and table with an `io` that fails on demand (not part of the repository): `ProxyError`,
+  `ConnectError`, `ReadTimeout`, `RemoteProtocolError`, `HTTPStatusError` 502 and 503 and `io`'s `OSError` for a
+  short body, raised by `io.open`, by a read of the zip's directory and by `io.fetch`, are made again after 1
+  and 4 failures (waits 2, 10, 30, 60 s) and raised at the fifth, at open and when a plane is read later;
+  `HTTPStatusError` 403, 404 and 429, `BudgetExceeded`, `HostNotAllowed`, `FileNotFoundError`, `ValueError` and
+  `KeyError` are raised at once, after one call. A server without ranges (`NeedsFetch`) still gets the zip
+  staged, and a file that is no zip still raises the `ValueError` that says what the urls are.
+
+What makes the proxy refuse a tunnel was not found, and whether the worker's job sees the rate of this round's
+sandbox or a worse one is not known.
 
 The example binding's `snippets_commit` is the commit before this snippet's own (a binding can't name the
 commit that adds it); a binding written by the worker names a commit that contains the snippet.
