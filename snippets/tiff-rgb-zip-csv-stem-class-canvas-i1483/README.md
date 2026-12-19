@@ -168,12 +168,13 @@ Read from the zips' directories and the two tables while the snippet was written
   tallest), decoded with `tifffile` alone and the table read with `csv.DictReader`. Every whole raw plane and
   label plane, a 256 x 256 box of each channel, and regions across the image's top and bottom edges, with a
   step, backwards and of one row equal the reference; the label is 1 (`normal_tissue`, each file's row) on the
-  image's rectangle. A whole plane takes 0.1 to 0.2 s to decode, the box 13 ms, and `tifffile` never decodes
+  image's rectangle. A whole plane takes 0.1 to 0.2 s to decode, the box 12 to 17 ms, and `tifffile` never decodes
   the whole page for the snippet.
 - `harness crop --n 4 --seed 1`: 4 crops of 4 in 21 s from the cache (1 candidate rejected for content), placed
   on the annotation. `harness verify` found one fault per crop, `crop.json has no licence`: the record block of
   the issue, all this test had of the record, carries no licence.
-- The errors quoted above (no `image_column`, no `no_row`, no `canvas`, no `classes`) were raised on these files.
+- The errors quoted above (a pattern that matches nothing, no `image_column`, a column that names no member, no
+  `no_row`, no `canvas`, no `classes`) were raised on these files.
 - On synthetic zips and tables over a local range server (24 tests through the harness loader): both arrays
   equal a reference built without the snippet, whole and on regions (ints, slices, steps, backward slices, numpy
   ints, empty ranges), with `IndexError` outside; rows found by stem across two zips, one with folders; rows of
