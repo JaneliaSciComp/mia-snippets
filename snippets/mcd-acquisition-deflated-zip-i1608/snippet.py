@@ -92,6 +92,10 @@ class _Lost(ValueError):
     """What is inflated is not the stream: it ends where the stream does not."""
 
 
+class _Unplaced(ValueError):
+    """No block start could be placed from a part of the stream on."""
+
+
 class _NoRows(ValueError):
     """The bytes inflated after a block start hold no pixel rows that place it."""
 
@@ -202,7 +206,7 @@ class _Stream:
                 p, bit = min(found)
                 return pos + p, bit
             pos += n
-        raise ValueError(f"{self.name}: no deflate block starts in the last bytes of the stream")
+        raise _Unplaced(f"{self.name}: no deflate block starts in the last bytes of the stream")
 
     def _goes(self, data: memoryview, at: int) -> bool:
         try:        # the block's header first, without a history: most places fail here, at little cost
@@ -261,7 +265,13 @@ class _Stream:
         first: the stream's end says where they lie."""
         guess = max(0, self.csize - span)
         for _ in range(LANDS):
-            pos, bit = self._sync(guess)
+            try:
+                pos, bit = self._sync(guess)
+            except _Unplaced:               # a last block longer than `span`: its start lies before
+                if not guess:
+                    raise
+                guess = max(0, guess - span)
+                continue
             out, bad = bytearray(), 0
             try:
                 for piece, bad, _ in self._from(pos, bit, span):
@@ -334,20 +344,22 @@ class _Stream:
                         inner = fits[0][0] - rows.at - drop
                         return self._keep(_Anchor(inner, inner + drop, pos, bit))
                     if rows.end or not more:
-                        got = (f"rows of width {rows.end[1]} that end at height {rows.end[2]}" if rows.end else
-                               f"rows of width {rows.width} from Y={rows.y} on")
+                        if not fits:        # rows of an acquisition this snippet does not read (one that was stopped)
+                            raise _NoRows()
                         raise ValueError(
-                            f"{self.name}: byte {pos} of its deflate stream inflates to pixel {got}, which "
-                            + (f"{len(fits)} acquisitions fit (IDs {[a.id for _, a in fits]}): this snippet tells "
-                               "an acquisition read from the middle of the stream by its width and height, and "
-                               "these are alike" if fits else "no acquisition of the XML fits there"))
-            except _NoRows:                 # images or text: further on
+                            f"{self.name}: byte {pos} of its deflate stream inflates to pixel rows of width "
+                            f"{rows.end[1] if rows.end else rows.width}"
+                            + (f" that end at height {rows.end[2]}" if rows.end else f" from Y={rows.y} on")
+                            + f", which {len(fits)} acquisitions fit (IDs {[a.id for _, a in fits]}): this snippet "
+                            "tells an acquisition read from the middle of the stream by its width and height, and "
+                            "these are alike")
+            except _NoRows:                 # images, text or rows that fit nothing: further on
                 guess = pos + OVER
             except (zlib.error, _Lost):     # not a block start of this stream after all: the next one is tried
                 guess = pos + 1
             if guess >= self.csize:
                 break
-        raise ValueError(f"{self.name}: no deflate block start followed by pixel rows was found from byte {guess} "
+        raise _Unplaced(f"{self.name}: no deflate block start followed by pixel rows was found from byte {guess} "
                          "of its stream on")
 
     def _guess(self, inner: int) -> int:
@@ -366,8 +378,11 @@ class _Stream:
                 # a nearer start: where the offset a margin before `a` should lie. One that turns out to lie after
                 # `a` is a known place above it, and the next guess is made from there
                 tried += 1
-                landed = self._land(self._guess(max(0, a - margin)))
-                if landed.clean > a or landed == anchor:
+                try:
+                    landed = self._land(self._guess(max(0, a - margin)))
+                except _Unplaced:           # nothing that can be placed from there on: from further before
+                    landed = None
+                if landed is None or landed.clean > a or landed == anchor:
                     margin *= 2
                 continue
             if a - anchor.clean > FAR:
@@ -532,7 +547,7 @@ class _Image:
             block, ys = _KEPT[3], ys - _KEPT[1]
         part = block[:, :, self._chosen[c]]         # (rows, width) of one channel, or (rows, width, channels)
         part = np.moveaxis(part, -1, 0) if part.ndim == 3 else part
-        return np.ascontiguousarray(part[..., int(ys) if np.ndim(ys) == 0 else ys, :][..., x], dtype=np.float32)
+        return np.array(part[..., int(ys) if np.ndim(ys) == 0 else ys, :][..., x], dtype=np.float32)
 
 
 def _listed(a: _Acq) -> str:
