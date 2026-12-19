@@ -23,6 +23,7 @@ its spots without an outline (5,498 of the 21,456 spots of the two documents rea
 |---|---|
 | the frame files of one field | the raw: `tcyx` with `channels`, `tyx` for the files of one series |
 | the same urls and the field's one `.xml` | the label: `tyx` on the raw's frames |
+| one page of the record that lists the field, with either list above in `files` | the same two arrays, for a record whose hosts do not include the files' |
 
 Files are told apart by their names' endings (`.tif`/`.tiff`, `.xml`), so nothing is fetched to sort them. Zip
 member globs (`<zip>::<glob>`) and plain urls are taken; a glob that matches nothing raises with what the zip
@@ -33,6 +34,43 @@ narrow the glob.
 The frame files form **series**: the files of one folder whose names differ only in the number they end with.
 A series' name is its folders and the file name before that number, e.g.
 `' U87/10/Raw_images/Phase_contrast/FLD12/pc_'`. A series is one channel.
+
+## Files on a host that is not the record's (`files`)
+
+A binding's urls must be on the record's hosts, and the worker refuses one that is not: the first binding of
+this dataset had the Zenodo members as its urls and its test crops failed with `host 'zenodo.org' is not one of
+the record's hosts ['davislab.github.io']`. The record's `download_url` is a page of the dataset's site,
+`https://davislab.github.io/LFCT-dataset/mcf10a.html`; the site has a page per cell line (`mcf10a.html`,
+`hek293.html`, `mdamb.html`, `u87.html`) that lists the line's fields by magnification, each with links to
+Clemson Box, and names the Zenodo deposit nowhere. The record names it in its notes, as the paper's data DOI.
+
+For such a record the binding is
+
+```yaml
+urls: ['https://davislab.github.io/LFCT-dataset/u87.html']
+params:
+  files: ['https://zenodo.org/records/20186357/files/%20U87.zip:: U87/10/Raw_images/*/FLD12/*_[0-9][0-9][0-9][0-9].tif']
+  channels: [Phase_contrast, Fluorescent_channel]
+```
+
+- **`files`** is the list the urls otherwise are: the frame files and, for a label, the `.xml`. Everything this
+  README says of the urls holds for it (globs, series, `channels`, the label's checks).
+- **The one url is the page of the record that lists the field**, and it is read (26 to 41 KB for the four
+  pages, 2 MB at most): its text, without tags, scripts and styles, must hold a word that is the name of the
+  folder the frame files are in, letters and digits compared, so the page's `FLD_12` is the folder `FLD12`.
+  Otherwise `open_array` raises with the names of that form the page does hold (`'FLD_3', 'FLD_4', ...`). A url
+  that is a `.tif`, an `.xml` or a zip member, or several urls, raise with the two forms.
+- The files are read through `io` as before, so the job's host list and byte cap hold for them: a job that is
+  not granted `zenodo.org` fails with `host_not_allowed` naming it (tested).
+- **Which form to bind.** Where the files' host is one of the record's, the files are the urls and `files` is
+  left out. Where it is not, the record or the issue names the deposit, and the job is granted its host: the
+  page and `files`, with the reason. `csv-points-targz-member-mrc-grid-i630` binds an archive on Zenodo the same
+  way (`archive`).
+- **What the page check does not show.** It finds a page that does not list a field of that name (the site's
+  index, or `mcf10a.html` for `FLD12`). It does not prove the files are the page's field: `FLD_4` is a field of
+  three of the four cell lines, and the page's own links go to Box, whose files this snippet does not read. That
+  the Zenodo deposit is the site's dataset rests on the record's notes and on the two listing the same fields
+  (`U87`: 10x 12, 13, 17, 19 and 20x 1 to 4 on the page and in the zip).
 
 ## The raw
 
@@ -128,6 +166,7 @@ edge to a spot that is not in `<AllSpots>` raise with what was found.
 
 | param | on | chosen from |
 |---|---|---|
+| `files` | raw and label | set only where the files' host is not one of the record's: the urls the record or the issue gives for the files; the label's are its raw's and the `.xml` |
 | `channels` | raw and label | the error raised without it, which lists the series; the label takes its raw's |
 | `ids` | label | `cell` unless tracks (lineages) or single spots are wanted |
 | `no_outline` | label | `disc` unless only centres are wanted |
@@ -137,10 +176,18 @@ No param needs `harness describe`: a missing or unfitting one raises with the ch
 ## Tested on
 
 `examples/lfct-low-frame-rate-cell-tracking.yaml`: `U87/20` FLD4 (289 frames) and `U87/10` FLD12 (385 frames,
-whose frame 0 has 8 spots without an outline), raw and label each. `harness smoke`:
+whose frame 0 has 8 spots without an outline), raw and label each. Each array is bound by the U87 page of the site with its files
+in `files` (above). `harness smoke`:
 raw `[289, 2, 904, 1224]` and `[385, 2, 904, 1224]`, labels `[289, 904, 1224]` and `[385, 904, 1224]`, no errors.
 `harness crop --n 4` made two crops of each field (frames 1 and 362), and in `harness preview` the outlines lie on
-the cells of the phase-contrast frames, at frame 362 as at frame 1.
+the cells of the phase-contrast frames, at frame 362 as at frame 1. That was with the files as the urls; bound by
+the page, `harness smoke` gives the same shapes and `harness crop --n 4` four crops without an error, and the raw
+of FLD12 with the files as its urls opens as before.
+
+Refusals of the page form, each run through `harness smoke` on the real page and zip: `mcf10a.html` and
+`index.html` for the files of `U87/10` FLD12 (the first lists the MCF10A fields, the second nothing like it), two
+urls, a zip member as the url, `files` that is not a list, the page without `files`, and a job granted
+`davislab.github.io` alone (`host_not_allowed`: `zenodo.org`). A page that does not exist is the host's 404.
 
 ## Limits
 

@@ -10,8 +10,13 @@ be the same in every channel. The same urls and one `.xml` are the label, where 
 polygon and one without as a disc of its RADIUS (or one pixel), holding a number that follows the cell through
 time. The document's `<ImageData>` must state the frames' count, rows and columns.
 
-`open_array` reads the listing, the header of the first frame file and, for a label, the document. A read of the
-raw reads the files of the one frame it names; a read of the label costs no bytes.
+Where the files are on a host that is not one of the record's (a binding's urls are on the record's hosts), the
+one url is the page of the record that lists the field and `files` names what the urls would: the page is read,
+and it must name the field's folder.
+
+`open_array` reads the listing, the header of the first frame file and, for a label, the document (and the page,
+where `files` is set). A read of the raw reads the files of the one frame it names; a read of the label costs no
+bytes.
 """
 import math
 import re
@@ -39,8 +44,11 @@ READS = ("this snippet reads a TrackMate XML of a 2D time lapse (<TrackMate> hol
          "<SpotsInFrame frame=\"t\"> per frame of <Spot ID POSITION_X POSITION_Y RADIUS [ROI_N_POINTS]>[x0 y0 x1 y1 "
          "...]</Spot>, and <AllTracks> of <Track TRACK_ID> with <Edge SPOT_SOURCE_ID SPOT_TARGET_ID>; and "
          "<Settings><ImageData width height nslices nframes pixelwidth pixelheight .../>)")
+PAGE = 1 << 21                  # bytes of a page read at most
 URLS_ARE = ("The urls of a raw are the frame files of one field (<folder>/<name><number>.tif, as zip member globs "
-            "or plain urls); those of a label are its raw's urls and the one TrackMate .xml of that field")
+            "or plain urls); those of a label are its raw's urls and the one TrackMate .xml of that field. Where "
+            "those files are not on one of the record's hosts, params.files is that list and the binding's one url "
+            "the page of the record that lists the field")
 Index = int | slice
 Region = dict[str, Index]
 
@@ -101,6 +109,59 @@ def _holds(container: str, io: IO) -> str:
     shown = [f"{form!r} ({n})" for form, n in sorted(forms.items(), key=lambda kv: (-kv[1], kv[0]))]
     return (f"{container} holds the files (digits written N, with their number): " + "; ".join(shown[:2 * SHOWN])
             + (f"; and {len(shown) - 2 * SHOWN} more forms" if len(shown) > 2 * SHOWN else ""))
+
+
+def _plain(name: str) -> str:
+    """A name as its letters and digits: 'FLD_12' and 'FLD12' are one name."""
+    return re.sub(r"[^0-9a-z]", "", name.lower())
+
+
+def _named(params: dict, urls: list[str]) -> tuple[list[str], str | None]:
+    """(what names the field's files, the page that lists the field or None): the urls, or params.files with the
+    one url being the page."""
+    files = params.get("files")
+    if files is None:
+        return urls, None
+    if not (isinstance(files, list) and files and all(isinstance(f, str) and "://" in f for f in files)):
+        raise ValueError(f"params.files must be a list of urls, got {files!r}. It is what the urls would be if the "
+                         "files were on one of the record's hosts: the frame files of one field (zip member globs "
+                         "or plain urls) and, for a label, the field's one .xml")
+    ends = [_path(u).rsplit("/", 1)[-1].rsplit(".", 1)[-1].lower() for u in urls]
+    if len(urls) != 1 or _split(urls[0])[1] is not None or ends[0] in ("tif", "tiff", "xml"):
+        raise ValueError(f"params.files is set and the urls are {_some(urls)}: with files, the binding's one url is "
+                         "the page of the record that lists the field (an HTML page, no zip member, no .tif or "
+                         f".xml), and the frame files and the .xml are named in files only. {URLS_ARE}")
+    return files, urls[0]
+
+
+def _on_page(io: IO, page: str, chosen: list["_Series"]) -> None:
+    """The page of the record lists the field that params.files names: a word of its text is the name of the
+    folder the frame files are in, letters and digits compared (the page writes FLD_12, the folder is FLD12)."""
+    fh = _open(io, page)[0]
+    try:
+        body = fh.read(PAGE + 1)
+    finally:
+        fh.close()
+    if len(body) > PAGE or b"\0" in body:
+        raise ValueError(f"{page} is {'more than ' + str(PAGE) + ' bytes' if len(body) > PAGE else 'not text'}: with "
+                         "params.files the binding's url is the page of the record that lists the field, not a "
+                         "data file")
+    text = re.sub(r"(?is)<(script|style)\b.*?</\1\s*>|<!--.*?-->", " ", body.decode("utf-8", "replace"))
+    words = list(dict.fromkeys(re.findall(r"[0-9A-Za-z][0-9A-Za-z_\-]*", re.sub(r"(?s)<[^>]*>", " ", text))))
+    plain = {_plain(w) for w in words}
+    for s in chosen:
+        field = s.folder.rsplit("/", 1)[-1]
+        if _plain(field) in plain:
+            continue
+        letters = re.match(r"[a-z]*", _plain(field))[0]
+        like = [w for w in words if re.fullmatch(re.escape(letters) + r"[0-9]+", _plain(w))] if letters else []
+        like.sort(key=lambda w: int(_plain(w)[len(letters):]))
+        raise ValueError(f"{page} does not list the field that params.files names: the frame files of "
+                         f"{s.name + '<number>.tif'!r} are in the folder {field!r}, and no word of the page is that "
+                         "name (letters and digits compared: FLD_12 is FLD12). "
+                         + (f"The page names {_some(like)}" if like else "The page names nothing like it")
+                         + ". With params.files the binding's url is the page of the record that lists the field: "
+                         "bind the page of the field's cell line, or the files of a field it lists")
 
 
 def _expand(urls: list[str], io: IO) -> list[str]:
@@ -654,12 +715,9 @@ def _same_field(xml: str, chosen: list[_Series]) -> None:
     where = xml.split("?", 1)[0] if _split(xml)[1] is None else xml
     root, stem = where.rsplit("/", 2)[0], where.rsplit("/", 1)[-1].rsplit(".", 1)[0]
 
-    def plain(name: str) -> str:
-        return re.sub(r"[^0-9a-z]", "", name.lower())
-
     for s in chosen:
         folder = next(iter(s.files.values())).rsplit("/", 1)[0]
-        if not folder.startswith(root + "/") or plain(folder.rsplit("/", 1)[-1]) != plain(stem):
+        if not folder.startswith(root + "/") or _plain(folder.rsplit("/", 1)[-1]) != _plain(stem):
             raise ValueError(f"{xml} is not the document of the frames it is bound with, {folder}/: this snippet "
                              f"pairs a document <folders>/<any folder>/{stem}.xml with frame files in a folder of "
                              f"its name ({stem!r}, letters and digits compared: FLD_12 is FLD12) under the same "
@@ -710,15 +768,19 @@ def _label(io: IO, url: str, chosen: list[_Series], first: int, raw: _Raw, param
 
 def open_array(src: Source, io: IO) -> Array:
     params = src.params
+    names, page = _named(params, list(src.urls))
     kinds: dict[str, list[str]] = {"tiff": [], "xml": [], "other": []}
-    for url in _expand(list(src.urls), io):
+    for url in _expand(names, io):
         end = _path(url).rsplit("/", 1)[-1].rsplit(".", 1)[-1].lower()
         kinds["tiff" if end in ("tif", "tiff") else "xml" if end == "xml" else "other"].append(url)
     if kinds["other"] or len(kinds["xml"]) > 1 or not kinds["tiff"]:
-        raise ValueError(f"the urls name {len(kinds['tiff'])} .tif files, {len(kinds['xml'])} .xml files "
+        raise ValueError(f"the {'urls' if page is None else 'params.files'} name {len(kinds['tiff'])} .tif files, "
+                         f"{len(kinds['xml'])} .xml files "
                          f"({_some(kinds['xml'])}) and {len(kinds['other'])} other files ({_some(kinds['other'])}). "
                          f"{URLS_ARE}; narrow the globs to those")
     chosen, has_c = _channels(_series(kinds["tiff"]), params.get("channels"))
+    if page is not None:
+        _on_page(io, page, chosen)
     frames = _frames(chosen)
     raw = _Raw(io, [[s.files[n] for s in chosen] for n in frames], has_c)
     if not kinds["xml"]:
