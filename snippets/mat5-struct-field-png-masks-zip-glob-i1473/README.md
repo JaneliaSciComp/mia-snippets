@@ -149,8 +149,8 @@ snippet reads no calibration.
 
 `examples/zenodo-21711396-rpe-autofluorescence-cell-masks.yaml`: autofluorescence multispectral images of
 retinal pigment epithelium cells, control and treated, in five zips on Zenodo (3.6 to 6.4 GB each). Every
-member is deflated. Each of the 341 `.mat` files (64 to 78 MB), as far as they were opened (see below), is a `MATLAB 5.0 MAT-file` with one compressed
-struct `HAC_Image` (and an unnamed `uint8 [1, 104]` element); its field `imageStruct.data` is a `double`
+member is deflated. Each of the 341 `.mat` files (64 to 78 MB), as far as they were opened (see below), is a
+`MATLAB 5.0 MAT-file` with one compressed struct `HAC_Image` (and an unnamed `uint8 [1, 104]` element); its field `imageStruct.data` is a `double`
 1024 x 1024 x 34 array, 34 excitation/emission channels, that starts 2.26 MB into the 287 MB the variable
 inflates to. Beside each lies `mask/<stem>.png`, 1024 x 1024, marking some of the cells of
 the field. The binding reads them as one raw `zcyx` [341, 34, 1024, 1024] `float64` and one label `zyx`
@@ -179,9 +179,12 @@ the field. The binding reads them as one raw `zcyx` [341, 34, 1024, 1024] `float
   of `4 H2O2/Control/CONTROL_H2O2_1` marks a single cell (6,110 pixels), too small to tell orientations apart
   by correlation; its outline lies on a cell as read. So rows are `y` and columns `x` for both arrays, with no
   flip.
-- The array's header was read in the first file of the binding and in the two files above. The other `.mat`
-  files were not opened: Zenodo served this job about one request a minute. A file whose array differs raises
-  at `read` of its plane.
+- **The array's header in 13 of the 341 `.mat` files**, of all five zips: the first file of the binding, the
+  two files above, and the smallest and the last `.mat` member of each zip (63.6 to 77.5 MB), found with this
+  snippet's parser over the start of each member. Each holds `HAC_Image.imageStruct.data` as `double`
+  [1024, 1024, 34], stored as doubles, 2,259,240 to 2,259,256 bytes into its variable. The other 328 files
+  were not opened (Zenodo served this job about one request a minute); a file whose array differs raises at
+  `read` of its plane.
 
 The snippet's own reading of the two formats was tested with MAT-files and PNGs written for the purpose (every
 numeric class, compressed and not, stored and deflated members, plain urls, a server without Range, small data
