@@ -94,9 +94,13 @@ uint16: axes 'tcyx' (30, 2, 213, 213), uint16`); `harness smoke` on a binding wi
 
 Tested on that data:
 
-- `harness smoke`: ok, shapes as above, no errors; warnings only for dtypes that are not the record's (`uint16`
-  raws of movie2 and movie3 beside the record's `uint8`, measured on movie1, and the labels' `uint16` beside the
-  stored `float32`, which is the conversion).
+- `harness smoke` on an empty cache: ok, shapes as above, no errors, 10,114,452 bytes fetched; warnings only for
+  dtypes that are not the record's (`uint16` raws of movie2 and movie3 beside the record's `uint8`, measured on
+  movie1, and the labels' `uint16` beside the stored `float32`, which is the conversion).
+- `harness crop --n 4` on an empty cache: 4 crops made, none rejected for content or for being unlabelled,
+  20,600,212 bytes fetched. All four fell on movie3 (frames 4 and 7, channel 2). `harness preview`: the label
+  outlines lie on the cell junctions of the raw crop. `harness verify` reports one error per crop, `crop.json
+  has no licence`, because the record block of the issue carries no `license`; nothing else.
 - Every frame and channel of the raws and of the `epics_corrected` and `epics_init` labels of movie1 to movie4,
   read through the snippet, equals what tifffile's own series reading returns of the member inflated by
   `zipfile`, with the same axes (`TYX`, `TCYX`, `CYX`, `YX`); the labels both as stored and as `uint16`.
