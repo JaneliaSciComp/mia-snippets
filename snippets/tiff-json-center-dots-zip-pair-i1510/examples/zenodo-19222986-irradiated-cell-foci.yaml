@@ -1,0 +1,64 @@
+record: zenodo-19222986-irradiated-cell-foci
+record_commit: db43390a4b742ce8f2b7f547b7409406a49ca034
+snippets_commit: 91403da5801747f06334457d7de598f4b92aa07c
+raw:
+- snippet: tiff-yolo-boxes-zip-pair-i536
+  urls:
+  - https://zenodo.org/records/19222986/files/cell-foci.zip::cell-foci/images/*.RB.TIF
+  params: {}
+labels:
+- snippet: tiff-yolo-boxes-zip-pair-i536
+  urls:
+  - https://zenodo.org/records/19222986/files/cell-foci.zip::cell-foci/labels/xywh/*.RB.txt
+  params:
+    boxes: instance
+    classes:
+    - foci
+    images:
+    - https://zenodo.org/records/19222986/files/cell-foci.zip::cell-foci/images/*.RB.TIF
+    shape:
+    - 220
+    - 220
+  pairs_with: 0
+  label_key: manual_gt-foci-instance
+  segmentation_type: instance
+- snippet: tiff-json-center-dots-zip-pair-i1510
+  urls:
+  - https://zenodo.org/records/19222986/files/cell-foci.zip::cell-foci/labels/dots/*.RB.json
+  params:
+    images:
+    - https://zenodo.org/records/19222986/files/cell-foci.zip::cell-foci/images/*.RB.TIF
+  pairs_with: 0
+  label_key: manual_gt-foci-points
+  segmentation_type: instance
+reasons:
+- 'raw: tiff-yolo-boxes-zip-pair-i536, kept from the draft, which the match agent''s report says passes smoke:
+  it reads the single-page RGB TIFFs as zcyx [446, 3, 220, 220] (record arrays: cell-foci/images/*.RB.TIF, axes
+  yxs, 220x220x3 uint8), one image per z plane, sorted by the url without its last extension'
+- z is a stack of 446 independent 2D images (record dimensionality 2D, n_items 446), not depth.
+- 'box label, kept from the draft (passes smoke): boxes instance - each YOLO row is one annotated focus, so
+  each box gets its own id; the planes are filled boxes, not outlines of the foci. classes [foci]: the record''s
+  label array classes, id 0 name foci. images: the raw''s urls, for the order and grid of the planes. shape
+  [220, 220]: all 446 TIFF headers were read while testing this snippet, every one is 220 x 220 x 3 uint8'
+- 'dots label: tiff-json-center-dots-zip-pair-i1510 instead of the draft''s tiff-json-labels-points-zip-glob-i437,
+  which refuses RGB images and expects the keys img_name and labels. The files of cell-foci/labels/dots/ are
+  {count, center: [[x, y], ...]} (record alignment_notes), which this snippet reads: x is the column and y the
+  row, in pixels of the 220x220 image. Checked on all 446 files: the red (gamma-H2AX) sample at (row y, column
+  x) has a mean of 190 over the 1,987 centres, at (row x, column y) of 39; and every centre lies within 1.5 px
+  of the centre of the YOLO box of the same row of labels/xywh/<same name>.txt, times 220'
+- 'images on the dots label: the raw''s urls. The label''s planes are those images in the order
+  tiff-yolo-boxes-zip-pair-i536 gives the raw (both sort by the url without its last extension), and plane k is
+  the dot file with the file name of image k without folders and last extension (labels/dots/011060.11-11.RB.json
+  with images/011060.11-11.RB.TIF; record alignment_notes of the box label: pairing by stem). The listings pair
+  one to one, 446 with 446, or open would raise. Each plane is on the grid its own image''s TIFF header states'
+- 'points left at its default, instance: each centre is one annotated focus (record: only large, bright foci
+  are annotated) and gets its own id, its 1-based position in its file''s center list, which is also the row
+  of its box in the YOLO table, so a focus has the same id in both labels. Ids restart in every plane. A marked
+  pixel says where a focus''s centre is, not which pixels the focus covers. 43 of the 446 files hold count 0 and
+  an empty center: all-zero planes'
+- 'label_key manual_gt-foci-instance: annotations.source manual -> manual_gt; class ''foci'' from the record''s
+  YOLO class name; boxes painted as instance ids -> instance.'
+- 'label_key manual_gt-foci-points: same provenance and class; record encoding points-table -> points.'
+- 'dtype: both labels are uint16 planes drawn from the tables; the record gives the tables'' dtype as unknown
+  (smoke warns of it)'
+- voxel size unknown (record voxel_size_nm null; no calibration in the TIFF headers per the record)
