@@ -164,12 +164,12 @@ What the 18 folders hold (every XML and every JPEG header was read):
   hek_peroxisome_class hold the images of their `_all` folders with fewer boxes. The example binds the 13
   folders whose images are in no other bound folder, each as a raw with an `instance` label, and says in its
   `reasons` what is left out and why; that choice is a human's.
-- **The corners.** No corner in the 18 folders is 0 and 8,229 boxes have an xmin or ymin of 1, so the tools did not let a box
-  start at the first row or column; a box at the far border ends at `width - 1`, `width` or `width + 1`
-  depending on the folder (`width + 1` in the three cos7 folders and the two erythroid ones, which is their
-  overhang of 1). The 10x folder's boxes were not clamped at all: 45 reach up to 12 px past the 125x125 image
-  and 8 start at its far edge. Drawn on `001210.jpg`, the boxes frame the nuclei, those at the right and
-  bottom border run on past the image, and objects 30, 33 and 59 lie wholly below it.
+- **The corners.** No corner in the 18 folders is 0 and 8,229 boxes have an xmin or ymin of 1, so the tools did
+  not let a box start at the first row or column; a box at the far border ends at `width - 1`, `width` or `width
+  + 1` depending on the folder (`width + 1` in cos7_nucleopore_class, the 40x folder and the two erythroid ones,
+  which is their overhang of 1). The 10x folder's boxes were not clamped at all: 45 reach up to 12 px past the
+  125x125 image and 8 start at its far edge. Drawn on `001210.jpg`, the boxes frame the nuclei, those at the
+  right and bottom border run on past the image, and objects 30, 33 and 59 lie wholly below it.
 
 Testing, through the harness's loader and `io`:
 
