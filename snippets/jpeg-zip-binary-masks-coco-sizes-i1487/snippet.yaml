@@ -1,0 +1,11 @@
+name: jpeg-zip-binary-masks-coco-sizes-i1487
+spec_version: 1
+summary: Binary masks kept as grey JPEGs, one per image and named after it (`<image name>_mask.jpg`), members of one zip, for images of differing height and width that an MS COCO JSON lists (images[] with file_name, width, height; a file of its own or a zip member) - the masks of the images of one size (`size`) as one zyx uint8 array, one mask per z plane, 1 where the stored grey is 128 or more. The label beside jpeg-coco-boxes-zip-sizes-i486 - with the same COCO file and `size`, plane k is the mask of that reader's image k (natural order of the image names). Open reads the zip's directory and the JSON, no JPEG and nothing of the images; it raises on an image without a mask and a mask without an image. A mask is fetched when its plane is read and must have its image's height and width.
+formats: [jpeg, json]
+containers: [zip, http]
+params:
+  masks: {type: str, required: false, doc: "needed by every array (not marked required so that the snippet's own error can list the zip's folders): a mask's member name in the zip with one `*` where the file name of its image stands, without the image's extension, e.g. 'Masks/*_mask.jpg' (the mask of the images[] entry '0033.jpg' is 'Masks/0033_mask.jpg'). No other wildcard. Every image the COCO file lists must have its mask and every member the pattern names its image; reason required in binding"}
+  size: {type: list, required: false, doc: "[height, width] in pixels: the array holds the masks of the images for which the COCO file's images[] state this size, e.g. [1080, 1920], in the natural order of the images' file names. Needed when the images differ in size; left out or wrong, the error lists the sizes with the number of images of each. Bind one array per size, the same size as the raw it pairs with; reason required in binding"}
+requires: [numpy, imagecodecs]
+tested_on: [mendeley-d3wt5ynm7n-dt4peis-parasite-egg-masks]
+supersedes: null
