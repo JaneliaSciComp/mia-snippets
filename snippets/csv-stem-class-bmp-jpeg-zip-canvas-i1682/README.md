@@ -127,7 +127,7 @@ None of them needs `harness describe`: each error lists what the files offer.
 Tested on those files:
 
 - `harness smoke`: ok, raws `[413, 3, 3040, 4032]`, `[87, 3, 1944, 2592]`, `[160, 3, 1944, 2592]`, labels
-  `[413, 3040, 4032]`, `[87, 1944, 2592]`, `[160, 1944, 2592]`, 5,655,254 bytes fetched. Three warnings, that
+  `[413, 3040, 4032]`, `[87, 1944, 2592]`, `[160, 1944, 2592]`, 5,622,333 bytes fetched. Three warnings, that
   the record states the label's dtype as unknown.
 - The id of every plane of the three arrays and the order of their members equal a separate join of the same
   files (the zip's listing, the table through `csv.DictReader`, the key as the file name without folder and
