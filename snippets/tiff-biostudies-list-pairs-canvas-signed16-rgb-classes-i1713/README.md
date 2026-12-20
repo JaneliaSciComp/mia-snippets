@@ -114,6 +114,11 @@ pairs of arrays, 290 planes on a canvas of 28512 x 27648 at 1.186 nm and the one
   bytes of the same ranges fetched and decoded independently; the last rows and columns of each file are
   followed by 0. The calibrated ImageJ files and the plain int16 files then hold values of the same range
   (medians 8686, 13900 and 14222 in the three boxes).
+- A 256 x 256 box of plane 104 chosen on a red region of the mask: the red ellipse lies on a domed clathrin
+  lattice in the image, so image and mask are on one grid, unflipped.
+- `harness crop --n 4`: 4 crops, 99 MB, no warnings; 13 draws rejected as unlabelled (id 0 only: white, or the
+  fill). `harness verify` then finds one thing per crop, `crop.json has no licence`: the record block the
+  snippet was written from carries no licence.
 - Synthetic files of both kinds and masks, read through a stand-in `io`: every region form (indices, steps,
   negative steps, empty ranges, boxes across the edge of a file) equals numpy's indexing of the planes laid on
   the canvas, and each error above is raised.
