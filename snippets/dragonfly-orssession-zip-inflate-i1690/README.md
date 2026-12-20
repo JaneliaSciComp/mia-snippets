@@ -55,7 +55,9 @@ gives its content size, and its blocks are stepped over by their 3-byte headers.
   its start: 6.7 GB of memory for the channel here, plus its 2.3 GB of stored bytes while it is decoded (9.0 GB
   at the peak, measured). One channel is kept at a time.
 - **`title`**, **`kind`** (the object's class) and **`grid`** as attributes of the array.
-- `open_array` reads the header and the XML only (1 MB of the zip here).
+- `open_array` reads the header and the XML only. Of a deflated member it asks the zip for its directory and
+  for the member's first 32 MB, the size of every read-ahead of the walk (`io` sends it as four requests side
+  by side), so opening is not free: tens of MB.
 
 ## Params
 
