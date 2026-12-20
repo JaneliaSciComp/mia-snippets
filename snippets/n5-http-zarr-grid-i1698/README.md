@@ -216,4 +216,10 @@ which fetched `53/6/1`, equals its 32 planes read alone (it is background: no la
 harness's `read_run` as a box, also with a step of 2. 636 blocks, 916489 bytes fetched, 27 s. **The same test on
 i1282 passes the 200 crops and raises `KeyError: '53/6/2'` at that box**, the failure of the staged buffer.
 
+`harness stage` on the example with the plan of the buffer that failed (patch 256, size z 32, level 1, samples
+train 128 / val 2 / test 2) and the `labelled` filter, so that every crop is drawn on a nucleus: ok, no error and
+no message about boxes, 132 crops staged out of 10782 draws (10650 rejected as unlabelled, each a read of the
+label), 838 s, 1041374983 bytes; `harness check-stage` on its output: ok. The same command on i1282's example
+ends with `KeyError: '23/8/13'` after 158 s.
+
 `harness smoke` on the example: ok, both arrays zyx 581 × 22032 × 140184.
