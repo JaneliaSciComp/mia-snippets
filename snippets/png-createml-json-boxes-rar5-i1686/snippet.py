@@ -810,9 +810,11 @@ def _plane_shape(archive: _Archive, chosen: _Set, shape: object, where: str) -> 
 
 class _Stack:
     """One image per z plane. The plane built last is kept: its c planes are read in turn."""
-    access = "plane"            # a PNG is one deflate stream, and a plane of boxes is drawn whole and checked
-    voxel_size_nm = None        # against its image's header: any y/x region costs the plane. The JSONs give no
-    axes: str                   # pixel size and a PNG has no calibration but pHYs, a print density
+    # a PNG is one deflate stream, and a plane of boxes is drawn whole and checked against its image's header:
+    # any y/x region costs its plane
+    access = "plane"
+    voxel_size_nm = None        # the JSONs give no pixel size, and a PNG's pHYs is a print density
+    axes: str
     shape: tuple[int, ...]
     dtype: np.dtype
 
