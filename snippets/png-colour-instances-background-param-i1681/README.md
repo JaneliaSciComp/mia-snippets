@@ -135,6 +135,14 @@ median cell of about 9,700 px. The masks cover 0.01% to 15.1% of a field (median
 did not mask are 0. On that B4ROI1 pair the ids' outlines, drawn over the projection, follow the cells, and the
 raw's mean inside the labelled pixels is 8,441 against 682 outside.
 
+`harness smoke` passes on the binding (11 raw and 11 label arrays of equal shape, no errors, 85 MB fetched; its
+only warnings are that the labels' dtype uint32 is not the record's uint8, which describes the stored samples).
+`harness describe --binding` on five planes of each label array, 55 planes, the central 1024x1024 of each:
+`fraction_nonzero` 0.0 to 0.17 where the draft's reader measured 1.0 on every plane, 0 to 27 ids per plane,
+442 in all, of which 404 are one 4-connected component; the most components an id has is 8 (a cell and its
+fragments). One of the 55 planes has no id in its centre; every file holds at least one. The raws' middle planes
+measure p50 214 to 1,614 and p99 6,109 to 61,752 (uint16).
+
 Two things about this host and record decided how the files are bound, and both hold for any other binding of
 it:
 
