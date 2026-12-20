@@ -47,10 +47,10 @@ observation, not documentation. A gameplay uses one of three sets of codes:
 
 | code | rows | what was measured |
 |---|---|---|
-| 77 | 13677 | clicks the game accepted: 99% lie within 40 px of four other code 77 clicks, and the stain of a bacillus (red minus green) peaks within 2 px of them |
+| 77 | 13677 | clicks the game accepted: 99% lie within 40 px of four other code 77 clicks, and the stain of a bacillus peaks at them (Origin, below) |
 | -77 | 7763 | clicks the game rejected, in the same gameplays as 77: 15% lie within 40 px of such a cluster, no stain peak |
 | 88 | 6575 | every click of gameplays that hold no other code (no verdict): 87% lie within such clusters |
-| 1, 2, 5, 10 | 574 | clicks at the clusters (98%) in gameplays of a third kind; the value belongs to the object clicked (the same object has the same value in every gameplay) |
+| 1, 2, 5, 10 | 574 | clicks at the clusters (99%) in gameplays of a third kind; the value belongs to the object clicked (the same object has the same value in every gameplay) |
 | 1000, 10000 | 86 | the other clicks of those gameplays, away from the clusters (as -77) |
 | -100, -200, -500, -1000 | 90 | not clicks of their own: 88 of the 90 repeat the x, y of the row after them (a 1, 2, 5 or 10) |
 
@@ -64,16 +64,17 @@ no verdict. To mark every click of every player, add -77, 1000 and 10000.
 
 The coordinates fit the image either way, so the files cannot tell, and the snippet has no default. For zenodo
 6407153 it is `bottom-left`, measured on all 24 images: the mean of (red minus green), the colour of a
-Ziehl-Neelsen stained bacillus against the blue counterstain, around the code 77 clicks has a sharp peak within
-2 px of the click (rows) and 1 to 4 px left of it (columns) with `bottom-left`, in every image, PNG and JPEG
-alike; with `top-left` there is no peak within 40 px in any image. The pair that `pairs` names (Im_81.mat on
-Suly_81.jpg) shows the same peak. Whether a coordinate is a pixel corner or a pixel centre (half a pixel) cannot
+Ziehl-Neelsen stained bacillus against the blue counterstain, was taken at every offset up to 40 px from the code
+77 clicks. With `bottom-left` it peaks within 3 px of the clicks in 17 images and within 10 px in 22, PNG and
+JPEG alike (the other two have few clicks on a faint object); with `top-left` it peaks within 10 px in none.
+Crops around the clicks of four images show the stained rod at the click with `bottom-left` and none with
+`top-left`. The pair that `pairs` names (Im_81.mat on Suly_81.jpg) peaks within 3 px. Whether a coordinate is a pixel corner or a pixel centre (half a pixel) cannot
 be told from clicks this imprecise; the corner is taken.
 
 ### `outside`
 
 A kept click outside its image raises, with their number and the first of each table, so that a wrong origin,
-pairing or size is not painted silently. In zenodo 6407153 ten rows (nine of code -77, one of code 88, never
+pairing or size is not painted silently. In zenodo 6407153 nine rows (eight of code -77, one of code 88, never
 more than two per image) have y between 3756 and 4111 on images 2448 high. `outside: drop` leaves such rows out;
 the tested binding drops one click (Im_77.mat, cell 17, row 1).
 
