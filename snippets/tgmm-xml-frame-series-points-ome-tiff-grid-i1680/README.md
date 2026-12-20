@@ -164,6 +164,14 @@ columns exchanged +0.74, +1.42, +1.83), and a box of a plane equals the same vox
 together. `harness smoke` on the example binding passes with the raw `[420, 3, 658, 658, 658]` and three
 labels `[420, 658, 658, 658]`.
 
+**Through the harness**, at frames not looked at above: `harness crop --n 4` on the example binding wrote four
+crops, at frames 259 (two), 150 and 42, the raw read from the OME-TIFF by its T index. Three of them hold
+points (28 in all, of the three layers; two crops were moved onto an annotation by the crop job's search of
+the label's plane). In `raw.png` the 3x3 mean at the marked pixels is 2.0 to 4.7 times the crop's mean for
+every layer in every crop; at the same pixels with rows and columns exchanged it is 0.8 to 1.8 times. The
+fourth crop (frame 42, drawn at random) holds no point. `harness verify` finds the crops whole apart from the
+licence, which the issue's copy of the record does not carry.
+
 **Every document of the three layers** was read through this snippet on the OME-TIFF's grid:
 
 | layer | documents | read | nuclei | a frame holds | left out (no weight) | refused |
@@ -198,5 +206,6 @@ voxels, SizeZ 1 as `tyx`, two Images, and each refusal above.
   number in the next frame. The track is in the documents (`parent`, `lineage`), not in the label.
 - **Only `scale="1 1 1"`.** Whether `m` counts voxels or scaled units under another scale is not known.
 - **A document is parsed whole** when its frame is read (up to 3 MB here; 256 MB is refused).
-- **The raw's cost is the raw reader's.** Reaching a late frame of this 168 GB OME-TIFF through
-  `ome-tiff-time-series-i1290` walks the file's chain of page directories; this label reads none of them.
+- **The raw's cost is the raw reader's.** That crop job took 9 min 40 s and fetched 216 MB, of which this
+  label's documents (three frames of three layers) are about 15 MB; the rest is `ome-tiff-time-series-i1290`
+  reaching late frames of the 168 GB OME-TIFF. This label reads no page of it but the first.
