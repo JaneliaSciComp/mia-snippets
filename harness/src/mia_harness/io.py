@@ -47,7 +47,7 @@ T = TypeVar("T")
 
 class IO:
     def __init__(self, cache: DatasetCache, staging_dir: Path, byte_cap: int, allowed_hosts: set[str],
-                 client: httpx.Client | None = None, meter: Meter | None = None):
+                 client: httpx.Client | None = None, meter: Meter | None = None, user_agent: str = ""):
         self.cache, self.staging_dir, self.byte_cap = cache, Path(staging_dir), byte_cap
         self.allowed_hosts = {h.lower() for h in allowed_hosts}
         self._own_client = client is None
@@ -62,6 +62,9 @@ class IO:
         self._dirs: dict[str, list[str]] = {}    # directory url -> the names its index links to
         self._resume: dict[str, float] = {}      # host -> the time its rate limit window resets, when nearly used up
         self._request = threading.local()        # `failures`: this thread's request's failed attempts
+        # the User-Agent of every request, as the deployment set it, in the printable ASCII a header carries; with
+        # none set, nothing is said of the deployment and the HTTP library's own goes out
+        self.agent = "".join(char for char in user_agent if " " <= char <= "~").strip() or None
 
     def close(self) -> None:
         try:
@@ -418,6 +421,8 @@ class IO:
         # identity on every request, HEAD included, so validators and sizes describe the bytes we get; a server that
         # stores a file coded sends it coded all the same, and `_get` hands those bytes on undecoded
         headers = {**(headers or {}), "Accept-Encoding": "identity"}
+        if self.agent:
+            headers["User-Agent"] = self.agent
         # ponytail: every request starts at the url it was given, so a file behind a redirect costs two requests a
         # read, and a gateway that refuses some of them (one refused a request in three, while the storage it
         # redirects to read fine) fails reads its target would serve. Keeping a url's target while its link lasts,
@@ -712,4 +717,4 @@ def from_env(work: Path) -> IO:
     writable = env.get("MIA_HARNESS_CACHE_WRITABLE", "0") == "1"
     transfers = Path(env["MIA_HARNESS_TRANSFERS_DIR"]) if env.get("MIA_HARNESS_TRANSFERS_DIR") else work / "transfers"
     return IO(DatasetCache(shared, private, writable), work / "staging", int(env["MIA_HARNESS_JOB_BYTES"]), hosts,
-              meter=Meter(transfers))
+              meter=Meter(transfers), user_agent=env.get("MIA_HARNESS_USER_AGENT", ""))

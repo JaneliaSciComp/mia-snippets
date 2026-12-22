@@ -235,7 +235,7 @@ def test_ftp_and_other_hosts_are_refused(make_io):
 
 def test_from_env(tmp_path, monkeypatch):
     for k in ("MIA_HARNESS_JOB_BYTES", "MIA_HARNESS_ALLOWED_HOSTS", "MIA_HARNESS_CACHE_DIR",
-              "MIA_HARNESS_CACHE_WRITABLE", "MIA_HARNESS_TRANSFERS_DIR"):
+              "MIA_HARNESS_CACHE_WRITABLE", "MIA_HARNESS_TRANSFERS_DIR", "MIA_HARNESS_USER_AGENT"):
         monkeypatch.delenv(k, raising=False)
     with pytest.raises(RuntimeError, match="MIA_HARNESS_JOB_BYTES"):
         from_env(tmp_path)
@@ -247,9 +247,10 @@ def test_from_env(tmp_path, monkeypatch):
     io.close()
     monkeypatch.setenv("MIA_HARNESS_TRANSFERS_DIR", str(tmp_path / "elsewhere"))
     io = from_env(tmp_path)
-    assert io.meter.directory == tmp_path / "elsewhere"
+    assert io.meter.directory == tmp_path / "elsewhere" and io.agent is None
     io.close()
     monkeypatch.delenv("MIA_HARNESS_TRANSFERS_DIR")
+    monkeypatch.setenv("MIA_HARNESS_USER_AGENT", "Example pipeline/1.0 (+https://example.org/us)")
     monkeypatch.setenv("MIA_HARNESS_ALLOWED_HOSTS", "A.example.org, b.example.org")
     monkeypatch.setenv("MIA_HARNESS_CACHE_DIR", str(tmp_path / "shared"))
     monkeypatch.setenv("MIA_HARNESS_CACHE_WRITABLE", "1")
@@ -257,6 +258,7 @@ def test_from_env(tmp_path, monkeypatch):
     assert io.allowed_hosts == {"a.example.org", "b.example.org"}
     assert io.cache.shared == tmp_path / "shared" and io.cache.writable
     assert io.staging_dir == tmp_path / "staging"
+    assert io.agent == "Example pipeline/1.0 (+https://example.org/us)"
     io.close()
 
 
@@ -554,6 +556,28 @@ def test_requests_pause_until_the_reset_when_the_server_says_few_are_left(server
     f.read(10)
     assert io.fetch(server.url("/d.bin")).read_bytes() == DATA
     assert sleeps[2:] == [12] or (len(sleeps) == 3 and 11 < sleeps[2] <= 12)
+
+
+@pytest.mark.parametrize("setting, agent", [
+    ("Example pipeline/1.0 (+https://example.org/us; data@example.org)",) * 2,
+    (" Ex\u00e4mple pipeline\r\nX: 1 ", "Exmple pipelineX: 1"),     # only what a header can carry
+    ("", None),                                                       # nothing set: the HTTP library's own
+    (" \u00e4 ", None),
+])
+def test_every_request_carries_the_user_agent_the_deployment_set(tmp_path, setting, agent):
+    seen = []
+
+    def answer(request):
+        seen.append(request.headers["user-agent"])
+        return httpx.Response(200, headers={"Content-Length": "4"},
+                              stream=_Body([] if request.method == "HEAD" else [b"abcd"]))
+
+    io = IO(DatasetCache(tmp_path / "shared", tmp_path / "private", True), tmp_path / "staging", 100, {"h.example.org"},
+            client=httpx.Client(transport=httpx.MockTransport(answer)),
+            meter=Meter(tmp_path / "transfers", timer=False), user_agent=setting)
+    assert io.fetch("https://h.example.org/a.bin").read_bytes() == b"abcd"
+    io.close()
+    assert len(seen) == 2 and set(seen) == {agent or f"python-httpx/{httpx.__version__}"}
 
 
 def test_a_small_zip_member_is_one_request_header_and_data_together(server, make_io):
