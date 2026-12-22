@@ -537,7 +537,8 @@ def test_a_429_without_a_usable_hint_backs_off(server, make_io, sleeps, tmp_path
     assert host["backoff_seconds"] == 5.0 and host["asked_wait_seconds"] == 0
 
 
-def test_requests_pause_until_the_reset_when_the_server_says_few_are_left(server, make_io, sleeps):
+def test_requests_to_a_host_that_states_its_rate_limit_are_spread_over_what_is_left_of_its_window(
+        server, make_io, sleeps):
     server.files["/d.bin"] = DATA
     server.extra_headers = {"X-RateLimit-Remaining": "3", "X-RateLimit-Reset": str(int(time.time()) + 30)}
     io = make_io()
@@ -545,17 +546,44 @@ def test_requests_pause_until_the_reset_when_the_server_says_few_are_left(server
     assert sleeps == []
     assert f.read(10) == DATA[:10]                  # before the GET: until the reset the HEAD's answer named
     assert len(sleeps) == 1 and 25 < sleeps[0] <= 30
-    server.extra_headers = {"X-RateLimit-Remaining": "100", "X-RateLimit-Reset": "5"}
+    server.extra_headers = {"X-RateLimit-Remaining": "99", "X-RateLimit-Reset": "50"}   # a reset in seconds from now
     f.seek(BLOCK)
-    f.read(10)                                      # one pause per notice (the GET's own said 3 again) ...
+    f.read(10)                                      # the pause the GET's own answer named (3 left again) ...
     f.seek(2 * BLOCK)
-    f.read(10)                                      # ... and none once plenty are left
-    assert len(sleeps) == 2
-    server.extra_headers = {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "12"}   # a reset in seconds from now
+    f.read(10)                                      # ... and 50 s over the 91 above the reserve, while plenty are left
+    assert len(sleeps) == 3 and 25 < sleeps[1] <= 30 and sleeps[2] == pytest.approx(0.55, abs=0.1)
+    server.extra_headers = {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "12"}
     f.seek(3 * BLOCK)
-    f.read(10)
+    f.read(10)                                      # none are left: the next request waits for the reset
     assert io.fetch(server.url("/d.bin")).read_bytes() == DATA
-    assert sleeps[2:] == [12] or (len(sleeps) == 3 and 11 < sleeps[2] <= 12)
+    assert len(sleeps) >= 5 and 11 < sleeps[4] <= 12
+
+
+def test_a_window_of_an_hour_is_spread_whole_and_no_one_wait_is_longer_than_two_minutes(server, make_io, sleeps):
+    server.files["/d.bin"] = DATA
+    server.extra_headers = {"X-RateLimit-Remaining": "4008", "X-RateLimit-Reset": "3600"}
+    io = make_io()
+    f = io.open(server.url("/d.bin"))
+    f.read(10)                                      # an hour over the 4000 above the reserve
+    server.extra_headers = {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "3600"}
+    f.seek(BLOCK)
+    f.read(10)
+    f.seek(2 * BLOCK)
+    f.read(10)                                      # none are left for an hour: the longest one wait
+    assert sleeps == [pytest.approx(0.9, abs=0.1), pytest.approx(0.9, abs=0.1), pytest.approx(120, abs=0.1)]
+
+
+def test_a_host_that_states_its_rate_limit_is_sent_one_request_at_a_time(server, make_io, small_pieces):
+    bodies = [bytes([i]) * 1000 for i in range(8)]
+    for i, body in enumerate(bodies):
+        server.files[f"/{i}.bin"] = body
+    server.extra_headers = {"X-RateLimit-Remaining": "5000"}
+    io = make_io()
+    io.fetch(server.url("/0.bin"))                  # the host has said that it counts
+    server.delay, server.peak = 0.05, 0
+    paths = io.fetch_all([server.url(f"/{i}.bin") for i in range(1, len(bodies))])
+    assert [p.read_bytes() for p in paths] == bodies[1:]
+    assert server.peak == 1
 
 
 @pytest.mark.parametrize("setting, agent", [
@@ -702,7 +730,7 @@ def test_a_refused_connection_is_counted_as_connect(make_io, tmp_path, monkeypat
     assert totals(io, tmp_path)["127.0.0.1"]["answers"] == {"connect": 3}
 
 
-def test_the_pause_for_a_nearly_used_window_is_an_asked_wait(server, make_io, sleeps, tmp_path):
+def test_the_pause_for_a_stated_rate_limit_is_an_asked_wait(server, make_io, sleeps, tmp_path):
     server.files["/d.bin"] = DATA
     server.extra_headers = {"X-RateLimit-Remaining": "3", "X-RateLimit-Reset": str(int(time.time()) + 30)}
     io = make_io()
