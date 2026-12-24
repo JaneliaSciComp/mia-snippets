@@ -1,0 +1,51 @@
+record: zenodo-20602955-fucci-mesc-timelapse-tracks
+record_commit: db43390a4b742ce8f2b7f547b7409406a49ca034
+snippets_commit: c947d9400b287f5ff82c96e4e2dcd1620c4abe68
+raw:
+- snippet: tiff-imagej-tcyx-movie-lineage-track-points-i1350
+  urls:
+  - https://zenodo.org/records/20602955/files/Fucci_mESC_timelapse_bio_rep1.tif
+  params: {}
+- snippet: tiff-imagej-tcyx-movie-lineage-track-points-i1350
+  urls:
+  - https://zenodo.org/records/20602955/files/Fucci_mESC_timelapse_bio_rep2.tif
+  params: {}
+labels:
+- snippet: tiff-imagej-tcyx-movie-lineage-track-points-i1350
+  urls:
+  - https://zenodo.org/records/20602955/files/Fucci_mESC_timelapse_bio_rep1.csv
+  - https://zenodo.org/records/20602955/files/Fucci_mESC_timelapsebio_rep2.csv
+  - https://zenodo.org/records/20602955/files/Fucci_mESC_timelapse_bio_rep1.tif
+  params: {}
+  pairs_with: 0
+  label_key: manual_gt-nucleus-points
+  segmentation_type: instance
+reasons:
+- 'The record is 2D+t and is bound whole: each replicate''s ImageJ hyperstack (header images=1204, channels=4,
+  frames=301; slice labels c:k/4 t:n/301) is one raw with axes tcyx (301, 4, 708, 972), every frame, read by
+  range from the first IFD. No params: the snippet takes the axes and the page order (page = frame * 4 + channel)
+  from the ImageJ header and checks them against the file''s IFDs and slice labels.'
+- 'Pairing, changed from the draft and the record''s alignment_notes (rep1 csv -> rep1 tif, timelapsebio_rep2
+  csv -> rep2 tif): measured on the pixels, BOTH tables were made on the rep1 movie. Each row states the mean of
+  two channels in a disc of RADIUS about its position; on rep1.tif those means are reproduced for the rows of
+  both tables (frames 2, 100 and 250: every row within 1.6%, median 0.1%), and best at the row''s own frame (the
+  rows of the frames before and after are a median of 0.5 to 1.6% off). On rep2.tif (frames 9 and 150) the rows of
+  Fucci_mESC_timelapsebio_rep2.csv are 4 to 10% off, no shift of up to 150 pixels or 2 frames brings them
+  nearer than 3.6%, and the marks do not lie on nuclei. The two tables also continue each other: lineages 1 to
+  6 and spot names ID13271..ID33764 in the first, lineages 7 to 9 and ID34032..ID43998 in the second, and no
+  two rows of the 9369 share a cell or a pixel in a frame. So both tables are bound as one label of the rep1
+  movie (a raw takes a label_key once), and the rep2 movie is a raw without a label: the deposit holds no
+  table that was made on it.'
+- 'Positions: the draft took POSITION_X/Y for pixels (pixel_size 1.0), as the record''s alignment_notes say. They
+  are microns, the unit of the movie''s calibration, which the snippet applies itself (pixel = position * 1.077622
+  pixels per micron): by the same measurement the table''s means are reproduced to a median of 0.1% with the
+  positions as microns and are 3 to 4% off with them as pixels. Both readings fall inside the 972 x 708 frame,
+  so the frame''s extent does not tell them apart.'
+- 'Frames: the label has the movie''s 301 frames; frame i holds the rows with FRAME == i. The tables have rows at
+  frames 0..296; frames 297..300 are empty planes.'
+- 'Ids: the snippet makes them from the text Label values. A cell is its Label without the M of its mitotic
+  frames (ID1.2M is ID1.2, as the deposit''s live_imaging_analysis.R groups them), and the cells of the two
+  tables in the order of their numbers are the ids 1..289.'
+- 'label_key manual_gt-nucleus-points: annotations.source manual; the record''s notes say nuclei were tracked
+  manually in TrackMate; encoding is a table of track points (kind points); segmentation_type instance because
+  each row carries a per-cell lineage id.'
