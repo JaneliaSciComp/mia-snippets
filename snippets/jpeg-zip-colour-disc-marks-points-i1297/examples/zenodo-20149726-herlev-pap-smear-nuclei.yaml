@@ -1,0 +1,72 @@
+record: zenodo-20149726-herlev-pap-smear-nuclei
+record_commit: db43390a4b742ce8f2b7f547b7409406a49ca034
+snippets_commit: 637c46c37d1f9405a25f9fb5c8e4eca9027ce6e6
+raw:
+# raw 0: the 200 fields HERLEV BRYEL 2/<class>/<class><n>/Original.jpg, zcyx (200, 3, 568, 768) uint8
+- snippet: jpeg-zip-glob
+  urls:
+  - https://zenodo.org/records/20149726/files/Pap%20Smear%20Cervical%20Cell%20Image%20Database.zip
+  params:
+    glob: HERLEV BRYEL 2/*/*/Original.jpg
+labels:
+# label 0: one point per marked nucleus of raw 0, numbered within its plane, zyx (200, 568, 768) uint16
+- snippet: jpeg-zip-colour-disc-marks-points-i1297
+  urls:
+  - https://zenodo.org/records/20149726/files/Pap%20Smear%20Cervical%20Cell%20Image%20Database.zip
+  params:
+    glob: HERLEV BRYEL 2/*/*/GroundTruth.jpg
+    images: HERLEV BRYEL 2/*/*/Original.jpg
+    colours: [blue, red]
+    values: number
+  pairs_with: 0
+  label_key: unknown-nucleus-points
+  segmentation_type: instance
+# label 1: the same points holding their mark's colour, 1 blue and 2 red, zyx (200, 568, 768) uint8
+- snippet: jpeg-zip-colour-disc-marks-points-i1297
+  urls:
+  - https://zenodo.org/records/20149726/files/Pap%20Smear%20Cervical%20Cell%20Image%20Database.zip
+  params:
+    glob: HERLEV BRYEL 2/*/*/GroundTruth.jpg
+    images: HERLEV BRYEL 2/*/*/Original.jpg
+    colours: [blue, red]
+    values: colour
+  pairs_with: 0
+  label_key: unknown-nucleus_class-points
+  segmentation_type: semantic
+reasons:
+- 'raw: the draft''s, unchanged: Original.jpg of every HERLEV BRYEL 2/<class>/<class><n>/ folder, read by
+  jpeg-zip-glob as zcyx (200, 3, 568, 768) uint8 with the glob anchored at the folder. Voxel size none: the
+  snippets report None and the record found no pixel size'
+- 'labels: the record and the draft take GroundTruth.jpg for the picture with nucleus outlines drawn in blue, to
+  be closed and filled into a mask (label_key unknown-nucleus-semantic). Looked at here, in all 200 files, it holds
+  no outline: where it differs from its Original.jpg it holds filled discs, 514 of them, each 24 to 28 pixels
+  across whatever the nucleus under it (smaller than a large nucleus, larger than a small dense one), none touching
+  another or the edge, 257 blue and 257 red. A disc of one size on each nucleus says where the nucleus is, not which
+  pixels it covers, so no nucleus mask can be read from these files, and a filled "contour" would be 514 equal
+  discs. The labels are therefore points, read by jpeg-zip-colour-disc-marks-points-i1297 instead of the draft''s
+  jpeg-zip-rgb-binary-masks-glob-i516 (which refuses the files): one pixel at the centre of each disc'
+- 'label 0, values number, label_key unknown-nucleus-points, segmentation_type instance: each marked nucleus is a
+  pixel holding its 1-based number in its plane (1 to 13 nuclei a plane, median 2), the marks in the order of the
+  row, then the column of their centres. Source unknown as in the draft: the deposit does not say who placed the
+  marks'
+- 'label 1, values colour with colours [blue, red], label_key unknown-nucleus_class-points, segmentation_type
+  semantic: the same pixels holding 1 for a blue disc and 2 for a red one. The deposit does not say in words what
+  the colours mean. Taken from where they occur: blue is the only colour in 112 of the 113 pictures of the normal
+  classes (inter 50, para 13, super 49 of 50; super47 has one red and one blue), and every one of the 87 pictures of
+  the dysplastic classes (let 46, mod 22, svar 19) holds red, 37 of them blue as well; the deposit''s description
+  speaks of abnormal nuclei identification and normal nuclei visualization. So 1 (blue) is read as a normal nucleus
+  and 2 (red) as an abnormal one; a reviewer who knows the paper (Tello-Mijares 2019) may confirm it'
+- 'glob HERLEV BRYEL 2/*/*/GroundTruth.jpg and images HERLEV BRYEL 2/*/*/Original.jpg (the raw''s glob), as in the
+  draft: open checks from the zip''s directory that marked picture k and picture k are the same name once ''HERLEV
+  BRYEL 2/'' and ''/GroundTruth.jpg'' or ''/Original.jpg'' are taken off (''inter/inter1'' ... ''svar/svar94''), so plane k
+  of the labels is the marks of plane k of the raw; read compares the two files to find the paint'
+- 'colours [blue, red]: what the snippet''s error lists when colours is left out, over all 200 planes: red 257 marks
+  in 88 planes, blue 257 marks in 150 planes; no green'
+- 'smoke warns that label 0''s dtype uint16 is not the record''s uint8: the record''s uint8 is the JPEG''s samples,
+  the label is the number of a mark'
+- 'tested from zenodo.org: harness smoke ok, raw (200, 3, 568, 768) and both labels (200, 568, 768), 2.5 MB fetched;
+  harness crop --n 4 made 4 crops (harness verify''s one complaint is that the record block of the issue names no
+  licence). All 200 planes read through the snippet from a copy of the zip: 514 points, each on paint of its
+  mark''s colour with every pixel within 9 pixels of it changed against Original.jpg, and no file raises'
+- 'snippets_commit is the commit before this snippet''s own (a binding can''t name the commit that adds it); a binding
+  written by the worker names a commit that contains the snippet'
