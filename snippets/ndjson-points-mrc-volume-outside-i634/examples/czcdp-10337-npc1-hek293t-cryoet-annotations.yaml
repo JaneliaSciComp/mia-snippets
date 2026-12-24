@@ -1,0 +1,63 @@
+record: czcdp-10337-npc1-hek293t-cryoet-annotations
+record_commit: 29e5541f9c29613abc0c1f42597aeed2ee7cd196
+snippets_commit: 421353eb5e522d2e6bc1c6ee8da11c1e0b338f38
+raw:
+  - snippet: mrc-http-3
+    urls:
+      - https://files.cryoetdataportal.cziscience.com/10456/25jul29a_Position_3/Reconstructions/VoxelSpacing14.985/Tomograms/101/25jul29a_Position_3.mrc
+    params: {}
+  - snippet: mrc-http-3
+    urls:
+      - https://files.cryoetdataportal.cziscience.com/10456/25jul29a_Position_3/Reconstructions/VoxelSpacing14.985/Tomograms/100/25jul29a_Position_3.mrc
+    params: {}
+labels:
+  - snippet: mrc-http-3
+    urls:
+      - https://files.cryoetdataportal.cziscience.com/10456/25jul29a_Position_3/Reconstructions/VoxelSpacing14.985/Annotations/100/membrane-1.0_segmentationmask.mrc
+    params: {}
+    pairs_with: 0
+    label_key: unknown-membrane-semantic
+    segmentation_type: binary
+  - snippet: mrc-http-3
+    urls:
+      - https://files.cryoetdataportal.cziscience.com/10456/25jul29a_Position_3/Reconstructions/VoxelSpacing14.985/Annotations/101/lysosome-1.0_segmentationmask.mrc
+    params: {}
+    pairs_with: 0
+    label_key: unknown-lysosome-semantic
+    segmentation_type: binary
+  - snippet: mrc-http-3
+    urls:
+      - https://files.cryoetdataportal.cziscience.com/10456/25jul29a_Position_3/Reconstructions/VoxelSpacing14.985/Annotations/102/mitochondrion-1.0_segmentationmask.mrc
+    params: {}
+    pairs_with: 0
+    label_key: unknown-mitochondria-semantic
+    segmentation_type: binary
+  - snippet: ndjson-points-mrc-volume-outside-i634
+    urls:
+      - https://files.cryoetdataportal.cziscience.com/10456/25jul29a_Position_3/Reconstructions/VoxelSpacing14.985/Annotations/103/cytosolic_ribosome-1.0_orientedpoint.ndjson
+      - https://files.cryoetdataportal.cziscience.com/10456/25jul29a_Position_3/Reconstructions/VoxelSpacing14.985/Tomograms/101/25jul29a_Position_3.mrc
+    params: {}
+    pairs_with: 0
+    label_key: unknown-cytosolic_ribosome-points
+    segmentation_type: instance
+  - snippet: ndjson-points-mrc-volume-outside-i634
+    urls:
+      - https://files.cryoetdataportal.cziscience.com/10456/25jul29a_Position_3/Reconstructions/VoxelSpacing14.985/Annotations/104/microtubule-1.0_orientedpoint.ndjson
+      - https://files.cryoetdataportal.cziscience.com/10456/25jul29a_Position_3/Reconstructions/VoxelSpacing14.985/Tomograms/101/25jul29a_Position_3.mrc
+    params: {drop_outside: 4}
+    pairs_with: 0
+    label_key: unknown-microtubule-points
+    segmentation_type: instance
+reasons:
+  - "The host has no directory index (harness list of 10456/ and of the run's Annotations/ both answer 404), so only the files the record names by URL are bound: run 25jul29a_Position_3, the one annotated run. Unchanged from the draft"
+  - "raw 0 is the denoised tomogram (Tomograms/101), the record's sample; raw 1 is the filtered tomogram (Tomograms/100) of the same run and grid, bound without labels because a label pairs with one raw. Both mrc-http-3, default params: zyx 394x1011x1011 float32. Unchanged from the draft"
+  - "All labels pair with raw 0: record alignment same-grid, same run folder, 394x1011x1011 at 14.985 A"
+  - "Label provenance in the keys is unknown because annotations.source is mixed"
+  - "The three masks are segmentation_type binary with mrc-http-3, default params: record encoding binary, int8 0/1, classes membrane, lysosome, mitochondrion (key class mitochondria from the fixed list). Unchanged from the draft"
+  - "The two orientedpoint.ndjson files (record encoding points-table) are read with ndjson-points-mrc-volume-outside-i634: urls the points file, then the tomogram of raw 0, whose 1024-byte header gives the grid, so each label is zyx 394x1011x1011 like the raw. A point marks its one voxel (plane = nearest section to location.z, row = floor(location.y) from the first stored MRC row, column = floor(location.x)) with its 1-based line number. segmentation_type instance since each point holds its own id; the binding schema has no points type"
+  - "ribosome label, no params: all 2300 points lie inside the tomogram (ids 1 to 2300, on 230 of the 394 planes); the array is identical to the one the draft's ndjson-points-mrc-volume-krokicki-35 gives"
+  - "microtubule label, drop_outside 4: 2 of the file's 2366 points lie outside the tomogram, lines 1 and 2 (x -3.23582 and x -1.07848, columns -4 and -2: 4 and 2 voxels past the face x = 0), which the draft's snippet and this one without the param refuse. They are the first two samples of a filament traced from outside the volume (samples 4.4 voxels apart; line 3, x 1.08, is the first inside), and every other location is within x 1.08 to 1002.94, y 1.47 to 1009.21, z 85.2 to 311.3, so the file is in voxels of this tomogram and the two are past its edge. 4 is the distance the snippet's error names. The 2 points are left unmarked and the other 2364 keep their line numbers: ids 3 to 2366, ids 1 and 2 do not occur"
+  - "radius left at the default 0 for both: the files state a position and an orientation but no object size"
+  - "frame of the points, checked against this binding's own masks: read this way 0 of the 2364 microtubule points and 26 of the 2300 cytosolic ribosomes lie inside the mitochondrion or lysosome mask; with y, x or z mirrored or x and y swapped, 422 to 511 microtubule points and 381 to 543 ribosomes do (table in the snippet's README)"
+  - "the two label dtype warnings are expected: the record gives the points tables' dtype float64; the painted ids are uint16"
+  - "known and not worked around: harness crop on this binding takes every crop from raw 1, which has no labels, because the crop job's content filter (std <= 1e-6 * (max - min + 1)) rejects every patch of raw 0, whose values are of the order of 1e-6 (std 5.5e-07 a patch). Reported with the pull request as a harness finding; the labels stay paired with the record's sample tomogram"
