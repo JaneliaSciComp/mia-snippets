@@ -1,0 +1,21 @@
+record: cellmap-segmentation-challenge-efib-sem-organelles
+record_commit: cc6b7bad8d07d19569c2682febfebff9b976893a
+snippets_commit: 013a4fd6d12a686950809e05a0682462c798fdbc
+raw:
+  - snippet: ome-zarr2-http-grid-i360
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_hela-2/jrc_hela-2.zarr/recon-1/em/fibsem-uint8/s0/.zarray"]
+    params: {}
+labels:
+  - snippet: ome-zarr2-http-grid-i360
+    urls: ["https://janelia-cosem-datasets.s3.amazonaws.com/jrc_hela-2/jrc_hela-2.zarr/recon-1/labels/groundtruth/crop1/mito/s1/.zarray"]
+    params: {grid: "https://janelia-cosem-datasets.s3.amazonaws.com/jrc_hela-2/jrc_hela-2.zarr/recon-1/em/fibsem-uint8/s0/.zarray"}
+    pairs_with: 0
+    label_key: manual_gt-mitochondria-instance
+    segmentation_type: instance
+reasons:
+  - "ome-zarr2-http-grid-i360: both arrays are levels of OME-Zarr v2 images (zstd chunks, dimension_separator '/') in an S3 bucket read over https; axes, scale and translation are stated only in the multiscales of the group one directory above each array (<array>/.zattrs answers 404), and the label is a crop of the raw placed by its translation, which ome-zarr2-http ignores and zarr2-http reads only from array-level offset/resolution"
+  - "raw: jrc_hela-2 EM, the one challenge dataset the record's technical block inspected; level s0 of the group em/fibsem-uint8 (zyx 6368x1600x12000 uint8, scale [5.24, 4, 4] nm, translation [0, 0, 0]), bound by its .zarray, an object with validators (the directory url is not one)"
+  - "label: crop1 mito, the record's sample label; level s1 (zyx 100x500x500) because the label group's multiscales give s1 the scale [5.24, 4.0, 4.0] nm of raw s0, while s0 is [2.62, 2.0, 2.0] nm, half the raw's voxel"
+  - "grid on the label = the raw's s0 .zarray: the label is presented on the raw's grid (6368x1600x12000) with its voxel 0 at index (598, 225, 6466) = (translation [3133.52, 900, 25864] - raw translation [0, 0, 0]) / scale [5.24, 4, 4]; outside its 100x500x500 extent it reads as fill_value 0, which there means not annotated, not background"
+  - "label_key: annotations.source manual -> manual_gt; class_name mito in the label group's .zattrs -> mitochondria; kind instance because the same .zattrs says cellmap.annotation.annotation_type.type = instance_segmentation (encoding absent 0, unknown 255), which overrides the record's 'binary' taken from a {0,1} sample; level s1 of this crop holds the values 0 and 1 only (one mitochondrion, id 1; no 255)"
+  - "voxel size 5.24 x 4 x 4 nm (z, y, x) comes from the two levels' scale with unit nanometer; the record's imaging.voxel_size_nm is null because it differs per challenge dataset"
