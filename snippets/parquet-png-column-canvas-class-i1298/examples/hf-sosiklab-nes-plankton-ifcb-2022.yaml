@@ -1,0 +1,145 @@
+record: hf-sosiklab-nes-plankton-ifcb-2022
+record_commit: db43390a4b742ce8f2b7f547b7409406a49ca034
+snippets_commit: 637c46c37d1f9405a25f9fb5c8e4eca9027ce6e6
+raw:
+  # raw 0: rows whose image fits 128x128: 18,036 of the 97,026, each plane cropped whole
+  - snippet: parquet-png-column-canvas-class-i1298
+    params: {column: image, canvas: [128, 128], skip_larger: true, count: 18036}
+    urls:
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00000.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00001.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00002.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00003.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00004.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00005.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00006.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00007.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/validation-00000.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/validation-00001.parquet
+  # raw 1: rows that fit 256x256 and not 128x128: 51,882, each plane cropped whole
+  - snippet: parquet-png-column-canvas-class-i1298
+    params: {column: image, canvas: [256, 256], skip_fitting: [128, 128], skip_larger: true, count: 51882}
+    urls:
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00000.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00001.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00002.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00003.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00004.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00005.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00006.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00007.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/validation-00000.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/validation-00001.parquet
+  # raw 2: rows that fit 512x512 and not 256x256: 20,000
+  - snippet: parquet-png-column-canvas-class-i1298
+    params: {column: image, canvas: [512, 512], skip_fitting: [256, 256], skip_larger: true, count: 20000}
+    urls:
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00000.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00001.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00002.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00003.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00004.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00005.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00006.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00007.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/validation-00000.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/validation-00001.parquet
+  # raw 3: the 7,108 rows taller or wider than 512 (up to 1034x785 and 795x1378)
+  - snippet: parquet-png-column-canvas-class-i1298
+    params: {column: image, canvas: [1034, 1378], skip_fitting: [512, 512], count: 7108}
+    urls:
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00000.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00001.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00002.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00003.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00004.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00005.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00006.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00007.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/validation-00000.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/validation-00001.parquet
+labels:
+  # the class of each row of raw 0: id = `label` + 1 over the image, 0 on the fill
+  - snippet: parquet-png-column-canvas-class-i1298
+    params: {column: image, class_column: label, canvas: [128, 128], skip_larger: true, count: 18036}
+    pairs_with: 0
+    label_key: proofread-plankton-semantic
+    segmentation_type: semantic
+    urls:
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00000.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00001.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00002.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00003.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00004.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00005.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00006.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00007.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/validation-00000.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/validation-00001.parquet
+  # the class of each row of raw 1: id = `label` + 1 over the image, 0 on the fill
+  - snippet: parquet-png-column-canvas-class-i1298
+    params: {column: image, class_column: label, canvas: [256, 256], skip_fitting: [128, 128], skip_larger: true, count: 51882}
+    pairs_with: 1
+    label_key: proofread-plankton-semantic
+    segmentation_type: semantic
+    urls:
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00000.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00001.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00002.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00003.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00004.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00005.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00006.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00007.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/validation-00000.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/validation-00001.parquet
+  # the class of each row of raw 2: id = `label` + 1 over the image, 0 on the fill
+  - snippet: parquet-png-column-canvas-class-i1298
+    params: {column: image, class_column: label, canvas: [512, 512], skip_fitting: [256, 256], skip_larger: true, count: 20000}
+    pairs_with: 2
+    label_key: proofread-plankton-semantic
+    segmentation_type: semantic
+    urls:
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00000.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00001.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00002.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00003.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00004.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00005.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00006.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00007.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/validation-00000.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/validation-00001.parquet
+  # the class of each row of raw 3: id = `label` + 1 over the image, 0 on the fill
+  - snippet: parquet-png-column-canvas-class-i1298
+    params: {column: image, class_column: label, canvas: [1034, 1378], skip_fitting: [512, 512], count: 7108}
+    pairs_with: 3
+    label_key: proofread-plankton-semantic
+    segmentation_type: semantic
+    urls:
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00000.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00001.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00002.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00003.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00004.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00005.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00006.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/train-00007.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/validation-00000.parquet
+      - https://huggingface.co/datasets/sosiklab/NES-plankton-IFCB-classifier-2022-dataset/resolve/main/data/validation-00001.parquet
+reasons:
+  - "parquet-png-column-canvas-class-i1298 instead of the draft's parquet-png-column-krokicki-132 and parquet-class-column-png-zip-glob-i946: the record's data are Parquet shards with one grey PNG per row in column image, and the PNGs differ in size from row to row (record shape_varies true; 20x40 to 1034x785 and 795x1378 over the 97,026 rows, 11,862 different sizes). parquet-png-column-krokicki-132 stacks rows of one size and raises on any row unlike row 0; parquet-class-column-png-zip-glob-i946 needs separate PNG files for its grid. This snippet reads the PNG header of every row at open, puts each image unchanged in the centre of a plane of params.canvas, and paints the row's class on the same planes"
+  - "urls: all ten shards, written out, train-00000 to train-00007 and then validation-00000 and validation-00001 (the record's layout tree; the draft bound train-00007 only, the one url the record states). The Hub has no directory index, so no glob url can stand for them (harness list of .../resolve/main/data/ answers 404); each of the ten names was opened: 10,000 rows each, 7,617 in train-00007 and 9,409 in validation-00001, 97,026 together, the record's n_items. z counts the rows through the urls in this order within each array; it is a stack of independent pictures (record dimensionality 2D), not depth"
+  - "column image: the only binary column of the tables, a Hugging Face Image column (struct of bytes and path), named in the record's alignment_notes. The snippet's error without column lists it: columns of binary values 'image'; columns of whole numbers 'label' (int64, a Hugging Face ClassLabel of 155 names); other columns image.path, ifcb_roi_pid, classname (strings)"
+  - "size classes (canvas with skip_larger and skip_fitting) instead of one canvas: without canvas the snippet's error states 'the 97026 images are 20 to 1034 pixels high and 40 to 1378 wide (height x width; 297 fit 64x64, 18036 fit 128x128, 69918 fit 256x256, 89918 fit 512x512, 96375 fit 1024x1024, 97026 fit 2048x2048) ... canvas: [1034, 1378]'. On one canvas of 1034x1378 the images would cover 2.2% of the array (the median image is 86x188) and nearly every 256x256 box drawn on it would be empty; the classes keep the planes close to their images"
+  - "raw 0, canvas [128, 128], skip_larger true: the 18,036 rows that fit 128x128. raw 1, canvas [256, 256], skip_fitting [128, 128], skip_larger true: the 51,882 that fit 256x256 and not 128x128. The planes of these two are no larger than the crop size, so each is cropped whole, one particle per crop; the median image covers about 37% of its plane in raw 0 and 23% in raw 1, and one image of the 69,918 covers less than the 5% the harness's content filter asks for. No class of 64x64: only 297 rows fit it"
+  - "raw 2, canvas [512, 512], skip_fitting [256, 256], skip_larger true: the 20,000 that fit 512x512 and not 256x256. raw 3, canvas [1034, 1378], skip_fitting [512, 512]: the 7,108 taller or wider than 512, on the smallest canvas that holds them, as the snippet's error for these params without canvas states it; no skip_larger there, every remaining row is in this array. 18,036 + 51,882 + 20,000 + 7,108 = 97,026: every row is in exactly one array"
+  - "every plane is padded: an image's pixels are unchanged in the centre of its plane and the rest of the plane is 0. The fill is not data (the images' own background is a light grey); a human should decide whether crops of this kind are wanted. Nothing is cropped or resampled"
+  - "labels: class_column label on every label, with its raw's urls, column, canvas, skip_larger, skip_fitting and count, so that plane z of a label is the row of plane z of its raw. label is the table's int64 ClassLabel column (record: `label` int ClassLabel index 0-154); the snippet does not read the text column classname the draft named, since text gives no order of ids. A plane holds the row's number + 1 (1 to 155, uint8) over the extent of the row's image and 0 on the fill, so 0 stays 'no image' and ClassLabel index 0, Acanthoica_quattrospina, is id 1. The ids' names are the 155 names of the shards' own footers (the same list in all ten, and the README's dataset_info), listed in the snippet's README. Checked on all 97,026 rows: the name of the label number equals the row's classname; all 155 classes occur"
+  - "label_key proofread-plankton-semantic, segmentation_type semantic (from the draft): annotations.source proofread; class slug plankton; one class id per image, painted on the image's rectangle, is a semantic label of the picture, not an outline of the organism"
+  - "count on every array: the number of planes each class has now, so that a changed table fails at open instead of shifting z (the urls name the branch main)"
+  - "what the classes mean for crops: harness crop draws an array in proportion to its crop positions, and the planes of raws 0 and 1 have one each, so raws 2 and 3 (27,108 of the 97,026 rows) have nearly all the positions; the four crops of a harness crop --n 4 run all came from raw 3, each a part of a large particle with the fill around it. Raws 0 and 1 alone would be 72% of the rows, one whole particle per crop. All four are bound so that every row is in an array; a human should decide which weighting is wanted"
+  - "cost: every job reads the whole image column of the ten shards once (1,576,344,309 bytes in 214 range requests, about 17 s here) because the sizes are in the PNG headers only; the eight arrays share that pass. The Hub allows 3,000 resolver requests in five minutes for an address, and a job that meets a 429 waits as the Hub asks"
+  - "voxel size: the tables and the PNGs state none (no pHYs chunk), so the arrays report None; the record has voxel_size_nm null, and its notes say the images come from several IFCB instruments"
+  - "smoke warns that the labels' dtype uint8 is not the record's 'unknown': the record could not decode the label column; it is int64 in the table and the ids 1 to 155 fit uint8"
+  - "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet"
