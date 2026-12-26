@@ -63,16 +63,20 @@ rows from one file. A step that fails in one of these ways is tried again:
 | a file stated without a size, or a range answered with a whole body (`NeedsFetch`), once a file of the series has come by range | the host's page; nothing is fetched whole for it |
 
 The tries are 2, 4, 8, 16, 32, 64 and 64 s apart, then 60 s and then every 120 s, until a try that began
-`patience_s` seconds or more after the step's first fails as well: 27 tries with the default 2400. `io` makes its
+`patience_s` seconds or more after the step's first fails as well: 27 tries with the default 2400 where the requests themselves take no time. `io` makes its
 own tries of each request inside every one of them. Giving up raises `TransitFailure` (`ShortFile`, a subclass,
 when the last answer was a short size), which names the url, each kind of answer with its status or size and
 how many tries met it, the last answer in full, and the seconds spent:
 
 ```
-<url>: still failing on try 24, 2437 s (41 min) after the first (params.patience_s 2400). The answers: 24 x the
+<url>: still failing on try 24, 2434 s (41 min) after the first (params.patience_s 2400). The answers: 24 x the
 host's answer: status 416 for a range inside the size stated, from something of 4096 bytes. The last:
 HTTPStatusError: Client error '416 Requested Range Not Satisfiable' for url '<url>' ... [status 416 for <url>].
+The host answered with something that is not the file: ... a later job reads it, and a larger
+params.patience_s waits longer
 ```
+
+(the stand-in host's 416 for ever, where `io`'s own repeat of a 4xx adds 16 s to every try)
 
 **The size is asked anew under another spelling.** `io` keeps the size a job first hears for a url, by the url's
 text, so a short size would stay for the whole job. While no look at a file has come good, a look that was
