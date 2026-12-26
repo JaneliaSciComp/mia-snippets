@@ -39,7 +39,14 @@ the example's folders of 80 to 640 files; the page states no length, so it canno
 - **The planes** are the folder's `.tif` and `.tiff` files (or those `glob` matches), sorted by name as text.
   Subfolders are not entered: a folder is an array.
 - **Plain urls of TIFF files** are taken instead of a page, in the order the binding gives them (any http
-  host); `glob` is refused with them, and a table's url is derived from its image's url.
+  host); `glob` is refused with them, and a table's url is derived from its image's url. No page is read then
+  and the job needs the files' host only.
+- **Which of the two to bind.** A binding's urls must be on the record's hosts. Where the record names
+  `github.com`, bind the page. Where it names `raw.githubusercontent.com` only (the example's record: its
+  sample urls are raw files), a page url is refused (`host 'github.com' is not one of the record's hosts`):
+  bind the plain file urls, a label with the same list as its raw. The names are the folder's page's `.tif`
+  entries all the same; binding the page once under a job that may reach github.com is a way to check them
+  (`count`, the sizes).
 
 ## Params and how each is chosen
 
@@ -122,7 +129,9 @@ No param needs `harness describe`: each is chosen from the snippet's own errors 
   With `columns` the wrong way round, square images raise nothing: the points are transposed.
 - One type per array. Private repositories are not read: `io` sends no token. Files kept in Git LFS are not
   read (raw.githubusercontent.com serves their pointer).
-- A binding names the page, not the files: crop.json's source validators include the page's.
+- A binding of a page names the page, not the files: crop.json's source validators include the page's.
+- A page url needs `github.com` among the record's hosts; the example's record has only
+  `raw.githubusercontent.com`, so the example lists the 1,104 image urls (twice: raw and label).
 - The label is points, not masks. Whether a binding may call it `instance` is a human's decision.
 
 ## Tested on
@@ -134,7 +143,8 @@ of 25 sizes, 190x190 to 242x242) and validation (80 images of 40 sizes, 172x172 
 
 Checked on the real data, against a copy of the 2,208 files taken with curl:
 
-- **Every one of the 1,104 TIFFs** read through the snippet (page url, `canvas`) equals tifffile's own decoding
+- **Every one of the 1,104 TIFFs** read through the snippet (page url, `canvas`; the same files as the example's
+  plain urls) equals tifffile's own decoding
   of the file at the top left of its plane and is 0 beyond it, whole and in a sub-region with a step. All are
   single-page YX uint8 min-is-black; 1,088 packbits in 3 to 8 strips, 16 uncompressed in one strip.
 - **Every one of the 1,104 tables** (293,670 points) read through the snippet equals a second marking written
@@ -154,9 +164,12 @@ Checked on the real data, against a copy of the 2,208 files taken with curl:
   image, as plain urls: `13.25,24.25` marks row 23, column 12, `17.75,14.25` row 13, column 17; and the 185x184
   image `AD_10252_..._1.14e+03um N76.6um S` as plane 1 after a 188x188 one, by `canvas` (0 beyond its 185 rows
   and 184 columns, its 194 points marked) and by `size: [185, 184]`.
-- `harness smoke` on the example: ok, 4,704,409 bytes with an empty cache (the pages of the eight folders, four
-  first images and tables), 4 seconds. `harness crop --n 4`: four crops with their labels; `harness verify` passes
-  them except for `crop.json has no licence` (the issue's Record block carries none).
+- `harness smoke` on the example (plain urls, `MIA_HARNESS_ALLOWED_HOSTS=raw.githubusercontent.com` alone): ok,
+  shapes (200, 150, 150), (640, 150, 150), (184, 242, 242) and (80, 236, 236) for the raws and their labels,
+  131,664 bytes with an empty cache (four first images and tables). `harness crop --n 8` under the same one
+  host: eight crops with their labels, no errors. The example first bound the four folders' pages; the crop
+  test refused them (github.com is not one of the record's hosts), and the urls it lists now are those pages'
+  `.tif` entries, 200 / 640 / 184 / 80, sorted.
 
 Read on the real host too: a branch url (`/tree/master/`), `glob`, files of several sizes without `size` and
 `canvas`, a wrong `count`, a `points` template that names no file or no folder, a folder without TIFFs, and a
