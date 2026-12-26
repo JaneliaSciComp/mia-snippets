@@ -1,0 +1,33 @@
+record: github-taxol-image-classification-c6-glioma
+record_commit: 8fc0b47f26a6f219fce8068bf98d276b84539b74
+snippets_commit: 3e7680c68b0e99e152eb87de2cbe08eeea9e6b50
+raw:
+  # 438 phase-contrast pictures, zyx (438, 1200, 1600) uint8: planes 0-108 control, 109-217 20, 218-327 40, 328-437 100
+  - snippet: jpeg-numbered-url-series-class-i1746
+    urls:
+      - https://raw.githubusercontent.com/taxol-image-classification/dataset/73e598899d7f75edd55e192d745297846b7ff50c/data/a_control/a_control_001.jpg
+      - https://raw.githubusercontent.com/taxol-image-classification/dataset/73e598899d7f75edd55e192d745297846b7ff50c/data/b_20nm/b_20nm_001.jpg
+      - https://raw.githubusercontent.com/taxol-image-classification/dataset/73e598899d7f75edd55e192d745297846b7ff50c/data/c_40nm/c_40nm_001.jpg
+      - https://raw.githubusercontent.com/taxol-image-classification/dataset/73e598899d7f75edd55e192d745297846b7ff50c/data/d_100nm/d_100nm_001.jpg
+    params: {counts: [109, 109, 110, 110]}
+labels:
+  # the treatment class of each picture, from its folder: 1 control, 2 Taxol 20, 3 Taxol 40, 4 Taxol 100
+  - snippet: jpeg-numbered-url-series-class-i1746
+    urls:
+      - https://raw.githubusercontent.com/taxol-image-classification/dataset/73e598899d7f75edd55e192d745297846b7ff50c/data/a_control/a_control_001.jpg
+      - https://raw.githubusercontent.com/taxol-image-classification/dataset/73e598899d7f75edd55e192d745297846b7ff50c/data/b_20nm/b_20nm_001.jpg
+      - https://raw.githubusercontent.com/taxol-image-classification/dataset/73e598899d7f75edd55e192d745297846b7ff50c/data/c_40nm/c_40nm_001.jpg
+      - https://raw.githubusercontent.com/taxol-image-classification/dataset/73e598899d7f75edd55e192d745297846b7ff50c/data/d_100nm/d_100nm_001.jpg
+    params: {counts: [109, 109, 110, 110], classes: [1, 2, 3, 4]}
+    pairs_with: 0
+    label_key: unknown-treatment_class-semantic
+    segmentation_type: semantic
+reasons:
+  - "jpeg-numbered-url-series-class-i1746 for the raw and its label: the dataset is 438 separate JPEGs in four folders of a GitHub repository, read at raw.githubusercontent.com (the record's sample url), which lists no folder, and GitHub's archive zip is refused (the record's notes: HTTP 403), so no glob and no zip can stand for the files; the snippets that take plain urls need one url per file, and the match agent's draft with 438 urls was too large. This snippet takes the first file of each folder and counts up the number in its name"
+  - "urls: the first file of each class folder, data/<folder>/<folder>_001.jpg (the record's path_pattern data/*/*.jpg and its tree: a_control_NNN.jpg, b_20nm_NNN.jpg, c_40nm_NNN.jpg, d_100nm_NNN.jpg), in folder order; the planes are the four runs in that order: z 0-108 a_control, 109-217 b_20nm, 218-327 c_40nm, 328-437 d_100nm. z is a file's place in that order, not a depth: each plane is a picture of its own (the record: 2D, axes yx)"
+  - "the urls name commit 73e598899d7f75edd55e192d745297846b7ff50c in place of the record's branch main: it is the commit main named when this was written (2026-12-26, currentOid of GitHub's tree page), so the files stay the ones that were tested. a_control_001.jpg is 832,286 B there, the record's sample size"
+  - "counts [109, 109, 110, 110]: the record's tree (109 x a_control, 109 x b_20nm, 110 x c_40nm, 110 x d_100nm; 438 = the record's n_items), and what the snippet states when bound without counts (it asks the host for the numbers after each url's until one is not there). GitHub's tree page of each folder shows the numbers 001 to the count with no gap"
+  - "one raw of 438 planes, zyx (438, 1200, 1600) uint8: the header of every one of the 438 files was read while the snippet was written, and each is a baseline grey JPEG of 8 bits, 1200 rows of 1600, without Exif (the record: shape [1200, 1600], shape_varies false, uint8, channels 1)"
+  - "labels: the record has no label arrays; its annotation is image-level, the class being the parent folder (alignment_notes). The label entry has the raw's urls and counts with classes [1, 2, 3, 4], the ids in the order of the record's classes: 1 = a_control, Control (DMSO only); 2 = b_20nm, Taxol 20; 3 = c_40nm, Taxol 40; 4 = d_100nm, Taxol 100 (uM in the README, nm in the folder names, as the record notes). Every pixel of a plane holds its picture's class id"
+  - "label_key unknown-treatment_class-semantic, segmentation_type semantic: one class per picture, the treatment its well had, given by the folder the depositors put the file in and not drawn by an annotator; painted over the whole picture, so there is no background and no object outline"
+  - "voxel size: none; the files state none and the record found none (voxel_size_nm null: only '20x phase contrast' in the paper)"
