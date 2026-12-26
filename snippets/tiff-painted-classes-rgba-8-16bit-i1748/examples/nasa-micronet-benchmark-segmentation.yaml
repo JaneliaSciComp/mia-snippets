@@ -1,0 +1,177 @@
+record: nasa-micronet-benchmark-segmentation
+record_commit: 8fc0b47f26a6f219fce8068bf98d276b84539b74
+snippets_commit: 3e7680c68b0e99e152eb87de2cbe08eeea9e6b50
+raw:
+- params:
+    samples: grey
+  snippet: image-tiles-glob-i403
+  urls:
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/val/spot1_0d_0.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/val/spot1_0d_1.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/val/spot1_180d_5.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/val/spot1_180d_6.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/test/spot2_0d_0.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/test/spot2_0d_4.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/test/spot2_180d_3.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/test/spot2_180d_5.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot3_0d_3.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot3_180d_2.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot4_0d_3.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot4_180d_2.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot5_0d_0.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot5_180d_2.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot6_0d_2.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot6_180d_7.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot7_0d_5.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot7_180d_3.tif
+- params:
+    samples: grey
+  snippet: image-tiles-glob-i403
+  urls:
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super2/different_test/lshr_15kx_3kv_0.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super2/different_test/me3_15kx_3kv_2.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super2/different_test/pt2_15kx_3kv_7.tif
+- params:
+    samples: grey
+  snippet: image-tiles-glob-i403
+  urls:
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super2/different_test/45kx_SE_15kV-etched_0.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super2/different_test/SE_15kv_50kx_precip%20-%20untested-2_0.tif
+labels:
+- label_key: unknown-precipitate-semantic
+  pairs_with: 0
+  params:
+    classes:
+    - - 0
+      - 0
+      - 255
+    - - 255
+      - 0
+      - 0
+    pair_urls:
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/val/spot1_0d_0.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/val/spot1_0d_1.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/val/spot1_180d_5.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/val/spot1_180d_6.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/test/spot2_0d_0.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/test/spot2_0d_4.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/test/spot2_180d_3.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/test/spot2_180d_5.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot3_0d_3.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot3_180d_2.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot4_0d_3.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot4_180d_2.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot5_0d_0.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot5_180d_2.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot6_0d_2.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot6_180d_7.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot7_0d_5.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train/spot7_180d_3.tif
+    pair_suffix: _mask
+  segmentation_type: semantic
+  snippet: tiff-painted-classes-rgba-8-16bit-i1748
+  urls:
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/val_annot/spot1_0d_0_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/val_annot/spot1_0d_1_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/val_annot/spot1_180d_5_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/val_annot/spot1_180d_6_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/test_annot/spot2_0d_0_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/test_annot/spot2_0d_4_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/test_annot/spot2_180d_3_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/test_annot/spot2_180d_5_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train_annot/spot3_0d_3_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train_annot/spot3_180d_2_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train_annot/spot4_0d_3_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train_annot/spot4_180d_2_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train_annot/spot5_0d_0_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train_annot/spot5_180d_2_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train_annot/spot6_0d_2_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train_annot/spot6_180d_7_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train_annot/spot7_0d_5_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super1/train_annot/spot7_180d_3_mask.tif
+- label_key: unknown-precipitate-semantic
+  pairs_with: 1
+  params:
+    classes:
+    - - 0
+      - 0
+      - 255
+    - - 255
+      - 0
+      - 0
+    pair_urls:
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super2/different_test/lshr_15kx_3kv_0.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super2/different_test/me3_15kx_3kv_2.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super2/different_test/pt2_15kx_3kv_7.tif
+    pair_suffix: _mask
+  segmentation_type: semantic
+  snippet: tiff-painted-classes-rgba-8-16bit-i1748
+  urls:
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super2/different_test_annot/lshr_15kx_3kv_0_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super2/different_test_annot/me3_15kx_3kv_2_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super2/different_test_annot/pt2_15kx_3kv_7_mask.tif
+- label_key: unknown-precipitate-semantic
+  pairs_with: 2
+  params:
+    classes:
+    - - 0
+      - 0
+      - 65535
+    - - 65535
+      - 0
+      - 0
+    pair_urls:
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super2/different_test/45kx_SE_15kV-etched_0.tif
+    - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super2/different_test/SE_15kv_50kx_precip%20-%20untested-2_0.tif
+    pair_suffix: _mask
+  segmentation_type: semantic
+  snippet: tiff-painted-classes-rgba-8-16bit-i1748
+  urls:
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super2/different_test_annot/45kx_SE_15kV-etched_0_mask.tif
+  - https://raw.githubusercontent.com/nasa/pretrained-microscopy-models/main/benchmark_segmentation_data/Super2/different_test_annot/SE_15kv_50kx_precip%20-%20untested-2_0_mask.tif
+reasons:
+- 'This example binds the Super arrays only, the files this snippet was written for: Super1 (18 pairs) and Super2/different_test
+  (3 uint8 pairs, 2 uint16 pairs), as the draft lists them; the other Super folders repeat these files by name (record notes:
+  reduced-train subsets, repeated images). One array per size and dtype; a raw and its label list their files in the same
+  order, sorted by name (<name>.tif and <name>_mask.tif in the sibling <folder>_annot)'
+- 'The draft''s raw 0 and label 0 (EBC1, 24 pairs, image-tiles-glob-i403 on both sides, no file of them read by this snippet)
+  are left out, for two reasons found while testing the draft with this snippet in place. (1) Two of its raws, EBC1/train/120718#4-B1_50cyc_14260025.tif
+  and 122018#3_100cyc-1426C0017.tif, are RGBA pages (1024 x 1024 x 4, alpha 255 everywhere, r = g = b) among RGB ones, and
+  image-tiles-glob-i403 raises when their planes are read (''uint8 (4, 1024, 1024) differs from the first file''s uint8 (3,
+  1024, 1024)''): harness smoke passes, harness crop --n 12 failed at seeds 1748 and 3. (2) With those two pairs dropped,
+  crop drew all 72 crops of six seeds from the EBC raw (a raw is drawn in proportion to its crop positions: 22 x 3 planes
+  of 1024 x 1024 against 23 of 512 x 512), so a test of that binding reads nothing through this snippet'
+- 'raw 0-2 (the draft''s raw 1-3, image-tiles-glob-i403, params unchanged) samples: grey: grey micrographs stored as RGB with
+  three equal samples. raw 2 is uint16 (Super2/different_test/45kx_SE_15kV-etched_0.tif is a uint16 RGB page; the record says
+  uint8 with shape_varies true), hence smoke''s one warning'
+- 'labels 0-2 snippet tiff-painted-classes-rgba-8-16bit-i1748 instead of the draft''s tiff-zip-glob-painted-classes-krokicki-239:
+  the Super masks are the grey micrograph with the precipitates painted over it in blue and red (GIMP 2.10.12, one RGBA page
+  of 512 x 512 x 4, uncompressed in 4 strips, ExtraSamples unassociated alpha, and a 256 x 256 thumbnail in a SubIFD). krokicki-239
+  refuses them for the thumbnail (''1 pages in 2 series''), for the alpha sample and, in label 2, for uint16 samples; this
+  snippet reads the one page of the IFD chain, never the SubIFD, checks alpha opaque where it reads, and takes 8 or 16 bits
+  a sample'
+- 'classes of labels 0 and 1 [[0, 0, 255], [255, 0, 0]] (8-bit files): id 1 is blue, the secondary precipitates, id 2 is red,
+  the tertiary precipitates, id 0 the matrix (every grey pixel). From the repository''s examples/multiclass_segmentation_example.ipynb,
+  class_values = {''matrix'': [0,0,0], ''secondary'': [255,0,0], ''tertiary'': [0,0,255]}, which pretrained_microscopy_models/io.py
+  compares with cv2.imread(mask, 1), i.e. in B,G,R order without conversion: its [255,0,0] is the stored R,G,B (0, 0, 255)
+  and its [0,0,255] the stored (255, 0, 0); matrix is every pixel of neither colour. All 18 + 3 planes were read whole: every
+  pixel is grey or exactly one of the two colours, blue on 40.0-55.7% of a plane and red on 0.9-4.3%, as large secondary and
+  small tertiary precipitates are, and every grey pixel of a mask equals its raw image''s pixel'
+- 'classes of label 2 [[0, 0, 65535], [65535, 0, 0]]: the two 16-bit masks store the same paint at full scale. Bound without
+  classes the snippet listed, for both files, exactly (0, 0, 65535) and (65535, 0, 0) beside grey (127,441 and 2,419 pixels
+  in 45kx_SE_15kV-etched_0_mask.tif; 123,534 and 9,361 in ''SE_15kv_50kx_precip - untested-2_0_mask.tif''), which verifies
+  what the match expected; same ids as labels 0 and 1. The snippet takes a colour as the stored samples, so the 8-bit and
+  the 16-bit masks are separate arrays, like their raws (raw 1 uint8, raw 2 uint16)'
+- 'id 0 is a class here, the matrix, not ''unlabelled'': the annotation is dense, every precipitate of an image is painted,
+  and the upstream loader makes matrix the complement of the two painted classes. segmentation_type semantic: two class ids,
+  each on many separate precipitates'
+- 'pair_urls (the urls of the label''s raw) with pair_suffix ''_mask'': open_array raises unless file k of the label is named
+  as file k of the raw with ''_mask'' before the extension, the repository''s own rule (io.py: image_id.replace(''.tif'',
+  ''_mask.tif'')). All three labels pass it, and the label and raw planes are on the same 512 x 512 grid'
+- 'label_key unknown-precipitate-semantic (from the draft): the README and the paper do not say how the Super masks were made
+  (hand-painted in GIMP by the DocumentName path ''...\hand_segmentation\...'', which the record does not state) -> unknown;
+  classes secondary and tertiary gamma-prime precipitates -> precipitate'
+- 'voxel_size_nm stays null: the record has none and the files carry no calibration (XResolution 1/1; magnifications appear
+  only in some file names)'
+- snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written
+  by the worker names a commit that contains the snippet
