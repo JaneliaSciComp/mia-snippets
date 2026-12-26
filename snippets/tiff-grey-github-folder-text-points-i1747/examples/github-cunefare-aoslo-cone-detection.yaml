@@ -1,0 +1,59 @@
+record: github-cunefare-aoslo-cone-detection
+record_commit: 8fc0b47f26a6f219fce8068bf98d276b84539b74
+snippets_commit: 3e7680c68b0e99e152eb87de2cbe08eeea9e6b50
+raw:
+  # raw 0: Confocal, Training Images: zyx (200, 150, 150) uint8
+  - snippet: tiff-grey-github-folder-text-points-i1747
+    urls: ["https://github.com/DavidCunefare/CNN-Cone-Detection/tree/ab01ed7666c8ffdbfc0c12d75366dc460f7e55d2/Images%20and%20Results/Confocal/Training%20Images"]
+    params: {canvas: [150, 150], count: 200}
+  # raw 1: Confocal, Validation Images: zyx (640, 150, 150) uint8
+  - snippet: tiff-grey-github-folder-text-points-i1747
+    urls: ["https://github.com/DavidCunefare/CNN-Cone-Detection/tree/ab01ed7666c8ffdbfc0c12d75366dc460f7e55d2/Images%20and%20Results/Confocal/Validation%20Images"]
+    params: {canvas: [150, 150], count: 640}
+  # raw 2: Split Detector, Training Images: zyx (184, 242, 242) uint8
+  - snippet: tiff-grey-github-folder-text-points-i1747
+    urls: ["https://github.com/DavidCunefare/CNN-Cone-Detection/tree/ab01ed7666c8ffdbfc0c12d75366dc460f7e55d2/Images%20and%20Results/Split%20Detector/Training%20Images"]
+    params: {canvas: [242, 242], count: 184}
+  # raw 3: Split Detector, Validation Images: zyx (80, 236, 236) uint8
+  - snippet: tiff-grey-github-folder-text-points-i1747
+    urls: ["https://github.com/DavidCunefare/CNN-Cone-Detection/tree/ab01ed7666c8ffdbfc0c12d75366dc460f7e55d2/Images%20and%20Results/Split%20Detector/Validation%20Images"]
+    params: {canvas: [236, 236], count: 80}
+labels:
+  # label 0: the manual cone coordinates of raw 0
+  - snippet: tiff-grey-github-folder-text-points-i1747
+    urls: ["https://github.com/DavidCunefare/CNN-Cone-Detection/tree/ab01ed7666c8ffdbfc0c12d75366dc460f7e55d2/Images%20and%20Results/Confocal/Training%20Images"]
+    params: {canvas: [150, 150], count: 200, points: "../Training Manual Coord/{name}_manualcoord.txt", columns: xy, origin: 1, outside: drop}
+    pairs_with: 0
+    label_key: unknown-cone_photoreceptor-points
+    segmentation_type: instance
+  # label 1: the manual cone coordinates of raw 1
+  - snippet: tiff-grey-github-folder-text-points-i1747
+    urls: ["https://github.com/DavidCunefare/CNN-Cone-Detection/tree/ab01ed7666c8ffdbfc0c12d75366dc460f7e55d2/Images%20and%20Results/Confocal/Validation%20Images"]
+    params: {canvas: [150, 150], count: 640, points: "../Validation Manual Coord/{name}_manualcoord.txt", columns: xy, origin: 1, outside: drop}
+    pairs_with: 1
+    label_key: unknown-cone_photoreceptor-points
+    segmentation_type: instance
+  # label 2: the manual cone coordinates of raw 2
+  - snippet: tiff-grey-github-folder-text-points-i1747
+    urls: ["https://github.com/DavidCunefare/CNN-Cone-Detection/tree/ab01ed7666c8ffdbfc0c12d75366dc460f7e55d2/Images%20and%20Results/Split%20Detector/Training%20Images"]
+    params: {canvas: [242, 242], count: 184, points: "../Training Manual Coord/{name}_coords.csv", columns: xy, origin: 1}
+    pairs_with: 2
+    label_key: unknown-cone_photoreceptor-points
+    segmentation_type: instance
+  # label 3: the manual cone coordinates of raw 3
+  - snippet: tiff-grey-github-folder-text-points-i1747
+    urls: ["https://github.com/DavidCunefare/CNN-Cone-Detection/tree/ab01ed7666c8ffdbfc0c12d75366dc460f7e55d2/Images%20and%20Results/Split%20Detector/Validation%20Images"]
+    params: {canvas: [236, 236], count: 80, points: "../Validation Manual Coord/{name}_coords.csv", columns: xy, origin: 1}
+    pairs_with: 3
+    label_key: unknown-cone_photoreceptor-points
+    segmentation_type: instance
+reasons:
+  - "urls: raw.githubusercontent.com has no directory index, so each array names the page of its folder on github.com, which embeds the folder's listing; the snippet takes the image names from it and reads the files from raw.githubusercontent.com. The pages are pinned to master's commit ab01ed7666c8ffdbfc0c12d75366dc460f7e55d2 (the currentOid of the master pages when this was written), so a later push does not change the planes."
+  - "train and validation are separate arrays: the record says splits are provided and the folders are the split. Confocal and split detector are separate arrays: different imaging modes, image sizes and subjects."
+  - "count 200 / 640 / 184 / 80: the number of .tif files in each folder, as the record's layout and the paper state, so that a changed folder is noticed."
+  - "confocal canvas [150, 150]: every one of the 840 confocal images measures 150x150 (bound without canvas, the arrays open as (200, 150, 150) and (640, 150, 150)); with canvas the open reads one header instead of all of them, and nothing is added to any plane."
+  - "split-detector canvas [242, 242] (training) and [236, 236] (validation): the images are of 25 and 40 different sizes (190x190 to 242x242, and 172x172 to 236x236, some not square, e.g. 185x184); bound without canvas the snippet's error lists them and gives these as the smallest canvases that hold them all. One array per size would make 65 arrays, most of one image. Each image is unchanged at the top left of its plane, 0 beyond it, and its points keep their coordinates."
+  - "points: <stem>.tif pairs with ../<split> Manual Coord/<stem>_manualcoord.txt (confocal) and <stem>_coords.csv (split detector), as the record's alignment_notes say; the snippet checks at open that every image has its table in that folder."
+  - "columns xy and origin 1: the deposit's README says 'Coordinates are saved as (x , y) pixel positions (in Matlab's default coordinate system) column wise'; in MATLAB the centre of the first pixel is (1, 1). The tables agree: no coordinate is below 1, the confocal ones hold 1 and 150, and the split-detector ones reach 240.97 on images 240 high."
+  - "outside drop on the confocal labels: 2 of the 255,933 confocal points have x = 151 on a 150-wide image (JC_0015_TL_0.46 line with 151 109 in training, JC_0616_BL_0.77 with 151 115 in validation), a click one pixel past the right edge; they are left out and nothing is moved. Every other point of the 840 tables lies on its image. The split-detector labels keep the default (raise): all 37,737 points of the 264 tables lie on their images."
+  - "label_key unknown-cone_photoreceptor-points: annotations.source mixed -> unknown; class 'cone photoreceptor' from the record; points-table -> points. segmentation_type instance: one row is one cone, its line number the id (ids restart in every plane)."
