@@ -155,7 +155,8 @@ Checked on the real data, against a copy of the 2,208 files taken with curl:
   image `AD_10252_..._1.14e+03um N76.6um S` as plane 1 after a 188x188 one, by `canvas` (0 beyond its 185 rows
   and 184 columns, its 194 points marked) and by `size: [185, 184]`.
 - `harness smoke` on the example: ok, 4,704,409 bytes with an empty cache (the pages of the eight folders, four
-  first images and tables), 4 seconds.
+  first images and tables), 4 seconds. `harness crop --n 4`: four crops with their labels; `harness verify` passes
+  them except for `crop.json has no licence` (the issue's Record block carries none).
 
 Read on the real host too: a branch url (`/tree/master/`), `glob`, files of several sizes without `size` and
 `canvas`, a wrong `count`, a `points` template that names no file or no folder, a folder without TIFFs, and a
