@@ -1,0 +1,11 @@
+name: jpeg-numbered-url-series-class-i1746
+spec_version: 1
+summary: "8-bit JPEGs that are separate files numbered in their names (a_control_001.jpg, a_control_002.jpg, ...) on a host that lists no folder, such as raw.githubusercontent.com: each url is the FIRST file of a run, and `counts` says how many files each run has, so a binding names 438 files with four urls. File k of a run is the url with the last number of its file name counted up by k, as wide as the url writes it (zero-padded). The planes are the runs in the urls' order (not sorted), one file per z plane: zyx uint8 for grey JPEGs, zcyx (R, G, B as c) for 3-component ones, the stored pixels as imagecodecs decodes them. With `classes` (one id per url) the array is the label instead: zyx uint8, every plane of a run filled with the run's class id, and no picture is read. Open reads the frame header of each url's file (they must agree in size and colour) and asks the host, without reading bytes, that each run's last file is there and the next number is not. Without `counts`, or with one that does not fit, the error states the counts found by counting up from each url until a file is not there. access is plane: read fetches the files of the planes it is asked for, whole."
+formats: [jpeg]
+containers: [http]
+params:
+  counts: {type: list, required: false, doc: "needed (not marked required so that the snippet can say what the host holds): the number of files of each url's run, one whole number per url in the urls' order, e.g. [109, 109, 110, 110]. From the record's file listing; bind without it and the error states the counts found by asking the host for the numbers after each url's until one is not there. Open fails when a run's last file is missing or the number after it exists, so a run that grew or shrank is noticed instead of shifting z"}
+  classes: {type: list, required: false, doc: "makes the array the label of the files instead of their pictures: one class id from 1 to 255 per url, in the urls' order, e.g. [1, 2, 3, 4] for four class folders (two urls may share an id). Plane k is filled with the id of the run its file belongs to. Give the label entry the same urls and counts as its raw; reason required in binding (which class each id is)"}
+requires: [numpy, imagecodecs]
+tested_on: [github-taxol-image-classification-c6-glioma]
+supersedes: null
