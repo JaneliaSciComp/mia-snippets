@@ -1,0 +1,197 @@
+record: github-mdi-bbm-fmagj-astrocyte-gap-junctions
+record_commit: 8fc0b47f26a6f219fce8068bf98d276b84539b74
+snippets_commit: 0e2c1dbdaf165626747873e2ffa4e6c13caae072
+raw:
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/49247f1c/images/Z00_49247f1c_confocal_brain_cortex_healthy_rat.png"]
+    params: {last: 50}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/70623b0d/images/Z00_70623b0d_confocal_brain_cortex_healthy_rat.png"]
+    params: {last: 40}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/7482d124/images/Z00_7482d124_confocal_brain_cortex_healthy_rat.png"]
+    params: {last: 39}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/7c2f20a7/images/Z00_7c2f20a7_confocal_brain_cortex_healthy_rat.png"]
+    params: {last: 34}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/89be23df/images/Z00_89be23df_confocal_brain_cortex_healthy_rat.png"]
+    params: {last: 28}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/925f2aa0/images/Z00_925f2aa0_confocal_brain_cortex_healthy_rat.png"]
+    params: {last: 21}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/a393d6be/images/Z00_a393d6be_confocal_brain_cortex_healthy_rat.png"]
+    params: {last: 60}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/d27fbf92/images/Z00_d27fbf92_confocal_brain_cortex_healthy_rat.png"]
+    params: {last: 74}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/dd6d1651/images/Z000_dd6d1651_confocal_brain_cortex_healthy_rat.png"]
+    params: {last: 125}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/de608d07/images/Z00_de608d07_confocal_brain_cortex_healthy_rat.png"]
+    params: {last: 36}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/10a8020e/images/Z00_10a8020e_confocal_glioblastoma_cancer.png"]
+    params: {last: 91}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/1b8aed21/images/Z00_1b8aed21_confocal_glioblastoma_cancer.png"]
+    params: {last: 66}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/1cc11a01/images/Z00_1cc11a01_confocal_glioblastoma_cancer.png"]
+    params: {last: 53}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/245d5ef3/images/Z00_245d5ef3_confocal_glioblastoma_cancer.png"]
+    params: {last: 57}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/29031851/images/Z00_29031851_confocal_glioblastoma_cancer.png"]
+    params: {last: 37}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/3cdab81e/images/Z00_3cdab81e_confocal_glioblastoma_cancer.png"]
+    params: {last: 23}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/45ea795f/images/Z00_45ea795f_confocal_glioblastoma_cancer.png"]
+    params: {last: 56}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/5279bdd1/images/Z00_5279bdd1_confocal_glioblastoma_cancer.png"]
+    params: {last: 34}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/5314e475/images/Z00_5314e475_confocal_glioblastoma_cancer.png"]
+    params: {last: 43}
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/d991675b/images/Z00_d991675b_confocal_glioblastoma_cancer.png"]
+    params: {last: 71}
+labels:
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/49247f1c/masks/Z00_49247f1c_confocal_brain_cortex_healthy_rat_mask.png"]
+    params: {last: 50, threshold: 1}
+    pairs_with: 0
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/70623b0d/masks/Z00_70623b0d_confocal_brain_cortex_healthy_rat_mask.png"]
+    params: {last: 40, threshold: 1}
+    pairs_with: 1
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/7482d124/masks/Z00_7482d124_confocal_brain_cortex_healthy_rat_mask.png"]
+    params: {last: 39, threshold: 1}
+    pairs_with: 2
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/7c2f20a7/masks/Z00_7c2f20a7_confocal_brain_cortex_healthy_rat_mask.png"]
+    params: {last: 34, threshold: 1}
+    pairs_with: 3
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/89be23df/masks/Z00_89be23df_confocal_brain_cortex_healthy_rat_mask.png"]
+    params: {last: 28, threshold: 1}
+    pairs_with: 4
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/925f2aa0/masks/Z00_925f2aa0_confocal_brain_cortex_healthy_rat_mask.png"]
+    params: {last: 21, threshold: 1}
+    pairs_with: 5
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/a393d6be/masks/Z00_a393d6be_confocal_brain_cortex_healthy_rat_mask.png"]
+    params: {last: 60, threshold: 1}
+    pairs_with: 6
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/d27fbf92/masks/Z00_d27fbf92_confocal_brain_cortex_healthy_rat_mask.png"]
+    params: {last: 74, threshold: 1}
+    pairs_with: 7
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/dd6d1651/masks/Z000_dd6d1651_confocal_brain_cortex_healthy_rat_mask.png"]
+    params: {last: 125, threshold: 1}
+    pairs_with: 8
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/rat_healthy/de608d07/masks/Z00_de608d07_confocal_brain_cortex_healthy_rat_mask.png"]
+    params: {last: 36, threshold: 1}
+    pairs_with: 9
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/10a8020e/masks/Z00_10a8020e_confocal_glioblastoma_cancer_mask.png"]
+    params: {last: 91, threshold: 1}
+    pairs_with: 10
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/1b8aed21/masks/Z00_1b8aed21_confocal_glioblastoma_cancer_mask.png"]
+    params: {last: 66, threshold: 1}
+    pairs_with: 11
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/1cc11a01/masks/Z00_1cc11a01_confocal_glioblastoma_cancer_mask.png"]
+    params: {last: 53, threshold: 1}
+    pairs_with: 12
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/245d5ef3/masks/Z00_245d5ef3_confocal_glioblastoma_cancer_mask.png"]
+    params: {last: 57, threshold: 1}
+    pairs_with: 13
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/29031851/masks/Z00_29031851_confocal_glioblastoma_cancer_mask.png"]
+    params: {last: 37, threshold: 1}
+    pairs_with: 14
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/3cdab81e/masks/Z00_3cdab81e_confocal_glioblastoma_cancer_mask.png"]
+    params: {last: 23, threshold: 1}
+    pairs_with: 15
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/45ea795f/masks/Z00_45ea795f_confocal_glioblastoma_cancer_mask.png"]
+    params: {last: 56, threshold: 1}
+    pairs_with: 16
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/5279bdd1/masks/Z00_5279bdd1_confocal_glioblastoma_cancer_mask.png"]
+    params: {last: 34, threshold: 1}
+    pairs_with: 17
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/5314e475/masks/Z00_5314e475_confocal_glioblastoma_cancer_mask.png"]
+    params: {last: 43, threshold: 1}
+    pairs_with: 18
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+  - snippet: png-rgba-alpha-threshold-numbered-url-series-i1750
+    urls: ["https://media.githubusercontent.com/media/mdi-bbm/FMAGJ/main/data/human_glioblastoma/d991675b/masks/Z00_d991675b_confocal_glioblastoma_cancer_mask.png"]
+    params: {last: 71, threshold: 1}
+    pairs_with: 19
+    label_key: manual_gt-gap_junction-semantic
+    segmentation_type: binary
+reasons:
+  - "png-rgba-alpha-threshold-numbered-url-series-i1750 for every array: the files are plain urls on media.githubusercontent.com (Git LFS) with no archive and no directory index, one PNG per z slice, so the 20 stacks would need 2,116 urls (1,058 images + 1,058 masks). The snippet counts the Z number of the first slice's file name up to params.last, so each array is one url. It reads the RGB images as zcyx (c = R, G, B) and the RGBA masks as zyx from their alpha sample; no earlier snippet reads a mask from alpha over a series (issue 1750)"
+  - "one raw and one label per stack, 20 of each: every stack has its own height x width (record shape_varies, n_items 20), and one array has one. raw 0-9 are rat_healthy (file suffix confocal_brain_cortex_healthy_rat), raw 10-19 human_glioblastoma (confocal_glioblastoma_cancer), each group in the order of its stack ids; label i is the masks/ folder of the stack whose images/ folder is raw i (record pairing rule: images/Z<NN>_<stack>_<...>.png pairs with masks/Z<NN>_<stack>_<...>_mask.png, same y,x)"
+  - "params.last per stack = its slice count - 1, the slices being numbered from Z00 (Z000 in dd6d1651) without a gap. Slices as id count h x w - rat_healthy: 49247f1c 51 732x939, 70623b0d 41 1453x1472, 7482d124 40 1538x1877, 7c2f20a7 35 1598x1719, 89be23df 29 2266x3098, 925f2aa0 22 1258x1224, a393d6be 61 1194x730, d27fbf92 75 1477x1319, dd6d1651 126 1549x1917, de608d07 37 1220x969; human_glioblastoma: 10a8020e 92 1852x2530, 1b8aed21 67 1392x1768, 1cc11a01 54 1792x2300, 245d5ef3 58 1865x1925, 29031851 38 2228x2095, 3cdab81e 24 1711x2066, 45ea795f 57 1105x1317, 5279bdd1 35 1610x2421, 5314e475 44 1670x2407, d991675b 72 1550x1731. Counts from the match round's complete git tree; the snippet asked the host at open that the file numbered last is there and the next is not, for all 40 arrays, and smoke's shapes give the same counts and sizes for raws and labels"
+  - "z order = the Z number of the file name, ascending (record alignment_notes: a stack is ordered by the Z<NN> index). The COCO frame_id is not the order: it runs from the highest Z down (frame 1 of 925f2aa0 is Z21), and in 3cdab81e not even monotonically"
+  - "labels threshold 1 (the mask is 1 where alpha >= 1, i.e. wherever a pixel has any alpha): the deposit states no threshold, and the rat masks hold alpha 0 or 255 only, so it matters for the human masks alone, whose alpha is graded (3cdab81e Z12: 239 distinct values). Check made: the authors' boxes in annotations_3cdab81e.json against the mask of the same Z at thresholds 1, 16, 128 and 255, a box counting as tight when the mask touches all four of its sides and nothing lies on the one-pixel ring around it. Z19 (358 boxes, among them [1100, 1695, 11, 16]): 327, 322, 317, 311 tight; Z12 (404 boxes): 367, 363, 346, 336. Threshold 1 reproduces the most boxes and leaves none empty, where 255 leaves 2 (Z19) and 1 (Z12) without any mask; no other value does better. The colour rendering also covers exactly alpha > 0 on both slices. The snippet's test_which_threshold_reproduces_the_authors_boxes repeats the check"
+  - "the mask is the alpha sample, not R, G, B: the colour samples are a rendering (925f2aa0 Z10: nonzero on 8.2% of the pixels, alpha on 0.56%, which is the 8,643 px the record's alignment_notes give for that file)"
+  - "label and raw on the same grid without a flip: on 925f2aa0 Z10 the picture's mean R, G, B under the mask are 54.4, 55.9, 6.0 against 2.6, 3.5, 0.4 elsewhere, and 4.6 to 6.1 (R, G) under the mask flipped in y, in x or in both"
+  - "label_key manual_gt-gap_junction-semantic and segmentation_type binary: the record's label array is encoding binary with the one class gap_junction (Connexin43 puncta); the masks carry no instance ids (the instances are in the COCO boxes and tracks, which are not bound: tables of boxes, not arrays this snippet reads)"
+  - "raw as stored: three 8-bit samples per pixel, presented as c = R, G, B without a canvas or any change; the record does not document which stain is which sample. Raws read with this snippet rather than png-rgb-http-dirs-canvas-glob-i1026 (which passes too) because that one needs every slice's url"
+  - "voxel size not from the files: the PNGs state none and the snippet returns None; the record found none either (voxel_size_nm null)"
+  - "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet"
