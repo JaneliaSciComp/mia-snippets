@@ -1,0 +1,82 @@
+record: github-alexander-g-inbd-miscs-shrub-tree-rings
+record_commit: 8fc0b47f26a6f219fce8068bf98d276b84539b74
+snippets_commit: da4798b973a56fab483ed7880f25901e777553a1
+raw:
+# raw 0: the 64 Dryas octopetala pictures, (64, 3, 9815, 8786) uint8
+- snippet: jpeg-zip-canvas-int32-tiff-ring-ids-i1754
+  urls:
+  - https://github.com/alexander-g/INBD/releases/download/dataset_v2/DO_v2.zip
+  params:
+    glob: DO/inputimages/*.jpg
+    canvas: [9815, 8786]
+# raw 1: the 82 Empetrum hermaphroditum pictures, (82, 3, 7403, 7867) uint8
+- snippet: jpeg-zip-canvas-int32-tiff-ring-ids-i1754
+  urls:
+  - https://github.com/alexander-g/INBD/releases/download/dataset_v2/EH_v2.zip
+  params:
+    glob: EH/inputimages/*.jpg
+    canvas: [7403, 7867]
+# raw 2: the 67 Vaccinium myrtillus pictures, (67, 3, 9941, 10211) uint8
+- snippet: jpeg-zip-canvas-int32-tiff-ring-ids-i1754
+  urls:
+  - https://github.com/alexander-g/INBD/releases/download/dataset_v2/VM_v2.zip
+  params:
+    glob: VM/inputimages/*.jpg
+    canvas: [9941, 10211]
+labels:
+# label k: the ring label map of each picture of raw k, zyx uint32 on the same canvas
+- snippet: jpeg-zip-canvas-int32-tiff-ring-ids-i1754
+  urls:
+  - https://github.com/alexander-g/INBD/releases/download/dataset_v2/DO_v2.zip
+  params:
+    glob: DO/inputimages/*.jpg
+    masks: DO/annotations/*.tiff
+    canvas: [9815, 8786]
+  pairs_with: 0
+  label_key: manual_gt-tree_ring-instance
+  segmentation_type: instance
+- snippet: jpeg-zip-canvas-int32-tiff-ring-ids-i1754
+  urls:
+  - https://github.com/alexander-g/INBD/releases/download/dataset_v2/EH_v2.zip
+  params:
+    glob: EH/inputimages/*.jpg
+    masks: EH/annotations/*.tiff
+    canvas: [7403, 7867]
+  pairs_with: 1
+  label_key: manual_gt-tree_ring-instance
+  segmentation_type: instance
+- snippet: jpeg-zip-canvas-int32-tiff-ring-ids-i1754
+  urls:
+  - https://github.com/alexander-g/INBD/releases/download/dataset_v2/VM_v2.zip
+  params:
+    glob: VM/inputimages/*.jpg
+    masks: VM/annotations/*.tiff
+    canvas: [9941, 10211]
+  pairs_with: 2
+  label_key: manual_gt-tree_ring-instance
+  segmentation_type: instance
+reasons:
+- 'one raw and one label per species zip (DO_v2.zip DO/, EH_v2.zip EH/, VM_v2.zip VM/), each label pairs_with the
+  raw of its zip; the draft bound DO only. jpeg-zip-canvas-int32-tiff-ring-ids-i1754 reads both arrays, so that the
+  pictures and their label maps have one plane order (the pictures'' member names, <S>_0000 ..) and one placement
+  on the canvas; the draft''s tiff-png-zip-canvas-mask-values-i721 does not read int32 TIFFs'
+- 'glob <S>/inputimages/*.jpg: every picture of the zip (64, 82 and 67), train and test together. The split list
+  files are not used: the first line of EH/test_annotations.txt is misspelt (annotationstiff/EH_0024.tiff)'
+- 'masks <S>/annotations/*.tiff: the label map of a picture is the TIFF of the same stem in the annotations folder
+  (inputimages/<ID>.jpg <-> annotations/<ID>.tiff, record alignment_notes). Every picture has one; a picture without
+  one would raise at open. The colour .png of the same stem is not bound: the record says the repository code calls
+  it deprecated in favour of the TIFF, and it is the same map in colours'
+- 'canvas: [9815, 8786] for DO, [7403, 7867] for EH, [9941, 10211] for VM: the largest height and the largest width
+  in each zip, as this snippet measured them when bound without canvas, once from the TIFF headers (labels) and once
+  from the JPEG frame headers (raws), with the same result; the draft''s [4522, 5489] was DO_0000''s size only. A
+  file sits unchanged in the centre of its plane with 0 around it, and a label map is checked against its
+  picture''s height and width when it is read'
+- 'label values: the TIFFs store int32 -1 (outside the stem section), 0 (the thin ring boundary lines) and one id
+  >= 1 per ring region (record alignment_notes: the repository loader maps the PNG colours black to -1, white to 0,
+  red to 1 and each other colour to its own id). The reader returns ids >= 1 as stored and -1 and 0 as 0 (uint32),
+  so 0 inside the section is the annotated boundary lines and 0 outside is background; a value below -1 would raise'
+- 'label_key manual_gt-tree_ring-instance: annotations.source manual, the mask marks annual tree rings (record
+  title), encoding instance-ids. segmentation_type instance: each id >= 1 is one ring region of one picture'
+- 'voxel size: the reader reports None; it is null in the record (not stated in paper, README or file metadata)'
+- 'snippets_commit is the commit before this snippet''s own (a binding can''t name the commit that adds it); a
+  binding written by the worker names a commit that contains the snippet'
