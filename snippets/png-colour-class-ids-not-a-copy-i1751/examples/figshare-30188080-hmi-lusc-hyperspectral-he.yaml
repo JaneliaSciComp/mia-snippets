@@ -1,0 +1,1056 @@
+record: figshare-30188080-hmi-lusc-hyperspectral-he
+record_commit: 8fc0b47f26a6f219fce8068bf98d276b84539b74
+snippets_commit: 0e2c1dbdaf165626747873e2ffa4e6c13caae072
+raw:
+  # the 62 ENVI cubes (61 bands, 2064 x 3088, uint8, bsq), one array per ROI; raw i is ROI i in the order P1 .. P10
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P1 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_1/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P1 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_2/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P1 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_3/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P1 ROI 4
+    urls: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_4/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P1 ROI 5
+    urls: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_5/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P2 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58180459::LUSC_ROI_1/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P2 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58180459::LUSC_ROI_2/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P2 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58180459::LUSC_ROI_3/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P3 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_1/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P3 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_2/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P3 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_3/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P3 ROI 4
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_4/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P3 ROI 5
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_5/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P3 ROI 6
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_6/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P3 ROI 7
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_7/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P3 ROI 8
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_8/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P3 ROI 9
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_9/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P3 ROI 10
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_10/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P3 ROI 11
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_11/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P3 ROI 12
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_12/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P3 ROI 13
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_13/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P3 ROI 14
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_14/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P4 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58180825::LUSC_ROI_1/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P4 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58180825::LUSC_ROI_2/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P4 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58180825::LUSC_ROI_3/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P5 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_1/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P5 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_2/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P5 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_3/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P5 ROI 4
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_4/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P5 ROI 5
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_5/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P5 ROI 6
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_6/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P5 ROI 7
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_7/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P5 ROI 8
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_8/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P5 ROI 9
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_9/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P5 ROI 10
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_10/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P5 ROI 11
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_11/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P5 ROI 12
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_12/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P5 ROI 13
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_13/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P6 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_1/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P6 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_2/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P6 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_3/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P6 ROI 4
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_4/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P6 ROI 5
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_5/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P6 ROI 6
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_6/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P6 ROI 7
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_7/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P6 ROI 8
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_8/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P7 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_1/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P7 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_2/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P7 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_3/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P7 ROI 4
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_4/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P7 ROI 5
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_5/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P7 ROI 6
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_6/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P8 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58184830::LUSC_ROI_1/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P8 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58184830::LUSC_ROI_2/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P8 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58184830::LUSC_ROI_3/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P9 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58184833::LUSC_ROI_1/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P9 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58184833::LUSC_ROI_2/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P9 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58184833::LUSC_ROI_3/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P9 ROI 4
+    urls: ["https://ndownloader.figshare.com/files/58184833::LUSC_ROI_4/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P10 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58184836::LUSC_ROI_1/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P10 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58184836::LUSC_ROI_2/Raw"]
+    params: {}
+  - snippet: envi-cubes-labelme-xml-polygons-krokicki-125      # P10 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58184836::LUSC_ROI_3/Raw"]
+    params: {}
+labels:
+  # Label.png, the tumour-region mask of every ROI (0 and 255), read by what each file is: grey, palette or RGB
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_1/Label.png"]
+    params: {}
+    pairs_with: 0
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_2/Label.png"]
+    params: {}
+    pairs_with: 1
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_3/Label.png"]
+    params: {}
+    pairs_with: 2
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_4/Label.png"]
+    params: {}
+    pairs_with: 3
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_5/Label.png"]
+    params: {}
+    pairs_with: 4
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180459::LUSC_ROI_1/Label.png"]
+    params: {}
+    pairs_with: 5
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180459::LUSC_ROI_2/Label.png"]
+    params: {}
+    pairs_with: 6
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180459::LUSC_ROI_3/Label.png"]
+    params: {}
+    pairs_with: 7
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_1/Label.png"]
+    params: {}
+    pairs_with: 8
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_2/Label.png"]
+    params: {}
+    pairs_with: 9
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_3/Label.png"]
+    params: {}
+    pairs_with: 10
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_4/Label.png"]
+    params: {samples: grey}
+    pairs_with: 11
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_5/Label.png"]
+    params: {}
+    pairs_with: 12
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_6/Label.png"]
+    params: {}
+    pairs_with: 13
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_7/Label.png"]
+    params: {}
+    pairs_with: 14
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_8/Label.png"]
+    params: {}
+    pairs_with: 15
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-palette-glob
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_9/Label.png"]
+    params: {values: grey}
+    pairs_with: 16
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_10/Label.png"]
+    params: {}
+    pairs_with: 17
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_11/Label.png"]
+    params: {}
+    pairs_with: 18
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_12/Label.png"]
+    params: {}
+    pairs_with: 19
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_13/Label.png"]
+    params: {}
+    pairs_with: 20
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_14/Label.png"]
+    params: {}
+    pairs_with: 21
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180825::LUSC_ROI_1/Label.png"]
+    params: {}
+    pairs_with: 22
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180825::LUSC_ROI_2/Label.png"]
+    params: {}
+    pairs_with: 23
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58180825::LUSC_ROI_3/Label.png"]
+    params: {}
+    pairs_with: 24
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_1/Label.png"]
+    params: {}
+    pairs_with: 25
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_2/Label.png"]
+    params: {}
+    pairs_with: 26
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-palette-glob
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_3/Label.png"]
+    params: {values: grey}
+    pairs_with: 27
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_4/Label.png"]
+    params: {}
+    pairs_with: 28
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_5/Label.png"]
+    params: {}
+    pairs_with: 29
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_6/Label.png"]
+    params: {}
+    pairs_with: 30
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_7/Label.png"]
+    params: {}
+    pairs_with: 31
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-palette-glob
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_8/Label.png"]
+    params: {values: grey}
+    pairs_with: 32
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-palette-glob
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_9/Label.png"]
+    params: {values: grey}
+    pairs_with: 33
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_10/Label.png"]
+    params: {}
+    pairs_with: 34
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_11/Label.png"]
+    params: {}
+    pairs_with: 35
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_12/Label.png"]
+    params: {}
+    pairs_with: 36
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_13/Label.png"]
+    params: {}
+    pairs_with: 37
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_1/Label.png"]
+    params: {}
+    pairs_with: 38
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_2/Label.png"]
+    params: {}
+    pairs_with: 39
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_3/Label.png"]
+    params: {}
+    pairs_with: 40
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_4/Label.png"]
+    params: {}
+    pairs_with: 41
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_5/Label.png"]
+    params: {}
+    pairs_with: 42
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_6/Label.png"]
+    params: {}
+    pairs_with: 43
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_7/Label.png"]
+    params: {}
+    pairs_with: 44
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_8/Label.png"]
+    params: {}
+    pairs_with: 45
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_1/Label.png"]
+    params: {}
+    pairs_with: 46
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_2/Label.png"]
+    params: {}
+    pairs_with: 47
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_3/Label.png"]
+    params: {}
+    pairs_with: 48
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_4/Label.png"]
+    params: {}
+    pairs_with: 49
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_5/Label.png"]
+    params: {}
+    pairs_with: 50
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_6/Label.png"]
+    params: {}
+    pairs_with: 51
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58184830::LUSC_ROI_1/Label.png"]
+    params: {}
+    pairs_with: 52
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58184830::LUSC_ROI_2/Label.png"]
+    params: {}
+    pairs_with: 53
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58184830::LUSC_ROI_3/Label.png"]
+    params: {}
+    pairs_with: 54
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58184833::LUSC_ROI_1/Label.png"]
+    params: {}
+    pairs_with: 55
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58184833::LUSC_ROI_2/Label.png"]
+    params: {}
+    pairs_with: 56
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58184833::LUSC_ROI_3/Label.png"]
+    params: {}
+    pairs_with: 57
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58184833::LUSC_ROI_4/Label.png"]
+    params: {}
+    pairs_with: 58
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58184836::LUSC_ROI_1/Label.png"]
+    params: {}
+    pairs_with: 59
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58184836::LUSC_ROI_2/Label.png"]
+    params: {}
+    pairs_with: 60
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  - snippet: png-image
+    urls: ["https://ndownloader.figshare.com/files/58184836::LUSC_ROI_3/Label.png"]
+    params: {}
+    pairs_with: 61
+    label_key: unknown-tumor-semantic
+    segmentation_type: binary
+  # Cell-level Label.png, the 4-colour mask, of the 60 ROIs that have one of their own: P3 ROI 12 and ROI 13 hold
+  # byte for byte copies of P3 ROI 11's mask and are left unbound (reasons)
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P1 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_1/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 0
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P1 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_2/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 1
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P1 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_3/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 2
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P1 ROI 4
+    urls: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_4/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 3
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P1 ROI 5
+    urls: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_5/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58185838::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 4
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P2 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58180459::LUSC_ROI_1/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180459::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 5
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P2 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58180459::LUSC_ROI_2/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180459::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 6
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P2 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58180459::LUSC_ROI_3/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180459::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 7
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P3 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_1/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 8
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P3 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_2/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 9
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P3 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_3/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 10
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P3 ROI 4
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_4/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 11
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P3 ROI 5
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_5/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 12
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P3 ROI 6
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_6/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 13
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P3 ROI 7
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_7/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 14
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P3 ROI 8
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_8/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 15
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P3 ROI 9
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_9/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 16
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P3 ROI 10
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_10/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 17
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P3 ROI 11
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_11/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_*/Cell-level Label.png"]
+      copies: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_12/Cell-level Label.png", "https://ndownloader.figshare.com/files/58180480::LUSC_ROI_13/Cell-level Label.png"]
+    pairs_with: 18
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P3 ROI 14
+    urls: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_14/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180480::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 21
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P4 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58180825::LUSC_ROI_1/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180825::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 22
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P4 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58180825::LUSC_ROI_2/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180825::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 23
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P4 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58180825::LUSC_ROI_3/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58180825::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 24
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P5 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_1/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 25
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P5 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_2/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 26
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P5 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_3/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 27
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P5 ROI 4
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_4/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 28
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P5 ROI 5
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_5/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 29
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P5 ROI 6
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_6/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 30
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P5 ROI 7
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_7/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 31
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P5 ROI 8
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_8/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 32
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P5 ROI 9
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_9/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 33
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P5 ROI 10
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_10/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 34
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P5 ROI 11
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_11/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 35
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P5 ROI 12
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_12/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 36
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P5 ROI 13
+    urls: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_13/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181245::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 37
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P6 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_1/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 38
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P6 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_2/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 39
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P6 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_3/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 40
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P6 ROI 4
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_4/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 41
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P6 ROI 5
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_5/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 42
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P6 ROI 6
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_6/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 43
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P6 ROI 7
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_7/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 44
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P6 ROI 8
+    urls: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_8/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58181479::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 45
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P7 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_1/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 46
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P7 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_2/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 47
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P7 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_3/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 48
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P7 ROI 4
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_4/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 49
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P7 ROI 5
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_5/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 50
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P7 ROI 6
+    urls: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_6/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58184350::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 51
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P8 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58184830::LUSC_ROI_1/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58184830::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 52
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P8 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58184830::LUSC_ROI_2/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58184830::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 53
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P8 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58184830::LUSC_ROI_3/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58184830::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 54
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P9 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58184833::LUSC_ROI_1/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58184833::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 55
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P9 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58184833::LUSC_ROI_2/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58184833::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 56
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P9 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58184833::LUSC_ROI_3/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58184833::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 57
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P9 ROI 4
+    urls: ["https://ndownloader.figshare.com/files/58184833::LUSC_ROI_4/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58184833::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 58
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P10 ROI 1
+    urls: ["https://ndownloader.figshare.com/files/58184836::LUSC_ROI_1/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58184836::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 59
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P10 ROI 2
+    urls: ["https://ndownloader.figshare.com/files/58184836::LUSC_ROI_2/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58184836::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 60
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+  - snippet: png-colour-class-ids-not-a-copy-i1751      # P10 ROI 3
+    urls: ["https://ndownloader.figshare.com/files/58184836::LUSC_ROI_3/Cell-level Label.png"]
+    params:
+      colours: [[0, 0, 0], [0, 0, 255], [255, 0, 0], [0, 255, 0]]
+      siblings: ["https://ndownloader.figshare.com/files/58184836::LUSC_ROI_*/Cell-level Label.png"]
+    pairs_with: 61
+    label_key: unknown-cell-semantic
+    segmentation_type: semantic
+reasons:
+  - "raw: one entry per ROI because every ROI is its own field of view; the cubes' shape, dtype and interleave are read from Raw.hdr beside each Raw, no param"
+  - "Label.png is a grey PNG in 57 ROIs (png-image, no param), a palette PNG whose two colours are black and white in P3 ROI 9 and P5 ROI 3, 8, 9 (png-palette-glob, values: grey, so the mask reads 0 and 255 as the grey files do, not the palette indices), and an RGB PNG with three identical samples in P3 ROI 4 (png-image, samples: grey, checked on every pixel: R = G = B, values 0 and 255)"
+  - "Cell-level Label.png of P3 (file 58180480) LUSC_ROI_11, LUSC_ROI_12 and LUSC_ROI_13 is one file stored three times (identical bytes, sha256 db6cf05b3d8aeda3...). Laid over each ROI's rgb.png it follows the nuclei and the empty glass of ROI 11 and nothing in ROI 12 or ROI 13 (correlation of the red and green pixels with dark pixels: 0.45 in ROI 11, 0.05 and 0.15 in ROI 12 and 13, 0.20 to 0.61 in the other 59 ROIs). So ROI 11's entry declares the two as copies, and ROI 12 and ROI 13 have no cell-level entry: the published dataset has no cell-level mask for them. Their cubes and tumour masks are their own and stay bound"
+  - "siblings: every Cell-level Label.png of the same zip, so that a mask that is a copy of another ROI's raises instead of being cropped; all 62 masks, tumour masks and rgb.png files were also compared across the ten zips when this binding was written, and the three files above are the only ones that repeat"
+  - "colours: the four colours every mask is made of, and no other, read from all 62 files. [0, 0, 0] is id 0: tissue the annotation gives no class (64% of the pixels). [0, 0, 255] id 1 lies on the bright empty background (mean green of rgb.png 137 to 241 per ROI, against 62 to 155 for black). [255, 0, 0] id 2 and [0, 255, 0] id 3 lie on the dark nuclei: green only inside the tumour region of Label.png (99.96% of its pixels over the 60 ROIs) and red only outside it (0.00% inside), so id 3 is cells of the tumour region and id 2 cells outside it. The files and the figshare description name no classes; this reading is from the pixels"
+  - "label_key unknown-cell-semantic: the description says the cell-level labels were refined from the image-level ones by a semi-automated process, which is neither manual ground truth nor a model's prediction alone"
+  - "rgb.png (a rendering of the cube) and P#_Slide_Scan_40x.tif (the whole slide, another grid) are not bound; band 14 of every cube bound here was compared with rgb.png and lies on the same grid, unflipped"
