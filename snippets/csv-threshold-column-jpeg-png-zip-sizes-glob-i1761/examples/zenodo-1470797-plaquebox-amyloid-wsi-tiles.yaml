@@ -1,0 +1,153 @@
+record: zenodo-1470797-plaquebox-amyloid-wsi-tiles
+record_commit: 8fc0b47f26a6f219fce8068bf98d276b84539b74
+snippets_commit: 888086defd99692db1d75effa137ade4e5c7e217
+raw:
+- snippet: jpeg-png-zip-sizes-glob-i565
+  urls: ['https://zenodo.org/api/records/1470797/files/Tiles.zip/content']
+  params:
+    glob: tiles/validation/*/*.jpg
+    canvas: [256, 256]
+- snippet: jpeg-png-zip-sizes-glob-i565
+  urls: ['https://zenodo.org/api/records/1470797/files/Tiles.zip/content']
+  params:
+    glob: tiles/hold-out/*/*.jpg
+    canvas: [256, 256]
+- snippet: jpeg-png-zip-sizes-glob-i565
+  urls: ['https://zenodo.org/api/records/1470797/files/Tiles.zip/content']
+  params:
+    glob: tiles/train/*/*.jpg
+    canvas: [256, 256]
+labels:
+- snippet: csv-threshold-column-jpeg-png-zip-sizes-glob-i1761
+  urls: ['https://zenodo.org/api/records/1470797/files/Tiles.zip/content', 'https://zenodo.org/api/records/1470797/files/Tiles.zip/content::tiles/validation.csv']
+  params:
+    glob: tiles/validation/*/*.jpg
+    canvas: [256, 256]
+    column: cored
+    threshold: 0.99
+    path_column: imagename
+    prefix: tiles/validation/
+  pairs_with: 0
+  label_key: manual_gt-cored_plaque-semantic
+  segmentation_type: binary
+- snippet: csv-threshold-column-jpeg-png-zip-sizes-glob-i1761
+  urls: ['https://zenodo.org/api/records/1470797/files/Tiles.zip/content', 'https://zenodo.org/api/records/1470797/files/Tiles.zip/content::tiles/validation.csv']
+  params:
+    glob: tiles/validation/*/*.jpg
+    canvas: [256, 256]
+    column: diffuse
+    threshold: 0.99
+    path_column: imagename
+    prefix: tiles/validation/
+  pairs_with: 0
+  label_key: manual_gt-diffuse_plaque-semantic
+  segmentation_type: binary
+- snippet: csv-threshold-column-jpeg-png-zip-sizes-glob-i1761
+  urls: ['https://zenodo.org/api/records/1470797/files/Tiles.zip/content', 'https://zenodo.org/api/records/1470797/files/Tiles.zip/content::tiles/validation.csv']
+  params:
+    glob: tiles/validation/*/*.jpg
+    canvas: [256, 256]
+    column: CAA
+    threshold: 0.99
+    path_column: imagename
+    prefix: tiles/validation/
+  pairs_with: 0
+  label_key: manual_gt-caa-semantic
+  segmentation_type: binary
+- snippet: csv-threshold-column-jpeg-png-zip-sizes-glob-i1761
+  urls: ['https://zenodo.org/api/records/1470797/files/Tiles.zip/content', 'https://zenodo.org/api/records/1470797/files/Tiles.zip/content::tiles/hold-out.csv']
+  params:
+    glob: tiles/hold-out/*/*.jpg
+    canvas: [256, 256]
+    column: cored
+    threshold: 0.99
+    path_column: imagename
+    prefix: tiles/hold-out/
+  pairs_with: 1
+  label_key: manual_gt-cored_plaque-semantic
+  segmentation_type: binary
+- snippet: csv-threshold-column-jpeg-png-zip-sizes-glob-i1761
+  urls: ['https://zenodo.org/api/records/1470797/files/Tiles.zip/content', 'https://zenodo.org/api/records/1470797/files/Tiles.zip/content::tiles/hold-out.csv']
+  params:
+    glob: tiles/hold-out/*/*.jpg
+    canvas: [256, 256]
+    column: diffuse
+    threshold: 0.99
+    path_column: imagename
+    prefix: tiles/hold-out/
+  pairs_with: 1
+  label_key: manual_gt-diffuse_plaque-semantic
+  segmentation_type: binary
+- snippet: csv-threshold-column-jpeg-png-zip-sizes-glob-i1761
+  urls: ['https://zenodo.org/api/records/1470797/files/Tiles.zip/content', 'https://zenodo.org/api/records/1470797/files/Tiles.zip/content::tiles/hold-out.csv']
+  params:
+    glob: tiles/hold-out/*/*.jpg
+    canvas: [256, 256]
+    column: CAA
+    threshold: 0.99
+    path_column: imagename
+    prefix: tiles/hold-out/
+  pairs_with: 1
+  label_key: manual_gt-caa-semantic
+  segmentation_type: binary
+- snippet: csv-threshold-column-jpeg-png-zip-sizes-glob-i1761
+  urls: ['https://zenodo.org/api/records/1470797/files/Tiles.zip/content', 'https://zenodo.org/api/records/1470797/files/Tiles.zip/content::tiles/train.csv']
+  params:
+    glob: tiles/train/*/*.jpg
+    canvas: [256, 256]
+    column: cored
+    threshold: 0.99
+    path_column: imagename
+    prefix: tiles/train/
+  pairs_with: 2
+  label_key: manual_gt-cored_plaque-semantic
+  segmentation_type: binary
+- snippet: csv-threshold-column-jpeg-png-zip-sizes-glob-i1761
+  urls: ['https://zenodo.org/api/records/1470797/files/Tiles.zip/content', 'https://zenodo.org/api/records/1470797/files/Tiles.zip/content::tiles/train.csv']
+  params:
+    glob: tiles/train/*/*.jpg
+    canvas: [256, 256]
+    column: diffuse
+    threshold: 0.99
+    path_column: imagename
+    prefix: tiles/train/
+  pairs_with: 2
+  label_key: manual_gt-diffuse_plaque-semantic
+  segmentation_type: binary
+- snippet: csv-threshold-column-jpeg-png-zip-sizes-glob-i1761
+  urls: ['https://zenodo.org/api/records/1470797/files/Tiles.zip/content', 'https://zenodo.org/api/records/1470797/files/Tiles.zip/content::tiles/train.csv']
+  params:
+    glob: tiles/train/*/*.jpg
+    canvas: [256, 256]
+    column: CAA
+    threshold: 0.99
+    path_column: imagename
+    prefix: tiles/train/
+  pairs_with: 2
+  label_key: manual_gt-caa-semantic
+  segmentation_type: binary
+reasons: ['raw (unchanged from the draft, which passes smoke): jpeg-png-zip-sizes-glob-i565 on Tiles.zip, one array
+    per split so that each pairs with its own table; zcyx uint8 (8630, 3, 256, 256), (10873, 3, 256, 256) and (61370,
+    3, 256, 256), the record''s 8,630, 10,873 and 61,370 tiles', 'canvas [256, 256], on the raws and on the labels:
+    the record gives every tile as 256 x 256 x 3 uint8 (shape_varies false), and canvas opens from the zip directory
+    without reading 80,873 headers; no fill is added to a 256 x 256 tile', 'label snippet csv-threshold-column-jpeg-png-zip-sizes-glob-i1761
+    where the draft''s csv-binary-column-png-zip-sizes-glob-i1161 does not open: the columns of tiles/<split>.csv
+    hold non-negative reals (0.0, 0.3953, 1.0, 2.0, 3.4807692307692313), not 0 and 1, and a row names its tile by
+    folder and file name, not by a part of the file name. The label takes its raw''s zip url, glob and canvas, so
+    its planes are the raw''s planes: the same members in the same order', 'label urls: Tiles.zip and the split''s
+    table, a member of the same zip (tiles/validation.csv, tiles/hold-out.csv, tiles/train.csv)', 'columns cored,
+    diffuse and CAA with threshold 0.99, three binary arrays per split: the authors'' code (record ml.baseline_code_url,
+    github.com/keiserlab/plaquebox-paper, notebooks 2.1 and 2.2), class MultilabelDataset, takes these three columns
+    and sets self.labels = (torch.cat([c,d,a], dim=1)>0.99); image_classes = [''cored'',''diffuse'',''CAA'']; no
+    row is dropped on flag or notsure. A plane is 1 where float(cell) > 0.99', 'path_column imagename and prefix
+    tiles/<split>/: the record says imagename = <slide folder>/<tile>.jpg relative to tiles/<split>/, and the snippet''s
+    error without prefix shows the member beside the cell. id is not a key (7,971 distinct values in 8,630 validation
+    rows); the snippet joins on the whole path, so hold-out names such as NA4129-2_AB/NA4129-2_AB_2_20.jpg_0.jpg
+    join as they are, and it refuses a tile without a row, a row without a tile and a repeated imagename', 'no array
+    for the record''s fourth class negative: it is not a target in the authors'' code, a negative tile is one with
+    none of the three, and no rule states how the real-valued negative column would become a label', 'label_key:
+    annotations.source manual -> manual_gt; class from the record''s class names (cored plaque, diffuse plaque,
+    CAA); binary -> semantic; segmentation_type binary. The label says whether a tile has the class, not where in
+    it: every pixel of a tile has the tile''s value', 'the .svs whole slide images in the four Dataset zips are
+    not bound: the record says they are deflate-compressed zip members whose headers cannot be read by range and
+    that they carry no annotation in this deposit']
