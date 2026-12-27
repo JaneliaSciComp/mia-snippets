@@ -1,0 +1,95 @@
+record: zenodo-7004556-yeast-bud-smfish-masks
+record_commit: 8fc0b47f26a6f219fce8068bf98d276b84539b74
+snippets_commit: 888086defd99692db1d75effa137ade4e5c7e217
+raw:
+- snippet: fishquant-spots-ome-tiff-images-as-channels-i1760
+  urls:
+  - https://zenodo.org/records/7004556/files/EXPERIMENT_01_CY3.5%2C%20CY3%2C%20DAPI%2C%20CY5.tif
+  params: {}
+- snippet: fishquant-spots-ome-tiff-images-as-channels-i1760
+  urls:
+  - https://zenodo.org/records/7004556/files/EXPERIMENT_02_CY3.5%2C%20CY3%2C%20DAPI%2C%20CY5.tif
+  params: {}
+- snippet: fishquant-spots-ome-tiff-images-as-channels-i1760
+  urls:
+  - https://zenodo.org/records/7004556/files/EXPERIMENT_03_CY3.5%2C%20CY3%2C%20DAPI%2C%20CY5.tif
+  params: {}
+- snippet: fishquant-spots-ome-tiff-images-as-channels-i1760
+  urls:
+  - https://zenodo.org/records/7004556/files/CONTROL_01_CY3.5%2C%20CY3%2C%20DAPI%2C%20CY5.tif
+  params: {}
+- snippet: fishquant-spots-ome-tiff-images-as-channels-i1760
+  urls:
+  - https://zenodo.org/records/7004556/files/CONTROL_02_CY3.5%2C%20CY3%2C%20DAPI%2C%20CY5.tif
+  params: {}
+- snippet: fishquant-spots-ome-tiff-images-as-channels-i1760
+  urls:
+  - https://zenodo.org/records/7004556/files/CONTROL_03_CY3.5%2C%20CY3%2C%20DAPI%2C%20CY5.tif
+  params: {}
+labels:
+- snippet: fishquant-spots-ome-tiff-images-as-channels-i1760
+  urls:
+  - https://zenodo.org/records/7004556/files/EXPERIMENT_CY35_FISH-QUANT__threshold_spots_220430.txt
+  - https://zenodo.org/records/7004556/files/EXPERIMENT_01_CY3.5%2C%20CY3%2C%20DAPI%2C%20CY5.tif
+  params:
+    file: EXPERIMENT_01_CY35.tif
+  pairs_with: 0
+  label_key: unknown-rna_spot-points
+  segmentation_type: instance
+- snippet: fishquant-spots-ome-tiff-images-as-channels-i1760
+  urls:
+  - https://zenodo.org/records/7004556/files/EXPERIMENT_CY35_FISH-QUANT__threshold_spots_220430.txt
+  - https://zenodo.org/records/7004556/files/EXPERIMENT_02_CY3.5%2C%20CY3%2C%20DAPI%2C%20CY5.tif
+  params:
+    file: EXPERIMENT_02_CY35.tif
+  pairs_with: 1
+  label_key: unknown-rna_spot-points
+  segmentation_type: instance
+- snippet: fishquant-spots-ome-tiff-images-as-channels-i1760
+  urls:
+  - https://zenodo.org/records/7004556/files/EXPERIMENT_CY35_FISH-QUANT__threshold_spots_220430.txt
+  - https://zenodo.org/records/7004556/files/EXPERIMENT_03_CY3.5%2C%20CY3%2C%20DAPI%2C%20CY5.tif
+  params:
+    file: EXPERIMENT_03_CY35.tif
+  pairs_with: 2
+  label_key: unknown-rna_spot-points
+  segmentation_type: instance
+- snippet: fishquant-spots-ome-tiff-images-as-channels-i1760
+  urls:
+  - https://zenodo.org/records/7004556/files/CONTROL_CY35_FISH-QUANT__threshold_spots_220518.txt
+  - https://zenodo.org/records/7004556/files/CONTROL_01_CY3.5%2C%20CY3%2C%20DAPI%2C%20CY5.tif
+  params:
+    file: CONTROL_01_CY35.tif
+  pairs_with: 3
+  label_key: unknown-rna_spot-points
+  segmentation_type: instance
+- snippet: fishquant-spots-ome-tiff-images-as-channels-i1760
+  urls:
+  - https://zenodo.org/records/7004556/files/CONTROL_CY35_FISH-QUANT__threshold_spots_220518.txt
+  - https://zenodo.org/records/7004556/files/CONTROL_02_CY3.5%2C%20CY3%2C%20DAPI%2C%20CY5.tif
+  params:
+    file: CONTROL_02_CY35.tif
+  pairs_with: 4
+  label_key: unknown-rna_spot-points
+  segmentation_type: instance
+- snippet: fishquant-spots-ome-tiff-images-as-channels-i1760
+  urls:
+  - https://zenodo.org/records/7004556/files/CONTROL_CY35_FISH-QUANT__threshold_spots_220518.txt
+  - https://zenodo.org/records/7004556/files/CONTROL_03_CY3.5%2C%20CY3%2C%20DAPI%2C%20CY5.tif
+  params:
+    file: CONTROL_03_CY35.tif
+  pairs_with: 5
+  label_key: unknown-rna_spot-points
+  segmentation_type: instance
+reasons:
+- "what is bound: the two parts of the deposit the draft left out, the CY5 channel and the FISH-QUANT spot tables, both read by this snippet; an example binding names the snippet it tests throughout. The draft's other entries are unchanged by this and not repeated here: the six <SET>_0N_DIC.tif images with the 18 MASK_{cell,nuc,bud} TIFFs (CONTROL_03's nucleus mask under the deposit's spelling CONTRUL_03_MASK_nuc.tif), read by tiff-zip-member-dtype-i351, which passed smoke for the match agent. They are 2D plain TIFFs; this snippet reads OME-TIFF stacks and spot tables."
+- "raw 0-5: the six <SET>_0N_CY3.5, CY3, DAPI, CY5.tif stacks, each with no params, in place of the draft's tiff-zip-member-channels-i838 with channels [0, 1, 2], which presents OME Image 0 only. With `images` left out this snippet presents every OME Image of the file along c: czyx [4, 41, 2304, 2304] uint16, channels 0, 1, 2 = Image 0 '001 CY3.5 NAR, CY3, DAPI' (OME channel names CY3.5 NAR, CY3, DAPI) and channel 3 = Image 1 '001 CY5' (its one channel has no name in the OME-XML). The record states channels: 4 and its array shape [3, 41, 2304, 2304] is Image 0's ('the shape given is image 0'). No t axis: SizeT is 1 and the record is 3D."
+- "joining the two Images as channels of one array is the snippet's check, not an assumption: both state SizeZ 41, 2304 x 2304, uint16, PhysicalSizeX/Y 0.064777 um, and the same stage PositionX, PositionY and PositionZ on each of the 41 planes (EXPERIMENT_01: X 19689.33, Y -7708.14, Z 19043.84 to 19051.84 um in both); a file that states otherwise is refused. Which page is which plane is from the OME-XML: DimensionOrder XYTZC, Image 0 TiffData IFD 0 PlaneCount 123, Image 1 IFD 123 PlaneCount 41. Read through this snippet, planes of channels 1 and 3 and boxes of them equal tifffile's read of pages 46 and 143 of EXPERIMENT_01."
+- "voxel size: the arrays report x, y 64.777 nm (PhysicalSizeX/Y) and z 200 nm. The OME-XML has no PhysicalSizeZ; z is the even step of the planes' PositionZ (19043.84, 19044.04, ... um), which is the record's 200."
+- "labels 0-5: the spots of each stack from its set's table, EXPERIMENT_CY35_FISH-QUANT__threshold_spots_220430.txt (619 rows) or CONTROL_CY35_FISH-QUANT__threshold_spots_220518.txt (598 rows), with the stack itself as second url, whose OME-XML gives the grid. Each label is zyx [41, 2304, 2304] uint16 and pairs with the stack's raw (equal on z, y, x): 0 where no spot is listed and, in one voxel per spot, the row's 1-based number among the rows of its File."
+- "file (every label): one table covers three stacks and its File column says which: EXPERIMENT_01_CY35.tif 246 rows, EXPERIMENT_02_CY35.tif 160, EXPERIMENT_03_CY35.tif 213; CONTROL_01_CY35.tif 194, CONTROL_02_CY35.tif 229, CONTROL_03_CY35.tif 175 (the snippet's error lists them when file is left out). No file of those names is in the deposit; <SET>_0N_CY35.tif stands for the CY3.5 channel (channel 0, 'CY3.5 NAR') of <SET>_0N_CY3.5, CY3, DAPI, CY5.tif (match agent's report). Checked on the data: at the marked voxels' y, x every spot of a File lies inside a cell of the cell mask of the same set and number (246/246, 160/160, 213/213, 194/194, 229/229, 175/175), against 8 to 32 spots inside a cell of either other mask of its set; a mask covers 6 to 11% of its image."
+- "position left at the default, detected: the voxel Z_det - 1, Y_det - 1, X_det - 1, Y the row and X the column. Counted from 1: Z_max reaches 41 on a stack of 41 planes; on EXPERIMENT_01 the nucleus mask is nonzero under a spot exactly where the table's in_Nuc is 1 for 245 of 246 rows at det - 1 and 235 at det, and channel 0 has mean 8794 at det - 1 against 7465 one voxel on along y and x (30 spots; the median of the 17 x 17 box around them is 3106). Row and column: 246 of 246 spots in a cell as named, 35 with Y and X exchanged. The fitted centre (position: fit, Pos_Z, Pos_Y, Pos_X in nm over the table's Pix-Z 200 and Pix-XY 64.5) names the same voxel for 155 of the 246 rows and a neighbouring one for the rest; the detected voxel is the table's own index, with no calibration in between."
+- "the table's calibration, Pix-XY 64.5, is not the stack's 64.777 (OME-XML). With the default position it is not used to place a spot; the label reports the stack's voxel size, being on the stack's grid."
+- "label_key unknown-rna_spot-points: provenance unknown as the draft has it for this record (annotations.source: unknown); the tables themselves say 'RESULTS OF SPOT DETECTION', 'Batch detection' with an analysis-settings file, i.e. FISH-QUANT's detection after thresholds, which a person may want recorded as automatic. Class rna_spot: single-molecule mRNA FISH spots of the reporter (record sample). Kind points: record encoding points-table."
+- "segmentation_type instance: one id per spot; the binding schema has no points type. A label is ONE voxel per spot, not its extent (the fits' median sigma is 120 nm in xy and about 305 nm in z, some 2 voxels), and a consumer must not take it for a mask. Only spots that passed FISH-QUANT's thresholds are listed (TH_fit 1 on every row), so 0 means not listed, not background."
+- "snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding written by the worker names a commit that contains the snippet."
