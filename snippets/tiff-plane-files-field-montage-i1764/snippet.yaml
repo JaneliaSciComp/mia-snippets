@@ -1,0 +1,11 @@
+name: tiff-plane-files-field-montage-i1764
+spec_version: 1
+summary: "Single-page grey TIFF files, one per field of view, z plane and channel (a plate folder of a screen: 002002-10-001003002.tif), chosen by `<dir url>/::<glob>` over an HTTP directory index (or a zip member glob, or plain URLs), as one montage array: zcyx (planes, channels, rows * h, columns * w). `key`, a regular expression, reads from each name the tile (well and field), the plane and the channel; the tiles lie side by side in y and x in key order, digit runs compared as numbers, and z is one field's own planes (3 to 5), never the fields end to end. y and x are real inside a tile only: neighbouring tiles are different fields. Open needs the listing and the first file's header and raises on a tile that lacks a plane or channel or has two files for one; a read opens only the files under its box, by row range, and asks again when a request fails in transit."
+formats: [tiff]
+containers: [http, zip]
+params:
+  key: {type: str, required: true, doc: "regular expression searched in each file's name (no folders). Its group (?P<tile>...) is what names one field of view (well and field); (?P<z>...) the plane and (?P<c>...) the channel, where the names have them. The axes are those of the groups, in the order z, c, y, x. e.g. '(?P<tile>\\d{6}-\\d+)-001(?P<z>\\d{3})(?P<c>\\d{3})\\.tif$' for 002002-10-001003002.tif. Left out, the error lists the forms of the names"}
+  columns: {type: int, required: false, doc: "tiles per montage row, 1 or more; tile k (in key order) sits at row k // columns, column k % columns. Default: the smallest number from ceil(sqrt(N)) to 2 * ceil(sqrt(N)) that divides the N tiles, so that no tile is fill (24 for 576 tiles, 25 for 575), and ceil(sqrt(N)) when none does. A value of N or more gives one row of N tiles; reason required in binding"}
+requires: [numpy, tifffile, imagecodecs]
+tested_on: [idr0112-motor-neurons-vcp-als-stress]
+supersedes: null
