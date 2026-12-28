@@ -1,0 +1,191 @@
+record: idr0112-motor-neurons-vcp-als-stress
+record_commit: 47a107a4d11a9a8cdd2e558ebb87c371546035cf
+snippets_commit: ecfe5681c1dcfe516603eb69698225111feaeaaa
+raw:
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenA/P1/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenA/P2/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenB/P3/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenB/P4/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenC/P5/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenC/P6/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenD/P7/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenD/P8/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenD/P9/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenD/P10/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenE/P11/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenE/P12/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenE/P13/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenE/P14/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenE/P15/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenF/P16/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenG/P17/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenG/P18/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenG/P19/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenH/P20/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenH/P21/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenH/P22/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenH/P23/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenH/P24/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenH/P25/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenH/P26/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenI/P27/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenI/P28/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenI/P29/::00[!4]???-*.tif
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenI/P29/::004??[!7]-*.tif
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenI/P29/::004007-[!5]*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+- snippet: tiff-plane-files-field-montage-i1764
+  urls:
+  - https://ftp.ebi.ac.uk/pub/databases/IDR/idr0112-verzat-motorneurons/20210526-ftp/screenI/P30/::*.tif
+  params:
+    key: (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$
+labels: []
+reasons:
+- 'tiff-plane-files-field-montage-i1764 instead of the draft''s tiff-zip-frame-files-krokicki-592, which has no
+  tile group (smoke: plane ''001'', channel ''001'' read from both 002002-1-001001001.tif and 002002-10-001001001.tif)
+  and with well and field folded into z presents the fields end to end as false depth (P2: z 1728). This snippet
+  tiles the fields of a plate folder in y and x and keeps each field''s own planes as z and its channels as c: zcyx.'
+- '30 raw arrays, one per plate folder screenA/P1 .. screenI/P30 (harness list of the root: screenA/ .. screenI/;
+  of the screens: A P1-P2, B P3-P4, C P5-P6, D P7-P10, E P11-P15, F P16, G P17-P19, H P20-P26, I P27-P30). The record''s
+  layout names 26 folders; the deposit has 30.'
+- 'key (?P<tile>\d{6}-\d+)-001(?P<z>\d{3})(?P<c>\d{3})\.tif$ (from the draft): the names are <row 3><col 3>-<field>-001<z
+  3><channel 3>.tif, the middle number being the field (1-12 on P1), not the constant 1 of the record. tile = well
+  and field, in the order well, then field as a number (002002-2 before 002002-10). Every name of all 30 folders
+  matches it (listings read for this binding).'
+- 'z is the true depth of one field, about 1 um steps per the paper: 3 planes on P2; 4 on P1, P3, P4, P11-P19; 5
+  on P5-P10 and P20-P30 (smoke shapes below; the listings of all 30 folders). No buffer that asks for more depth
+  than 3-5 planes fits. Tiles of the montage are independent fields: y and x are real inside a 1080 x 1080 tile
+  only, and a crop that crosses a tile edge shows two unrelated fields.'
+- 'No channels param: every channel is kept. 3 channels on P1-P3, P5, P7-P10, 4 on the other 20 plates (listings);
+  the record says 3.'
+- 'Default columns, a count that divides the tiles so that none is fill: 576 fields -> 24 x 24 tiles (P1, P2, P11,
+  P12, P14-P26), 575 -> 23 rows of 25 (P13), 480 -> 20 rows of 24 (P3-P5, P7-P9, P27, P28), 420 -> 20 rows of 21
+  (P6), 400 -> 20 x 20 (P10), 396 -> 18 rows of 22 (P30).'
+- 'screenI/P29 is bound by three globs that together leave out one field: tile 004007-5 has 19 of its 20 files (004007-5-001005003.tif,
+  plane 5 of channel 3, is not in the folder; 8,639 files, not 8,640), and the snippet refuses a tile that lacks
+  a plane (with ''::*.tif'' it raises at open naming 004007-5). ''00[!4]???-*.tif'' is every well outside row 004
+  (7,200 files), ''004??[!7]-*.tif'' row 004 outside column 007 (1,200), ''004007-[!5]*.tif'' well 004007 without
+  field 5 (220): 8,620 files, 431 fields. 431 is a prime, so the default grid is 21 columns x 21 rows with the last
+  10 tiles 0.'
+- 'No voxel size: record voxel_size_nm is null; the companion''s PhysicalSizeX/Y 341.28 um is a field width, the
+  TIFF headers carry none; the snippet reports None.'
+- 'No t axis: record dimensionality is 3D and names no frames.'
+- 'No labels (from the draft): the only annotation is the per-well table idr0112-screen<X>-annotation.csv (Diagnosis,
+  Mutation, Treatment; record encoding ''other'', classes null), no voxels.'
+- snippets_commit is the commit before this snippet's own (a binding can't name the commit that adds it); a binding
+  written by the worker names a commit that contains the snippet.
