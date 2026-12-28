@@ -1,0 +1,53 @@
+record: s-biad1682-mouse-gastrulation-lightsheet-cell-tracks
+record_commit: b1f798dd904c3dc97c7ff6c02073313f5f994ea6
+snippets_commit: 61d781c03979fe3e4b0e664312008353d6d5faa4
+raw:
+- snippet: bdv-hdf5-partition-series-mamut-tracks-i1679
+  urls:
+  - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/682/S-BIAD1682/Files/Movie3/::dataset-*.h5
+  - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/682/S-BIAD1682/Files/Movie3/dataset.xml
+  params: {}
+- snippet: bdv-hdf5-partition-series-mamut-tracks-i1679
+  urls:
+  - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/682/S-BIAD1682/Files/Movie4/::dataset-*.h5
+  - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/682/S-BIAD1682/Files/Movie4/dataset.xml
+  params: {}
+labels:
+- snippet: bdv-hdf5-partition-series-mamut-tracks-i1679
+  urls:
+  - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/682/S-BIAD1682/Files/Movie4/Movie4-mamut.xml
+  - https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/682/S-BIAD1682/Files/Movie3/dataset.xml
+  params:
+    registration: first
+  pairs_with: 0
+  label_key: manual_gt-cell-points
+  segmentation_type: instance
+reasons:
+- 'raw: each movie is one tczyx array, the two view setups (channels 0 and 1) as c. The urls are the partition
+  files as a glob (dataset-*.h5, which leaves out the master dataset.h5) and the movie''s dataset.xml, which gives
+  the frame order and the file of each frame. Movie3: 920 frames of 2 x 231 x 2242 x 2554; Movie4 (the record''s
+  sample): 724 frames of 2 x 266 x 1962 x 2524, uint16. No params.'
+- 'frame order: from dataset.xml, not from the names. Movie4''s time point ids are 0..724 without 52, so from the
+  53rd file on the number in the name is not the id: dataset-100-00.h5 holds group t00101 and is frame 100
+  (read and compared with h5py in the test, after dataset-00-00.h5).'
+- 'label: Movie4-mamut.xml is paired with Movie3, NOT with Movie4, against its name and the deposit''s
+  File_list_annotation.tsv. Its <ImageData> states the image it was made on as 2554 x 2242 x 231 with 920 frames,
+  which is Movie3''s dataset.xml exactly, and its spots run to FRAME 919 while Movie4 has 724 time points (2524 x
+  1962 x 266). Measured on the pixels (snippet README): the mean of Movie3''s frame 0 inside the spots'' spheres
+  is the MEAN_INTENSITY the document stores for them, and Movie4''s is not. The snippet refuses the document on
+  Movie4''s dataset.xml. A person should confirm this pairing with the depositors.'
+- 'registration first: Movie3''s dataset.xml gives one time point (id 530, frame 529) three extra manual rigid
+  transforms. Through them 20 of that frame''s 36 spots fall outside the grid, while their world positions
+  continue those of frames 528 and 530 to within a voxel: the tracks were made without that transform. With
+  first every frame goes through the calibration (z scaled by 5.7637), which is the registration of all other
+  919 time points anyway (snippet README).'
+- 'ids left at the default (cell): a division starts a new id for each daughter, so no two marks of a frame share
+  an id; 15 lineage trees, 60 divisions. Marks are single voxels and most frames hold 15 to 44 of them.'
+- 'Movie4 has no label: no track document of the deposit states its grid. Not bound here, for the match to
+  bind the same way: Movie1, Movie2 and Movie5 with their own MovieN-mamut.xml (each <ImageData> states its own
+  movie''s size and frame count; 179, 98 and 72 MB, not opened in this test). Movie3-mamut.xml states Movie5''s
+  grid (2680 x 1875 x 285, 950 frames, the same folder as Movie5-mamut.xml), so it would open on Movie5''s
+  dataset.xml as a second label; whether it is a second set of tracks of that embryo was not measured.'
+- 'label_key manual_gt-cell-points and segmentation_type instance by the draft''s rule: manually curated tracks
+  of mesodermal cells, spot centres without an extent.'
+- 'snippets_commit is the commit before this snippet''s own (a binding cannot name the commit that adds it).'
